@@ -13,6 +13,8 @@ router/files/** text eol=lf
 # Binaries keep their bytes: these lines come after the eol rule above, which would otherwise convert CR LF inside them.
 *.so binary
 *.woff2 binary
+# the optional C history journal (aarch64 static program, c/tools/router-build.sh; c/hv-history.aarch64.sha256)
+router/files/usr/lib/homensai-vpn/bin/** binary
 router/files/www/luci-static/resources/view/homensai-vpn/style/** -text
 docs/TEST-HISTORY.html text eol=lf
 docs/test-history/*.json text eol=lf
@@ -21,3 +23,7 @@ docs/charts/*.svg text eol=lf
 qa/vectors/age-cctv/** binary
 tools/formal/tla/** text eol=lf
 *.sig -text
+# REVIEW-2 N-1: the kit list is signed over LF bytes (what GitHub serves); a Windows git archive must not add CR
+*.ps1 text eol=lf
+# Закреплённая копия базы ошибок HomenSAI/ERROR-DATABASE: байты как в выпуске (SHA-256 в errors.lock), без замены концов строк.
+vendor/errors/** -text

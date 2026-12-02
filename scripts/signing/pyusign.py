@@ -4,11 +4,15 @@ without OpenWrt tools:  -V [-q] -m <file> [-x <sig>] -p <pubkey> | -P <dir>,  -F
 Exit codes and messages follow usign 2020 (the OpenWrt 21.02 router build); interoperability with the real binary is
 proven in docs/architecture/SIGNING-2026-11-03.ru.md."""
 import getopt
+import importlib.util
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import usign_format  # noqa: E402
+# REVIEW-2 N-8: load the twin by its exact path; never put this folder first on sys.path, where a planted hashlib.py or
+# base64.py next to the kit would be imported by usign_format instead of the standard library.
+_spec = importlib.util.spec_from_file_location('usign_format', str(Path(__file__).resolve().parent/'usign_format.py'))
+usign_format = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(usign_format)
 
 
 def main(argv):
