@@ -1,7 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-02T13:40:00Z",
+ "updated": "2026-12-02T12:47:00Z",
  "items": [
+  {
+   "id": "2026-12-02-a111-ready",
+   "kind": "ready",
+   "date": "2026-12-02T12:47:00Z",
+   "version": "2.1.0-alpha13-111",
+   "for": "<2.1.0-alpha13-111",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-111 «Свой VPN»: переход NordVPN → Proton, проверка OpenVPN без входа, одна сессия OpenVPN на аккаунт, страница «Флешка». Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-111 «Own VPN» is ready: NordVPN → Proton failover, OpenVPN check without login, one OpenVPN session per account, USB stick page. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-111",
+   "until": "2026-12-16"
+  },
   {
    "id": "2026-12-02-a112-description",
    "kind": "work",
