@@ -1,7 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-02T12:30:00Z",
+ "updated": "2026-12-02T13:40:00Z",
  "items": [
+  {
+   "id": "2026-12-02-a112-description",
+   "kind": "work",
+   "date": "2026-12-02T13:40:00Z",
+   "version": "2.1.0-alpha13-112",
+   "for": "",
+   "channel": "alpha",
+   "text": {
+    "ru": "В работе -112: исправлен переход на резерв Proton (больше не откатывается), заметное окно согласия с зелёными кнопками, мелкие исправления после двух ИИ-рецензентов. GL-MT6000 уже работает на «Своём VPN» (-111). Пакет — после подписи.",
+    "en": "In progress -112: fixed the Proton fallback switch (no longer rolls back), a prominent consent window with green buttons, small fixes after two AI reviewers. GL-MT6000 already runs «Own VPN» (-111). Package after signing."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
+   "until": "2026-12-16"
+  },
   {
    "id": "2026-12-02-a111-final-build",
    "kind": "work",
