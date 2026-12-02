@@ -1,20 +1,76 @@
 {
  "v": 1,
- "updated": "2026-11-30T11:30:00Z",
+ "updated": "2026-12-02T12:30:00Z",
  "items": [
   {
-   "id": "2026-11-30-a110-work",
+   "id": "2026-12-02-a111-final-build",
    "kind": "work",
-   "date": "2026-11-30T11:30:00Z",
-   "version": "2.1.0-alpha12-110",
+   "date": "2026-12-02T12:30:00Z",
+   "version": "2.1.0-alpha13-111",
    "for": "",
    "channel": "alpha",
    "text": {
-    "ru": "В работе -110: точная статистика попыток OpenVPN, проверка флешки после отключения питания, новости и проверка обновлений",
-    "en": "In progress -110: exact OpenVPN attempt statistics, USB stick check after a power cut, news and update check"
+    "ru": "Итоговая сборка 2.1.0-alpha13-111 (rc4) подготовлена к установке на GL-MT6000; GL-MT6000 (прошивка 4.11.0) добавлена в поддерживаемые для «Свой VPN». Пакет готовится, публичный выпуск — после подписи. Дальше: -112 с мелкими доработками",
+    "en": "Final build 2.1.0-alpha13-111 (rc4) is prepared for GL-MT6000; GL-MT6000 (firmware 4.11.0) is now a supported board for «Own VPN». The package is being prepared, public release after signing. Next: -112 with small follow-ups"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-14"
+   "until": "2026-12-16"
+  },
+  {
+   "id": "2026-12-02-a111-dns-watchdog",
+   "kind": "info",
+   "date": "2026-12-02T12:30:00Z",
+   "version": "2.1.0-alpha13-111",
+   "for": "",
+   "channel": "alpha",
+   "text": {
+    "ru": "Новое: сторож DNS. Если роутер перестал отвечать на DNS, модуль перезапускает только сам сбойный DNS-сервис и сообщает код (VPN-OWN-694..697). Можно выключить",
+    "en": "New: DNS watchdog. If the router stops answering DNS, the module restarts only the failed DNS service and reports a code (VPN-OWN-694..697). It can be switched off"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
+   "until": "2026-12-16"
+  },
+  {
+   "id": "2026-12-02-a111-reserve-telegram",
+   "kind": "info",
+   "date": "2026-12-02T12:30:00Z",
+   "version": "2.1.0-alpha13-111",
+   "for": "",
+   "channel": "alpha",
+   "text": {
+    "ru": "Новое: резервный провайдер (например Proton WireGuard) включён по умолчанию — если NordVPN полностью недоступен, канал уходит в резерв и затем возвращается. Telegram «только при потере интернета»: одно сообщение на потерю, с верной причиной",
+    "en": "New: the reserve provider (e.g. Proton WireGuard) is on by default: if NordVPN is fully down, the channel moves to the reserve and returns afterwards. Telegram «only when the internet is lost»: one message per loss, with the correct cause"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
+   "until": "2026-12-16"
+  },
+  {
+   "id": "2026-12-02-a111-fixes",
+   "kind": "info",
+   "date": "2026-12-02T12:30:00Z",
+   "version": "2.1.0-alpha13-111",
+   "for": "",
+   "channel": "alpha",
+   "text": {
+    "ru": "Также: сессий OpenVPN на аккаунт по умолчанию 2 (1..20); план сессий не учитывает выключенные полосы; после переустановки включение само восстанавливает службу модуля (VPN-OWN-698/699); сбойный сервер OpenVPN ждёт 3 минуты",
+    "en": "Also: OpenVPN sessions per account default to 2 (1..20); the session plan ignores disabled lanes; after a reinstall, enabling restores the module service itself (VPN-OWN-698/699); a failed OpenVPN server waits 3 minutes"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
+   "until": "2026-12-16"
+  },
+  {
+   "id": "2026-12-02-a111-quality",
+   "kind": "info",
+   "date": "2026-12-02T12:30:00Z",
+   "version": "2.1.0-alpha13-111",
+   "for": "",
+   "channel": "alpha",
+   "text": {
+    "ru": "Качество: два независимых ИИ-рецензента перепроверили друг друга и нашли критическую ошибку запуска сторожа DNS — она исправлена до выпуска. Проверки: около 5200 тестов приложения и формальная проверка модели (2,9 млн состояний)",
+    "en": "Quality: two independent AI reviewers cross-checked each other and found a critical DNS watchdog launch bug, fixed before release. Checks: about 5,200 application tests and a formal model check (2.9 M states)"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
+   "until": "2026-12-16"
   },
   {
    "id": "2026-11-30-a109-night-tests",
