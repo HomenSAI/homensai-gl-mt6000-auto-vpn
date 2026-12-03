@@ -3,6 +3,33 @@
  "updated": "2026-12-03T13:21:00Z",
  "items": [
   {
+   "id": "2026-12-03-a113-ready",
+   "kind": "ready",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-113",
+   "for": "<2.1.0-alpha13-113",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-113: кнопка «Перейти сейчас» — выбор сервера WireGuard (позже и OpenVPN), канал держится на нём; фоновая проверка потерь серверов и выбор лучшего при переборе. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-113 is ready: the «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
+   "until": "2026-12-17"
+  },
+  {
+   "id": "2026-12-03-a113-new",
+   "kind": "info",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-113",
+   "channel": "alpha",
+   "text": {
+    "ru": "-113 — новое: кнопка «Перейти сейчас» — выбор сервера WireGuard (позже и OpenVPN), канал держится на нём; фоновая проверка потерь серверов и выбор лучшего при переборе.",
+    "en": "-113 — new: the «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
+   "until": "2026-12-17"
+  },
+  {
    "id": "2026-12-02-a112-ready",
    "kind": "ready",
    "date": "2026-12-03T13:21:00Z",
@@ -55,20 +82,6 @@
     "en": "2.1.0-alpha13-114 «Own VPN» is ready: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first). GL admin link fixed. Signed package. Installing needs your confirmation"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-114",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a113-ready",
-   "kind": "ready",
-   "date": "2026-12-03T07:20:00Z",
-   "version": "2.1.0-alpha13-113",
-   "for": "<2.1.0-alpha13-113",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-113 «Свой VPN»: кнопка «Перейти сейчас» — выбор любого сервера WireGuard или OpenVPN, канал держится на нём, второй протокол в резерве; фоновая проверка потерь серверов. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-113 «Own VPN» is ready: «Switch now» — pick any WireGuard or OpenVPN server, the channel holds it and the other protocol is the reserve; background server loss probe. Signed package. Installing needs your confirmation"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
    "until": "2026-12-17"
   },
   {
