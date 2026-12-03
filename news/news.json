@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-03T16:21:00Z",
+ "updated": "2026-12-03T21:28:00Z",
  "items": [
+  {
+   "id": "2026-12-03-a118-ready",
+   "kind": "ready",
+   "date": "2026-12-03T21:28:00Z",
+   "version": "2.1.0-alpha13-118",
+   "for": "<2.1.0-alpha13-118",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-118: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается, есть галочка «Автоматически лучший сервер»; красная рамка карточки без интернета; живой журнал показывает события модуля; новости проверяются раз в час. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-118 is ready: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered, with a box «Automatically the best server»; a red card frame without internet; the live log shows the module's events; news are checked every hour. The package is signed. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
+   "until": "2026-12-17"
+  },
+  {
+   "id": "2026-12-03-a118-new",
+   "kind": "info",
+   "date": "2026-12-03T21:28:00Z",
+   "version": "2.1.0-alpha13-118",
+   "channel": "alpha",
+   "text": {
+    "ru": "-118 — новое: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается, есть галочка «Автоматически лучший сервер»; красная рамка карточки без интернета; живой журнал показывает события модуля; новости проверяются раз в час. Пакет подписан.",
+    "en": "-118 — new: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered, with a box «Automatically the best server»; a red card frame without internet; the live log shows the module's events; news are checked every hour. The package is signed."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
+   "until": "2026-12-17"
+  },
   {
    "id": "2026-12-03-a117-ready",
    "kind": "ready",
