@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-03T12:57:00Z",
+ "updated": "2026-12-03T13:21:00Z",
  "items": [
+  {
+   "id": "2026-12-02-a112-ready",
+   "kind": "ready",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-112",
+   "for": "<2.1.0-alpha13-112",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-112: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы; переход на резерв Proton больше не откатывается; отказ сервера определяется за ~15 с. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-112 is ready: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language; the Proton reserve switch no longer rolls back; a server failure is detected in ~15 s. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
+   "until": "2026-12-16"
+  },
+  {
+   "id": "2026-12-02-a112-new",
+   "kind": "info",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-112",
+   "channel": "alpha",
+   "text": {
+    "ru": "-112 — новое: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы; переход на резерв Proton больше не откатывается; отказ сервера определяется за ~15 с.",
+    "en": "-112 — new: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language; the Proton reserve switch no longer rolls back; a server failure is detected in ~15 s."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
+   "until": "2026-12-16"
+  },
   {
    "id": "2026-12-03-a116-ready",
    "kind": "ready",
@@ -45,20 +72,6 @@
    "until": "2026-12-17"
   },
   {
-   "id": "2026-12-02-a112-ready",
-   "kind": "ready",
-   "date": "2026-12-02T15:53:00Z",
-   "version": "2.1.0-alpha13-112",
-   "for": "<2.1.0-alpha13-112",
-   "channel": "alpha",
-   "text": {
-    "ru": "2.1.0-alpha13-112: зелёный статус, когда интернет работает (мост, резерв), заметное окно согласия, страница «Статистика» за сутки, 5 уровней Telegram на языке страницы, переход на резерв Proton исправлен. Пакет подписан",
-    "en": "2.1.0-alpha13-112: green status whenever the internet works (bridge, reserve), a clear consent window, a 24-hour «Statistics» page, 5 Telegram levels in the page language, Proton reserve switch fixed. Signed package"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
-   "until": "2026-12-16"
-  },
-  {
    "id": "2026-12-02-a111-ready",
    "kind": "ready",
    "date": "2026-12-02T12:47:00Z",
@@ -70,34 +83,6 @@
     "en": "2.1.0-alpha13-111 «Own VPN» is ready: NordVPN → Proton failover, OpenVPN check without login, one OpenVPN session per account, USB stick page. Signed package. Installing needs your confirmation"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-111",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a112-description",
-   "kind": "work",
-   "date": "2026-12-02T13:40:00Z",
-   "version": "2.1.0-alpha13-112",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "В работе -112: исправлен переход на резерв Proton (больше не откатывается), заметное окно согласия с зелёными кнопками, мелкие исправления после двух ИИ-рецензентов. GL-MT6000 уже работает на «Своём VPN» (-111). Пакет — после подписи.",
-    "en": "In progress -112: fixed the Proton fallback switch (no longer rolls back), a prominent consent window with green buttons, small fixes after two AI reviewers. GL-MT6000 already runs «Own VPN» (-111). Package after signing."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-final-build",
-   "kind": "work",
-   "date": "2026-12-02T12:30:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Итоговая сборка 2.1.0-alpha13-111 (rc4) подготовлена к установке на GL-MT6000; GL-MT6000 (прошивка 4.11.0) добавлена в поддерживаемые для «Свой VPN». Пакет готовится, публичный выпуск — после подписи. Дальше: -112 с мелкими доработками",
-    "en": "Final build 2.1.0-alpha13-111 (rc4) is prepared for GL-MT6000; GL-MT6000 (firmware 4.11.0) is now a supported board for «Own VPN». The package is being prepared, public release after signing. Next: -112 with small follow-ups"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
    "until": "2026-12-16"
   },
   {
