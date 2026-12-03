@@ -1,7 +1,21 @@
 {
  "v": 1,
- "updated": "2026-12-03T07:20:00Z",
+ "updated": "2026-12-03T10:10:00Z",
  "items": [
+  {
+   "id": "2026-12-03-a114-ready",
+   "kind": "ready",
+   "date": "2026-12-03T10:10:00Z",
+   "version": "2.1.0-alpha13-114",
+   "for": "<2.1.0-alpha13-114",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-114 «Свой VPN»: на главной сразу видно основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху). Исправлена ссылка из панели GL. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-114 «Own VPN» is ready: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first). GL admin link fixed. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-114",
+   "until": "2026-12-17"
+  },
   {
    "id": "2026-12-03-a113-ready",
    "kind": "ready",
