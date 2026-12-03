@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-03T13:21:00Z",
+ "updated": "2026-12-03T16:21:00Z",
  "items": [
+  {
+   "id": "2026-12-03-a117-ready",
+   "kind": "ready",
+   "date": "2026-12-03T16:21:00Z",
+   "version": "2.1.0-alpha13-117",
+   "for": "<2.1.0-alpha13-117",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-117: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»; на странице «Статистика» — трафик за 24 часа, средняя и максимальная скорость и гистограмма. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-117 is ready: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons; the Statistics page shows 24-hour traffic, average and maximum speed and a histogram. The package is signed. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
+   "until": "2026-12-17"
+  },
+  {
+   "id": "2026-12-03-a117-new",
+   "kind": "info",
+   "date": "2026-12-03T16:21:00Z",
+   "version": "2.1.0-alpha13-117",
+   "channel": "alpha",
+   "text": {
+    "ru": "-117 — новое: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»; на странице «Статистика» — трафик за 24 часа, средняя и максимальная скорость и гистограмма. Пакет подписан.",
+    "en": "-117 — new: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons; the Statistics page shows 24-hour traffic, average and maximum speed and a histogram. The package is signed."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
+   "until": "2026-12-17"
+  },
   {
    "id": "2026-12-03-a116-ready",
    "kind": "ready",
