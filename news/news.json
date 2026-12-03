@@ -1,7 +1,35 @@
 {
  "v": 1,
- "updated": "2026-12-02T12:47:00Z",
+ "updated": "2026-12-03T07:20:00Z",
  "items": [
+  {
+   "id": "2026-12-03-a113-ready",
+   "kind": "ready",
+   "date": "2026-12-03T07:20:00Z",
+   "version": "2.1.0-alpha13-113",
+   "for": "<2.1.0-alpha13-113",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-113 «Свой VPN»: кнопка «Перейти сейчас» — выбор любого сервера WireGuard или OpenVPN, канал держится на нём, второй протокол в резерве; фоновая проверка потерь серверов. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-113 «Own VPN» is ready: «Switch now» — pick any WireGuard or OpenVPN server, the channel holds it and the other protocol is the reserve; background server loss probe. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
+   "until": "2026-12-17"
+  },
+  {
+   "id": "2026-12-02-a112-ready",
+   "kind": "ready",
+   "date": "2026-12-02T15:53:00Z",
+   "version": "2.1.0-alpha13-112",
+   "for": "<2.1.0-alpha13-112",
+   "channel": "alpha",
+   "text": {
+    "ru": "2.1.0-alpha13-112: зелёный статус, когда интернет работает (мост, резерв), заметное окно согласия, страница «Статистика» за сутки, 5 уровней Telegram на языке страницы, переход на резерв Proton исправлен. Пакет подписан",
+    "en": "2.1.0-alpha13-112: green status whenever the internet works (bridge, reserve), a clear consent window, a 24-hour «Statistics» page, 5 Telegram levels in the page language, Proton reserve switch fixed. Signed package"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
+   "until": "2026-12-16"
+  },
   {
    "id": "2026-12-02-a111-ready",
    "kind": "ready",
