@@ -3,6 +3,33 @@
  "updated": "2026-12-03T13:21:00Z",
  "items": [
   {
+   "id": "2026-12-03-a116-ready",
+   "kind": "ready",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-116",
+   "for": "<2.1.0-alpha13-116",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-116: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-116 is ready: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
+   "until": "2026-12-17"
+  },
+  {
+   "id": "2026-12-03-a116-new",
+   "kind": "info",
+   "date": "2026-12-03T13:21:00Z",
+   "version": "2.1.0-alpha13-116",
+   "channel": "alpha",
+   "text": {
+    "ru": "-116 — новое: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.",
+    "en": "-116 — new: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
+   "until": "2026-12-17"
+  },
+  {
    "id": "2026-12-03-a114-ready",
    "kind": "ready",
    "date": "2026-12-03T13:21:00Z",
@@ -82,20 +109,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
    "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-03-a116-ready",
-   "kind": "ready",
-   "date": "2026-12-03T12:57:00Z",
-   "version": "2.1.0-alpha13-116",
-   "for": "<2.1.0-alpha13-116",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-116 «Свой VPN»: исправлен интернет после смены сервера OpenVPN, канал возвращается на выбранный вами протокол, в карточках видны задержка и потери OpenVPN. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-116 «Own VPN» is ready: the internet after an OpenVPN server change is fixed, the channel returns to the protocol you chose, OpenVPN latency and loss show on the cards. Signed package. Installing needs your confirmation"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
-   "until": "2026-12-17"
   },
   {
    "id": "2026-12-02-a111-ready",
