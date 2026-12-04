@@ -1,17 +1,17 @@
 {
  "v": 1,
- "updated": "2026-12-04T09:23:00Z",
+ "updated": "2026-12-04T09:24:00Z",
  "items": [
   {
    "id": "2026-12-04-a121-ready",
    "kind": "ready",
-   "date": "2026-12-04T09:23:00Z",
+   "date": "2026-12-04T09:24:00Z",
    "version": "2.1.0-alpha13-121",
    "for": "<2.1.0-alpha13-121",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-121: x Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-121 is ready: y Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-121: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-121 is ready: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once. The package is signed. Signed package. Installing needs your confirmation"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
@@ -19,12 +19,12 @@
   {
    "id": "2026-12-04-a121-new",
    "kind": "info",
-   "date": "2026-12-04T09:23:00Z",
+   "date": "2026-12-04T09:24:00Z",
    "version": "2.1.0-alpha13-121",
    "channel": "alpha",
    "text": {
-    "ru": "-121 — новое: x",
-    "en": "-121 — new: y"
+    "ru": "-121 — новое: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан.",
+    "en": "-121 — new: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once. The package is signed."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
