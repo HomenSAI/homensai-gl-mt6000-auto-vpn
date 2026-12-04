@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-03T21:28:00Z",
+ "updated": "2026-12-04T06:54:00Z",
  "items": [
+  {
+   "id": "2026-12-04-a120-ready",
+   "kind": "ready",
+   "date": "2026-12-04T06:54:00Z",
+   "version": "2.1.0-alpha13-120",
+   "for": "<2.1.0-alpha13-120",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-120: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов; порядок вариантов «провайдер + протокол» под карточками, кнопка «Сделать первым»; когда несёт Proton, это видно; резерв провайдера ждёт рукопожатия 25 с и встаёт на лучший сервер; сообщения Telegram оформлены списком, «ни один сервер не ответил» стало коротким. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-120 is ready: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics; the order of the «provider + protocol» variants under the cards with «Make first»; it is visible when Proton carries; the reserve provider waits 25 s for the handshake and takes its best server; Telegram messages are laid out as a list, «no server answers» is short. The package is signed. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
+   "until": "2026-12-18"
+  },
+  {
+   "id": "2026-12-04-a120-new",
+   "kind": "info",
+   "date": "2026-12-04T06:54:00Z",
+   "version": "2.1.0-alpha13-120",
+   "channel": "alpha",
+   "text": {
+    "ru": "-120 — новое: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов; порядок вариантов «провайдер + протокол» под карточками, кнопка «Сделать первым»; когда несёт Proton, это видно; резерв провайдера ждёт рукопожатия 25 с и встаёт на лучший сервер; сообщения Telegram оформлены списком, «ни один сервер не ответил» стало коротким. Пакет подписан.",
+    "en": "-120 — new: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics; the order of the «provider + protocol» variants under the cards with «Make first»; it is visible when Proton carries; the reserve provider waits 25 s for the handshake and takes its best server; Telegram messages are laid out as a list, «no server answers» is short. The package is signed."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
+   "until": "2026-12-18"
+  },
   {
    "id": "2026-12-03-a118-ready",
    "kind": "ready",
