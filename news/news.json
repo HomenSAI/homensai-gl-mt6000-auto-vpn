@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-04T06:54:00Z",
+ "updated": "2026-12-04T09:23:00Z",
  "items": [
+  {
+   "id": "2026-12-04-a121-ready",
+   "kind": "ready",
+   "date": "2026-12-04T09:23:00Z",
+   "version": "2.1.0-alpha13-121",
+   "for": "<2.1.0-alpha13-121",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-121: x Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-121 is ready: y Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
+   "until": "2026-12-18"
+  },
+  {
+   "id": "2026-12-04-a121-new",
+   "kind": "info",
+   "date": "2026-12-04T09:23:00Z",
+   "version": "2.1.0-alpha13-121",
+   "channel": "alpha",
+   "text": {
+    "ru": "-121 — новое: x",
+    "en": "-121 — new: y"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
+   "until": "2026-12-18"
+  },
   {
    "id": "2026-12-04-a120-ready",
    "kind": "ready",
