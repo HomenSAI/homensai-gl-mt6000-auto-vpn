@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-05T13:31:00Z",
+ "updated": "2026-12-05T13:36:00Z",
  "items": [
   {
    "id": "2026-12-05-a124-ready",
@@ -10,8 +10,8 @@
    "for": "<2.1.0-alpha13-124",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-124: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений. В сборку вошли правки независимого аудита (-123). Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-124 is ready: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics. Includes the independent audit corrections (-123). The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-124: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений.…",
+    "en": "2.1.0-alpha13-124 is ready: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
    "until": "2026-12-19"
@@ -23,8 +23,8 @@
    "version": "2.1.0-alpha13-124",
    "channel": "alpha",
    "text": {
-    "ru": "-124 — новое: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений. В сборку вошли правки независимого аудита (-123). Пакет подписан.",
-    "en": "-124 — new: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics. Includes the independent audit corrections (-123). The package is signed."
+    "ru": "-124 — новое: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений.…",
+    "en": "-124 — new: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
    "until": "2026-12-19"
@@ -37,8 +37,8 @@
    "for": "<2.1.0-alpha13-122",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-122: Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва. Журнал: частые строки свёрнуты, переход описан целиком (провайдер, протокол, канал, IP, страна). Измерение всех серверов каждые 5 минут, новости каждые 30 минут. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-122 is ready: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record. Journal: routine lines folded, a transition names provider, protocol, channel, IP and country. All servers are measured every 5 minutes, the news every 30 minutes. The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-122: Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва.…",
+    "en": "2.1.0-alpha13-122 is ready: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-122",
    "until": "2026-12-18"
@@ -50,8 +50,8 @@
    "version": "2.1.0-alpha13-122",
    "channel": "alpha",
    "text": {
-    "ru": "-122 — новое: Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва. Журнал: частые строки свёрнуты, переход описан целиком (провайдер, протокол, канал, IP, страна). Измерение всех серверов каждые 5 минут, новости каждые 30 минут. Пакет подписан.",
-    "en": "-122 — new: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record. Journal: routine lines folded, a transition names provider, protocol, channel, IP and country. All servers are measured every 5 minutes, the news every 30 minutes. The package is signed."
+    "ru": "-122 — новое: Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва.…",
+    "en": "-122 — new: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-122",
    "until": "2026-12-18"
@@ -64,8 +64,8 @@
    "for": "<2.1.0-alpha13-121",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-121: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-121 is ready: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once. The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-121: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного.…",
+    "en": "2.1.0-alpha13-121 is ready: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
@@ -78,7 +78,7 @@
    "channel": "alpha",
    "text": {
     "ru": "-121 — новое: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан.",
-    "en": "-121 — new: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once. The package is signed."
+    "en": "-121 — new: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
@@ -91,8 +91,8 @@
    "for": "<2.1.0-alpha13-120",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-120: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов; порядок вариантов «провайдер + протокол» под карточками, кнопка «Сделать первым»; когда несёт Proton, это видно; резерв провайдера ждёт рукопожатия 25 с и встаёт на лучший сервер; сообщения Telegram оформлены списком, «ни один сервер не ответил» стало коротким. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-120 is ready: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics; the order of the «provider + protocol» variants under the cards with «Make first»; it is visible when Proton carries; the reserve provider waits 25 s for the handshake and takes its best server; Telegram messages are laid out as a list, «no server answers» is short. The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-120: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов…",
+    "en": "2.1.0-alpha13-120 is ready: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
    "until": "2026-12-18"
@@ -104,8 +104,8 @@
    "version": "2.1.0-alpha13-120",
    "channel": "alpha",
    "text": {
-    "ru": "-120 — новое: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов; порядок вариантов «провайдер + протокол» под карточками, кнопка «Сделать первым»; когда несёт Proton, это видно; резерв провайдера ждёт рукопожатия 25 с и встаёт на лучший сервер; сообщения Telegram оформлены списком, «ни один сервер не ответил» стало коротким. Пакет подписан.",
-    "en": "-120 — new: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics; the order of the «provider + protocol» variants under the cards with «Make first»; it is visible when Proton carries; the reserve provider waits 25 s for the handshake and takes its best server; Telegram messages are laid out as a list, «no server answers» is short. The package is signed."
+    "ru": "-120 — новое: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов…",
+    "en": "-120 — new: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
    "until": "2026-12-18"
@@ -118,8 +118,8 @@
    "for": "<2.1.0-alpha13-118",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-118: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается, есть галочка «Автоматически лучший сервер»; красная рамка карточки без интернета; живой журнал показывает события модуля; новости проверяются раз в час. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-118 is ready: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered, with a box «Automatically the best server»; a red card frame without internet; the live log shows the module's events; news are checked every hour. The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-118: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
+    "en": "2.1.0-alpha13-118 is ready: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version)…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
    "until": "2026-12-17"
@@ -131,8 +131,8 @@
    "version": "2.1.0-alpha13-118",
    "channel": "alpha",
    "text": {
-    "ru": "-118 — новое: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается, есть галочка «Автоматически лучший сервер»; красная рамка карточки без интернета; живой журнал показывает события модуля; новости проверяются раз в час. Пакет подписан.",
-    "en": "-118 — new: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered, with a box «Automatically the best server»; a red card frame without internet; the live log shows the module's events; news are checked every hour. The package is signed."
+    "ru": "-118 — новое: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
+    "en": "-118 — new: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
    "until": "2026-12-17"
@@ -145,8 +145,8 @@
    "for": "<2.1.0-alpha13-117",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-117: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»; на странице «Статистика» — трафик за 24 часа, средняя и максимальная скорость и гистограмма. Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-117 is ready: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons; the Statistics page shows 24-hour traffic, average and maximum speed and a histogram. The package is signed. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-117: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
+    "en": "2.1.0-alpha13-117 is ready: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
    "until": "2026-12-17"
@@ -158,8 +158,8 @@
    "version": "2.1.0-alpha13-117",
    "channel": "alpha",
    "text": {
-    "ru": "-117 — новое: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»; на странице «Статистика» — трафик за 24 часа, средняя и максимальная скорость и гистограмма. Пакет подписан.",
-    "en": "-117 — new: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons; the Statistics page shows 24-hour traffic, average and maximum speed and a histogram. The package is signed."
+    "ru": "-117 — новое: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
+    "en": "-117 — new: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
    "until": "2026-12-17"
@@ -172,8 +172,8 @@
    "for": "<2.1.0-alpha13-116",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-116: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-116 is ready: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-116: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.…",
+    "en": "2.1.0-alpha13-116 is ready: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
    "until": "2026-12-17"
@@ -199,8 +199,8 @@
    "for": "<2.1.0-alpha13-114",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-114: на главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080; исправления после проверки двумя ИИ. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-114 is ready: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first); the GL admin link opens port 8080; fixes after a two-AI review. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-114: на главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080…",
+    "en": "2.1.0-alpha13-114 is ready: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first); the GL admin link opens port 8080…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-114",
    "until": "2026-12-17"
@@ -212,7 +212,7 @@
    "version": "2.1.0-alpha13-114",
    "channel": "alpha",
    "text": {
-    "ru": "-114 — новое: на главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080; исправления после проверки двумя ИИ.",
+    "ru": "-114 — новое: на главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080…",
     "en": "-114 — new: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first); the GL admin link opens port 8080; fixes after a two-AI review."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-114",
@@ -227,7 +227,7 @@
    "channel": "alpha",
    "text": {
     "ru": "Готова 2.1.0-alpha13-113: кнопка «Перейти сейчас» — выбор сервера WireGuard (позже и OpenVPN), канал держится на нём; фоновая проверка потерь серверов и выбор лучшего при переборе. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-113 is ready: the «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk. Signed package. Installing needs your confirmation"
+    "en": "2.1.0-alpha13-113 is ready: the «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk. Signed package.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
    "until": "2026-12-17"
@@ -253,8 +253,8 @@
    "for": "<2.1.0-alpha13-112",
    "channel": "alpha",
    "text": {
-    "ru": "Готова 2.1.0-alpha13-112: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы; переход на резерв Proton больше не откатывается; отказ сервера определяется за ~15 с. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-112 is ready: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language; the Proton reserve switch no longer rolls back; a server failure is detected in ~15 s. Signed package. Installing needs your confirmation"
+    "ru": "Готова 2.1.0-alpha13-112: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы…",
+    "en": "2.1.0-alpha13-112 is ready: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
    "until": "2026-12-16"
@@ -266,95 +266,11 @@
    "version": "2.1.0-alpha13-112",
    "channel": "alpha",
    "text": {
-    "ru": "-112 — новое: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы; переход на резерв Proton больше не откатывается; отказ сервера определяется за ~15 с.",
-    "en": "-112 — new: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language; the Proton reserve switch no longer rolls back; a server failure is detected in ~15 s."
+    "ru": "-112 — новое: зелёный статус, когда интернет работает (мост, резерв, переходы); заметное окно согласия; страница «Статистика» с графиком за сутки; 5 уровней Telegram на языке страницы; переход на резерв Proton больше не откатывается…",
+    "en": "-112 — new: green status whenever the internet works (bridge, reserve, transitions); a clear consent window; a 24-hour «Statistics» page; 5 Telegram levels in the page language; the Proton reserve switch no longer rolls back…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-112",
    "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-ready",
-   "kind": "ready",
-   "date": "2026-12-02T12:47:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "<2.1.0-alpha13-111",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-111 «Свой VPN»: переход NordVPN → Proton, проверка OpenVPN без входа, одна сессия OpenVPN на аккаунт, страница «Флешка». Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-111 «Own VPN» is ready: NordVPN → Proton failover, OpenVPN check without login, one OpenVPN session per account, USB stick page. Signed package. Installing needs your confirmation"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-111",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-dns-watchdog",
-   "kind": "info",
-   "date": "2026-12-02T12:30:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Новое: сторож DNS. Если роутер перестал отвечать на DNS, модуль перезапускает только сам сбойный DNS-сервис и сообщает код (VPN-OWN-694..697). Можно выключить",
-    "en": "New: DNS watchdog. If the router stops answering DNS, the module restarts only the failed DNS service and reports a code (VPN-OWN-694..697). It can be switched off"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-reserve-telegram",
-   "kind": "info",
-   "date": "2026-12-02T12:30:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Новое: резервный провайдер (например Proton WireGuard) включён по умолчанию — если NordVPN полностью недоступен, канал уходит в резерв и затем возвращается. Telegram «только при потере интернета»: одно сообщение на потерю, с верной причиной",
-    "en": "New: the reserve provider (e.g. Proton WireGuard) is on by default: if NordVPN is fully down, the channel moves to the reserve and returns afterwards. Telegram «only when the internet is lost»: one message per loss, with the correct cause"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-fixes",
-   "kind": "info",
-   "date": "2026-12-02T12:30:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Также: сессий OpenVPN на аккаунт по умолчанию 2 (1..20); план сессий не учитывает выключенные полосы; после переустановки включение само восстанавливает службу модуля (VPN-OWN-698/699); сбойный сервер OpenVPN ждёт 3 минуты",
-    "en": "Also: OpenVPN sessions per account default to 2 (1..20); the session plan ignores disabled lanes; after a reinstall, enabling restores the module service itself (VPN-OWN-698/699); a failed OpenVPN server waits 3 minutes"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-12-02-a111-quality",
-   "kind": "info",
-   "date": "2026-12-02T12:30:00Z",
-   "version": "2.1.0-alpha13-111",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Качество: два независимых ИИ-рецензента перепроверили друг друга и нашли критическую ошибку запуска сторожа DNS — она исправлена до выпуска. Проверки: около 5200 тестов приложения и формальная проверка модели (2,9 млн состояний)",
-    "en": "Quality: two independent AI reviewers cross-checked each other and found a critical DNS watchdog launch bug, fixed before release. Checks: about 5,200 application tests and a formal model check (2.9 M states)"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-16"
-  },
-  {
-   "id": "2026-11-30-a109-night-tests",
-   "kind": "info",
-   "date": "2026-11-30T08:06:00Z",
-   "version": "2.1.0-alpha12-109",
-   "for": "",
-   "channel": "alpha",
-   "text": {
-    "ru": "Ночные тесты -109 пройдены: золотое правило выполнено с мостом и без, после отключения питания и в полосах",
-    "en": "Night tests of -109 passed: the golden rule held with and without the bridge, after power cuts and in lanes"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn",
-   "until": "2026-12-07"
   }
  ]
 }
