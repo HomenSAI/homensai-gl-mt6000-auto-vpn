@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-04T18:37:00Z",
+ "updated": "2026-12-05T13:31:00Z",
  "items": [
+  {
+   "id": "2026-12-05-a124-ready",
+   "kind": "ready",
+   "date": "2026-12-05T13:31:00Z",
+   "version": "2.1.0-alpha13-124",
+   "for": "<2.1.0-alpha13-124",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-124: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений. В сборку вошли правки независимого аудита (-123). Пакет подписан. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-124 is ready: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics. Includes the independent audit corrections (-123). The package is signed. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
+   "until": "2026-12-19"
+  },
+  {
+   "id": "2026-12-05-a124-new",
+   "kind": "info",
+   "date": "2026-12-05T13:31:00Z",
+   "version": "2.1.0-alpha13-124",
+   "channel": "alpha",
+   "text": {
+    "ru": "-124 — новое: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений. В сборку вошли правки независимого аудита (-123). Пакет подписан.",
+    "en": "-124 — new: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics. Includes the independent audit corrections (-123). The package is signed."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
+   "until": "2026-12-19"
+  },
   {
    "id": "2026-12-04-a122-ready",
    "kind": "ready",
