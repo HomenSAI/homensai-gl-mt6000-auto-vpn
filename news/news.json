@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-05T14:51:00Z",
+ "updated": "2026-12-05T17:36:00Z",
  "items": [
   {
    "id": "2026-12-05-a125-ready",
@@ -23,8 +23,8 @@
    "version": "2.1.0-alpha13-125",
    "channel": "alpha",
    "text": {
-    "ru": "-125 — новое: Порядок перебора — в своей рамке, карточки одинаковые; 1 основной, 2 резерв, 3–4 резерв ниже. Журнал: фильтры за 24 часа, одинаковые события свёрнуты.",
-    "en": "-125 — new: The order of the variants in its own frame with equal cards; 1 main, 2 reserve, 3-4 lower reserve. Journal: filters over 24 h, repeated events folded."
+    "ru": "Порядок перебора — в своей рамке, карточки одинаковые; 1 основной, 2 резерв, 3–4 резерв ниже. Журнал: фильтры за 24 часа, одинаковые события свёрнуты.",
+    "en": "The order of the variants in its own frame with equal cards; 1 main, 2 reserve, 3-4 lower reserve. Journal: filters over 24 h, repeated events folded."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-125",
    "until": "2026-12-19"
@@ -50,8 +50,8 @@
    "version": "2.1.0-alpha13-124",
    "channel": "alpha",
    "text": {
-    "ru": "-124 — новое: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений.…",
-    "en": "-124 — new: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics.…"
+    "ru": "Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений.…",
+    "en": "The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
    "until": "2026-12-19"
@@ -77,8 +77,8 @@
    "version": "2.1.0-alpha13-122",
    "channel": "alpha",
    "text": {
-    "ru": "-122 — новое: Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва.…",
-    "en": "-122 — new: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
+    "ru": "Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва.…",
+    "en": "You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-122",
    "until": "2026-12-18"
@@ -104,8 +104,8 @@
    "version": "2.1.0-alpha13-121",
    "channel": "alpha",
    "text": {
-    "ru": "-121 — новое: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан.",
-    "en": "-121 — new: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once.…"
+    "ru": "Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан.",
+    "en": "The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
@@ -131,8 +131,8 @@
    "version": "2.1.0-alpha13-120",
    "channel": "alpha",
    "text": {
-    "ru": "-120 — новое: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов…",
-    "en": "-120 — new: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics…"
+    "ru": "Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов…",
+    "en": "The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
    "until": "2026-12-18"
@@ -158,8 +158,8 @@
    "version": "2.1.0-alpha13-118",
    "channel": "alpha",
    "text": {
-    "ru": "-118 — новое: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
-    "en": "-118 — new: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered…"
+    "ru": "Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
+    "en": "Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
    "until": "2026-12-17"
@@ -185,8 +185,8 @@
    "version": "2.1.0-alpha13-117",
    "channel": "alpha",
    "text": {
-    "ru": "-117 — новое: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
-    "en": "-117 — new: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
+    "ru": "В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
+    "en": "Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
    "until": "2026-12-17"
@@ -212,8 +212,8 @@
    "version": "2.1.0-alpha13-116",
    "channel": "alpha",
    "text": {
-    "ru": "-116 — новое: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.",
-    "en": "-116 — new: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review."
+    "ru": "Исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.",
+    "en": "The internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
    "until": "2026-12-17"
@@ -239,8 +239,8 @@
    "version": "2.1.0-alpha13-114",
    "channel": "alpha",
    "text": {
-    "ru": "-114 — новое: на главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080…",
-    "en": "-114 — new: the home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first); the GL admin link opens port 8080; fixes after a two-AI review."
+    "ru": "На главной сразу видны основной и резервный канал, задержка и потери, зелёная карточка того, кто несёт трафик, выбор сервера из списка (лучшие сверху); ссылка из панели GL ведёт на порт 8080…",
+    "en": "The home page shows the primary and reserve channel at once, latency and loss, the carrying card in green, a server choice from a list (best first); the GL admin link opens port 8080; fixes after a two-AI review."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-114",
    "until": "2026-12-17"
@@ -266,8 +266,8 @@
    "version": "2.1.0-alpha13-113",
    "channel": "alpha",
    "text": {
-    "ru": "-113 — новое: кнопка «Перейти сейчас» — выбор сервера WireGuard (позже и OpenVPN), канал держится на нём; фоновая проверка потерь серверов и выбор лучшего при переборе.",
-    "en": "-113 — new: the «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk."
+    "ru": "Кнопка «Перейти сейчас» — выбор сервера WireGuard (позже и OpenVPN), канал держится на нём; фоновая проверка потерь серверов и выбор лучшего при переборе.",
+    "en": "The «Switch now» button — pick a WireGuard (later also OpenVPN) server, the channel holds it; a background server loss probe and the best server first in the walk."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-113",
    "until": "2026-12-17"
