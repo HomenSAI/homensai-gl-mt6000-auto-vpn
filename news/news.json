@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-06T12:33:00Z",
+ "updated": "2026-12-07T08:44:00Z",
  "items": [
+  {
+   "id": "2026-12-07-a128-ready",
+   "kind": "ready",
+   "date": "2026-12-07T08:44:00Z",
+   "version": "2.1.0-alpha13-128",
+   "for": "<2.1.0-alpha13-128",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-128: Полоса, которая едет за парой, показывается зелёной «едет за парой», а её потери считаются по туннелю пары (без ложных минут простоя). Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-128 is ready: A lane riding the pair is shown green «rides the pair», and its losses are measured through the pair's tunnel (no false minutes of loss). Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-128",
+   "until": "2026-12-21"
+  },
+  {
+   "id": "2026-12-07-a128-new",
+   "kind": "info",
+   "date": "2026-12-07T08:44:00Z",
+   "version": "2.1.0-alpha13-128",
+   "channel": "alpha",
+   "text": {
+    "ru": "Полоса, которая едет за парой, показывается зелёной «едет за парой», а её потери считаются по туннелю пары (без ложных минут простоя).",
+    "en": "A lane riding the pair is shown green «rides the pair», and its losses are measured through the pair's tunnel (no false minutes of loss)."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-128",
+   "until": "2026-12-21"
+  },
   {
    "id": "2026-12-06-a127-ready",
    "kind": "ready",
@@ -243,33 +270,6 @@
     "en": "Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a116-ready",
-   "kind": "ready",
-   "date": "2026-12-03T13:21:00Z",
-   "version": "2.1.0-alpha13-116",
-   "for": "<2.1.0-alpha13-116",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-116: исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.…",
-    "en": "2.1.0-alpha13-116 is ready: the internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a116-new",
-   "kind": "info",
-   "date": "2026-12-03T13:21:00Z",
-   "version": "2.1.0-alpha13-116",
-   "channel": "alpha",
-   "text": {
-    "ru": "Исправлен интернет после смены сервера OpenVPN, который несёт трафик (случай 03.12); канал возвращается на выбранный вами протокол; задержка и потери OpenVPN в карточках; мелкие исправления по проверке Nano.",
-    "en": "The internet after an OpenVPN server change of the carrying member is fixed (03.12 case); the channel returns to the protocol you chose; OpenVPN latency and loss on the cards; small fixes after the Nano review."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-116",
    "until": "2026-12-17"
   }
  ]
