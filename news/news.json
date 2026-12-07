@@ -3,6 +3,33 @@
  "updated": "2026-12-07T08:44:00Z",
  "items": [
   {
+   "id": "2026-12-07-a129-ready",
+   "kind": "ready",
+   "date": "2026-12-07T08:44:00Z",
+   "version": "2.1.0-alpha13-129",
+   "for": "<2.1.0-alpha13-129",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-129: DNS модуля больше не отказывает на запросы TXT и DNS по TCP (найдено проверкой с компьютера в сети); DNS по-прежнему ходит только через туннели. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-129 is ready: The module DNS no longer refuses TXT queries and DNS over TCP (found by a LAN-client check); DNS still leaves through the tunnels only. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-129",
+   "until": "2026-12-21"
+  },
+  {
+   "id": "2026-12-07-a129-new",
+   "kind": "info",
+   "date": "2026-12-07T08:44:00Z",
+   "version": "2.1.0-alpha13-129",
+   "channel": "alpha",
+   "text": {
+    "ru": "DNS модуля больше не отказывает на запросы TXT и DNS по TCP (найдено проверкой с компьютера в сети); DNS по-прежнему ходит только через туннели.",
+    "en": "The module DNS no longer refuses TXT queries and DNS over TCP (found by a LAN-client check); DNS still leaves through the tunnels only."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-129",
+   "until": "2026-12-21"
+  },
+  {
    "id": "2026-12-07-a128-ready",
    "kind": "ready",
    "date": "2026-12-07T08:44:00Z",
@@ -243,33 +270,6 @@
     "en": "Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a117-ready",
-   "kind": "ready",
-   "date": "2026-12-03T16:21:00Z",
-   "version": "2.1.0-alpha13-117",
-   "for": "<2.1.0-alpha13-117",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-117: В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
-    "en": "2.1.0-alpha13-117 is ready: Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a117-new",
-   "kind": "info",
-   "date": "2026-12-03T16:21:00Z",
-   "version": "2.1.0-alpha13-117",
-   "channel": "alpha",
-   "text": {
-    "ru": "В карточках каналов «Свой VPN» теперь провайдер, протокол и IP сервера; рабочих серверов считается по свежим измерениям; кнопки «Переключить сервер» (со списком серверов) и «Проверить сейчас»…",
-    "en": "Own VPN channel cards now show provider, protocol and server IP; the working-server count uses fresh measurements; «Switch server» (with a server list) and «Check now» buttons…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-117",
    "until": "2026-12-17"
   }
  ]
