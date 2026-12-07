@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-07T08:44:00Z",
+ "updated": "2026-12-07T19:29:00Z",
  "items": [
+  {
+   "id": "2026-12-07-a130-ready",
+   "kind": "ready",
+   "date": "2026-12-07T19:29:00Z",
+   "version": "2.1.0-alpha13-130",
+   "for": "<2.1.0-alpha13-130",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-130: В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
+    "en": "2.1.0-alpha13-130 is ready: In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
+   "until": "2026-12-21"
+  },
+  {
+   "id": "2026-12-07-a130-new",
+   "kind": "info",
+   "date": "2026-12-07T19:29:00Z",
+   "version": "2.1.0-alpha13-130",
+   "channel": "alpha",
+   "text": {
+    "ru": "В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
+    "en": "In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer, and «Switch here» for WireGuard is the owner's command…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
+   "until": "2026-12-21"
+  },
   {
    "id": "2026-12-07-a129-ready",
    "kind": "ready",
@@ -244,33 +271,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
    "until": "2026-12-18"
-  },
-  {
-   "id": "2026-12-03-a118-ready",
-   "kind": "ready",
-   "date": "2026-12-03T21:28:00Z",
-   "version": "2.1.0-alpha13-118",
-   "for": "<2.1.0-alpha13-118",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-118: Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
-    "en": "2.1.0-alpha13-118 is ready: Fixed the «Switch server» button at the top of the main page (it did not open in the previous version)…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
-   "until": "2026-12-17"
-  },
-  {
-   "id": "2026-12-03-a118-new",
-   "kind": "info",
-   "date": "2026-12-03T21:28:00Z",
-   "version": "2.1.0-alpha13-118",
-   "channel": "alpha",
-   "text": {
-    "ru": "Исправлена кнопка «Переключить сервер» вверху главной (в прошлой версии не открывалась); на карточках основного канала и резерва одинаковый список серверов с кнопкой «Переключиться сюда», выбор запоминается…",
-    "en": "Fixed the «Switch server» button at the top of the main page (it did not open in the previous version); the primary and reserve channel cards have the same server list with «Switch here», the choice is remembered…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-118",
-   "until": "2026-12-17"
   }
  ]
 }
