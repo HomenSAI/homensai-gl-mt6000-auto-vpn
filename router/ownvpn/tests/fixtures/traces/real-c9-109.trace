@@ -1,0 +1,181 @@
+# a12-110 trace fixture (test_ov_trace110): event lines of a REAL stand journal, sanitised - only the codes the trace checker
+# reads, no keys / logins / tokens / owner data (fields dir,host,addresses,error dropped; the OpenVPN host addresses are public provider IPs).
+# source: stand MT3000, module -109, lanes83 c9 run (bridge on, lanes, USB stick), 30.11.2026
+19.820 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=false early=true
+47.860 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=false
+75.830 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14854
+76.840 VPN-OWN-054 tunnel=v1 loss=100 rtt=- hs_age=-
+76.840 VPN-OWN-054 tunnel=v2 loss=100 rtt=- hs_age=-
+121.580 VPN-OWN-290 addr=187.40.57.64:1231/udp code=VPN-OWN-114 n=1 ok=false server=h9 tunnel=v1 why=silent
+241.790 VPN-OWN-290 addr=187.13.8.120:1231/udp code=VPN-OWN-114 n=2 ok=false server=h13 tunnel=v1 why=silent
+352.800 VPN-OWN-290 addr=187.40.16.218:1231/udp code=VPN-OWN-109 n=1 ok=true server=h41 tunnel=v2
+1712.780 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=3 ok=true server=h1 tunnel=v1
+1755.920 VPN-OWN-400 why=unmounted dev=/dev/sda1 fs=-
+1909.170 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14852
+1909.170 VPN-OWN-492 after=152 was=VPN-OWN-400 dev=/dev/sda1
+3019.350 VPN-OWN-062 tunnel=t2 loss=15 rtt=57 hs_age=47.4
+3019.770 VPN-OWN-012 tunnel=t2 lane=c2 server=s18 all_dead=false phase=COMMITTED async=true
+3020.650 VPN-OWN-203 kind=server-change channel=c2 from=t2 from_server=s15 to=t2 to_server=s18 proto=wg/wg seconds=2.3 tried=1 bridge=0 wan=0 leave=0 again=0
+3020.710 VPN-OWN-076 tunnel=t2 do=server server=s18
+4072.550 VPN-OWN-400 why=unmounted dev=/dev/sda1 fs=-
+4164.810 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14852
+4164.810 VPN-OWN-492 after=1496 was=VPN-OWN-400 dev=/dev/sda1
+4517.050 VPN-OWN-163 action=restore
+4774.920 VPN-OWN-385 service=homensai-ov why=mode-off
+4857.740 VPN-OWN-135 action=enable
+4858.880 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53
+4874.690 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true early=true
+4877.840 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true
+4879.640 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=1 ok=true server=h1 tunnel=v1
+4879.880 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14851
+4881.990 VPN-OWN-054 tunnel=v2 loss=100 rtt=- hs_age=-
+5000.060 VPN-OWN-290 addr=187.40.16.218:1231/udp code=VPN-OWN-109 n=1 ok=true server=h41 tunnel=v2
+5066.920 VPN-OWN-062 tunnel=t2 loss=15 rtt=59 hs_age=83.2
+5067.350 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+5069.240 VPN-OWN-062 tunnel=t1 loss=15 rtt=38 hs_age=70.2
+5069.450 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+5069.450 VPN-OWN-203 kind=bridge-start channel=c1 from=t1 from_server=s9 to=v1 to_server=h1 proto=wg/ovpn seconds=1.4 tried=0 bridge=1 wan=0 leave=0 again=0
+5074.060 VPN-OWN-012 tunnel=t1 server=s7 all_dead=false phase=COMMITTED async=true
+5076.920 VPN-OWN-076 tunnel=t1 do=server server=s7
+5079.830 VPN-OWN-077 tunnel=t2 do=server server=s15
+5080.220 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+5086.960 VPN-OWN-054 tunnel=v1 loss=15 rtt=- hs_age=-
+5087.270 VPN-OWN-034 channel=c1 to=t1 from=v1 phase=COMMITTED bridge=back
+5087.270 VPN-OWN-203 kind=bridge-back channel=c1 from=t1 from_server=s9 to=t1 to_server=s7 proto=wg/wg seconds=19.3 tried=1 bridge=1 wan=0 leave=0 again=0
+5093.030 VPN-OWN-077 tunnel=t2 do=server server=s16
+5094.470 VPN-OWN-012 tunnel=t2 lane=c2 server=s17 all_dead=false phase=COMMITTED async=true
+5096.480 VPN-OWN-203 kind=server-change channel=c2 from=t2 from_server=s18 to=t2 to_server=s17 proto=wg/wg seconds=29.4 tried=3 bridge=0 wan=0 leave=0 again=0
+5096.610 VPN-OWN-076 tunnel=t2 do=server server=s17
+5137.300 VPN-OWN-012 tunnel=v1 live=wait ovpn=true code=VPN-OWN-126 retry_at=5203.72
+5215.030 VPN-OWN-290 addr=187.13.7.137:1231/udp code=VPN-OWN-114 n=1 ok=false server=h5 tunnel=v1 why=silent
+5334.900 VPN-OWN-290 addr=187.40.57.64:1231/udp code=VPN-OWN-114 n=2 ok=false server=h9 tunnel=v1 why=silent
+5456.880 VPN-OWN-290 addr=187.13.8.120:1231/udp code=VPN-OWN-114 n=3 ok=false server=h13 tunnel=v1 why=silent
+6937.370 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=4 ok=true server=h1 tunnel=v1
+7146.260 VPN-OWN-062 tunnel=t1 loss=15 rtt=37 hs_age=29.9
+7146.450 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+7146.450 VPN-OWN-203 kind=bridge-start channel=c1 from=t1 from_server=s7 to=v1 to_server=h1 proto=wg/ovpn seconds=1.4 tried=0 bridge=1 wan=0 leave=0 again=0
+7148.850 VPN-OWN-012 tunnel=t1 server=s8 all_dead=false phase=COMMITTED async=true
+7149.900 VPN-OWN-076 tunnel=t1 do=server server=s8
+7211.460 VPN-OWN-034 channel=c1 to=t1 from=v1 phase=COMMITTED bridge=back
+7211.460 VPN-OWN-203 kind=bridge-back channel=c1 from=t1 from_server=s7 to=t1 to_server=s8 proto=wg/wg seconds=66.4 tried=1 bridge=1 wan=0 leave=0 again=0
+7234.240 VPN-OWN-062 tunnel=t1 loss=30 rtt=39 hs_age=84.5
+7234.420 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+7234.420 VPN-OWN-203 kind=bridge-start channel=c1 from=t1 from_server=s8 to=v1 to_server=h1 proto=wg/ovpn seconds=1.4 tried=0 bridge=1 wan=0 leave=0 again=0
+7236.800 VPN-OWN-012 tunnel=t1 server=s6 all_dead=false phase=COMMITTED async=true
+7247.860 VPN-OWN-077 tunnel=t1 do=server server=s6
+7249.300 VPN-OWN-012 tunnel=t1 server=s9 all_dead=false phase=COMMITTED async=true
+7261.650 VPN-OWN-077 tunnel=t1 do=server server=s9
+7262.060 VPN-OWN-012 tunnel=t1 server=s14 all_dead=false phase=COMMITTED async=true
+7273.360 VPN-OWN-077 tunnel=t1 do=server server=s14
+7273.930 VPN-OWN-012 tunnel=t1 server=s12 all_dead=false phase=COMMITTED async=true
+7285.250 VPN-OWN-159 bridge=end tried=6 tunnel=t1
+7285.250 VPN-OWN-203 kind=bridge-end channel=c1 from=t1 from_server=s8 to=v1 to_server=h1 proto=wg/ovpn seconds=52.2 tried=4 bridge=1 wan=0 leave=0 again=0
+7285.290 VPN-OWN-077 tunnel=t1 do=server server=s12
+7309.360 VPN-OWN-065 tunnel=t1 live=pending all_dead=false async=true
+7321.530 VPN-OWN-077 tunnel=t1 do=restart server=
+7324.990 VPN-OWN-012 tunnel=t1 server=s7 all_dead=false phase=COMMITTED async=true
+7335.440 VPN-OWN-077 tunnel=t1 do=server server=s7
+7336.890 VPN-OWN-012 tunnel=t1 server=s8 all_dead=false phase=COMMITTED async=true
+7337.780 VPN-OWN-076 tunnel=t1 do=server server=s8
+7458.950 VPN-OWN-063 channel=c1 to=t1 from=v1 phase=COMMITTED
+7458.950 VPN-OWN-203 kind=return-primary channel=c1 from=v1 from_server=h1 to=t1 to_server=s8 proto=ovpn/wg seconds=0.8 tried=0 bridge=0 wan=0 leave=0 again=0
+7644.840 VPN-OWN-062 tunnel=t1 loss=15 rtt=27 hs_age=65.7
+7645.020 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+7645.020 VPN-OWN-203 kind=bridge-start channel=c1 from=t1 from_server=s8 to=v1 to_server=h1 proto=wg/ovpn seconds=2.4 tried=0 bridge=1 wan=0 leave=0 again=0
+7647.340 VPN-OWN-012 tunnel=t1 server=s6 all_dead=false phase=COMMITTED async=true
+7649.280 VPN-OWN-076 tunnel=t1 do=server server=s6
+7949.910 VPN-OWN-034 channel=c1 to=t1 from=v1 phase=COMMITTED bridge=back
+7949.910 VPN-OWN-203 kind=bridge-back channel=c1 from=t1 from_server=s8 to=t1 to_server=s6 proto=wg/wg seconds=307.3 tried=1 bridge=1 wan=0 leave=0 again=0
+7961.170 VPN-OWN-062 tunnel=t1 loss=15 rtt=39 hs_age=72.2
+7961.380 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+7961.380 VPN-OWN-203 kind=bridge-start channel=c1 from=t1 from_server=s6 to=v1 to_server=h1 proto=wg/ovpn seconds=1.4 tried=0 bridge=1 wan=0 leave=0 again=0
+7963.820 VPN-OWN-012 tunnel=t1 server=s9 all_dead=false phase=COMMITTED async=true
+7975.560 VPN-OWN-077 tunnel=t1 do=server server=s9
+7975.980 VPN-OWN-012 tunnel=t1 server=s14 all_dead=false phase=COMMITTED async=true
+7987.520 VPN-OWN-077 tunnel=t1 do=server server=s14
+7987.950 VPN-OWN-012 tunnel=t1 server=s12 all_dead=false phase=COMMITTED async=true
+7999.160 VPN-OWN-077 tunnel=t1 do=server server=s12
+7999.580 VPN-OWN-012 tunnel=t1 server=s7 all_dead=false phase=COMMITTED async=true
+8011.950 VPN-OWN-077 tunnel=t1 do=server server=s7
+8012.360 VPN-OWN-012 tunnel=t1 server=s8 all_dead=false phase=COMMITTED async=true
+8025.660 VPN-OWN-159 bridge=end tried=6 tunnel=t1
+8025.660 VPN-OWN-203 kind=bridge-end channel=c1 from=t1 from_server=s6 to=v1 to_server=h1 proto=wg/ovpn seconds=65.7 tried=5 bridge=1 wan=0 leave=0 again=0
+8025.690 VPN-OWN-077 tunnel=t1 do=server server=s8
+8153.340 VPN-OWN-063 channel=c1 to=t1 from=v1 phase=COMMITTED
+8153.340 VPN-OWN-203 kind=return-primary channel=c1 from=v1 from_server=h1 to=t1 to_server=s8 proto=ovpn/wg seconds=0.7 tried=0 bridge=0 wan=0 leave=0 again=0
+8223.000 VPN-OWN-054 tunnel=v2 loss=15 rtt=- hs_age=-
+8229.730 VPN-OWN-062 tunnel=t2 loss=15 rtt=62 hs_age=111
+8231.190 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+8239.800 VPN-OWN-077 tunnel=t2 do=server server=s16
+8240.200 VPN-OWN-012 tunnel=t2 lane=c2 server=s19 all_dead=false phase=COMMITTED async=true
+8251.490 VPN-OWN-077 tunnel=t2 do=server server=s19
+8251.880 VPN-OWN-012 tunnel=t2 lane=c2 server=s20 all_dead=false phase=COMMITTED async=true
+8263.350 VPN-OWN-077 tunnel=t2 do=server server=s20
+8264.810 VPN-OWN-012 tunnel=t2 lane=c2 server=s21 all_dead=false phase=COMMITTED async=true
+8274.330 VPN-OWN-077 tunnel=t2 do=server server=s21
+8274.720 VPN-OWN-012 tunnel=t2 lane=c2 server=s22 all_dead=false phase=COMMITTED async=true
+8286.500 VPN-OWN-077 tunnel=t2 do=server server=s22
+8286.890 VPN-OWN-012 tunnel=t2 lane=c2 server=s23 all_dead=false phase=COMMITTED async=true
+8298.630 VPN-OWN-077 tunnel=t2 do=server server=s23
+8300.170 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+8309.740 VPN-OWN-077 tunnel=t2 do=server server=s15
+8310.170 VPN-OWN-012 tunnel=t2 lane=c2 server=s18 all_dead=false phase=COMMITTED async=true
+8322.770 VPN-OWN-077 tunnel=t2 do=server server=s18
+8324.260 VPN-OWN-012 tunnel=v2 live=wait ovpn=true code=VPN-OWN-126 retry_at=8340.85
+8346.390 VPN-OWN-065 tunnel=t2 lane=c2 live=pending all_dead=false async=true
+8353.840 VPN-OWN-290 addr=187.40.16.91:1231/udp code=VPN-OWN-114 n=2 ok=false server=h49 tunnel=v2 why=silent
+8357.910 VPN-OWN-077 tunnel=t2 do=restart server=
+8357.920 VPN-OWN-073 lane=c2 tunnel=t2 retry_at=9028.62
+8376.090 VPN-OWN-203 kind=server-change channel=c2 from=t2 from_server=s17 to=t2 to_server=s18 proto=wg/wg seconds=148.5 tried=9 bridge=0 wan=0 leave=0 again=0
+8468.970 VPN-OWN-290 addr=187.40.16.108:1231/tcp code=VPN-OWN-125 n=3 ok=false server=h45 tunnel=v2 why=probe
+8536.040 VPN-OWN-062 tunnel=t2 loss=15 rtt=52 hs_age=41.9
+8536.430 VPN-OWN-012 tunnel=t2 lane=c2 server=s17 all_dead=false phase=COMMITTED async=true
+8547.810 VPN-OWN-077 tunnel=t2 do=server server=s17
+8548.210 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+8560.460 VPN-OWN-077 tunnel=t2 do=server server=s16
+8562.050 VPN-OWN-012 tunnel=t2 lane=c2 server=s19 all_dead=false phase=COMMITTED async=true
+8572.400 VPN-OWN-077 tunnel=t2 do=server server=s19
+8572.790 VPN-OWN-012 tunnel=t2 lane=c2 server=s20 all_dead=false phase=COMMITTED async=true
+8583.830 VPN-OWN-077 tunnel=t2 do=server server=s20
+8584.230 VPN-OWN-012 tunnel=t2 lane=c2 server=s21 all_dead=false phase=COMMITTED async=true
+8589.810 VPN-OWN-290 addr=187.40.16.146:1231/udp code=VPN-OWN-109 n=4 ok=true server=h53 tunnel=v2
+8595.870 VPN-OWN-077 tunnel=t2 do=server server=s21
+8596.250 VPN-OWN-012 tunnel=t2 lane=c2 server=s22 all_dead=false phase=COMMITTED async=true
+8607.910 VPN-OWN-077 tunnel=t2 do=server server=s22
+8610.390 VPN-OWN-012 tunnel=t2 lane=c2 server=s23 all_dead=false phase=COMMITTED async=true
+8619.150 VPN-OWN-077 tunnel=t2 do=server server=s23
+8619.550 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+8630.210 VPN-OWN-077 tunnel=t2 do=server server=s15
+8630.390 VPN-OWN-034 channel=c2 to=v2 from=t2 lane=true phase=COMMITTED
+8630.390 VPN-OWN-203 kind=protocol-change channel=c2 from=t2 from_server=s18 to=v2 to_server=h53 proto=wg/ovpn seconds=95.6 tried=8 bridge=0 wan=0 leave=0 again=0
+8674.310 VPN-OWN-062 tunnel=t1 loss=15 rtt=26 hs_age=42.1
+8684.790 VPN-OWN-012 tunnel=t1 server=s6 all_dead=false phase=ROLLED-BACK
+8688.700 VPN-OWN-054 tunnel=v1 loss=15 rtt=- hs_age=-
+8700.170 VPN-OWN-012 tunnel=t1 server=s9 all_dead=true phase=ROLLED-BACK
+8704.150 VPN-OWN-054 tunnel=v2 loss=15 rtt=- hs_age=-
+8714.570 VPN-OWN-012 tunnel=t1 server=s14 all_dead=true phase=ROLLED-BACK
+8729.460 VPN-OWN-012 tunnel=t1 server=s12 all_dead=true phase=ROLLED-BACK
+8744.730 VPN-OWN-012 tunnel=t1 server=s7 all_dead=true phase=ROLLED-BACK
+8748.680 VPN-OWN-159 tried=6 tunnel=t1
+8759.680 VPN-OWN-012 tunnel=t1 server=s6 all_dead=true phase=ROLLED-BACK
+8764.510 VPN-OWN-203 kind=walk-exhausted channel=c1 from=t1 from_server=s8 to=t1 to_server=s8 proto=wg/wg seconds=77.6 tried=6 bridge=0 wan=0 leave=0 again=0
+8774.970 VPN-OWN-012 tunnel=t1 server=s9 all_dead=true phase=ROLLED-BACK
+8791.880 VPN-OWN-012 tunnel=t1 server=s14 all_dead=true phase=ROLLED-BACK
+8797.320 VPN-OWN-012 tunnel=v1 live=wait ovpn=true code=VPN-OWN-126 retry_at=8805.48
+8801.480 VPN-OWN-065 tunnel=v2 live=wait ovpn=true code=VPN-OWN-244 retry_at=8820.88
+8820.670 VPN-OWN-012 tunnel=t1 server=s12 all_dead=true phase=ROLLED-BACK
+8822.590 VPN-OWN-065 tunnel=v2 live=wait ovpn=true code=VPN-OWN-243 retry_at=8941.32
+8832.830 VPN-OWN-290 addr=187.13.7.137:1231/udp code=VPN-OWN-114 n=1 ok=false server=h5 tunnel=v1 why=silent
+8879.930 VPN-OWN-012 tunnel=t1 server=s7 all_dead=true phase=ROLLED-BACK
+8908.540 VPN-OWN-203 kind=recovered channel=c1 from=t1 from_server=s8 to=t1 to_server=s8 proto=wg/wg seconds=158.8 tried=5 bridge=0 wan=0 leave=0 again=1
+8942.200 VPN-OWN-034 channel=c2 to=t2 from=v2 lane=true phase=COMMITTED
+8942.200 VPN-OWN-203 kind=protocol-change channel=c2 from=v2 from_server=h53 to=t2 to_server=s15 proto=ovpn/wg seconds=241.3 tried=0 bridge=0 wan=0 leave=0 again=0
+8943.090 VPN-OWN-290 addr=187.40.57.64:1231/udp code=VPN-OWN-109 n=2 ok=true server=h9 tunnel=v1
+8986.770 VPN-OWN-060 all_dead=false retry_at=- tunnel=- rule=wan_down_no_verdict
+9008.310 VPN-OWN-061 channel=c1
+9012.480 VPN-OWN-054 tunnel=v2 loss=100 rtt=- hs_age=-
+9063.860 VPN-OWN-290 addr=187.40.16.235:1231/udp code=VPN-OWN-109 n=1 ok=true server=h57 tunnel=v2
+9282.830 VPN-OWN-034 channel=c2 to=v2 from=t2 leave=true phase=COMMITTED
+9282.830 VPN-OWN-203 kind=protocol-change channel=c2 from=t2 from_server=s15 to=v2 to_server=h57 proto=wg/ovpn seconds=0.4 tried=0 bridge=0 wan=0 leave=1 again=0
+9311.190 VPN-OWN-075 channel=c2 to=t2 from=v2 lane=true phase=COMMITTED
+9311.190 VPN-OWN-203 kind=return-primary channel=c2 from=v2 from_server=h57 to=t2 to_server=s15 proto=ovpn/wg seconds=0.8 tried=0 bridge=0 wan=0 leave=0 again=0

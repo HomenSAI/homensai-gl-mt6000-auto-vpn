@@ -1,0 +1,127 @@
+{
+ "name": "rn_3_renumber_while_the_reserve_is_down",
+ "rule": "R8",
+ "status": "fixed (2.1.0-alpha12-5 candidate)",
+ "note": "Final matrix 10.11.2026 (dsx-135-3, dsx-100-1): GL renumbers the peer while Auto is on the reserve and the reserve is down, the primary healthy. The re-adoption required the reserve health: HELD PAIR-EXTERNAL-NETWORK-CHANGE for good, no rescue to the healthy primary (R7, R8). Fixed: the re-adoption needs only the kernel proof of the reserve route; the running session then rescues.",
+ "case": {
+  "source": "timeline",
+  "id": "dsx-135-3"
+ },
+ "world": {
+  "id": "dsx-135-3",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "owner_start"
+   },
+   {
+    "t": 980.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1015.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1015.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1100.0,
+    "e": "modules"
+   },
+   {
+    "t": 1102.0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "t": 1160.0,
+    "e": "jump",
+    "v": 45.0
+   },
+   {
+    "t": 1310.0,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "t": 1330.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1355.0,
+    "e": "ntp"
+   },
+   {
+    "t": 1400.0,
+    "e": "owner_stop"
+   },
+   {
+    "t": 1405.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1460.0,
+    "e": "owner_start"
+   },
+   {
+    "t": 1500.0,
+    "e": "set",
+    "k": "auth",
+    "v": true
+   },
+   {
+    "t": 1580.0,
+    "e": "renumber"
+   },
+   {
+    "t": 1590.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1015.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": true,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  }
+ }
+}

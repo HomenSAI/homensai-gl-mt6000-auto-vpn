@@ -1,0 +1,764 @@
+#!/bin/sh /etc/rc.common
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# Own VPN module («Full VPN control», default OFF; in the package since stage Б, files under /usr/lib/homensai-ov).
+# Boot service: START=19 = before netifd (20) brings the WAN up, so the kill switch is in place before any LAN packet can
+# reach the WAN (ARCHITECTURE §7). With the mode off start_service registers nothing. A running daemon that finds the mode off
+# exits at once (VPN-OWN-001); procd restarts ANY exit (a12-97 R4: the old comment claimed the opposite): with
+# `respawn 60 2 5` a run shorter than 60 s counts, 2 s between starts, after 5 such restarts in a row (6 short runs) procd stops the
+# instance for good (a crash loop) until the next start of the service; a run longer than 60 s resets the count, so rare crashes are
+# restarted for ever. The watchdog (homensai-ov-watchdog.sh loop, a second instance of THIS service: owner 23.11, no cron - GL runs
+# its own crond on /tmp/gl_crontabs and /etc/crontabs is empty; `respawn 3600 10 0` = restarted without a limit) hands control back to
+# GL when the daemon is silent or gone (VPN-OWN-057; a crash loop = reason watchdog-crashloop, VPN-OWN-354), and when that return does
+# not finish while no daemon runs it starts this service again, at most 3 times per hour (VPN-OWN-355). Its lines reach logger and
+# <ram>/events.log. router/ownvpn/tests/test_ov_tg97.py pins both respawn values.
+# Codex 22.11 H2: an interrupted enabling/restoring (power cut) starts the daemon too - its boot returns GL (recovery).
+# Codex 22.11 H3: `early` must prove both kill switches (exit 0); anything else (VPN-OWN-136, a crash, no interpreter)
+# sets the independent minimal block below BEFORE netifd: forwarding off + an own drop-all forward table. The module
+# lifts it only at a proven state (its nft kill switch committed, or GL back with a confirmed route).
+# Env (tests only; never set on the router): OV_CONF OV_RAM OV_RUN OV_SYSCTL OV_NFT OV_MAIN OV_LUA OV_UCI OV_GLVPN OV_ROOT
+# OV_GLBOOT_DELAY OV_ORPHAN_STEP OV_ORPHAN_RAISE OV_ORPHAN_FIRST OV_ORPHAN_LATE OV_UBUS OV_FW OV_PING OV_IP.
+# A81-03: this copy and its rc.d links are kept by a firmware upgrade (lib/upgrade/keep.d/homensai-vpn) - keep START/STOP in step with it.
+START=19
+STOP=89
+USE_PROCD=1
+OV_CONF=${OV_CONF:-/etc/homensai-ov}
+OV_RAM=${OV_RAM:-/var/run/homensai-ov}
+# A81-03: the module's program file; '' = do not check (a test that passes its own OV_RUN)
+if [ -z "${OV_RUN:-}" ]; then OV_MAIN=${OV_MAIN:-/usr/lib/homensai-ov/lua/ov_main.lua}; else OV_MAIN=${OV_MAIN:-}; fi
+# a12-108 fw: the firmware compatibility check of every boot (ov_fwcheck); '' = none (a test that passes its own OV_RUN sets its own)
+if [ -z "${OV_RUN:-}" ]; then OV_FWCHECK=${OV_FWCHECK-/usr/bin/lua /usr/lib/homensai-ov/lua/ov_main.lua}; else OV_FWCHECK=${OV_FWCHECK:-}; fi
+OV_RUN=${OV_RUN:-/usr/bin/lua /usr/lib/homensai-ov/lua/ov_main.lua}
+OV_SYSCTL=${OV_SYSCTL:-/sbin/sysctl}
+OV_NFT=${OV_NFT:-/usr/sbin/nft}
+OV_IPT=${OV_IPT:-iptables}
+OV_IP6T=${OV_IP6T:-ip6tables}
+OV_PROC=${OV_PROC:-/proc}
+OV_RESTARTS=${OV_RESTARTS:-5}
+OV_LUA=${OV_LUA:-/usr/bin/lua}
+OV_UCI=${OV_UCI:-uci}
+OV_GLVPN=${OV_GLVPN:-/etc/init.d/vpn-client}
+OV_ROOT=${OV_ROOT:-}
+OV_PING=${OV_PING:-ping}
+OV_ORPHAN_STEP=${OV_ORPHAN_STEP:-5}
+OV_ORPHAN_RAISE=${OV_ORPHAN_RAISE:-120}
+OV_ORPHAN_FIRST=${OV_ORPHAN_FIRST:-180}
+OV_ORPHAN_LATE=${OV_ORPHAN_LATE:-300}
+OV_IP=${OV_IP:-ip}
+OV_UBUS=${OV_UBUS:-ubus}
+OV_FW=${OV_FW:-/etc/init.d/firewall}
+OV_FW_WAIT=${OV_FW_WAIT:-180}
+OV_TIMEOUT=${OV_TIMEOUT:-timeout}
+# a12-111 glui: the note on GL's admin pages (service/homensai-ov-glui.sh; '' = none). Absolute: a test with its own OV_ROOT never runs it
+OV_GLUI=${OV_GLUI-/usr/lib/homensai-ov/service/homensai-ov-glui.sh}
+EXTRA_COMMANDS="hold_release fw_prepare"
+EXTRA_HELP="	hold_release	Remove the block held until GL's VPN answers (the owner's «Снять блокировку»)
+	fw_prepare	Give VPN control back to GL before a firmware upgrade (run by /lib/upgrade/homensai-ov.sh)"
+
+# a12-111 glui (owner 30.11, BACKLOG-110 item 9): $1 = sync | remove of the GL admin page note (our nginx include + GL rpc object; GL's own
+# files never change). Bounded, its output dropped, never fails the caller; without the helper (a kept copy after the package went) nothing.
+ov_glui() {
+	[ -n "$OV_GLUI" ] && [ -f "$OV_GLUI" ] || return 0
+	OV_RAM=$OV_RAM $OV_TIMEOUT 30 /bin/sh "$OV_GLUI" "$1" </dev/null >/dev/null 2>&1
+	return 0
+}
+
+ov_guard() {
+	mkdir -p "$OV_RAM" && chmod 700 "$OV_RAM"
+	if [ ! -f "$OV_RAM/guard.json" ]; then  # the values from BEFORE the first block of this boot
+		f4=$($OV_SYSCTL -n net.ipv4.ip_forward 2>/dev/null)
+		f6=$($OV_SYSCTL -n net.ipv6.conf.all.forwarding 2>/dev/null)
+		printf '{"forward4":"%s","forward6":"%s","why":"%s"}\n' "${f4:-1}" "${f6:-1}" "$1" >"$OV_RAM/guard.json"
+	fi
+	$OV_SYSCTL -w net.ipv4.ip_forward=0 >/dev/null 2>&1
+	$OV_SYSCTL -w net.ipv6.conf.all.forwarding=0 >/dev/null 2>&1
+	# a12-83 R82-02 (owner: DNS only through the VPN, in every state): the block also drops the DNS queries of every network to the router
+	# (plain :53 and DNS over TLS :853, IPv4 and IPv6) - else GL's dnsmasq would answer them through the WAN while the LAN is closed (a
+	# boot during the hold until GL's VPN, an unknown / interrupted mode, the orphan). The router's own lookups come over lo; the owner's
+	# access (LuCI, SSH, DHCP) is untouched. guard_lift removes the whole table. F84-12: also 3053 (GL's AdGuard Home, where GL's DNS
+	# dispatcher redirects the LAN's :53 - AdGuard asks its upstreams through the WAN).
+	# a12-84 F83-08 (Fable -83): two transactions - the forward drop first (the -82 text), then the DNS input chain. One `nft -f` with both
+	# chains was all or nothing: an nft that refused the new input chain would have lost the forward drop too (only forwarding off left).
+	# Each result is in the log line (nft=forward:<rc>,input:<rc>; 0 = loaded).
+	# a12-106 (stand -105: every boot logged nft=forward:1,input:1,ct:1 - only ip_forward=0 held the LAN, the router's DNS answered through
+	# the WAN): `nft -f -` reads /dev/stdin, which GL 4.11 / OpenWrt 21.02 does not have («Could not open file "/dev/stdin"», the same
+	# finding as a72c B6 of the module). Each transaction is now a file of the 0700 RAM directory (ov_guard_nft).
+	printf 'table inet homensai_ov_guard {\n\tchain forward {\n\t\ttype filter hook forward priority -400; policy drop;\n\t}\n}\n' |
+		ov_guard_nft forward
+	rf=$?
+	printf 'table inet homensai_ov_guard {\n\tchain input {\n\t\ttype filter hook input priority -400; policy accept;\n\t\tiifname != "lo" udp dport { 53, 853, 3053 } counter drop comment "hv_ov_guard_dns"\n\t\tiifname != "lo" tcp dport { 53, 853, 3053 } counter drop comment "hv_ov_guard_dns"\n\t}\n}\n' |
+		ov_guard_nft input
+	ri=$?
+	# a12-85 R1 (BOOT-DNS-84): the rules above see the port AFTER NAT; GL's dns_dispatcher (nat PREROUTING: AdGuard 3053, GL's secure DNS
+	# dnsproxy :5453, Tor, a VPN DNS policy) can send the LAN's :53 to another port of the router. A third transaction drops by the
+	# ORIGINAL destination port (conntrack, 53 / 853, any NAT; connections the router opened itself are in the reply direction and pass).
+	# Its own transaction: an nft that refused the ct match keeps the two above (rc in the log line, ct:<rc>). One rule per protocol: the
+	# nft 0.9.6 of the MT3000 refuses `ct original proto-dst` unless `meta l4proto` names ONE protocol (ov_plan.deny_orig_rule).
+	printf 'add rule inet homensai_ov_guard input iifname != "lo" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment "hv_ov_guard_dnso"\nadd rule inet homensai_ov_guard input iifname != "lo" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment "hv_ov_guard_dnso"\n' |
+		ov_guard_nft ct
+	rct=$?
+	logger -t homensai-ov "VPN-OWN-136 early=guard why=$1 nft=forward:$rf,input:$ri,ct:$rct" 2>/dev/null
+	# a12-106: an nft that still refuses the forward drop or the DNS input chain - the same block in iptables / ip6tables (VPN-OWN-387)
+	if [ "$rf" != 0 ] || [ "$ri" != 0 ]; then
+		ov_guard_ipt
+		logger -t homensai-ov "VPN-OWN-387 guard=iptables why=$1 nft=forward:$rf,input:$ri,ct:$rct ipt=$ipt4 ip6t=$ipt6" 2>/dev/null
+	fi
+	return 0
+}
+
+ov_guard_nft() {  # stdin = one nft transaction, $1 = its name -> the rc of `nft -f <file>` (a12-106: no /dev/stdin on GL 4.11)
+	gf="$OV_RAM/guard-$1.nft"
+	( umask 077; cat >"$gf" ) || { rm -f "$gf"; return 1; }
+	$OV_NFT -f "$gf" >/dev/null 2>&1
+	gr=$?
+	rm -f "$gf"
+	return $gr
+}
+
+# a12-106: the fallback of the guard when nft refuses it - two chains of our own in the filter table of iptables and ip6tables, jumped to
+# first: hv_ov_guard_fwd drops every forwarded packet (beside ip_forward=0), hv_ov_guard drops the DNS of every network to the router
+# (:53 / :853 / :3053 after NAT, and :53 / :853 by the original destination where the conntrack match exists; lo and every other port -
+# LuCI, SSH, DHCP - pass). The mark <ram>/guard-ipt makes the lift (shell and module) remove them. ipt4 / ipt6 = 0 when that family stands.
+ov_guard_ipt() {
+	: >"$OV_RAM/guard-ipt"
+	ipt4=1; ipt6=1
+	for t in "$OV_IPT" "$OV_IP6T"; do
+		r=0
+		$t -w -N hv_ov_guard_fwd >/dev/null 2>&1; $t -w -F hv_ov_guard_fwd >/dev/null 2>&1 || r=1
+		$t -w -A hv_ov_guard_fwd -j DROP >/dev/null 2>&1 || r=1
+		$t -w -C FORWARD -j hv_ov_guard_fwd >/dev/null 2>&1 || $t -w -I FORWARD 1 -j hv_ov_guard_fwd >/dev/null 2>&1 || r=1
+		$t -w -N hv_ov_guard >/dev/null 2>&1; $t -w -F hv_ov_guard >/dev/null 2>&1 || r=1
+		$t -w -A hv_ov_guard -i lo -j RETURN >/dev/null 2>&1 || r=1
+		for p in udp tcp; do
+			for d in 53 853 3053; do $t -w -A hv_ov_guard -p $p --dport $d -j DROP >/dev/null 2>&1 || r=1; done
+			for d in 53 853; do $t -w -A hv_ov_guard -p $p -m conntrack --ctdir ORIGINAL --ctorigdstport $d -j DROP >/dev/null 2>&1; done
+		done
+		$t -w -C INPUT -j hv_ov_guard >/dev/null 2>&1 || $t -w -I INPUT 1 -j hv_ov_guard >/dev/null 2>&1 || r=1
+		if [ "$t" = "$OV_IPT" ]; then ipt4=$r; else ipt6=$r; fi
+	done
+}
+
+ov_guard_ipt_lift() {  # the chains of ov_guard_ipt go (only when its mark is there)
+	[ -f "$OV_RAM/guard-ipt" ] || return 0
+	for t in "$OV_IPT" "$OV_IP6T"; do
+		while $t -w -D INPUT -j hv_ov_guard >/dev/null 2>&1; do :; done
+		while $t -w -D FORWARD -j hv_ov_guard_fwd >/dev/null 2>&1; do :; done
+		for c in hv_ov_guard hv_ov_guard_fwd; do $t -w -F $c >/dev/null 2>&1; $t -w -X $c >/dev/null 2>&1; done
+	done
+	rm -f "$OV_RAM/guard-ipt"
+}
+
+# a12-83 R82-05: the shell lift of the block above (the module's guard_lift when no module runs): the table goes, the forwarding values
+# from before the block come back
+ov_guard_lift() {
+	f4=$(sed -n 's/.*"forward4":"\([01]\)".*/\1/p' "$OV_RAM/guard.json" 2>/dev/null)
+	f6=$(sed -n 's/.*"forward6":"\([01]\)".*/\1/p' "$OV_RAM/guard.json" 2>/dev/null)
+	$OV_NFT delete table inet homensai_ov_guard >/dev/null 2>&1
+	ov_guard_ipt_lift
+	$OV_SYSCTL -w "net.ipv4.ip_forward=${f4:-1}" >/dev/null 2>&1
+	$OV_SYSCTL -w "net.ipv6.conf.all.forwarding=${f6:-1}" >/dev/null 2>&1
+	rm -f "$OV_RAM/guard.json"
+}
+
+# A81-03 (review of -81): the module's program is GONE while its mode is not off - the package was removed without the return of its
+# prerm (opkg --force-remove), or a firmware upgrade kept /etc (keep.d) but not the packages. Nothing of the module can run: `early`
+# would fail and the guard above would close the LAN for good (only the module lifts it). Owner decision 21.11 #3: a broken module
+# hands control back to GL. This is the settings part of the module's return to GL (ov_plan.gl_restore_steps: client autostart, the
+# GL VPN rules, the route-policy switch, GL's uci network VPN rules, the failover hotplug, the vpn-client links) from the kept copy
+# gl-backup.json, in shell + the firmware's Lua/cjson (what the module itself runs on; no python3, no package file), BEFORE netifd
+# (S20) and GL's vpn-client (S95) start: GL boots with its own VPN settings as they were before the hand-off (the kernel part of the
+# return is empty at a boot). No readable copy, or a uci write that fails = the guard (fail closed, VPN-OWN-235) and the mode
+# stays: the next boot tries again (every step is idempotent). Success = mode off + the copy spent, VPN-OWN-234.
+ov_mode_off() {
+	printf '{"mode":"off"}\n' >"$OV_CONF/mode.json.orphan" && mv -f "$OV_CONF/mode.json.orphan" "$OV_CONF/mode.json"
+}
+
+ov_orphan() {  # $1 = the mode (on | enabling | restoring | unknown)
+	# integ a12-82: the takeover marks of ov_owner (A81-10) - both copies of GL (A81-08) and GL's parked files
+	if [ ! -e "$OV_CONF/gl-backup.json" ] && [ ! -e "$OV_CONF/gl-backup.2.json" ] && [ ! -e "$OV_CONF/gl-neutral/99-vpn-client-tunnel-switch" ] &&
+		[ ! -e "$OV_CONF/gl-neutral/network-rules" ] && { [ "$1" = enabling ] || [ "$1" = unknown ]; }; then
+		# the copy is on flash before the first change of GL (cmd_enable); no mark = GL never touched (the module's _unknown_mode)
+		ov_mode_off
+		logger -t homensai-ov "VPN-OWN-234 orphan=off mode=$1 copy=none" 2>/dev/null
+		return 0
+	fi
+	# A81-08: the first copy that reads completely is used (gl-backup.json, then the second copy gl-backup.2.json); none = the guard
+	plan=; b=
+	why=copy
+	for c in "$OV_CONF/gl-backup.json" "$OV_CONF/gl-backup.2.json"; do
+		[ -f "$c" ] || continue
+		plan=$(ov_orphan_plan "$c")
+		rc=$?
+		case "$plan" in *E) b=$c; break ;; esac
+		# a12-83 R82-04: no Lua interpreter at all (126/127: never on a GL firmware - its own pages run on Lua) is said apart from a bad copy
+		case "$rc" in 126|127) why=lua ;; esac
+	done
+	case "$plan" in
+		*E) ;;
+		*) ov_guard "orphan-$1"; logger -t homensai-ov "VPN-OWN-235 orphan=guard mode=$1 why=$why" 2>/dev/null; return 0 ;;
+	esac
+	ov_orphan_apply "$1"
+}
+
+ov_orphan_plan() {  # $1 = a copy of GL -> the plan lines on stdout (E last = complete)
+	$OV_LUA - "$1" 2>/dev/null <<'OV_ORPHAN_LUA'
+-- the copy -> one line per item (C client auto | R rule via | P | L | D client), E = complete; the names are checked like ov_plan (no
+-- quoting). a12-83 R82-04: lua-cjson is the firmware's (GL's own packages need it), but a firmware without it must never mean «the copy
+-- cannot be read» (a guard at every boot): then the small decoder below reads the copy (JSON of the module's own writers only).
+local NULL=function() end  -- a null: neither a table nor a string (like cjson.null)
+local function dec(s)
+  local i=1
+  local function ws() i=string.find(s,'[^ \t\r\n]',i) or #s+1 end
+  local ESC={['"']='"',['\\']='\\',['/']='/',b='\b',f='\f',n='\n',r='\r',t='\t'}
+  local function str()
+    local out={}
+    i=i+1
+    while true do
+      local c=string.sub(s,i,i)
+      if c=='' then error('eof') end
+      if c=='"' then i=i+1;return table.concat(out) end
+      if c=='\\' then
+        local e=string.sub(s,i+1,i+1)
+        if ESC[e] then out[#out+1]=ESC[e];i=i+2
+        elseif e=='u' then
+          local h=tonumber(string.sub(s,i+2,i+5),16)
+          if h==nil then error('u') end
+          out[#out+1]=h<128 and string.char(h) or '?';i=i+6
+        else error('esc') end
+      else
+        local j=string.find(s,'["\\]',i) or #s+1
+        out[#out+1]=string.sub(s,i,j-1);i=j
+      end
+    end
+  end
+  local val
+  function val()
+    ws()
+    local c=string.sub(s,i,i)
+    if c=='{' then
+      local t={}
+      i=i+1;ws()
+      if string.sub(s,i,i)=='}' then i=i+1;return t end
+      while true do
+        ws()
+        if string.sub(s,i,i)~='"' then error('key') end
+        local k=str();ws()
+        if string.sub(s,i,i)~=':' then error(':') end
+        i=i+1;t[k]=val();ws()
+        c=string.sub(s,i,i);i=i+1
+        if c=='}' then return t end
+        if c~=',' then error(',') end
+      end
+    elseif c=='[' then
+      local t,n={},0
+      i=i+1;ws()
+      if string.sub(s,i,i)==']' then i=i+1;return t end
+      while true do
+        n=n+1;t[n]=val();ws()
+        c=string.sub(s,i,i);i=i+1
+        if c==']' then return t end
+        if c~=',' then error(',') end
+      end
+    elseif c=='"' then return str()
+    elseif string.sub(s,i,i+3)=='true' then i=i+4;return true
+    elseif string.sub(s,i,i+4)=='false' then i=i+5;return false
+    elseif string.sub(s,i,i+3)=='null' then i=i+4;return NULL
+    end
+    local j=string.find(s,'[^-+.eE0-9]',i) or #s+1
+    local x=tonumber(string.sub(s,i,j-1))
+    if x==nil then error('value') end
+    i=j
+    return x
+  end
+  local r=val();ws()
+  if i<=#s then error('trailing') end
+  return r
+end
+local ok,json=pcall(require,'cjson')
+local decode=ok and json.decode or dec
+local f=io.open(arg[1],'rb')
+if not f then os.exit(1) end
+local okd,b=pcall(decode,f:read('*a'))
+f:close()
+if not okd or type(b)~='table' or b.schema~=1 or type(b.clients)~='table' or type(b.links)~='table' or type(b.up)~='table' then os.exit(1) end
+local function cli(n) return type(n)=='string' and (n:match('^wgclient[1-9]%d?%d?%d?$') or n:match('^ovpnclient[1-9]%d?%d?%d?$')) end
+local function rule(n) return type(n)=='string' and #n<=40 and (n:match('^@rule%[%d%d?%d?%]$') or n:match('^[%w_]+$')) end
+local out={}
+for _,c in ipairs(b.clients) do
+  if type(c)~='table' or not cli(c.iface) then os.exit(1) end
+  out[#out+1]='C '..c.iface..' '..((c.auto=='0' or c.auto=='1') and c.auto or '-')
+end
+if type(b.rules)=='table' then
+  local via=type(b.rules_via)=='table' and b.rules_via or nil
+  for _,n in ipairs(b.rules) do
+    if rule(n) then
+      if via==nil then out[#out+1]='R '..n..' -' elseif cli(via[n]) then out[#out+1]='R '..n..' '..via[n] end
+    end
+  end
+end
+if type(b.rtp)=='table' and b.rtp.enabled=='1' then out[#out+1]='P' end
+if #b.links>0 and b.init~=false then out[#out+1]='L' end
+-- a12-83 R82-05: the GL clients GL brings up by itself after the return (ov_plan.gl_hold_devs of the copy: the LAN's carriers, the ones up
+-- at the hand-off, the ones whose autostart is not '0') - the block stays until one of them answers
+local up,seen,devs={},{},{}
+for _,i in ipairs(b.up) do if cli(i) then up[i]=true end end
+local function dev(i) if cli(i) and not seen[i] then seen[i]=true;devs[#devs+1]=i end end
+local lan=type(b.lan)=='table' and #b.lan>0 and b.lan or nil
+if lan then for _,i in ipairs(lan) do dev(i) end
+elseif type(b.rules_via)=='table' then for _,i in pairs(b.rules_via) do dev(i) end end
+for _,i in ipairs(b.up) do dev(i) end
+for _,c in ipairs(b.clients) do if c.auto~='0' and not up[c.iface] then dev(c.iface) end end
+table.sort(devs)
+for _,i in ipairs(devs) do out[#out+1]='D '..i end
+out[#out+1]='E'
+io.write(table.concat(out,'\n'),'\n')
+OV_ORPHAN_LUA
+}
+
+ov_orphan_apply() {  # $1 = the mode; $plan / $b = the complete plan and the copy it came from (ov_orphan)
+	failed=; nw=; rp=; links=
+	while read -r k a v; do
+		case "$k" in
+			C)  # a client that no longer exists (a firmware upgrade) is skipped, like a client netifd does not know
+				$OV_UCI -q get "network.$a" >/dev/null 2>&1 || continue
+				nw=1
+				if [ "$v" = - ]; then $OV_UCI -q delete "network.$a.auto" 2>/dev/null || :
+				else $OV_UCI set "network.$a.auto=$v" || failed="$failed auto"; fi ;;
+			R)  # ov_plan.rules_on_script: with the client known, only a rule that still goes through it
+				if [ "$v" = - ]; then $OV_UCI -q get "route_policy.$a" >/dev/null 2>&1 || continue
+				else [ "$($OV_UCI -q get "route_policy.$a.via" 2>/dev/null)" = "$v" ] || continue; fi
+				rp=1
+				$OV_UCI set "route_policy.$a.enabled=1" || failed="$failed rules" ;;
+			P)  $OV_UCI -q get route_policy.global >/dev/null 2>&1 || continue
+				rp=1
+				$OV_UCI set route_policy.global.enabled=1 || failed="$failed rtp" ;;
+			L)  links=1 ;;
+		esac
+	done <<OV_ORPHAN_PLAN
+$plan
+OV_ORPHAN_PLAN
+	[ -z "$nw" ] || $OV_UCI commit network || failed="$failed commit-network"
+	[ -z "$rp" ] || $OV_UCI commit route_policy || failed="$failed commit-route-policy"
+	n="$OV_CONF/gl-neutral/network-rules"
+	if [ -s "$n" ]; then  # ov_plan.NETRULES_ON (no network reload: netifd has not started yet)
+		{ sed 's/^/set /' "$n" | $OV_UCI batch && $OV_UCI commit network && rm -f "$n"; } || failed="$failed netrules"
+	fi
+	n="$OV_CONF/gl-neutral/99-vpn-client-tunnel-switch"
+	hp="$OV_ROOT/etc/hotplug.d/iface/99-vpn-client-tunnel-switch"
+	if [ -e "$n" ]; then  # a firmware upgrade brings GL's own file back: that one wins
+		if [ -e "$hp" ]; then rm -f "$n"; else mv "$n" "$hp" || failed="$failed hotplug"; fi
+	fi
+	gboot=
+	if [ -n "$links" ] && [ -f "${OV_GLVPN##* }" ] && ! $OV_GLVPN enabled; then
+		$OV_GLVPN enable || failed="$failed links"
+		# this boot has read the list of rc.d links already (S95 would be missed): GL's own boot action once, after the boot
+		gboot=1
+	fi
+	if [ -n "$failed" ]; then
+		[ -z "$gboot" ] || ( sleep "${OV_GLBOOT_DELAY:-90}"; $OV_GLVPN enabled && $OV_GLVPN boot ) </dev/null >/dev/null 2>&1 &
+		ov_guard "orphan-$1"
+		logger -t homensai-ov "VPN-OWN-235 orphan=guard mode=$1 why=uci failed=$(echo $failed | tr ' ' ',')" 2>/dev/null
+		return 0
+	fi
+	ov_orphan_full  # a12-84: GL's VPN family (its records on flash), after GL's own settings went back
+	ov_orphan_mark "$1"  # a12-98 G-03: the hold mark is on flash BEFORE the mode is off (a power cut in between never loses the block)
+	ov_mode_off && mv -f "$b" "$OV_CONF/gl-backup.prev.json" && rm -f "$OV_CONF/gl-backup.json" "$OV_CONF/gl-backup.2.json"  # A81-08: the copy spent, the other one goes
+	# the journal of the old system's last GL step describes a boot that is gone: kept aside as evidence, never replayed by a reinstall
+	[ ! -f "$OV_CONF/gl-journal.json" ] || mv -f "$OV_CONF/gl-journal.json" "$OV_CONF/gl-journal.orphan.json"
+	sync
+	logger -t homensai-ov "VPN-OWN-234 orphan=gl-returned mode=$1 full=$(echo ${ffail:-ok} | tr ' ' ',')" 2>/dev/null
+	# a12-84: a GL VPN-family service that ran at the hand-off starts again after this boot (its restored S-link is read at the next boot)
+	[ -z "$orun" ] || ( sleep "${OV_GLBOOT_DELAY:-90}"; for s in $orun; do "$OV_ROOT/etc/init.d/$s" start; done ) </dev/null >/dev/null 2>&1 &
+	# a12-98 G-05: the firewall of this boot (S19firewall runs before S19homensai-ov) read GL's fw3 VPN rules still off: one reload after the
+	# boot puts them in the kernel also when no vpn-client link comes back (GL's vpn-client start would reload it otherwise)
+	[ -z "$ofw" ] || ( sleep "${OV_GLBOOT_DELAY:-90}"; $OV_FW reload ) </dev/null >/dev/null 2>&1 &
+	ov_orphan_hold "$1"
+	return 0
+}
+
+# a12-84 (owner 26.11 18:12: with the mode on GL's VPN is off COMPLETELY): the rest of GL's VPN family the module took (ov_plan.FULL_LIB, records
+# in gl-neutral = the state before, copy-independent). Its flash part goes back before GL boots: the init links of GL's VPN-family services
+# (the exact names; the ones that ran start after this boot: orun), GL's fw3 VPN rules (uci enabled as it was; fw3 builds them at its next
+# load - GL's VPN start reloads it), GL's mptun cron file (gl_timer copies it at its own start). The kernel records (iptables jumps) and the
+# RAM parts (the cron line, the /tmp copy) belong to the boot that is gone: removed (GL builds them itself). A piece that cannot go back is
+# named in VPN-OWN-234 (full=...) and its record stays; never the guard (the family is not the LAN's way out).
+ov_orphan_full() {
+	g="$OV_CONF/gl-neutral"; ffail=; orun=; ofw=
+	if [ -f "$g/services" ]; then
+		bad=
+		while read -r k v; do
+			case "$v" in ''|*[!A-Za-z0-9_]*) continue ;; esac
+			case "$k" in
+				link)
+					s=$(echo "$v" | sed 's/^[SK][0-9]*//')
+					[ "$s" != "$v" ] && [ -e "$OV_ROOT/etc/init.d/$s" ] || continue
+					[ -e "$OV_ROOT/etc/rc.d/$v" ] || ln -s "../init.d/$s" "$OV_ROOT/etc/rc.d/$v" || bad=1 ;;
+				run) [ ! -e "$OV_ROOT/etc/init.d/$v" ] || orun="$orun $v" ;;
+			esac
+		done <"$g/services"
+		if [ -n "$bad" ]; then ffail="$ffail services"; else rm -f "$g/services"; fi
+	fi
+	if [ -f "$g/fw-rules" ]; then
+		bad=; ch=
+		while read -r s v; do
+			case "$s" in ''|*[!A-Za-z0-9_]*) continue ;; esac
+			$OV_UCI -q get "firewall.$s" >/dev/null 2>&1 || continue
+			case "$v" in
+				-) $OV_UCI -q delete "firewall.$s.enabled" ;;
+				0|1) $OV_UCI set "firewall.$s.enabled=$v" || bad=1 ;;
+				*) continue ;;
+			esac
+			ch=1
+		done <"$g/fw-rules"
+		[ -z "$ch" ] || $OV_UCI commit firewall || bad=1
+		[ -z "$ch" ] || ofw=1
+		if [ -n "$bad" ]; then ffail="$ffail fwrule"; else rm -f "$g/fw-rules"; fi
+	fi
+	# a12-107: only a record of an OLDER build holds GL's flash cron file (etc.<file>): the module never renames GL's files any more (a rename
+	# of a firmware lower-layer file through overlayfs = RENAME_WHITEOUT on UBIFS 5.4, a power cut left the overlay read-only, stand -105 E4)
+	if [ -d "$g/cron" ]; then  # Nano n84 X2: by the moved files, also when a power cut came before the marker of an older build
+		bad=; ce="$OV_ROOT/etc/gl_crontabs/crontabs.d"
+		for f in "$g"/cron/etc.*; do
+			[ -e "$f" ] || continue
+			m=${f##*/etc.}
+			mkdir -p "$ce"
+			if [ -e "$ce/$m" ]; then rm -f "$f"; else mv "$f" "$ce/$m" && { sync -f "$ce/$m" 2>/dev/null || sync; } || bad=1; fi
+		done
+		if [ -n "$bad" ]; then ffail="$ffail cron"; else rm -rf "$g/cron"; fi
+	fi
+	rm -f "$g/ipt-hooks" "$g/ipt-fw"
+	return 0
+}
+
+# a12-83 R82-05 (review -82): GL's VPN service starts only with its boot action (above: 90 s after this boot, or at S95), but the LAN would
+# go out by GL's rules at once - ~70 s without GL's VPN. The same rule as the module's «Держать блокировку до VPN GL» (hold_gl, default on):
+# when GL has a VPN of its own to bring up (the D lines of the plan) the independent block stays until one of those GL clients answers
+# through its own device. a12-98 G-03 (owner 28.11 ~14:05: ONE rule everywhere - never a direct way out): no time limit any more (the 300 s
+# release of -83 let the LAN out directly when GL has no kill switch of its own); while it waits this shell (no module runs here) raises GL's
+# VPN again every OV_ORPHAN_RAISE s once netifd answers (GL's vpn-client start + its clients, like the module's hold, VPN-OWN-262
+# orphan=raise); the mark <conf>/orphan-hold (t, mode, devs, tg) is on flash before the mode goes off and keeps the block over a reboot
+# (start_service with the mode off: orphan=hold-boot). The block ends when a GL client answers, when the mark goes (the owner:
+# `/etc/init.d/homensai-ov hold_release`, or «Снять блокировку» of a module that is back - VPN-OWN-231 orphan=true; the enable of the mode)
+# (VPN-OWN-262 orphan=hold-end). The setting off or no GL client to wait for = no block (GL decides as before the mode).
+ov_orphan_mark() {  # $1 = the mode; $plan from ov_orphan -> $odevs $otg (empty = no block) + the mark on flash
+	odevs=$(printf '%s\n' "$plan" | sed -n 's/^D \([a-z0-9]*\)$/\1/p' | tr '\n' ' ')
+	odevs=${odevs% }
+	otg=
+	rm -f "$OV_CONF/orphan-hold"
+	grep -Eq '"hold_gl": *(false|0)' "$OV_CONF/settings.json" 2>/dev/null && odevs=
+	[ -n "$odevs" ] || return 0
+	for a in $(sed -n 's/.*"probe_targets": *\[\([^]]*\)\].*/\1/p' "$OV_CONF/settings.json" 2>/dev/null | tr -d '" ' | tr ',' ' '); do
+		case "$a" in *[!0-9.]*|'') ;; *.*.*.*) otg="$otg $a" ;; esac
+	done
+	otg=${otg:- 1.1.1.1 9.9.9.9}
+	otg=${otg# }
+	printf 't=%s\nmode=%s\ndevs=%s\ntg=%s\n' "$(date +%s 2>/dev/null)" "$1" "$odevs" "$otg" >"$OV_CONF/orphan-hold.new" &&
+		mv -f "$OV_CONF/orphan-hold.new" "$OV_CONF/orphan-hold"
+	sync
+	return 0
+}
+
+ov_orphan_hold() {  # $1 = the mode; $odevs $otg (ov_orphan_mark), $gboot from ov_orphan_apply
+	if [ -z "$odevs" ]; then
+		[ -z "$gboot" ] || ( sleep "${OV_GLBOOT_DELAY:-90}"; $OV_GLVPN enabled && $OV_GLVPN boot ) </dev/null >/dev/null 2>&1 &
+		return 0
+	fi
+	ov_guard "orphan-hold-$1"
+	logger -t homensai-ov "VPN-OWN-262 orphan=hold mode=$1 devs=$(echo $odevs | tr ' ' ',') wait=none" 2>/dev/null
+	ov_orphan_loop "$1" "$gboot"
+	return 0
+}
+
+ov_orphan_rehold() {  # the mode is off and the mark of an orphan block is on flash (a boot during the block)
+	odevs=$(sed -n 's/^devs=\([a-z0-9 ]*\)$/\1/p' "$OV_CONF/orphan-hold" 2>/dev/null)
+	otg=$(sed -n 's/^tg=\([0-9. ]*\)$/\1/p' "$OV_CONF/orphan-hold" 2>/dev/null)
+	m=$(sed -n 's/^mode=\([a-z]*\)$/\1/p' "$OV_CONF/orphan-hold" 2>/dev/null)
+	grep -Eq '"hold_gl": *(false|0)' "$OV_CONF/settings.json" 2>/dev/null && odevs=
+	if [ -z "$odevs" ]; then
+		rm -f "$OV_CONF/orphan-hold"
+		return 0
+	fi
+	otg=${otg:-1.1.1.1 9.9.9.9}
+	ov_guard "orphan-hold-boot"
+	logger -t homensai-ov "VPN-OWN-262 orphan=hold-boot mode=${m:--} devs=$(echo $odevs | tr ' ' ',') wait=none" 2>/dev/null
+	ov_orphan_loop "${m:-off}" ""
+	return 0
+}
+
+ov_net_ready() {  # netifd answers with its interfaces (after a boot GL's clients cannot come up before it)
+	$OV_UBUS -t 2 call network.interface dump 2>/dev/null | grep -q '"interface": *"'
+}
+
+ov_orphan_raise() {  # $1 = the GL clients: GL's vpn-client start, then each client uci knows (one up but silent goes down first)
+	[ ! -f "${OV_GLVPN##* }" ] || $OV_GLVPN start </dev/null >/dev/null 2>&1
+	for d in $1; do
+		$OV_UCI -q get "network.$d" >/dev/null 2>&1 || continue
+		if $OV_UBUS call "network.interface.$d" status 2>/dev/null | grep -q '"up": *true'; then
+			$OV_UBUS call "network.interface.$d" down >/dev/null 2>&1
+			sleep 1
+		fi
+		$OV_UBUS call "network.interface.$d" up >/dev/null 2>&1
+	done
+}
+
+# a12-101 (stand -99, the module's hold: the raise every 120 s pushed a GL client that was coming up by itself back to the start, GL
+# confirmed at 359 s instead of ~150 s): the same rule here as ov_plan.gl_raise_step. Every look notes the stage of each GL client
+# (1 = no default route in a table of its own, 2 = no ip rule to that table, 3 = both: GL builds its firewall / waits for the answer) and
+# when it last went UP. A raise only when OV_ORPHAN_FIRST s of the wait passed, OV_ORPHAN_RAISE s since the last raise (or since netifd
+# answers), no client went up during the last OV_ORPHAN_RAISE s, and - before the first raise - no client at stage 3 went up during the
+# last OV_ORPHAN_LATE s. A stuck client is still raised (the block never waits for nothing); a stage that only went down is no progress.
+ov_orphan_stage() {  # $1 = a GL client -> 1 | 2 | 3 (see above)
+	ost=$($OV_IP -4 route show table all 2>/dev/null | sed -n "s/^default .*dev $1 .*table \([0-9][0-9]*\).*/\1/p" | head -n 1)
+	[ -n "$ost" ] || { echo 1; return 0; }
+	$OV_IP -4 rule show 2>/dev/null | grep -q "lookup $ost *\$" || { echo 2; return 0; }
+	echo 3
+}
+
+ov_orphan_loop() {  # $1 = the mode, $2 = gboot; $odevs $otg -> one background loop per boot (its pid in RAM)
+	op=$(cat "$OV_RAM/orphan-hold.pid" 2>/dev/null)
+	case "$op" in ''|*[!0-9]*) ;; *) if kill -0 "$op" 2>/dev/null; then return 0; fi ;; esac
+	(
+		[ -z "$2" ] || { sleep "${OV_GLBOOT_DELAY:-90}"; $OV_GLVPN enabled && $OV_GLVPN boot; }
+		step=$OV_ORPHAN_STEP
+		[ "$step" -ge 1 ] 2>/dev/null || step=5
+		every=$OV_ORPHAN_RAISE
+		[ "$every" -ge 1 ] 2>/dev/null || every=120
+		first=$OV_ORPHAN_FIRST
+		[ "$first" -ge 0 ] 2>/dev/null || first=180
+		late=$OV_ORPHAN_LATE
+		[ "$late" -ge 0 ] 2>/dev/null || late=300
+		w=0; ok=; last=0; n=0; why=
+		while :; do
+			if [ ! -f "$OV_CONF/orphan-hold" ]; then why=released; break; fi
+			if ov_net_ready; then
+				for d in $odevs; do
+					for a in $otg; do
+						if $OV_PING -c 1 -W 1 -I "$d" "$a" >/dev/null 2>&1; then ok=$d; break 2; fi
+					done
+				done
+				if [ -n "$ok" ]; then why=confirmed; break; fi
+				busy=; far=
+				for d in $odevs; do  # a12-101: the stage of each GL client and when it last went up (see ov_orphan_stage)
+					s=$(ov_orphan_stage "$d")
+					eval "p=\${ost_$d:-}; q=\${osw_$d:-}"
+					if [ -z "$p" ] || [ "$s" -gt "$p" ]; then q=$w; eval "osw_$d=$w"; fi
+					eval "ost_$d=$s"
+					[ $((w - q)) -ge "$every" ] || busy=1
+					[ "$s" -lt 3 ] || [ $((w - q)) -ge "$late" ] || far=1
+				done
+				[ "$n" -eq 0 ] || far=
+				if [ $((w - last)) -ge "$every" ] && [ "$w" -ge "$first" ] && [ -z "$busy" ] && [ -z "$far" ]; then
+					n=$((n + 1)); last=$w
+					ov_orphan_raise "$odevs"
+					logger -t homensai-ov "VPN-OWN-262 orphan=raise mode=$1 n=$n waited=$w devs=$(echo $odevs | tr ' ' ',')" 2>/dev/null
+				fi
+			else
+				last=$w  # the first raise comes OV_ORPHAN_RAISE s after netifd answers
+			fi
+			sleep "$step"
+			w=$((w + step))
+		done
+		rm -f "$OV_CONF/orphan-hold"
+		sync
+		ov_guard_lift
+		rm -f "$OV_RAM/orphan-hold.pid"
+		logger -t homensai-ov "VPN-OWN-262 orphan=hold-end mode=$1 dev=${ok:--} why=$why waited=$w" 2>/dev/null
+	) </dev/null >/dev/null 2>&1 &
+	mkdir -p "$OV_RAM" 2>/dev/null
+	echo $! >"$OV_RAM/orphan-hold.pid"
+	return 0
+}
+
+# a12-98 G-03: the owner's removal of a held block from the shell (also when the module program is gone): the orphan block (its mark goes,
+# the loop ends, the block is lifted now); otherwise the module's own `hold-release` (VPN-OWN-231)
+hold_release() {
+	ov_owner "$OV_CONF"
+	# Nano ret98 X1: the orphan block only with the mode off (an enable keeps the mark until our own kill switch stands)
+	if [ -f "$OV_CONF/orphan-hold" ] && [ "$mode" = off ]; then
+		rm -f "$OV_CONF/orphan-hold"
+		sync
+		ov_guard_lift
+		logger -t homensai-ov "VPN-OWN-262 orphan=hold-end dev=- why=owner" 2>/dev/null
+		return 0
+	fi
+	if [ -n "$OV_MAIN" ] && [ ! -e "$OV_MAIN" ]; then return 0; fi
+	$OV_RUN --conf "$OV_CONF" --ram "$OV_RAM" hold-release
+}
+
+# F80-3 (review of F79-3): a start clears the strikes and the watchdog waits 60 s before its first pass - a service started again and
+# again (every < 120 s) with a daemon that never works would never reach two strikes. <ram>/watchdog.starts = «<uptime of the last
+# start> <starts in a row without a working daemon between them> <uptime of the first of them>». Working = the heartbeat of a first
+# controller pass (ready) stamped after the last start. Only a chain of OV_RESTARTS starts over 300 s keeps the evidence: one strike
+# stays and the watchdog looks 5 s after this start (a daemon that lives then is ok, a dead one is the second strike = return to GL).
+ov_starts() {  # -> $first = the s the watchdog waits before its first pass ('' = its period)
+	first=
+	f="$OV_RAM/watchdog.starts"
+	now=$(cut -d. -f1 "$OV_PROC/uptime" 2>/dev/null)
+	case "$now" in ''|*[!0-9]*) return 0 ;; esac
+	last=; bad=0; t0=$now
+	if [ -f "$f" ]; then
+		read -r last bad t0 <"$f" || :
+		case "$last" in ''|*[!0-9]*) last= ;; esac
+		case "$bad" in ''|*[!0-9]*) bad=0 ;; esac
+		case "$t0" in ''|*[!0-9]*) t0=$now ;; esac
+		[ "${last:-0}" -le "$now" ] && [ "$t0" -le "$now" ] || { last=; bad=0; t0=$now; }
+	fi
+	if [ -n "$last" ]; then
+		up=$(sed -n 's/.*"up": *\([0-9]*\).*/\1/p' "$OV_RAM/heartbeat.json" 2>/dev/null)
+		if [ -n "$up" ] && [ "$up" -ge "$last" ] && grep -q '"ready": *true' "$OV_RAM/heartbeat.json"; then
+			bad=0; t0=$now
+		else
+			bad=$((bad + 1))
+		fi
+	else
+		bad=0; t0=$now
+	fi
+	mkdir -p "$OV_RAM" 2>/dev/null
+	echo "$now $bad $t0" >"$f"
+	if [ "$bad" -ge "$OV_RESTARTS" ] && [ $((now - t0)) -ge 300 ]; then first=5; fi
+	return 0
+}
+
+# A81-10: WHO OWNS THE TUNNELS - the one truth table of py/ov_mode.owner (read it there), the SAME text in the init and the watchdog:
+# $1 = the conf dir -> $mode = off | on | enabling | restoring | unknown. A missing mode file is `off` only without a takeover mark.
+ov_owner() {
+	# a12-107 (critic M-3): ov_file = a module file as the module sees it - its RAM shadow while the flash is read-only (<ram>/flash-ro.json);
+	# defined here so every copy of this function (the init, the watchdog, the package scripts) carries it
+	ov_file() {
+		of=$1; or=${OV_RAM:-/var/run/homensai-ov}
+		if [ -e "$or/flash-ro.json" ]; then
+			os="$or/flash-ro/${1#/}"
+			if [ -e "$os.ro-gone" ]; then of="$os.ro-gone.missing"; elif [ -e "$os" ]; then of=$os; fi
+		fi
+		echo "$of"
+	}
+	mf=$(ov_file "$1/mode.json")
+	mode=$(sed -n 's/.*"mode": *"\([a-z]*\)".*/\1/p' "$mf" 2>/dev/null)
+	if [ -e "$mf" ]; then
+		case "$mode" in on|off|enabling|restoring) ;; *) mode=unknown ;; esac
+	elif [ -e "$(ov_file "$1/gl-backup.json")" ] || [ -e "$(ov_file "$1/gl-backup.2.json")" ] ||
+		[ -e "$(ov_file "$1/gl-neutral/99-vpn-client-tunnel-switch")" ] || [ -e "$(ov_file "$1/gl-neutral/network-rules")" ]; then
+		mode=unknown
+	else
+		mode=off
+	fi
+}
+
+# a12-108 fw (owner 29.11 20:13 «a module that at boot after a firmware update checks whether our program is compatible with the new
+# firmware; if not - an error is shown and we cannot work on it»): EVERY start (every boot, also with the mode off) runs the module's
+# firmware compatibility check first (`fwcheck boot`, ov_gate.fw_compat: the board, the GL version, the pinned hash of GL's vpn-client
+# script, wg / nft / the WireGuard protocol; the fingerprint of the last check is on flash, <conf>/fw-compat.json, kept by the upgrade):
+# the result is the state the page shows (a red banner, VPN-OWN-466) and the enable refuses with. It changes nothing in the network.
+# Incompatible (or a check that did not run: a crash = the safe side) with the mode not off = the module's `early` does not run on this
+# firmware: the independent shell block below holds the LAN (never direct) and the daemon's boot returns GL (boot gate), which lifts it
+# only at GL's proven state. With the program gone nothing can check (the orphan path / ov_gone below).
+ov_fwcheck() {  # -> $fwbad = 1: the firmware is not compatible (or its check did not answer)
+	fwbad=
+	[ -n "$OV_FWCHECK" ] || return 0
+	if [ -n "$OV_MAIN" ] && [ ! -e "$OV_MAIN" ]; then return 0; fi
+	$OV_FWCHECK --conf "$OV_CONF" --ram "$OV_RAM" fwcheck boot </dev/null >/dev/null 2>&1 || fwbad=1
+	return 0
+}
+
+# a12-108 fw: the program is gone (a firmware upgrade removed the package; it kept only /etc), the mode is off and no orphan block waits:
+# this kept copy has nothing left to protect - it never runs against code that is not there: its links and itself go (VPN-OWN-469). The
+# module's settings stay in <conf> for a reinstall (whose enable makes the copy again, ov_main.service_refresh).
+ov_gone() {
+	rm -f "$OV_ROOT/etc/rc.d/S${START}homensai-ov" "$OV_ROOT/etc/rc.d/K${STOP}homensai-ov" "$OV_ROOT/etc/init.d/homensai-ov" \
+		"$OV_ROOT/lib/upgrade/homensai-ov.sh"
+	logger -t homensai-ov "VPN-OWN-469 fw=service-gone mode=off" 2>/dev/null
+	return 0
+}
+
+# a12-108 fw (owner 29.11 20:02 «what happens when the router firmware is upgraded?»): BEFORE A FIRMWARE UPGRADE. /sbin/sysupgrade (GL's
+# page runs it too: /usr/bin/one_click_upgrade -> `sysupgrade [-k] [-n] /tmp/firmware.img`) sources /lib/upgrade/*.sh; the module's
+# hook /lib/upgrade/homensai-ov.sh (service/homensai-ov-upgrade.sh, installed with the owner's confirmation) puts its hook FIRST into sysupgrade_init_conffiles, which do_save_conffiles runs after the image check and
+# BEFORE the list of the kept files is made - only for a real upgrade that keeps the settings (not -n, -T, -b, -l or -f <backup>). The hook
+# runs this command. The upgrade replaces the rootfs and every opkg package (the module program too) but keeps /etc/config and <conf>:
+# GL's settings on flash NOW are what the new firmware boots with. So with the mode not off the module's own return to GL runs (journaled,
+# the hold rules: never a direct way out), bounded by OV_FW_WAIT s; it counts when GL's settings are back on flash (mode off, or
+# 'restoring' with the hold record: GL is back, the block waits for GL's VPN and the kept service keeps waiting after the boot, orphan=hold).
+# Anything else (a timeout, a refused return, no program) = the daemon and its watchdog stop (their kernel state - our tunnels and kill
+# switch - stays until the flash reboots: never direct) and the settings part of the return runs in shell from the kept copy (ov_orphan, the
+# path the kept service runs at the first boot). The outcome is a record on flash, <conf>/fw-upgrade.json (kept: the reinstalled module
+# says it, VPN-OWN-467 / 468). It never stops the upgrade: a failure here is caught again at the first boot by the kept service (orphan).
+fw_prepare() {  # its own fw_* names: ov_orphan below sets why / rc / plan / b / failed of its own
+	ov_glui remove  # a12-111 glui: the new firmware boots without our GL admin page note (its paths are not kept anyway)
+	ov_owner "$OV_CONF"
+	fw_m0=$mode; fw_how=; fw_why=
+	if [ "$mode" = off ]; then
+		fw_how=off
+	else
+		if [ -z "$OV_MAIN" ] || [ -e "$OV_MAIN" ]; then
+			$OV_TIMEOUT "$OV_FW_WAIT" $OV_RUN --conf "$OV_CONF" --ram "$OV_RAM" restore fw-upgrade </dev/null >/dev/null 2>&1
+			fw_rc=$?
+			ov_owner "$OV_CONF"
+			if [ "$mode" = off ]; then fw_how=module
+			elif [ "$mode" = restoring ] && [ -f "$OV_CONF/gl-hold.json" ]; then fw_how=hold
+			else case "$fw_rc" in 124|137|143) fw_why=timeout ;; *) fw_why=failed ;; esac; fi
+		fi
+		if [ -z "$fw_how" ]; then
+			type procd_kill >/dev/null 2>&1 && procd_kill homensai-ov >/dev/null 2>&1
+			ov_orphan "$mode"
+			ov_owner "$OV_CONF"
+			if [ "$mode" = off ]; then fw_how=shell; fw_why=; else fw_why=${fw_why:-failed}; fi
+		fi
+	fi
+	fw_ok=true
+	[ -z "$fw_why" ] || fw_ok=false
+	printf '{"v":1,"t":%s,"mode":"%s","how":"%s","why":"%s","ok":%s}\n' "$(date +%s 2>/dev/null || echo 0)" "$fw_m0" "${fw_how:--}" \
+		"${fw_why:--}" "$fw_ok" >"$OV_CONF/fw-upgrade.json.new" 2>/dev/null && mv -f "$OV_CONF/fw-upgrade.json.new" "$OV_CONF/fw-upgrade.json"
+	sync
+	if [ -z "$fw_why" ]; then logger -t homensai-ov "VPN-OWN-467 fw=prepared how=$fw_how mode=$fw_m0" 2>/dev/null
+	else logger -t homensai-ov "VPN-OWN-468 fw=unprepared why=$fw_why mode=$fw_m0 now=$mode" 2>/dev/null; fi
+	return 0
+}
+
+start_service() {
+	# Opus 22.11 OP-M7: a file that exists but holds nothing readable or an unknown value (a write that hit a full flash) is NOT off: it
+	# takes the guard path and the module decides. A81-10: a MISSING file is off only without a takeover mark (else unknown, the same)
+	# a12-107 (critic L-1): the temporary copy of GL's hotplug a power cut left between its copy and its rename goes (never a record)
+	rm -f "$OV_CONF/gl-neutral/99-vpn-client-tunnel-switch.new" 2>/dev/null
+	ov_owner "$OV_CONF"
+	ov_fwcheck  # a12-108 fw: before anything of the module may take control
+	# a12-98 G-03: with the mode off only an orphan block on flash (a boot during it) is set again - before netifd, like the guard
+	# a12-108 fw: no block and no program = this kept copy removes itself (ov_gone)
+	case "$mode" in
+		off)
+			rm -f "$OV_RAM/watchdog.starts"
+			if [ -f "$OV_CONF/orphan-hold" ]; then ov_orphan_rehold
+			elif [ -n "$OV_MAIN" ] && [ ! -e "$OV_MAIN" ]; then ov_gone; fi
+			ov_glui sync  # a12-111 glui: the setting is confirmed (this service exists): the note's files stand (GL's page unchanged while off)
+			return 0 ;;
+	esac
+	# A81-03: the program is gone - no daemon, no watchdog to register; GL's settings come back from the kept copy (or the guard)
+	if [ -n "$OV_MAIN" ] && [ ! -e "$OV_MAIN" ]; then ov_orphan "$mode"; return 0; fi
+	# SYNCHRONOUS: both kill switches (routing + nft) stand before this script returns, i.e. before netifd (S20) brings
+	# br-lan and the WAN up (Ф1 kernel test: the asynchronous daemon alone could lose that race)
+	# a12-108 fw: on a firmware the module is not verified for, the shell block instead (the daemon's boot gate returns GL)
+	if [ -n "$fwbad" ]; then ov_guard "fw-$mode"; else $OV_RUN --conf "$OV_CONF" --ram "$OV_RAM" early || ov_guard "early-$mode"; fi
+	# F79-3: a (re)start of the service is no evidence against the daemon - the strike count of the watchdog starts again
+	# (F80-3: not after a long chain of starts with no working daemon between them)
+	ov_starts
+	if [ -z "$first" ]; then rm -f "$OV_RAM/watchdog.strikes"; else echo 1 >"$OV_RAM/watchdog.strikes"; fi
+	procd_open_instance
+	procd_set_param command $OV_RUN --conf "$OV_CONF" --ram "$OV_RAM" daemon
+	# bounded respawn (a12-97 R4): a run < 60 s counts, 2 s between starts, 5 restarts of short runs in a row and procd stops the instance;
+	# the watchdog then returns GL (watchdog-crashloop) and, if that return does not finish, starts the service again (<= 3/h)
+	procd_set_param respawn 60 2 5
+	procd_set_param stdout 0
+	procd_set_param stderr 1
+	procd_close_instance
+	# the watchdog: every 60 s one pass of homensai-ov-watchdog.sh; unbounded respawn (retry 0: it must outlive a dead daemon), no cron
+	procd_open_instance watchdog
+	procd_set_param command /bin/sh ${OV_WATCHDOG:-/usr/lib/homensai-ov/service/homensai-ov-watchdog.sh} loop $first
+	procd_set_param respawn 3600 10 0
+	procd_set_param stdout 0
+	procd_set_param stderr 0
+	procd_close_instance
+	ov_glui sync  # a12-111 glui: after both kill switches stand (the note never delays the boot block)
+}
+
+stop_service() {
+	# stopping the service does NOT remove our tunnels or the kill switch (fail closed); `restore` is the way out
+	return 0
+}

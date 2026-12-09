@@ -1,0 +1,45 @@
+{
+  "schema": "homensai-night-results/1",
+  "run_id": "example-not-a-measurement",
+  "date": "2026-11-08",
+  "router": "GL-MT3000",
+  "version": "2.1.0-alpha10",
+  "kind": "live",
+  "what": {"en": "EXAMPLE of the format only - invented numbers, never import into the real data file", "ru": "ПРИМЕР формата - выдуманные числа, в настоящий файл данных не импортировать"},
+  "source": "router/tests/fixtures/night-results.example.json",
+  "methods": [
+    {
+      "id": "failure_model",
+      "arms": {
+        "ours": {"uci": {"failure_model": "consecutive"}},
+        "scientific": {"uci": {"failure_model": "hmm"}}
+      },
+      "metrics": [
+        {"id": "on_reserve_s", "arm": "ours", "samples": [19, 21, 20, 18, 22, 20, 19, 21]},
+        {"id": "on_reserve_s", "arm": "scientific", "samples": [24, 26, 23, 25, 24, 27, 25, 24]},
+        {"id": "unneeded_20s_pct", "arm": "ours", "successes": 6, "trials": 6},
+        {"id": "unneeded_20s_pct", "arm": "scientific", "successes": 0, "trials": 6},
+        {"id": "false_leave_day", "arm": "ours", "events": 0, "exposure": 0.25, "exposure_unit": "day"},
+        {"id": "false_leave_day", "arm": "scientific", "events": 0, "exposure": 0.25, "exposure_unit": "day"},
+        {"id": "cpu_pct", "arm": "ours", "value": 1.2, "ci": [1.0, 1.4], "n": 5},
+        {"id": "cpu_pct", "arm": "scientific", "value": 1.3, "ci": [1.1, 1.5], "n": 5}
+      ],
+      "new_metrics": [
+        {"id": "cpu_pct", "unit": "%", "better": "lower", "label": {"en": "CPU load of the monitor", "ru": "Нагрузка монитора на CPU"}}
+      ],
+      "note": {"en": "4 cuts of 40 s per arm", "ru": "по 4 обрыва 40 с на вариант"}
+    },
+    {
+      "id": "heartbeat_quorum",
+      "arms": {"scientific": {"uci": {"heartbeat_quorum": "1"}}},
+      "metrics": [
+        {"id": "false_susp_day", "arm": "scientific", "events": 1, "exposure": 0.5, "exposure_unit": "day"}
+      ]
+    },
+    {
+      "id": "retry_backoff",
+      "failed": true,
+      "note": {"en": "RPC-RATE-LIMIT during the switch, block skipped", "ru": "RPC-RATE-LIMIT при переключении, блок пропущен"}
+    }
+  ]
+}

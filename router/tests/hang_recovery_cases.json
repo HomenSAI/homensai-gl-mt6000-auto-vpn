@@ -1,0 +1,209 @@
+{
+  "about": "a12-70 A70-HANG B (private/fix-a1270/A70-HANG.ru.md): shared cases of the bounded end of a cleanup hold on the reserve. Lua: tests/lua/test_a1270_hang.lua, Python: tests/test_a1270_hang.py. Orders: before = the session/primary order (source first), after = the reserve order (target first). A closed journal names only an order of its own policy (before/primary/session); the reserve order of a primary-first session stays HELD-ON-RESERVE and the session is handed over (closed=false).",
+  "bound": 240,
+  "every": 60,
+  "due": [
+    {
+      "name": "no hold: never due, the tracker resets",
+      "steps": [
+        {
+          "clock": 100,
+          "phase": "COMMITTED",
+          "tx": "t1",
+          "due": false
+        }
+      ]
+    },
+    {
+      "name": "the hold is due after the bound, then paced",
+      "steps": [
+        {
+          "clock": 120,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 359,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 360,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": true,
+          "try": true
+        },
+        {
+          "clock": 400,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 420,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": true,
+          "try": true
+        }
+      ]
+    },
+    {
+      "name": "another journal starts its own bound",
+      "steps": [
+        {
+          "clock": 120,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 400,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t2",
+          "due": false
+        },
+        {
+          "clock": 640,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t2",
+          "due": true
+        }
+      ]
+    },
+    {
+      "name": "a hold that ends resets the bound",
+      "steps": [
+        {
+          "clock": 120,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 300,
+          "phase": "ROLLED-BACK",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 400,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": false
+        },
+        {
+          "clock": 640,
+          "phase": "HELD-ON-RESERVE",
+          "tx": "t1",
+          "due": true
+        }
+      ]
+    }
+  ],
+  "fallback": [
+    {
+      "name": "incident 22.11 11:07: the reserve carries and passes, the primary is dead - closed on the reserve, no move",
+      "kernel": "after",
+      "health": {
+        "source": false,
+        "target": true
+      },
+      "role": "target",
+      "restored": "after",
+      "moved": false,
+      "closed": false
+    },
+    {
+      "name": "the reserve is dead, the primary passes - one move onto the primary order",
+      "kernel": "after",
+      "health": {
+        "source": true,
+        "target": false
+      },
+      "role": "source",
+      "restored": "before",
+      "moved": true,
+      "closed": true
+    },
+    {
+      "name": "both pass - the carrier stays (no move)",
+      "kernel": "after",
+      "health": {
+        "source": true,
+        "target": true
+      },
+      "role": "target",
+      "restored": "after",
+      "moved": false,
+      "closed": false
+    },
+    {
+      "name": "the kernel is unproven (UCI on the reserve, kernel on the primary order) and only the primary passes - rebuilt onto the primary",
+      "kernel": "before",
+      "uci": "after",
+      "health": {
+        "source": true,
+        "target": false
+      },
+      "role": "source",
+      "restored": "before",
+      "moved": true,
+      "closed": true
+    },
+    {
+      "name": "nothing passes - nothing is written, the VPN-only guard stays",
+      "kernel": "after",
+      "health": {
+        "source": false,
+        "target": false
+      },
+      "role": null
+    },
+    {
+      "name": "a foreign policy (hash changed) is never reordered",
+      "kernel": "after",
+      "health": {
+        "source": true,
+        "target": true
+      },
+      "foreign": true,
+      "role": null
+    }
+  ],
+  "journal_write_failure": [
+    {
+      "name": "OP-M2 flash full (storage error): the proven primary stays, the journal is kept in RAM, the hold closes",
+      "error": "storage",
+      "role": "source",
+      "closed": true,
+      "ram_kept": true,
+      "applies": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "OP-M2 other write error: the proven primary stays, nothing is returned, the journal stays held, no repeated rebuild",
+      "error": "other",
+      "role": null,
+      "closed": false,
+      "ram_kept": false,
+      "applies": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "journal_write_failure_scenario": {
+    "about": "held on the reserve (kernel and UCI = after), reserve unhealthy, primary healthy; three tries 60 s apart; the journal write always fails; applies = vendor rebuilds per try; the kernel must end on 'before' (the proven primary)",
+    "kernel_start": "after",
+    "kernel_end": "before",
+    "ram_code": "PAIR-STATE-FLASH-UNWRITABLE"
+  }
+}

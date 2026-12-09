@@ -1,0 +1,255 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# homensai-vpn-kmemwatch (a12-72, owner decision 23.11.2026 17:45: «маленький сторож в ash»).
+# An independent tiny guard of the kernel memory hang (hang-1725: the MediaTek mt_wifi firmware stops answering, the UNRECLAIMABLE kernel
+# slab SUnreclaim grows ~1 MB/s from 49 to 102 MB, the OOM killer kills the monitor - the watch KMEM-REBOOT lives in it - and the router
+# stays dead until the power is cut). This script is plain ash: no python, no lua, no pipe in the loop; oom_score_adj -1000, so the OOM killer
+# never takes it. It runs as its own procd instance of /etc/init.d/homensai-vpn ONLY while option net_freeze_reboot is 1 (and net_freeze_kmem is
+# not 0); the option is read again every 60 s (idle when it is off).
+# Every INTERVAL s (5): SUnreclaim + MemAvailable + loadavg from /proc, four branches, each its own episode (gaps up to 30 s bridged: the loop itself
+# can be starved by the load), all independent of the load and of the OOM state (the same signal as net_canary.decide_kmem, Python and Lua twins):
+#   su_hard  SUnreclaim >= high mark (net_freeze_kmem_su_mb, 90 MB) held 30 s
+#   su_grow  SUnreclaim grew net_freeze_kmem_su_grow_mb (20 MB) within 60 s AND SUnreclaim >= floor (65 MB) held 20 s
+#   su_ma    SUnreclaim >= floor (65 MB) AND MemAvailable < net_freeze_kmem_ma_mb (40 MB) held 30 s
+#   su_mid   SUnreclaim >= mid mark (70 MB) held 60 s
+# The marks follow su_mb: floor = max(65, su_mb - 25) MB, mid = floor + 5, high = max(su_mb, floor) (MT6000: measure the normal first, then raise su_mb).
+# Then evidence (bounded, the previous set kept as .1) and `echo b > /proc/sysrq-trigger`. An ordinary OOM without kernel slab growth (SUnreclaim
+# below the floor) NEVER reboots; the normal day of the stand is SUnreclaim 47-50 MB.
+# A sign of life once a minute: /tmp/hv-kmemwatch.state (RAM) and, where /overlay/hv-persist exists (the stand), /overlay/hv-persist/kmemwatch.state:
+# `KW up=<uptime> en=<0|1> su_kb= ma_kb= H= G= L= M= RL=<0|recent|hour>` (the seconds each branch has been held, -1 = quiet; RL = held by the rate limit); the heartbeat shows its age as kw=.
+# Never in the first 300 s of uptime. Boot-loop limit (a12-72d, after the hang of 24.11 01:48 that the old 30 min limit left dead for 9.5 min): not more
+# often than once in 600 s of wall time and at most 4 in an hour (the stamps of the last reboots are in net-kmem-ash-last, one per line; a clock BEHIND a stamp
+# holds too, but only for 600 s of uptime: no RTC, the clock restarts from sysfixtime until NTP syncs; without a readable clock the limit is judged by the uptime). A reboot held by the limit is written ONCE per episode to the log as
+# NET-FREEZE-KMEM-ASH-RATE-LIMITED (VPN-SYS-082) and as RL=recent|hour into the sign of life; the guard tries again every 30 s. After the boot
+# the monitor names the record once (NET-FREEZE-KMEM-ASH-REBOOT, VPN-SYS-081).
+# Evidence: /overlay/hv-persist/net-kmem-ash-evidence when that folder exists (the stand), else /etc/homensai-vpn/net-kmem-ash-evidence.
+# Test hooks (environment, defaults are the router's): HV_PROC HV_UCI HV_TICK HV_WAIT HV_STATE_TMP HV_SYSRQ HV_PERSIST HV_OVERLAY_PERSIST HV_OOM_FILE HV_INTERVAL HV_EVID_WAIT.
+PROC=${HV_PROC:-/proc}
+UCI=${HV_UCI:-uci}
+TICK=${HV_TICK:-sleep}
+WAIT=${HV_WAIT:-sleep}
+INTERVAL=${HV_INTERVAL:-5}
+SYSRQ=${HV_SYSRQ:-/proc/sysrq-trigger}
+PERSIST=${HV_PERSIST:-/etc/homensai-vpn}
+OVERLAY_PERSIST=${HV_OVERLAY_PERSIST:-/overlay/hv-persist}
+OOM_FILE=${HV_OOM_FILE:-/proc/self/oom_score_adj}
+EVID_WAIT=${HV_EVID_WAIT:-6}
+GRACE=300 HOLD_H=30 HOLD_G=20 HOLD_L=30 HOLD_M=60 GAP=30 WINDOW=60 LIMIT=600 MAX_HOUR=4 BEHIND_MAX=600 RETRY=30 HELD_QUIET=300 CONF_RETRY=5 CONF_ASSUME=3 CONF_EVERY=60 STATE_EVERY=60
+CODE=NET-FREEZE-KMEM-ASH-REBOOT
+CODE_RL=NET-FREEZE-KMEM-ASH-RATE-LIMITED
+RL=0 RL_LOGGED=
+SU_MB=90 GROW_MB=20 MA_MB=40 ENABLED=0 KMEM_ON=1 CONF_OK=0 CONF_FAILS=0 STAMPS_BAK= ROLLBACK=0
+FLOOR_KB=66560 MID_KB=71680 HIGH_KB=92160
+RING= HS= HL= GS= GL= LS= LL= MS= ML= CONF_AT= STATE_AT= QUIET_UNTIL=0 LAST_UP=-1
+STATE_TMP=${HV_STATE_TMP:-/tmp/hv-kmemwatch.state}
+
+# own oom_score_adj -1000 (written through /proc/$$ where the hook is the default: this shell, not the subshell of a pipe)
+if [ -z "$HV_OOM_FILE" ]; then OOM_FILE=/proc/$$/oom_score_adj; fi
+echo -1000 > "$OOM_FILE" 2>/dev/null
+
+say() { # logd may be dead in the very hang this guard is for: the logger is a courtesy, the record file is the memory
+	command -v logger >/dev/null 2>&1 && logger -t homensai-vpn "$1" 2>/dev/null
+	return 0
+}
+
+whole() { # whole VALUE LOW HIGH DEFAULT -> a decimal number in range, else the default
+	case "$1" in ''|*[!0-9]*) echo "$4"; return;; esac
+	[ ${#1} -le 6 ] || { echo "$4"; return; }
+	if [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]; then echo "$1"; else echo "$4"; fi
+}
+
+read_conf() {
+	local v
+	v=$($UCI -q get homensai_vpn.main.net_freeze_reboot 2>/dev/null) || return 1
+	CONF_OK=1
+	[ "$v" = 1 ] && ENABLED=1 || ENABLED=0
+	v=$($UCI -q get homensai_vpn.main.net_freeze_kmem 2>/dev/null)
+	[ "$v" = 0 ] && KMEM_ON=0 || KMEM_ON=1
+	SU_MB=$(whole "$($UCI -q get homensai_vpn.main.net_freeze_kmem_su_mb 2>/dev/null)" 50 400 90)
+	GROW_MB=$(whole "$($UCI -q get homensai_vpn.main.net_freeze_kmem_su_grow_mb 2>/dev/null)" 5 200 20)
+	MA_MB=$(whole "$($UCI -q get homensai_vpn.main.net_freeze_kmem_ma_mb 2>/dev/null)" 10 200 40)
+	marks
+}
+
+marks() { # the marks follow su_mb: floor = max(65, su_mb - 25) MB, mid = floor + 5, high = max(su_mb, floor)
+	local f=$((SU_MB - 25))
+	[ "$f" -ge 65 ] || f=65
+	FLOOR_KB=$((f * 1024)) MID_KB=$(((f + 5) * 1024)) HIGH_KB=$((SU_MB * 1024))
+	[ "$HIGH_KB" -ge "$FLOOR_KB" ] || HIGH_KB=$FLOOR_KB
+}
+
+put_state() { # put_state TEXT: the sign of life, at most once per STATE_EVERY s of uptime (builtin writes only, no fork)
+	if [ -n "$STATE_AT" ] && [ $((up - STATE_AT)) -lt $STATE_EVERY ]; then return 0; fi
+	STATE_AT=$up
+	echo "KW up=$up $1" > "$STATE_TMP" 2>/dev/null
+	[ -d "$OVERLAY_PERSIST" ] && echo "KW up=$up $1" > "$OVERLAY_PERSIST/kmemwatch.state" 2>/dev/null
+	return 0
+}
+
+ep() { # ep NAME ACTIVE(0|1): the episode of branch NAME (variables NAMES / NAMEL); EPHELD = seconds held, -1 when quiet
+	local s l
+	eval "s=\$${1}S l=\$${1}L"
+	if [ "$2" = 1 ]; then
+		if [ -z "$s" ] || [ $((up - l)) -gt $GAP ]; then s=$up; fi
+		l=$up; EPHELD=$((up - s))
+	else
+		EPHELD=-1
+		if [ -n "$s" ] && [ $((up - l)) -gt $GAP ]; then s= l=; fi
+	fi
+	eval "${1}S=\$s ${1}L=\$l"
+}
+
+evidence_dir() {
+	if [ -d "$OVERLAY_PERSIST" ]; then echo "$OVERLAY_PERSIST/net-kmem-ash-evidence"; else echo "$PERSIST/net-kmem-ash-evidence"; fi
+}
+
+collect() { # collect DIR: bounded files (each head -c), the previous set kept as DIR.1; runs in the background, never blocks the reboot
+	local d=$1 hb
+	rm -rf "$d.1"; [ -d "$d" ] && mv "$d" "$d.1"
+	mkdir -p "$d" || return 0
+	head -c 4096 "$PROC/meminfo" > "$d/meminfo.txt" 2>/dev/null
+	head -c 256 "$PROC/loadavg" > "$d/loadavg.txt" 2>/dev/null
+	if [ -r "$PROC/slabinfo" ]; then
+		# the biggest caches: active objects x object size (awk is in busybox); the plain head when there is no awk
+		{ awk 'NR>2{printf "%d %s\n", $3*$4, $0}' "$PROC/slabinfo" 2>/dev/null | sort -rn | head -n 20; } > "$d/slabinfo-top.txt" 2>/dev/null
+		[ -s "$d/slabinfo-top.txt" ] || head -n 25 "$PROC/slabinfo" > "$d/slabinfo-top.txt" 2>/dev/null
+	else
+		echo "no $PROC/slabinfo on this kernel (CONFIG_SLUB_DEBUG off): see meminfo.txt (Slab, SReclaimable, SUnreclaim)" > "$d/slabinfo-top.txt"
+	fi
+	dmesg 2>/dev/null | tail -n 300 | head -c 49152 > "$d/dmesg.txt"
+	ps w 2>/dev/null | head -c 8192 > "$d/ps.txt"
+	for hb in "$OVERLAY_PERSIST/hb.log"; do [ -r "$hb" ] && tail -n 60 "$hb" | head -c 16384 > "$d/hb-last.txt" 2>/dev/null; done
+	return 0
+}
+
+rollback_stamps() { # the old list of stamps back (builtin writes, no fork); only when this fire() wrote a new one
+	[ "$ROLLBACK" = 1 ] || return 0
+	ROLLBACK=0; trap - TERM INT HUP
+	if [ -n "$STAMPS_BAK" ]; then printf '%s\n' $STAMPS_BAK > "$PERSIST/net-kmem-ash-last" 2>/dev/null; else : > "$PERSIST/net-kmem-ash-last" 2>/dev/null; fi
+	return 0
+}
+
+on_term() { # TERM / INT / HUP inside the reboot window: no reboot, the stamp goes back, the guard ends (procd starts it again if it should run)
+	rollback_stamps
+	exit 0
+}
+
+fire() { # fire UP SU MA LOAD REASON
+	local fup=$1 fsu=$2 fma=$3 fla=$4 fwhy=$5 now st stamps= n=0 blocked= d rec
+	now=$(date +%s 2>/dev/null)
+	case "$now" in ''|*[!0-9]*) now=0;; esac
+	# the stamps of the last reboots (wall seconds, one per line): the builtin read, no fork needed in the very hang this guard is for
+	while read st _; do
+		case "$st" in ''|*[!0-9]*) continue;; esac
+		stamps="$stamps $st"
+	done 2>/dev/null < "$PERSIST/net-kmem-ash-last"
+	if [ "$now" -gt 0 ]; then
+		for st in $stamps; do
+			if [ "$now" -lt "$st" ]; then
+				# the clock is BEHIND a recorded reboot (no RTC, before NTP): it holds, but never longer than BEHIND_MAX s of uptime (Nano X1: a clock that never syncs
+				# must not keep the guard off for ever)
+				[ "$fup" -ge $BEHIND_MAX ] || { blocked=recent; n=$((n + 1)); }
+				continue
+			fi
+			[ $((now - st)) -ge $LIMIT ] || blocked=recent
+			[ $((now - st)) -ge 3600 ] || n=$((n + 1))
+		done
+		[ -n "$blocked" ] || { [ "$n" -ge $MAX_HOUR ] && blocked=hour; }
+	else
+		# no wall clock reading (date could not fork, Nano X2): the stamps cannot be judged and NO stamp is written (a stamp 0 would push the real ones out);
+		# the limit falls back to the uptime: a boot younger than LIMIT s may follow a reboot of the guard less than LIMIT s ago
+		[ "$fup" -ge $LIMIT ] || blocked=recent
+	fi
+	if [ -n "$blocked" ]; then
+		QUIET_UNTIL=$((fup + RETRY))
+		RL=$blocked
+		if [ -z "$RL_LOGGED" ]; then
+			RL_LOGGED=1 STATE_AT=  # the next pass (5 s) writes the full sign of life with RL= at once
+			say "$CODE_RL: the kernel slab SUnreclaim stands at $((fsu / 1024)) MB ($fwhy), but this guard rebooted the router less than $LIMIT s ago or $MAX_HOUR times within an hour (or the clock is behind that reboot, for at most $BEHIND_MAX s of uptime): no reboot now ($blocked); it tries again every $RETRY s"
+		fi
+		return 0
+	fi
+	RL=0 RL_LOGGED=
+	d=$(evidence_dir)
+	rec="KMEM-ASH wall=$now up=$fup su_kb=$fsu ma_kb=$fma load=$fla reason=$fwhy su_mb=$SU_MB grow_mb=$GROW_MB evidence=$d"
+	mkdir -p "$PERSIST" 2>/dev/null
+	STAMPS_BAK=$stamps
+	if [ "$now" -gt 0 ]; then
+		ROLLBACK=1; trap 'on_term' TERM INT HUP   # Nano X3: a stop of the service inside the wait below must not leave the stamp of a reboot that did not happen
+		set -- $stamps $now
+		while [ $# -gt $MAX_HOUR ]; do shift; done
+		printf '%s\n' "$@" > "$PERSIST/net-kmem-ash-last" 2>/dev/null
+	fi
+	echo "$rec" > "$PERSIST/net-kmem-ash-record" 2>/dev/null
+	say "$CODE: kernel memory: SUnreclaim $((fsu / 1024)) MB held (MemAvailable $((fma / 1024)) MB, load $fla, $fwhy; the kernel / the GL MediaTek driver, not the product): evidence to $d, the router reboots now (option net_freeze_reboot)"
+	collect "$d" &
+	# the waits run in the background and are waited for: a trapped signal ends `wait` at once (a foreground sleep would finish first, procd kills after term_timeout)
+	$WAIT "$EVID_WAIT" 2>/dev/null &
+	wait $!
+	sync &
+	$WAIT 2 2>/dev/null &
+	wait $!
+	echo b > "$SYSRQ" 2>/dev/null
+	# still alive (sysrq off or refused): the reboot did not happen, so its stamp must not count (builtin writes, no fork); the loop goes on, quiet for a while
+	rollback_stamps
+	QUIET_UNTIL=$((fup + HELD_QUIET))
+	return 0
+}
+
+step() {
+	local up su ma la k v t s low new e ha ga lo mi why hh gh lh mh
+	read up _ < "$PROC/uptime" 2>/dev/null || return 0
+	up=${up%%.*}
+	case "$up" in ''|*[!0-9]*) return 0;; esac
+	if [ "$up" -lt "$LAST_UP" ]; then RING= HS= HL= GS= GL= LS= LL= MS= ML= QUIET_UNTIL=0 CONF_AT= STATE_AT=; fi  # the uptime went back: another boot
+	LAST_UP=$up
+	if [ -z "$CONF_AT" ] || [ $((up - CONF_AT)) -ge $CONF_EVERY ]; then
+		CONF_AT=$up
+		if ! read_conf && [ "$CONF_OK" != 1 ]; then
+			# the first reading failed (uci or its fork): try again in CONF_RETRY s, not in CONF_EVERY; after CONF_ASSUME failures take the option as on: this
+			# instance is only started by the init script while net_freeze_reboot is 1 (Nano X5)
+			CONF_AT=$((up - CONF_EVERY + CONF_RETRY)); CONF_FAILS=$((CONF_FAILS + 1))
+			[ "$CONF_FAILS" -lt $CONF_ASSUME ] || ENABLED=1
+		fi
+	fi
+	if [ "$ENABLED" != 1 ] || [ "$KMEM_ON" != 1 ]; then RING= HS= HL= GS= GL= LS= LL= MS= ML=; put_state "en=0 kmem=$KMEM_ON"; return 0; fi
+	su= ma=
+	while read k v _; do
+		case "$k" in MemAvailable:) ma=$v;; SUnreclaim:) su=$v;; esac
+	done < "$PROC/meminfo"
+	case "$su" in ''|*[!0-9]*) put_state "en=1 su_kb=- ma_kb=-"; return 0;; esac  # the sign of life goes on when meminfo cannot be read (Nano D1)
+	case "$ma" in ''|*[!0-9]*) ma=;; esac
+	# the ring of the last WINDOW s: "t:su t:su ..."
+	low= new=
+	for e in $RING; do
+		t=${e%%:*} s=${e##*:}
+		if [ $((up - t)) -le $WINDOW ]; then
+			new="$new $e"
+			if [ -z "$low" ] || [ "$s" -lt "$low" ]; then low=$s; fi
+		fi
+	done
+	RING="$new $up:$su"
+	ha=0 ga=0 lo=0 mi=0 why=
+	[ "$su" -ge "$HIGH_KB" ] && ha=1
+	[ -n "$low" ] && [ $((su - low)) -ge $((GROW_MB * 1024)) ] && [ "$su" -ge "$FLOOR_KB" ] && ga=1
+	[ -n "$ma" ] && [ "$su" -ge "$FLOOR_KB" ] && [ "$ma" -lt $((MA_MB * 1024)) ] && lo=1
+	[ "$su" -ge "$MID_KB" ] && mi=1
+	ep H $ha; hh=$EPHELD; [ "$hh" -ge $HOLD_H ] && [ -z "$why" ] && why=su_hard
+	ep G $ga; gh=$EPHELD; [ "$gh" -ge $HOLD_G ] && [ -z "$why" ] && why=su_grow
+	ep L $lo; lh=$EPHELD; [ "$lh" -ge $HOLD_L ] && [ -z "$why" ] && why=su_ma
+	ep M $mi; mh=$EPHELD; [ "$mh" -ge $HOLD_M ] && [ -z "$why" ] && why=su_mid
+	[ -n "$why" ] || { RL=0 RL_LOGGED=; }
+	put_state "en=1 su_kb=$su ma_kb=${ma:--} H=$hh G=$gh L=$lh M=$mh RL=$RL"
+	[ -n "$why" ] || return 0
+	[ "$up" -ge $GRACE ] || return 0
+	[ "$up" -ge "$QUIET_UNTIL" ] || return 0
+	read la _ < "$PROC/loadavg" 2>/dev/null
+	fire "$up" "$su" "${ma:-0}" "${la:-?}" "$why"
+}
+
+say "homensai-vpn-kmemwatch: started (it acts only while option net_freeze_reboot is 1)"
+while :; do
+	step
+	# a failed sleep (no fork left in the very hang this guard is for) must not end the guard; only the test hook ends it
+	$TICK "$INTERVAL" || [ -z "$HV_TICK" ] || exit 0
+done

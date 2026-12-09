@@ -1,0 +1,4850 @@
+{
+ "after": [
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762700000
+   },
+   "exec": "<html>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n200 612",
+   "expect": {
+    "argv": [
+     [
+      "curl",
+      "-q",
+      "-s",
+      "--proto",
+      "=http,https",
+      "--max-redirs",
+      "0",
+      "--interface",
+      "wgclient2",
+      "--connect-timeout",
+      "4",
+      "-m",
+      "8",
+      "-r",
+      "0-65535",
+      "-A",
+      "HomenSAI-AutoVPN-check",
+      "-w",
+      "\\n%{http_code} %{size_download}",
+      "https://video.example.com/"
+     ]
+    ],
+    "line": "LANE-COUNTRY-CHANGED: lane 7001 «Видео»: exit country DE -> PL (own servers unavailable), server WireGuard · Poland · 185.12.34.66 (10_6)",
+    "rec": {
+     "check": {
+      "bytes": 612,
+      "country": "PL",
+      "http": 200,
+      "state": "ok"
+     },
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "lane_id": 7001,
+     "phase": "DONE",
+     "purpose": "Видео",
+     "server_line": "WireGuard · Poland · 185.12.34.66 (10_6)",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "DONE with a long page: ok",
+   "row": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  },
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762700000
+   },
+   "exec": "\n451 0",
+   "expect": {
+    "argv": [
+     [
+      "curl",
+      "-q",
+      "-s",
+      "--proto",
+      "=http,https",
+      "--max-redirs",
+      "0",
+      "--interface",
+      "wgclient2",
+      "--connect-timeout",
+      "4",
+      "-m",
+      "8",
+      "-r",
+      "0-65535",
+      "-A",
+      "HomenSAI-AutoVPN-check",
+      "-w",
+      "\\n%{http_code} %{size_download}",
+      "https://video.example.com/"
+     ]
+    ],
+    "line": "LANE-COUNTRY-CHANGED: lane 7001 «Видео»: exit country DE -> PL (own servers unavailable), server WireGuard · Poland · 185.12.34.66 (10_6); LANE-CHECK-BLOCKED: the check address is blocked in PL (HTTP 451, 0 bytes)",
+    "rec": {
+     "check": {
+      "bytes": 0,
+      "country": "PL",
+      "http": 451,
+      "state": "blocked"
+     },
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "lane_id": 7001,
+     "phase": "DONE",
+     "purpose": "Видео",
+     "server_line": "WireGuard · Poland · 185.12.34.66 (10_6)",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "DONE, 451: blocked",
+   "row": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  },
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "ROLLED-BACK",
+    "time": 1762700000
+   },
+   "exec": null,
+   "expect": {
+    "argv": [],
+    "line": null,
+    "rec": {
+     "lane_id": 7001,
+     "phase": "ROLLED-BACK",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "rolled back: nothing",
+   "row": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  },
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762700000
+   },
+   "exec": null,
+   "expect": {
+    "argv": [],
+    "line": null,
+    "rec": {
+     "lane_id": 7001,
+     "phase": "DONE",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "no country change: nothing",
+   "row": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": null,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  },
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762700000
+   },
+   "exec": null,
+   "expect": {
+    "argv": [],
+    "line": "LANE-COUNTRY-CHANGED: lane 7001 «Видео»: exit country DE -> PL (own servers unavailable), server WireGuard · Poland · 185.12.34.66 (10_6)",
+    "rec": {
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "lane_id": 7001,
+     "phase": "DONE",
+     "purpose": "Видео",
+     "server_line": "WireGuard · Poland · 185.12.34.66 (10_6)",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "no check address: only the line",
+   "row": {
+    "action": "server",
+    "check_url": "",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  },
+  {
+   "done": {
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762700000
+   },
+   "exec": null,
+   "expect": {
+    "argv": [
+     [
+      "curl",
+      "-q",
+      "-s",
+      "--proto",
+      "=http,https",
+      "--max-redirs",
+      "0",
+      "--interface",
+      "wgclient2",
+      "--connect-timeout",
+      "4",
+      "-m",
+      "8",
+      "-r",
+      "0-65535",
+      "-A",
+      "HomenSAI-AutoVPN-check",
+      "-w",
+      "\\n%{http_code} %{size_download}",
+      "https://video.example.com/"
+     ]
+    ],
+    "line": "LANE-COUNTRY-CHANGED: lane 7001 «Видео»: exit country DE -> PL (own servers unavailable), server WireGuard · Poland · 185.12.34.66 (10_6)",
+    "rec": {
+     "check": {
+      "bytes": null,
+      "country": "PL",
+      "http": null,
+      "state": "unknown"
+     },
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "lane_id": 7001,
+     "phase": "DONE",
+     "purpose": "Видео",
+     "server_line": "WireGuard · Poland · 185.12.34.66 (10_6)",
+     "time": 1762700000
+    }
+   },
+   "files": {
+    "/run/server-pick.json": "{\"tunnels\": [{\"protocol\": \"wireguard\", \"interface\": \"wgclient3\", \"current\": \"10_5\", \"candidates\": [{\"profile\": \"10_6\", \"endpoint\": \"pl1.example.net\", \"endpoint_ip\": \"185.12.34.66\", \"endpoint_more\": 0, \"country\": \"pl\", \"city\": null, \"place\": \"host\"}]}]}"
+   },
+   "name": "curl fails: unknown",
+   "row": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "verify": {
+    "group_id": "10",
+    "interface": "wgclient2",
+    "profile_id": "6",
+    "protocol": "wireguard"
+   }
+  }
+ ],
+ "all": [
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "borrow": {
+     "applied": "FREE-ROUTE-L2-PENDING",
+     "blocked": [],
+     "borrow": {
+      "donor": 7003,
+      "donor_tunnel": 7003,
+      "lane": 7001,
+      "reason": "LANE-ROUTE-BORROWED"
+     },
+     "return": null,
+     "return_reason": null
+    },
+    "decisions": [
+     {
+      "action": "server",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "normal",
+      "check_url": "https://video.example.com/",
+      "country_change": {
+       "from": "DE",
+       "to": "PL"
+      },
+      "execute": true,
+      "free_route": 1,
+      "from": "10_1",
+      "lane_id": 7001,
+      "needs_rule_order": false,
+      "purpose": "Видео",
+      "queued": null,
+      "reason": "free-route",
+      "time": 1762700000,
+      "to": "10_6",
+      "to_tunnel_id": null,
+      "tunnel_id": 7001
+     },
+     {
+      "action": "none",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "normal",
+      "execute": false,
+      "from": null,
+      "lane_id": 7003,
+      "needs_rule_order": false,
+      "queued": null,
+      "reason": "healthy",
+      "time": 1762700000,
+      "to": null,
+      "to_tunnel_id": null,
+      "tunnel_id": 7003
+     }
+    ],
+    "primary": {
+     "action": "server",
+     "budget": {
+      "limit": 3,
+      "used": 0,
+      "window": 900
+     },
+     "character": "normal",
+     "check_url": "https://video.example.com/",
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "execute": true,
+     "free_route": 1,
+     "from": "10_1",
+     "lane_id": 7001,
+     "needs_rule_order": false,
+     "purpose": "Видео",
+     "queued": null,
+     "reason": "free-route",
+     "time": 1762700000,
+     "to": "10_6",
+     "to_tunnel_id": null,
+     "tunnel_id": 7001
+    }
+   },
+   "name": "level 2: donor decision only (FREE-ROUTE-L2-PENDING)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 2,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decisions": [
+     {
+      "action": "server",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "normal",
+      "check_url": "https://video.example.com/",
+      "country_change": {
+       "from": "DE",
+       "to": "PL"
+      },
+      "execute": true,
+      "free_route": 1,
+      "from": "10_1",
+      "lane_id": 7001,
+      "needs_rule_order": false,
+      "purpose": "Видео",
+      "queued": null,
+      "reason": "free-route",
+      "time": 1762700000,
+      "to": "10_6",
+      "to_tunnel_id": null,
+      "tunnel_id": 7001
+     },
+     {
+      "action": "none",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "normal",
+      "execute": false,
+      "from": null,
+      "lane_id": 7003,
+      "needs_rule_order": false,
+      "queued": null,
+      "reason": "healthy",
+      "time": 1762700000,
+      "to": null,
+      "to_tunnel_id": null,
+      "tunnel_id": 7003
+     }
+    ],
+    "primary": {
+     "action": "server",
+     "budget": {
+      "limit": 3,
+      "used": 0,
+      "window": 900
+     },
+     "character": "normal",
+     "check_url": "https://video.example.com/",
+     "country_change": {
+      "from": "DE",
+      "to": "PL"
+     },
+     "execute": true,
+     "free_route": 1,
+     "from": "10_1",
+     "lane_id": 7001,
+     "needs_rule_order": false,
+     "purpose": "Видео",
+     "queued": null,
+     "reason": "free-route",
+     "time": 1762700000,
+     "to": "10_6",
+     "to_tunnel_id": null,
+     "tunnel_id": 7001
+    }
+   },
+   "name": "level 1: no borrow key",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "borrow": {
+     "applied": "FREE-ROUTE-L2-PENDING",
+     "blocked": [],
+     "borrow": {
+      "donor": 7003,
+      "donor_tunnel": 7003,
+      "lane": 7001,
+      "reason": "LANE-ROUTE-BORROWED"
+     },
+     "return": null,
+     "return_reason": null
+    },
+    "decisions": [
+     {
+      "action": "wait",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "stable",
+      "execute": false,
+      "from": null,
+      "lane_id": 7001,
+      "needs_rule_order": false,
+      "queued": null,
+      "reason": "confirming",
+      "time": 1762700000,
+      "to": null,
+      "to_tunnel_id": null,
+      "tunnel_id": 7001
+     },
+     {
+      "action": "none",
+      "budget": {
+       "limit": 3,
+       "used": 0,
+       "window": 900
+      },
+      "character": "normal",
+      "execute": false,
+      "from": null,
+      "lane_id": 7003,
+      "needs_rule_order": false,
+      "queued": null,
+      "reason": "healthy",
+      "time": 1762700000,
+      "to": null,
+      "to_tunnel_id": null,
+      "tunnel_id": 7003
+     }
+    ],
+    "primary": {
+     "action": "wait",
+     "budget": {
+      "limit": 3,
+      "used": 0,
+      "window": 900
+     },
+     "character": "stable",
+     "execute": false,
+     "from": null,
+     "lane_id": 7001,
+     "needs_rule_order": false,
+     "queued": null,
+     "reason": "confirming",
+     "time": 1762700000,
+     "to": null,
+     "to_tunnel_id": null,
+     "tunnel_id": 7001
+    }
+   },
+   "name": "stable level 2 stored (confirmed): donor decision",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_character": "7001:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 2,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  }
+ ],
+ "argv": [
+  {
+   "device": "wgclient2",
+   "expect": [
+    "curl",
+    "-q",
+    "-s",
+    "--proto",
+    "=http,https",
+    "--max-redirs",
+    "0",
+    "--interface",
+    "wgclient2",
+    "--connect-timeout",
+    "4",
+    "-m",
+    "8",
+    "-r",
+    "0-65535",
+    "-A",
+    "HomenSAI-AutoVPN-check",
+    "-w",
+    "\\n%{http_code} %{size_download}",
+    "https://video.example.com/"
+   ],
+   "url": "https://video.example.com/"
+  },
+  {
+   "device": "ovpnclient1",
+   "expect": [
+    "curl",
+    "-q",
+    "-s",
+    "--proto",
+    "=http,https",
+    "--max-redirs",
+    "0",
+    "--interface",
+    "ovpnclient1",
+    "--connect-timeout",
+    "4",
+    "-m",
+    "8",
+    "-r",
+    "0-65535",
+    "-A",
+    "HomenSAI-AutoVPN-check",
+    "-w",
+    "\\n%{http_code} %{size_download}",
+    "http://a.b:8080/x?y=1"
+   ],
+   "url": "http://a.b:8080/x?y=1"
+  },
+  {
+   "device": "wgclient2",
+   "expect": null,
+   "url": "ftp://x"
+  },
+  {
+   "device": "wgclient2",
+   "expect": null,
+   "url": "https://a b"
+  },
+  {
+   "device": "bad device",
+   "expect": null,
+   "url": "https://ok.example"
+  },
+  {
+   "device": "wgclient2",
+   "expect": null,
+   "url": null
+  },
+  {
+   "device": "xxxxxxxxxxxxxxxx",
+   "expect": null,
+   "url": "https://ok.example"
+  }
+ ],
+ "context": [
+  {
+   "expect": {
+    "apply_pending": false,
+    "lane_carrying": null,
+    "lane_check_blocked": "PL",
+    "lane_retry_after": null,
+    "lane_times": []
+   },
+   "name": "blocked check within the hour",
+   "now": 1762700000,
+   "rec": {
+    "check": {
+     "bytes": 300,
+     "country": "PL",
+     "http": 451,
+     "state": "blocked"
+    },
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762699900
+   }
+  },
+  {
+   "expect": {
+    "apply_pending": false,
+    "lane_carrying": null,
+    "lane_retry_after": null,
+    "lane_times": []
+   },
+   "name": "after the hour",
+   "now": 1762703600,
+   "rec": {
+    "check": {
+     "bytes": 300,
+     "country": "PL",
+     "http": 451,
+     "state": "blocked"
+    },
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762699900
+   }
+  },
+  {
+   "expect": {
+    "apply_pending": false,
+    "lane_carrying": null,
+    "lane_retry_after": null,
+    "lane_times": []
+   },
+   "name": "another lane",
+   "now": 1762700000,
+   "rec": {
+    "check": {
+     "bytes": 300,
+     "country": "PL",
+     "http": 451,
+     "state": "blocked"
+    },
+    "lane_id": 7003,
+    "phase": "DONE",
+    "time": 1762699900
+   }
+  },
+  {
+   "expect": {
+    "apply_pending": false,
+    "lane_carrying": null,
+    "lane_retry_after": null,
+    "lane_times": []
+   },
+   "name": "ok check",
+   "now": 1762700000,
+   "rec": {
+    "check": {
+     "bytes": 300,
+     "country": "PL",
+     "http": 451,
+     "state": "ok"
+    },
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762699900
+   }
+  },
+  {
+   "expect": {
+    "apply_pending": false,
+    "lane_carrying": null,
+    "lane_retry_after": null,
+    "lane_times": []
+   },
+   "name": "junk",
+   "now": 1762700000,
+   "rec": {
+    "check": "x",
+    "lane_id": 7001,
+    "phase": "DONE",
+    "time": 1762699900
+   }
+  }
+ ],
+ "decide": [
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "level 1: own chain dead -> fastest alive server of the pool on the carrying protocol (DE -> PL)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": null,
+    "reason": "blocked",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "level 0: blocked as before",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 0,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": null,
+    "reason": "blocked",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "no lanes_config: blocked as before",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001"
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "lane_check_blocked": "PL",
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_5",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "the blocked country of the last check is skipped (PL -> NL next)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "APPLYING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": "server",
+    "reason": "pair-busy",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": null
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "guards stay: the pair is switching -> wait pair-busy",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "lane_times": [
+     1762699990,
+     1762699980,
+     1762699970
+    ],
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 3,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": "server",
+    "reason": "budget",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": null
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "guards stay: budget used up",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "level 2 requested: decided as level 1 here",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 2,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "stable",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 6,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": {
+    "carrying": 1,
+    "down_passes": 5,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "name": "stable lane with a stored level (confirmed at save) moves too",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_character": "7001:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": null,
+    "reason": "blocked",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "nothing alive in the pool: blocked",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": null,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "country_change": null,
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_2",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "an own server alive: the chain first (no country change)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": true,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": null,
+    "reason": "wan",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": null
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 1,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": null,
+   "name": "every lane down and nothing answers: wan (never a free route)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "protocol",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "stable",
+    "execute": true,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": true,
+    "queued": null,
+    "reason": "protocol",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": 7002,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 6,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": {
+    "carrying": 1,
+    "down_passes": 5,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "name": "stable, free route confirmed: protocol jump into another country",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_character": "7001:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [
+       {
+        "level": "protocol",
+        "to_tunnel_id": 7002,
+        "tunnel_id": 7001
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": "Germany, Frankfurt",
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": "Netherlands, Amsterdam",
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "wait",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "stable",
+    "execute": false,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "queued": null,
+    "reason": "country",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 6,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": {
+    "carrying": 1,
+    "down_passes": 5,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "name": "stable without a free route: waits for its country (as before)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_character": "7001:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 0,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [
+       {
+        "level": "protocol",
+        "to_tunnel_id": 7002,
+        "tunnel_id": 7001
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": "Germany, Frankfurt",
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": "Netherlands, Amsterdam",
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "action": "protocol",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "execute": true,
+    "from": null,
+    "lane_id": 7001,
+    "needs_rule_order": true,
+    "queued": null,
+    "reason": "protocol",
+    "time": 1762700000,
+    "to": null,
+    "to_tunnel_id": 7002,
+    "tunnel_id": 7001
+   },
+   "expect_memory": {
+    "carrying": 1,
+    "down_passes": 6,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "memory": {
+    "carrying": 1,
+    "down_passes": 5,
+    "lane_id": 7001,
+    "p1_up_since": null
+   },
+   "name": "normal lane: protocol jump as before (purpose not needed)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [
+       {
+        "level": "protocol",
+        "to_tunnel_id": 7002,
+        "tunnel_id": 7001
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": "Germany, Frankfurt",
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": "Netherlands, Amsterdam",
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  }
+ ],
+ "note": "Shared cases of lane_free and the free route path of lane_dispatch / lane_apply (generated by gen_lane_free_cases.py).",
+ "pool": [
+  {
+   "expect": {
+    "openvpn": [],
+    "wireguard": [
+     {
+      "alive": true,
+      "country": "nl",
+      "current": true,
+      "endpoint": "e10_5",
+      "latency_ms": 40,
+      "location": null,
+      "order": 1,
+      "place": "host",
+      "profile": "10_5",
+      "profile_id": "wireguard:peer_5"
+     },
+     {
+      "alive": true,
+      "country": "pl",
+      "current": false,
+      "endpoint": "e10_6",
+      "latency_ms": 30,
+      "location": null,
+      "order": 1,
+      "place": "host",
+      "profile": "10_6",
+      "profile_id": "wireguard:peer_6"
+     }
+    ]
+   },
+   "lane": 7001,
+   "lanes": [
+    {
+     "advice": [],
+     "character": "normal",
+     "lamp": "r",
+     "lane_id": 7001,
+     "mode": "observe",
+     "protocols": [
+      {
+       "interface": "wgclient2",
+       "killswitch": true,
+       "position": 1,
+       "protocol": "wireguard",
+       "servers": [
+        {
+         "alive": false,
+         "country": "de",
+         "current": true,
+         "endpoint": "e10_1",
+         "latency_ms": null,
+         "location": null,
+         "order": 1,
+         "place": "host",
+         "profile": "10_1",
+         "profile_id": "wireguard:peer_1"
+        },
+        {
+         "alive": false,
+         "country": "de",
+         "current": false,
+         "endpoint": "e10_2",
+         "latency_ms": null,
+         "location": null,
+         "order": 1,
+         "place": "host",
+         "profile": "10_2",
+         "profile_id": "wireguard:peer_2"
+        }
+       ],
+       "state": "down",
+       "tunnel_id": 7001
+      },
+      {
+       "interface": "ovpnclient2",
+       "killswitch": true,
+       "position": 2,
+       "protocol": "openvpn",
+       "servers": [
+        {
+         "alive": false,
+         "country": "de",
+         "current": true,
+         "endpoint": "o1",
+         "latency_ms": null,
+         "location": null,
+         "order": 1,
+         "place": "host",
+         "profile": "20_1",
+         "profile_id": "openvpn:20_1"
+        }
+       ],
+       "state": "down",
+       "tunnel_id": 7002
+      }
+     ],
+     "purpose": null,
+     "standard": false
+    },
+    {
+     "advice": [],
+     "character": "normal",
+     "lamp": "g",
+     "lane_id": 7003,
+     "mode": "observe",
+     "protocols": [
+      {
+       "interface": "wgclient3",
+       "killswitch": true,
+       "position": 1,
+       "protocol": "wireguard",
+       "servers": [
+        {
+         "alive": true,
+         "country": "nl",
+         "current": true,
+         "endpoint": "e10_5",
+         "latency_ms": 40,
+         "location": null,
+         "order": 1,
+         "place": "host",
+         "profile": "10_5",
+         "profile_id": "wireguard:peer_5"
+        },
+        {
+         "alive": true,
+         "country": "pl",
+         "current": false,
+         "endpoint": "e10_6",
+         "latency_ms": 30,
+         "location": null,
+         "order": 1,
+         "place": "host",
+         "profile": "10_6",
+         "profile_id": "wireguard:peer_6"
+        }
+       ],
+       "state": "up",
+       "tunnel_id": 7003
+      }
+     ],
+     "purpose": null,
+     "standard": false
+    }
+   ]
+  },
+  {
+   "expect": {
+    "openvpn": [],
+    "wireguard": []
+   },
+   "lane": 1,
+   "lanes": "x"
+  }
+ ],
+ "purposes": [
+  {
+   "expect": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": "Видео",
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": "Банк",
+      "standard": false
+     }
+    ]
+   },
+   "settings": {
+    "lanes_config": [
+     {
+      "lane_id": 7003,
+      "purpose": "Банк"
+     },
+     {
+      "lane_id": 7003,
+      "purpose": "второй"
+     },
+     {
+      "lane_id": 7001,
+      "purpose": "a\n"
+     }
+    ]
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   },
+   "settings": {
+    "lanes_config": "x"
+   },
+   "view": {
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 7001,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "e10_1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_1",
+          "profile_id": "wireguard:peer_1"
+         },
+         {
+          "alive": false,
+          "country": "de",
+          "current": false,
+          "endpoint": "e10_2",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_2",
+          "profile_id": "wireguard:peer_2"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7001
+       },
+       {
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "alive": false,
+          "country": "de",
+          "current": true,
+          "endpoint": "o1",
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "20_1",
+          "profile_id": "openvpn:20_1"
+         }
+        ],
+        "state": "down",
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 7003,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "alive": true,
+          "country": "nl",
+          "current": true,
+          "endpoint": "e10_5",
+          "latency_ms": 40,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_5",
+          "profile_id": "wireguard:peer_5"
+         },
+         {
+          "alive": true,
+          "country": "pl",
+          "current": false,
+          "endpoint": "e10_6",
+          "latency_ms": 30,
+          "location": null,
+          "order": 1,
+          "place": "host",
+          "profile": "10_6",
+          "profile_id": "wireguard:peer_6"
+         }
+        ],
+        "state": "up",
+        "tunnel_id": 7003
+       }
+      ],
+      "purpose": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": "junk",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   },
+   "view": "junk"
+  }
+ ],
+ "request": [
+  {
+   "decision": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "execute": true,
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect": {
+    "action": "server",
+    "check_url": "https://video.example.com/",
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "free_route": 1,
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700001,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   }
+  },
+  {
+   "decision": {
+    "action": "server",
+    "budget": {
+     "limit": 3,
+     "used": 0,
+     "window": 900
+    },
+    "character": "normal",
+    "check_url": null,
+    "country_change": null,
+    "execute": true,
+    "free_route": null,
+    "from": "10_1",
+    "lane_id": 7001,
+    "needs_rule_order": false,
+    "purpose": "Видео",
+    "queued": null,
+    "reason": "free-route",
+    "time": 1762700000,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   },
+   "expect": {
+    "action": "server",
+    "from": "10_1",
+    "lane_id": 7001,
+    "purpose": "Видео",
+    "time": 1762700001,
+    "to": "10_6",
+    "to_tunnel_id": null,
+    "tunnel_id": 7001
+   }
+  }
+ ],
+ "settings": [
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "https://video.example.com/",
+    "free_route": 1,
+    "purpose": "Видео",
+    "stable_confirmed": true
+   },
+   "lane": 7001,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 2,
+    "purpose": "Видео",
+    "stable_confirmed": true
+   },
+   "lane": 7001,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "ftp://x",
+      "free_route": 2,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 0,
+    "purpose": "",
+    "stable_confirmed": false
+   },
+   "lane": 7003,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7001",
+    "lanes_config": [
+     {
+      "check_url": "https://video.example.com/",
+      "free_route": 1,
+      "lane_id": 7001,
+      "priority": 5,
+      "purpose": "Видео"
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 0,
+    "purpose": "",
+    "stable_confirmed": false
+   },
+   "lane": 7001,
+   "settings": {
+    "lanes_config": [
+     {
+      "free_route": 3,
+      "lane_id": 7001
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 0,
+    "purpose": "",
+    "stable_confirmed": false
+   },
+   "lane": 1,
+   "settings": {
+    "lanes_config": [
+     {
+      "free_route": 1,
+      "lane_id": true
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 0,
+    "purpose": "",
+    "stable_confirmed": false
+   },
+   "lane": 7001,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "character": "normal",
+    "check_url": "",
+    "free_route": 0,
+    "purpose": "",
+    "stable_confirmed": false
+   },
+   "lane": 7001,
+   "settings": "junk"
+  }
+ ],
+ "texts": [
+  {
+   "both": "HomenSAI Auto VPN: lane «Видео»: the exit country changed DE → PL (own server unavailable)\nServer: WireGuard · Poland · 185.12.34.66 (10_6)\nCode LANE-COUNTRY-CHANGED.\n\nHomenSAI Auto VPN: полоса «Видео»: страна выхода сменилась DE → PL (свой сервер недоступен)\nСервер: WireGuard · Poland · 185.12.34.66 (10_6)\nКод LANE-COUNTRY-CHANGED.",
+   "change": {
+    "from": "DE",
+    "to": "PL"
+   },
+   "check": null,
+   "en": "HomenSAI Auto VPN: lane «Видео»: the exit country changed DE → PL (own server unavailable)\nServer: WireGuard · Poland · 185.12.34.66 (10_6)\nCode LANE-COUNTRY-CHANGED.",
+   "lane": 7001,
+   "line": "WireGuard · Poland · 185.12.34.66 (10_6)",
+   "log": "LANE-COUNTRY-CHANGED: lane 7001: exit country DE -> PL (own servers unavailable), server WireGuard · Poland · 185.12.34.66 (10_6)",
+   "purpose": "Видео",
+   "ru": "HomenSAI Auto VPN: полоса «Видео»: страна выхода сменилась DE → PL (свой сервер недоступен)\nСервер: WireGuard · Poland · 185.12.34.66 (10_6)\nКод LANE-COUNTRY-CHANGED."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001: the exit country changed DE → PL (own server unavailable)\nServer: ?\nCode LANE-COUNTRY-CHANGED.\n\nHomenSAI Auto VPN: полоса 7001: страна выхода сменилась DE → PL (свой сервер недоступен)\nСервер: ?\nКод LANE-COUNTRY-CHANGED.",
+   "change": {
+    "from": "DE",
+    "to": "PL"
+   },
+   "check": {
+    "bytes": 0,
+    "country": "PL",
+    "http": 451,
+    "state": "blocked"
+   },
+   "en": "HomenSAI Auto VPN: lane 7001: the exit country changed DE → PL (own server unavailable)\nServer: ?\nCode LANE-COUNTRY-CHANGED.",
+   "lane": 7001,
+   "line": "",
+   "log": "LANE-COUNTRY-CHANGED: lane 7001: exit country DE -> PL (own servers unavailable), server ?; LANE-CHECK-BLOCKED: the check address is blocked in PL (HTTP 451, 0 bytes)",
+   "purpose": "",
+   "ru": "HomenSAI Auto VPN: полоса 7001: страна выхода сменилась DE → PL (свой сервер недоступен)\nСервер: ?\nКод LANE-COUNTRY-CHANGED."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001: the exit country changed ? → ? (own server unavailable)\nServer: ?\nCode LANE-COUNTRY-CHANGED.\n\nHomenSAI Auto VPN: полоса 7001: страна выхода сменилась ? → ? (свой сервер недоступен)\nСервер: ?\nКод LANE-COUNTRY-CHANGED.",
+   "change": {},
+   "check": {
+    "bytes": 900,
+    "country": "PL",
+    "http": 200,
+    "state": "ok"
+   },
+   "en": "HomenSAI Auto VPN: lane 7001: the exit country changed ? → ? (own server unavailable)\nServer: ?\nCode LANE-COUNTRY-CHANGED.",
+   "lane": 7001,
+   "line": null,
+   "log": "LANE-COUNTRY-CHANGED: lane 7001: exit country ? -> ? (own servers unavailable), server ?",
+   "purpose": "",
+   "ru": "HomenSAI Auto VPN: полоса 7001: страна выхода сменилась ? → ? (свой сервер недоступен)\nСервер: ?\nКод LANE-COUNTRY-CHANGED."
+  }
+ ],
+ "verdict": [
+  {
+   "expect": {
+    "bytes": 612,
+    "http": 200,
+    "state": "ok"
+   },
+   "name": "200 long page",
+   "text": "<html>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</html>\n200 612"
+  },
+  {
+   "expect": {
+    "bytes": 8,
+    "http": 200,
+    "state": "blocked"
+   },
+   "name": "200 short notice",
+   "text": "Not here\n200 8"
+  },
+  {
+   "expect": {
+    "bytes": 0,
+    "http": 451,
+    "state": "blocked"
+   },
+   "name": "451",
+   "text": "\n451 0"
+  },
+  {
+   "expect": {
+    "bytes": 120,
+    "http": 403,
+    "state": "blocked"
+   },
+   "name": "403",
+   "text": "denied\n403 120"
+  },
+  {
+   "expect": {
+    "bytes": 500,
+    "http": 200,
+    "state": "blocked"
+   },
+   "name": "block phrase",
+   "text": "<p>This video is NOT AVAILABLE IN YOUR COUNTRY.</p>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\n200 500"
+  },
+  {
+   "expect": {
+    "bytes": 400,
+    "http": 200,
+    "state": "blocked"
+   },
+   "name": "ru phrase",
+   "text": "Видео недоступно в вашей стране zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n200 400"
+  },
+  {
+   "expect": {
+    "bytes": 0,
+    "http": 302,
+    "state": "ok"
+   },
+   "name": "redirect",
+   "text": "\n302 0"
+  },
+  {
+   "expect": {
+    "bytes": 0,
+    "http": 0,
+    "state": "unknown"
+   },
+   "name": "timeout",
+   "text": "\n000 0"
+  },
+  {
+   "expect": {
+    "bytes": 4,
+    "http": 500,
+    "state": "unknown"
+   },
+   "name": "server error",
+   "text": "oops\n500 4"
+  },
+  {
+   "expect": {
+    "bytes": null,
+    "http": null,
+    "state": "unknown"
+   },
+   "name": "no tail",
+   "text": "abc"
+  },
+  {
+   "expect": {
+    "bytes": null,
+    "http": null,
+    "state": "unknown"
+   },
+   "name": "junk tail",
+   "text": "x\n2000 5"
+  },
+  {
+   "expect": {
+    "bytes": null,
+    "http": null,
+    "state": "unknown"
+   },
+   "name": "none",
+   "text": null
+  },
+  {
+   "expect": {
+    "bytes": null,
+    "http": null,
+    "state": "unknown"
+   },
+   "name": "crlf",
+   "text": "bodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybodybody\n200 320\r\n"
+  }
+ ]
+}

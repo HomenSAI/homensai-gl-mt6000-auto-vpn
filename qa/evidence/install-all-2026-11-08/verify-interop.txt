@@ -1,0 +1,44 @@
+# debian:12 (apt: signify-openbsd openssl python3), 08.11.2026; driver verify_interop.sh; message 5 MB random, signed by pyusign.py
+== tools: /usr/bin/signify-openbsd 
+OpenSSL 3.0.22 25 Aug 2026 (Library: OpenSSL 3.0.22 25 Aug 2026)
+== picked: signify-openbsd
+Signature Verified
+signify-openbsd direct rc=0
+signify-openbsd: signature verification failed
+signify-openbsd tampered rc=1 (want 1)
+signify-openbsd: can't open s.sec for writing: File exists
+OK
+pyusign verifies signify sig rc=0
+-- only signify-openbsd: picked=signify-openbsd
+SIGNATURE-OK: msg.bin signed by key ec69e69ba5bb1451 (checked with signify-openbsd)
+   good rc=0 (want 0)
+SIGNATURE-INVALID: msg.bad does not match its signature from key ec69e69ba5bb1451 (checked with signify-openbsd)
+   tampered rc=1 (want 1)
+SIGNATURE-INVALID: signed by key 5eb8342ddf446727, expected key ec69e69ba5bb1451
+   wrong key rc=1 (want 1)
+SIGNATURE-OK: msg.bin signed by key 5eb8342ddf446727 (checked with signify-openbsd)
+   signify-made sig rc=0 (want 0)
+-- only openssl: picked=openssl
+SIGNATURE-OK: msg.bin signed by key ec69e69ba5bb1451 (checked with openssl)
+   good rc=0 (want 0)
+SIGNATURE-INVALID: msg.bad does not match its signature from key ec69e69ba5bb1451 (checked with openssl)
+   tampered rc=1 (want 1)
+SIGNATURE-INVALID: signed by key 5eb8342ddf446727, expected key ec69e69ba5bb1451
+   wrong key rc=1 (want 1)
+SIGNATURE-OK: msg.bin signed by key 5eb8342ddf446727 (checked with openssl)
+   signify-made sig rc=0 (want 0)
+-- only python3: picked=python3
+SIGNATURE-OK: msg.bin signed by key ec69e69ba5bb1451 (checked with python3)
+   good rc=0 (want 0)
+SIGNATURE-INVALID: msg.bad does not match its signature from key ec69e69ba5bb1451 (checked with python3)
+   tampered rc=1 (want 1)
+SIGNATURE-INVALID: signed by key 5eb8342ddf446727, expected key ec69e69ba5bb1451
+   wrong key rc=1 (want 1)
+SIGNATURE-OK: msg.bin signed by key 5eb8342ddf446727 (checked with python3)
+   signify-made sig rc=0 (want 0)
+SIGNATURE-TOOL-MISSING: no working signature checker on this computer (usign, signify, openssl 3 or python3); run pc-prerequisites
+no tool rc=2 (want 2)
+SIGNATURE-FORMAT: junk.sig is not a usign signature
+junk rc=3 (want 3)
+
+# Git Bash on Windows 11 (Git for Windows, OpenSSL 3.5.8): pc-verify-usign.sh picks openssl; good rc=0, tampered rc=1

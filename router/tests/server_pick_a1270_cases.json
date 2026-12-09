@@ -1,0 +1,947 @@
+{
+ "account_sessions": [
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "openvpn": 1,
+     "sessions": 2,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "openvpn": 1,
+     "sessions": 1,
+     "wireguard": 0
+    }
+   ],
+   "tunnels": [
+    {
+     "group_id": "10004",
+     "protocol": "wireguard",
+     "section": "a",
+     "tunnel_id": 1
+    },
+    {
+     "group_id": "40354",
+     "protocol": "openvpn",
+     "section": "c",
+     "tunnel_id": 2
+    },
+    {
+     "group_id": "40354",
+     "protocol": "openvpn",
+     "section": "b",
+     "tunnel_id": 3
+    },
+    {
+     "group_id": "777",
+     "protocol": "openvpn",
+     "section": "d",
+     "tunnel_id": 4
+    }
+   ],
+   "uci": {
+    "ovpnclient": {
+     "group_40354": {
+      "group_name": "NordVPN"
+     }
+    },
+    "route_policy": {
+     "a": {
+      "enabled": "1"
+     },
+     "b": {
+      "enabled": "0"
+     }
+    },
+    "wireguard": {
+     "group_10004": {
+      "group_name": "NordVPN"
+     }
+    }
+   }
+  }
+ ],
+ "account_text": [
+  {
+   "accounts": [
+    {
+     "account": "nordvpn",
+     "openvpn": 1,
+     "sessions": 2,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "openvpn": 1,
+     "sessions": 1,
+     "wireguard": 0
+    }
+   ],
+   "expect": "VPN-SRV-066 (005-010-066) ACCOUNT-SESSION-LIMIT-SUSPECTED\nAUTH_FAILED от разных хостов OpenVPN за 10 мин: 187.13.7.227, 187.13.7.92. Похоже, аккаунт VPN занят сессиями других ваших устройств.\nСерверы не наказываются; Auto не открывает новых сессий OpenVPN сразу и повторяет ступенчато: через 5, 10, 20, затем 30 мин после последнего отказа (смены сервера OpenVPN ждут).\nНаших сессий аккаунта nordvpn: 2 (WireGuard 1, OpenVPN 1).\nНаших сессий аккаунта openvpn:777: 1 (WireGuard 0, OpenVPN 1).\nОтключите VPN на других устройствах этого аккаунта или проверьте лимит устройств у поставщика.",
+   "lang": "ru",
+   "limit": {
+    "code": "ACCOUNT-SESSION-LIMIT-SUSPECTED",
+    "hosts": [
+     "187.13.7.227",
+     "187.13.7.92"
+    ],
+    "since": 2300.0,
+    "until": 4100.0
+   }
+  },
+  {
+   "accounts": [
+    {
+     "account": "nordvpn",
+     "openvpn": 1,
+     "sessions": 2,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "openvpn": 1,
+     "sessions": 1,
+     "wireguard": 0
+    }
+   ],
+   "expect": "VPN-SRV-066 (005-010-066) ACCOUNT-SESSION-LIMIT-SUSPECTED\nAUTH_FAILED from different OpenVPN hosts within 10 min: 187.13.7.227, 187.13.7.92. The VPN account looks busy with sessions of your other devices.\nNo server is penalised; Auto opens no new OpenVPN session at once and retries stepwise: 5, 10, 20, then 30 min after the last refusal (OpenVPN server changes wait).\nOur sessions of account nordvpn: 2 (WireGuard 1, OpenVPN 1).\nOur sessions of account openvpn:777: 1 (WireGuard 0, OpenVPN 1).\nDisconnect the VPN on other devices of this account or check the device limit at the provider.",
+   "lang": "en",
+   "limit": {
+    "code": "ACCOUNT-SESSION-LIMIT-SUSPECTED",
+    "hosts": [
+     "187.13.7.227",
+     "187.13.7.92"
+    ],
+    "since": 2300.0,
+    "until": 4100.0
+   }
+  },
+  {
+   "accounts": [
+    {
+     "account": "nordvpn",
+     "openvpn": 1,
+     "sessions": 2,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "openvpn": 1,
+     "sessions": 1,
+     "wireguard": 0
+    }
+   ],
+   "expect": "VPN-SRV-066 (005-010-066) ACCOUNT-SESSION-LIMIT-SUSPECTED\nAUTH_FAILED from different OpenVPN hosts within 10 min: 187.13.7.227, 187.13.7.92. The VPN account looks busy with sessions of your other devices.\nNo server is penalised; Auto opens no new OpenVPN session at once and retries stepwise: 5, 10, 20, then 30 min after the last refusal (OpenVPN server changes wait).\nOur sessions of account nordvpn: 2 (WireGuard 1, OpenVPN 1).\nOur sessions of account openvpn:777: 1 (WireGuard 0, OpenVPN 1).\nDisconnect the VPN on other devices of this account or check the device limit at the provider.\n\nVPN-SRV-066 (005-010-066) ACCOUNT-SESSION-LIMIT-SUSPECTED\nAUTH_FAILED от разных хостов OpenVPN за 10 мин: 187.13.7.227, 187.13.7.92. Похоже, аккаунт VPN занят сессиями других ваших устройств.\nСерверы не наказываются; Auto не открывает новых сессий OpenVPN сразу и повторяет ступенчато: через 5, 10, 20, затем 30 мин после последнего отказа (смены сервера OpenVPN ждут).\nНаших сессий аккаунта nordvpn: 2 (WireGuard 1, OpenVPN 1).\nНаших сессий аккаунта openvpn:777: 1 (WireGuard 0, OpenVPN 1).\nОтключите VPN на других устройствах этого аккаунта или проверьте лимит устройств у поставщика.",
+   "lang": null,
+   "limit": {
+    "code": "ACCOUNT-SESSION-LIMIT-SUSPECTED",
+    "hosts": [
+     "187.13.7.227",
+     "187.13.7.92"
+    ],
+    "since": 2300.0,
+    "until": 4100.0
+   }
+  }
+ ],
+ "auth": [
+  {
+   "args": [
+    4192,
+    "40354_2040",
+    "187.13.7.92",
+    1000.0,
+    3
+   ],
+   "expect": [
+    "pause",
+    1,
+    [
+     "187.13.7.92"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    1010.0
+   ],
+   "expect": [
+    "40354_2040"
+   ],
+   "op": "rejected"
+  },
+  {
+   "args": [
+    4192,
+    1121.0
+   ],
+   "expect": [],
+   "op": "rejected"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2040",
+    "187.13.7.92",
+    1200.0,
+    3
+   ],
+   "expect": [
+    "pause",
+    2,
+    [
+     "187.13.7.92"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2040",
+    "187.13.7.92",
+    1400.0,
+    3
+   ],
+   "expect": [
+    "reject",
+    3,
+    [
+     "187.13.7.92"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    1401.0
+   ],
+   "expect": [],
+   "op": "rejected"
+  },
+  {
+   "args": [
+    1401.0
+   ],
+   "expect": null,
+   "op": "account_until"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2041",
+    "187.13.7.92",
+    2200.0,
+    3
+   ],
+   "expect": [
+    "pause",
+    1,
+    [
+     "187.13.7.92"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2042",
+    "187.13.7.227",
+    2300.0,
+    3
+   ],
+   "expect": [
+    "account",
+    0,
+    [
+     "187.13.7.227",
+     "187.13.7.92"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    2301.0
+   ],
+   "expect": 4100.0,
+   "op": "account_until"
+  },
+  {
+   "args": [
+    4200.0
+   ],
+   "expect": null,
+   "op": "account_until"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2050",
+    null,
+    9000.0,
+    "1"
+   ],
+   "expect": [
+    "reject",
+    1,
+    [
+     "40354_2050"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2051",
+    "",
+    20000.0,
+    2
+   ],
+   "expect": [
+    "pause",
+    1,
+    [
+     "40354_2051"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    "40354_2051",
+    "",
+    21900.0,
+    2
+   ],
+   "expect": [
+    "pause",
+    1,
+    [
+     "40354_2051"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    4192,
+    21901.0
+   ],
+   "expect": [
+    "40354_2051"
+   ],
+   "op": "rejected"
+  },
+  {
+   "args": [
+    9231,
+    "40354_2035",
+    "187.40.16.108",
+    30000.0,
+    99
+   ],
+   "expect": [
+    "pause",
+    1,
+    [
+     "187.40.16.108"
+    ]
+   ],
+   "op": "decide"
+  },
+  {
+   "args": [
+    9231,
+    "40354_2036",
+    "187.40.16.109",
+    40000.0,
+    3,
+    true
+   ],
+   "expect": [
+    "account",
+    0,
+    [
+     "187.40.16.109"
+    ]
+   ],
+   "op": "decide_near"
+  },
+  {
+   "args": [
+    40001.0
+   ],
+   "expect": 41800.0,
+   "op": "account_until"
+  },
+  {
+   "args": [
+    40001.0
+   ],
+   "expect": 40300.0,
+   "op": "retry_until"
+  },
+  {
+   "args": [
+    40299.0
+   ],
+   "expect": 40300.0,
+   "op": "retry_until"
+  },
+  {
+   "args": [
+    40300.0
+   ],
+   "expect": null,
+   "op": "retry_until"
+  },
+  {
+   "args": [
+    9231,
+    "40354_2037",
+    "187.40.16.110",
+    40400.0,
+    3,
+    true
+   ],
+   "expect": [
+    "account",
+    0,
+    [
+     "187.40.16.109",
+     "187.40.16.110"
+    ]
+   ],
+   "op": "decide_near"
+  },
+  {
+   "args": [
+    40999.0
+   ],
+   "expect": 41000.0,
+   "op": "retry_until"
+  },
+  {
+   "args": [
+    41001.0
+   ],
+   "expect": null,
+   "op": "retry_until"
+  },
+  {
+   "args": [
+    41001.0
+   ],
+   "expect": 42200.0,
+   "op": "account_until"
+  }
+ ],
+ "budget": [
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 2,
+     "used": 4,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 1,
+     "used": 3,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": null,
+   "near": [
+    false,
+    false
+   ],
+   "other": null
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 5,
+     "sessions": 2,
+     "used": 7,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 5,
+     "sessions": 1,
+     "used": 6,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": 10,
+   "near": [
+    false,
+    false
+   ],
+   "other": 5
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 5,
+     "sessions": 2,
+     "used": 7,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 5,
+     "sessions": 1,
+     "used": 6,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": "10",
+   "near": [
+    false,
+    false
+   ],
+   "other": "5"
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 1,
+     "openvpn": 1,
+     "other": 0,
+     "sessions": 2,
+     "used": 2,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 1,
+     "openvpn": 1,
+     "other": 0,
+     "sessions": 1,
+     "used": 1,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    true,
+    true
+   ],
+   "full2": [
+    true,
+    true
+   ],
+   "limit": 0,
+   "near": [
+    true,
+    true
+   ],
+   "other": 0
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 2,
+     "used": 4,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 1,
+     "used": 3,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": 99,
+   "near": [
+    false,
+    false
+   ],
+   "other": 51
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 2,
+     "used": 4,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 1,
+     "used": 3,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": "x",
+   "near": [
+    false,
+    false
+   ],
+   "other": true
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 2,
+     "used": 4,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 10,
+     "openvpn": 1,
+     "other": 2,
+     "sessions": 1,
+     "used": 3,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    false,
+    false
+   ],
+   "full2": [
+    false,
+    false
+   ],
+   "limit": 1.5,
+   "near": [
+    false,
+    false
+   ],
+   "other": -1
+  },
+  {
+   "expect": [
+    {
+     "account": "nordvpn",
+     "limit": 50,
+     "openvpn": 1,
+     "other": 50,
+     "sessions": 2,
+     "used": 52,
+     "wireguard": 1
+    },
+    {
+     "account": "openvpn:777",
+     "limit": 50,
+     "openvpn": 1,
+     "other": 50,
+     "sessions": 1,
+     "used": 51,
+     "wireguard": 0
+    }
+   ],
+   "full": [
+    true,
+    true
+   ],
+   "full2": [
+    true,
+    true
+   ],
+   "limit": 50,
+   "near": [
+    true,
+    true
+   ],
+   "other": 50
+  }
+ ],
+ "clock": [
+  {
+   "expect": true,
+   "synced": true,
+   "uptime": 10
+  },
+  {
+   "expect": false,
+   "synced": false,
+   "uptime": 10
+  },
+  {
+   "expect": false,
+   "synced": false,
+   "uptime": 599.9
+  },
+  {
+   "expect": true,
+   "synced": false,
+   "uptime": 600
+  },
+  {
+   "expect": true,
+   "synced": false,
+   "uptime": null
+  },
+  {
+   "expect": false,
+   "synced": null,
+   "uptime": 30
+  },
+  {
+   "expect": true,
+   "synced": false,
+   "uptime": 86400
+  }
+ ],
+ "probe_detail": [
+  {
+   "expect": "cookie 3, reply 0, all 3 in 12 s",
+   "text": "hvp w=12 cookie=3 reply=0 all=3 s=12"
+  },
+  {
+   "expect": "cookie 0, reply 0, all 0 in 12 s",
+   "text": "hvp w=12 cookie=0 reply=0 all=0 s=12"
+  },
+  {
+   "expect": "no counter in 15 s",
+   "text": "hvp w=15 cookie=- reply=- all=- s=15"
+  },
+  {
+   "expect": "",
+   "text": "garbage"
+  },
+  {
+   "expect": "",
+   "text": ""
+  },
+  {
+   "expect": "cookie 1, reply 1, all 2 in 4 s",
+   "text": "hvp w=12 cookie=1 reply=1 all=2 s=4"
+  },
+  {
+   "expect": "",
+   "text": "hvp w=123 cookie=1 reply=1 all=2 s=4"
+  },
+  {
+   "expect": "",
+   "text": null
+  }
+ ],
+ "txrx": [
+  {
+   "after": {
+    "rx": 1100,
+    "t": 115,
+    "tx": 9000
+   },
+   "before": {
+    "rx": 1000,
+    "t": 100,
+    "tx": 5000
+   },
+   "expect": "alive",
+   "name": "rx grew over 15 s: alive"
+  },
+  {
+   "after": {
+    "rx": 1000,
+    "t": 1000,
+    "tx": 9000
+   },
+   "before": {
+    "rx": 1000,
+    "t": 980,
+    "tx": 4000
+   },
+   "expect": "broken",
+   "name": "tx grew 5000 B, rx flat 20 s: broken"
+  },
+  {
+   "after": {
+    "rx": 1000,
+    "t": 1000,
+    "tx": 4064
+   },
+   "before": {
+    "rx": 1000,
+    "t": 980,
+    "tx": 4000
+   },
+   "expect": "unknown",
+   "name": "only keepalives (64 B in 20 s): unknown"
+  },
+  {
+   "after": {
+    "rx": 5,
+    "t": 20,
+    "tx": 128
+   },
+   "before": {
+    "rx": 5,
+    "t": 0,
+    "tx": 0
+   },
+   "expect": "unknown",
+   "name": "allowance edge: 128 B in 20 s (32*(2+2)) is not broken"
+  },
+  {
+   "after": {
+    "rx": 5,
+    "t": 20,
+    "tx": 129
+   },
+   "before": {
+    "rx": 5,
+    "t": 0,
+    "tx": 0
+   },
+   "expect": "broken",
+   "name": "allowance edge: 129 B in 20 s is broken"
+  },
+  {
+   "after": {
+    "rx": 1,
+    "t": 14,
+    "tx": 90000
+   },
+   "before": {
+    "rx": 1,
+    "t": 0,
+    "tx": 1
+   },
+   "expect": "unknown",
+   "name": "14 s apart: unknown (too short)"
+  },
+  {
+   "after": {
+    "rx": 10,
+    "t": 30,
+    "tx": 90000
+   },
+   "before": {
+    "rx": 900,
+    "t": 0,
+    "tx": 900
+   },
+   "expect": "unknown",
+   "name": "counter reset: unknown"
+  },
+  {
+   "after": {
+    "rx": 1,
+    "t": 30,
+    "tx": 1
+   },
+   "before": {
+    "rx": "x",
+    "t": 0,
+    "tx": 1
+   },
+   "expect": "unknown",
+   "name": "malformed sample: unknown"
+  },
+  {
+   "after": {
+    "rx": 1,
+    "t": 30,
+    "tx": 1
+   },
+   "before": null,
+   "expect": "unknown",
+   "name": "missing sample: unknown"
+  },
+  {
+   "after": {
+    "rx": 7,
+    "t": 25.75,
+    "tx": 1024
+   },
+   "before": {
+    "rx": 7,
+    "t": 10.25,
+    "tx": 0
+   },
+   "expect": "broken",
+   "name": "fractional clock 15.5 s, flat rx, 1 KB sent: broken"
+  }
+ ]
+}

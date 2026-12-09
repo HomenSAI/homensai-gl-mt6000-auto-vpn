@@ -1,0 +1,5914 @@
+{
+ "cases": [
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "every server in turn: dead skipped, the next live one probed by the apply",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": [
+       "676_2"
+      ]
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "a rejected server is skipped, the next live one goes",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "no live server but an unchecked one: it is tried (probe), not given up",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "a live server goes before an unchecked one",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499800,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499750,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "a live server of an old round is probed too",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "wait",
+     "code": "SERVER-DEAD-NO-ALTERNATIVE",
+     "execute": false,
+     "lane_id": 676,
+     "reason": "no-server"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "every server of the channel dead: honest wait with the code, nothing executed",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "protocol",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "protocol"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "second stage: no live server in protocol 1 -> the jump to protocol 2 (lane in lanes_auto)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": null,
+        "level": "protocol",
+        "reason": "dead",
+        "to": null,
+        "to_tunnel_id": 677,
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       },
+       {
+        "current": "677_1",
+        "interface": "ovpnclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.1.0.1",
+          "endpoint_ip": "10.1.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "677_1",
+          "profile_id": "677_1",
+          "stats": null
+         }
+        ],
+        "state": "idle",
+        "stats": null,
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "golden rule: an untried server of protocol 1 goes before the jump to protocol 2",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": null,
+        "level": "protocol",
+        "reason": "dead",
+        "to": null,
+        "to_tunnel_id": 677,
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       },
+       {
+        "current": "677_1",
+        "interface": "ovpnclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.1.0.1",
+          "endpoint_ip": "10.1.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "677_1",
+          "profile_id": "677_1",
+          "stats": null
+         }
+        ],
+        "state": "idle",
+        "stats": null,
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "9231": {
+      "data_silent": {
+       "profile": "9231_1",
+       "time": 499970
+      },
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499970,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 9231,
+     "reason": "repair",
+     "signal": "TUNNEL-DATA-SILENT",
+     "to": "9231_2",
+     "verified": false
+    },
+    "primary_lane": 9231
+   },
+   "memories": {
+    "repair:9231": {
+     "down_passes": 1,
+     "down_since": 499975,
+     "lane_id": 9231,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "OpenVPN lane, TUNNEL-DATA-SILENT: the repair is requested like for WireGuard",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 9231,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "9231_1",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.2.0.1",
+          "endpoint_ip": "10.2.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "9231_1",
+          "profile_id": "9231_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.2.0.2",
+          "endpoint_ip": "10.2.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Lviv",
+          "order": 1,
+          "place": null,
+          "profile": "9231_2",
+          "profile_id": "9231_2",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 9231
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": 499970,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": [
+       "676_2"
+      ],
+      "rejected_at": 499970
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "after a FAILED move the next server goes at once (no dwell)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": 499970,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "wait",
+     "execute": false,
+     "lane_id": 676,
+     "reason": "dwell"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "after a GOOD move the dwell still holds",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "none",
+     "code": "LANE-AUTO-NOT-FOUND",
+     "execute": false,
+     "lane_id": 7749,
+     "reason": "not-found",
+     "stale": true
+    },
+    "primary_lane": 676,
+    "stale": [
+     "7749"
+    ]
+   },
+   "memories": {},
+   "name": "stale lanes_auto 7749: LANE-AUTO-NOT-FOUND in the status, the main decision is the real lane",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "9231": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 9231,
+     "reason": "repair",
+     "to": "9231_2",
+     "verified": false
+    },
+    "primary_lane": 9231
+   },
+   "memories": {
+    "repair:9231": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 9231,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "OpenVPN server move is never verified-without-probe",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 9231,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "9231_1",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.2.0.1",
+          "endpoint_ip": "10.2.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "9231_1",
+          "profile_id": "9231_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.2.0.2",
+          "endpoint_ip": "10.2.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "9231_2",
+          "profile_id": "9231_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 9231
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: the failed No.1 is followed by No.2, not by the faster No.3 (stand -71d P4 WG-1)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: a known-dead No.2 is skipped, No.3 goes",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": [
+       "676_2"
+      ]
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: a rejected No.2 is skipped, No.3 goes",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: an unchecked No.2 is tried (probe) before a fresh live No.3 - liveness only saves a probe",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3",
+       "676_4"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: the failed No.2 of four - No.3 first although No.4 and No.1 are faster",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_2",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.4",
+          "endpoint_ip": "10.0.0.4",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 5,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_4",
+          "profile_id": "676_4",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 8,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 40,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_1",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "GL list order: the failed LAST server wraps round to No.1",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_3",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 5,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 8,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_3",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "server_order fastest (default): the failed No.1 is followed by the fastest live server (No.3), the list is not used",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "server_order fastest (explicit) with a dead No.3: the fastest live one left (No.2)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "fastest"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "lanes_auto lane, failed server: the next server of GL list (No.2), not the latency advice (No.3)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": "676_1",
+        "level": "server",
+        "reason": "dead",
+        "to": "676_3",
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "to": "676_2",
+     "verified": false
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "lanes_auto lane of the Stable character: the same country, still the next server of GL list",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": "676_1",
+        "level": "server",
+        "reason": "dead",
+        "to": "676_3",
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "server",
+     "to": "676_3"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "server_order fastest (default), a lanes_auto lane: its own rules keep their latency advice (No.3)",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": "676_1",
+        "level": "server",
+        "reason": "dead",
+        "to": "676_3",
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499990,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "wait",
+     "execute": false,
+     "lane_id": 676,
+     "reason": "confirming"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499995,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "lanes_auto lane, the repair still confirms the failure (down for 5 s): the honest wait, no latency move",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": "676_1",
+        "level": "server",
+        "reason": "dead",
+        "to": "676_3",
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "data_silent": {
+       "profile": "676_1",
+       "time": 499980
+      },
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "measured_at": 499980,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "server",
+     "execute": true,
+     "lane_id": 676,
+     "reason": "repair",
+     "signal": "TUNNEL-DATA-SILENT",
+     "to": "676_2"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 0,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499975,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "lanes_auto lane, TUNNEL-DATA-SILENT on an interface that is up: the repair move is not dropped",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "ctx": {
+    "pair_state": "OBSERVING",
+    "repair": {
+     "676": {
+      "exhausted_until": null,
+      "last_change": null,
+      "left": 4,
+      "list": [
+       "676_1",
+       "676_2",
+       "676_3"
+      ],
+      "measured_at": 499900,
+      "rejected": []
+     }
+    },
+    "switch_times": [],
+    "vendor_busy": false,
+    "wan_event": null
+   },
+   "expect": {
+    "decision": {
+     "action": "wait",
+     "execute": false,
+     "lane_id": 676,
+     "reason": "measuring"
+    },
+    "primary_lane": 676
+   },
+   "memories": {
+    "676": {
+     "carrying": 1,
+     "down_passes": 1,
+     "lane_id": 676,
+     "p1_up_since": null
+    },
+    "repair:676": {
+     "down_passes": 1,
+     "down_since": 499970,
+     "lane_id": 676,
+     "recovered_at": null,
+     "up_since": null
+    }
+   },
+   "name": "lanes_auto lane, the measuring round is not there yet: the honest wait, no latency move",
+   "now": 500000,
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "",
+    "plan_source_tunnel": "wireguard:wgclient2",
+    "plan_target_tunnel": "openvpn:ovpnclient3",
+    "server_order": "list"
+   },
+   "view": {
+    "advice": 0,
+    "enabled": true,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "5841_1",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.1",
+          "endpoint_ip": "10.9.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "5841_1",
+          "profile_id": "5841_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 5841
+       },
+       {
+        "current": "4192_1",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": null,
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.9.0.2",
+          "endpoint_ip": "10.9.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 20,
+          "location": "Germany, Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "4192_1",
+          "profile_id": "4192_1",
+          "stats": null
+         }
+        ],
+        "state": "up",
+        "stats": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "rule": {
+       "kind": "all"
+      },
+      "standard": true
+     },
+     {
+      "advice": [
+       {
+        "from": "676_1",
+        "level": "server",
+        "reason": "dead",
+        "to": "676_3",
+        "tunnel_id": 676
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 676,
+      "last_event": null,
+      "mode": "lane",
+      "protocols": [
+       {
+        "current": "676_1",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.3",
+          "endpoint_ip": "10.0.0.3",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 10,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_3",
+          "profile_id": "676_3",
+          "stats": null
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "10.0.0.2",
+          "endpoint_ip": "10.0.0.2",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_2",
+          "profile_id": "676_2",
+          "stats": null
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "10.0.0.1",
+          "endpoint_ip": "10.0.0.1",
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Ukraine, Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "676_1",
+          "profile_id": "676_1",
+          "stats": null
+         }
+        ],
+        "state": "down",
+        "stats": null,
+        "tunnel_id": 676
+       }
+      ],
+      "rule": {
+       "kind": "domains"
+      },
+      "standard": false
+     }
+    ]
+   }
+  }
+ ],
+ "context": [
+  {
+   "expect": {
+    "676": {
+     "rejected_at": 499959.5
+    }
+   },
+   "name": "rejected_at: the newest failed move of the tunnel",
+   "now": 500000,
+   "picked": {
+    "tunnels": [
+     {
+      "measured_at": 499970,
+      "tunnel_id": 676
+     }
+    ]
+   },
+   "state": {
+    "changes": {
+     "676": [
+      499899.5
+     ]
+    },
+    "rejected": {
+     "676:10004_2056": 499899.5,
+     "676:10004_2057": 499959.5
+    }
+   }
+  },
+  {
+   "expect": {
+    "676": {
+     "list": [
+      "10004_2061",
+      "10004_2057",
+      "10004_2056",
+      "10004_2059"
+     ]
+    }
+   },
+   "name": "list: the candidates of the block in the order of GL list",
+   "now": 500000,
+   "picked": {
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "profile": "10004_2061"
+       },
+       {
+        "profile": "10004_2057"
+       },
+       {
+        "profile": "10004_2056"
+       },
+       {
+        "profile": "10004_2059"
+       }
+      ],
+      "measured_at": 499970,
+      "tunnel_id": 676
+     }
+    ]
+   },
+   "state": {}
+  }
+ ],
+ "note": "Hand-written expectations (gen_a1271_lanes_cases.py); a subset of the decision is compared."
+}

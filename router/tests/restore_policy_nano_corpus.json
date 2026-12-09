@@ -1,0 +1,755 @@
+{
+"members": [
+{
+"id": "m01",
+"names": [
+{
+"name": "./etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "one leading ./ removed -> etc/config/foo; non-directory member under etc/config/ present"
+},
+{
+"id": "m02",
+"names": [
+{
+"name": "././etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "only one leading ./ is removed; ./etc/config/foo still has a . component"
+},
+{
+"id": "m03",
+"names": [
+{
+"name": "etc/config/",
+"type": "dir",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "directory trailing / removed -> etc/config; etc/config/foo file satisfies the config rule"
+},
+{
+"id": "m04",
+"names": [
+{
+"name": "etc/config/",
+"type": "dir",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "only a directory under etc/config/; no non-directory member -> no config"
+},
+{
+"id": "m05",
+"names": [
+{
+"name": "/etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "absolute member name refused"
+},
+{
+"id": "m06",
+"names": [
+{
+"name": "etc/../config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": ".. component refused"
+},
+{
+"id": "m07",
+"names": [
+{
+"name": "etc//config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "empty component from // refused"
+},
+{
+"id": "m08",
+"names": [
+{
+"name": "./",
+"type": "dir",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "bare root entry ./ ignored; no members remain -> no config"
+},
+{
+"id": "m09",
+"names": [
+{
+"name": ".",
+"type": "dir",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "bare root entry . ignored; no members remain -> no config"
+},
+{
+"id": "m10",
+"names": [
+{
+"name": "./",
+"type": "dir",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "root entry ./ ignored; etc/config/foo file satisfies the config rule"
+},
+{
+"id": "m11",
+"names": [
+{
+"name": "var/run/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix var"
+},
+{
+"id": "m12",
+"names": [
+{
+"name": "tmp/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix tmp"
+},
+{
+"id": "m13",
+"names": [
+{
+"name": "proc/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix proc"
+},
+{
+"id": "m14",
+"names": [
+{
+"name": "sys/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix sys"
+},
+{
+"id": "m15",
+"names": [
+{
+"name": "dev/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix dev"
+},
+{
+"id": "m16",
+"names": [
+{
+"name": "overlay/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix overlay"
+},
+{
+"id": "m17",
+"names": [
+{
+"name": "rom/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix rom"
+},
+{
+"id": "m18",
+"names": [
+{
+"name": "root/homensai-preinstall/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix root/homensai-preinstall"
+},
+{
+"id": "m19",
+"names": [
+{
+"name": "usr/lib/homensai-vpn/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix usr/lib/homensai-vpn"
+},
+{
+"id": "m20",
+"names": [
+{
+"name": "usr/libexec/rpcd/homensai-vpn/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix usr/libexec/rpcd/homensai-vpn"
+},
+{
+"id": "m21",
+"names": [
+{
+"name": "www/luci-static/resources/homensai-vpn/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "protected prefix www/luci-static/resources/homensai-vpn"
+},
+{
+"id": "m22",
+"names": [
+{
+"name": "varx/a",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "varx is a longer component, not the protected prefix var; config file present"
+},
+{
+"id": "m23",
+"names": [
+{
+"name": "usr/lib/homensai-vpnx/y",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "homensai-vpnx is a longer component than homensai-vpn, not a prefix match; config file present"
+},
+{
+"id": "m24",
+"names": [
+{
+"name": "etc/var/x",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "protected prefixes match leading components only; var is a non-leading component here"
+},
+{
+"id": "m25",
+"names": [
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+},
+{
+"name": "./etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "./etc/config/foo normalizes to etc/config/foo -> duplicate"
+},
+{
+"id": "m26",
+"names": [
+{
+"name": "etc/config",
+"type": "dir",
+"link": ""
+},
+{
+"name": "etc/config/",
+"type": "dir",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "etc/config/ normalizes to etc/config -> duplicate directory"
+},
+{
+"id": "m27",
+"names": [
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/foo/",
+"type": "dir",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "etc/config/foo/ normalizes to etc/config/foo -> duplicates the file member"
+},
+{
+"id": "m28",
+"names": [
+{
+"name": "etc/config/sub",
+"type": "symlink",
+"link": "etc"
+},
+{
+"name": "etc/config/sub/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "etc/config/sub/x lies below symlink member etc/config/sub; Lua defers link types to Python"
+},
+{
+"id": "m29",
+"names": [
+{
+"name": "etc/config/link",
+"type": "symlink",
+"link": "etc/config/foo"
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "symlink with no member below it; etc/config/foo file satisfies the config rule; Lua defers link types to Python"
+},
+{
+"id": "m30",
+"names": [
+{
+"name": "etc",
+"type": "symlink",
+"link": "opt/etc"
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "etc/config/foo lies below symlink member etc"
+},
+{
+"id": "m31",
+"names": [
+{
+"name": "etc/config",
+"type": "symlink",
+"link": "etc"
+},
+{
+"name": "etc/hostname",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "no member lies below the symlink; nothing under etc/config/ -> no config"
+},
+{
+"id": "m32",
+"names": [
+{
+"name": "etc/orig",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/hl",
+"type": "hardlink",
+"link": "etc/orig"
+}
+],
+"verdict": "ok",
+"why": "hard link to policy-valid earlier member etc/orig; hardlink under etc/config/ is a non-directory config member; Lua defers link types to Python"
+},
+{
+"id": "m33",
+"names": [
+{
+"name": "etc/config/hl",
+"type": "hardlink",
+"link": "../x"
+}
+],
+"verdict": "member",
+"why": "hard link target ../x has a .. component -> not a policy-valid earlier name"
+},
+{
+"id": "m34",
+"names": [
+{
+"name": "etc/config/hl",
+"type": "hardlink",
+"link": "etc/config/foo"
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "hard link target etc/config/foo appears only later; links must target an earlier member"
+},
+{
+"id": "m35",
+"names": [
+{
+"name": "etc/config/hl",
+"type": "hardlink",
+"link": "etc/missing"
+}
+],
+"verdict": "member",
+"why": "hard link target etc/missing is not an earlier archive member"
+},
+{
+"id": "m36",
+"names": [
+{
+"name": "etc/config/f",
+"type": "fifo",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "FIFO refused; Lua defers non-file/dir types to Python"
+},
+{
+"id": "m37",
+"names": [
+{
+"name": "etc/f",
+"type": "fifo",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "FIFO refused alongside otherwise valid members"
+},
+{
+"id": "m38",
+"names": [
+{
+"name": "etc/config/a\u0001b",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "control character 0x01 in member name refused"
+},
+{
+"id": "m39",
+"names": [
+{
+"name": "etc/config/a\nb",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "newline is a control character; busybox tar -t may split it into two lines so Lua can show READY while Python apply refuses (display-only, fail-closed)"
+},
+{
+"id": "m40",
+"names": [
+{
+"name": "etc/config/a\\b",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "member",
+"why": "backslash in member name refused (GNU tar escapes control characters with backslash)"
+},
+{
+"id": "m41",
+"names": [
+{
+"name": "etc/hostname",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "no member under etc/config/ -> missing config"
+},
+{
+"id": "m42",
+"names": [
+{
+"name": "etc/config",
+"type": "dir",
+"link": ""
+}
+],
+"verdict": "archive",
+"why": "only a directory under etc/config/ -> no non-directory config member"
+},
+{
+"id": "m43",
+"names": [
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+},
+{
+"name": "var/x",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "protected",
+"why": "mixed archive; var/x hits the protected prefix var"
+},
+{
+"id": "m44",
+"names": [
+{
+"name": "root/other/x",
+"type": "file",
+"link": ""
+},
+{
+"name": "etc/config/foo",
+"type": "file",
+"link": ""
+}
+],
+"verdict": "ok",
+"why": "root/other is not the protected prefix root/homensai-preinstall; config file present"
+},
+{
+"id": "m45",
+"names": [],
+"verdict": "archive",
+"why": "empty archive; no non-directory member under etc/config/"
+}
+],
+"sidecars": [
+{
+"id": "s01",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+"verdict": "ok"
+},
+{
+"id": "s02",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+"verdict": "ok"
+},
+{
+"id": "s03",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r\n",
+"verdict": "ok"
+},
+{
+"id": "s04",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\r",
+"verdict": "ok"
+},
+{
+"id": "s05",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  backup-20261113-101500.tar.gz",
+"verdict": "ok"
+},
+{
+"id": "s06",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef *backup-20261113-101500.tar.gz",
+"verdict": "ok"
+},
+{
+"id": "s07",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\tbackup-20261113-101500.tar.gz",
+"verdict": "ok"
+},
+{
+"id": "s08",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef /mnt/backup/backup-20261113-101500.tar.gz",
+"verdict": "ok"
+},
+{
+"id": "s09",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef backup-20261113-101501.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s10",
+"text_escaped": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF backup-20261113-101500.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s11",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde backup-20261113-101500.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s12",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0 backup-20261113-101500.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s13",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef  ",
+"verdict": "ok"
+},
+{
+"id": "s14",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef backup-20261113-101500.tar.gz  ",
+"verdict": "ok"
+},
+{
+"id": "s15",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+"verdict": "sidecar"
+},
+{
+"id": "s16",
+"text_escaped": "# comment",
+"verdict": "sidecar"
+},
+{
+"id": "s17",
+"text_escaped": "",
+"verdict": "sidecar"
+},
+{
+"id": "s18",
+"text_escaped": "﻿0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+"verdict": "sidecar"
+},
+{
+"id": "s19",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\u0000",
+"verdict": "sidecar"
+},
+{
+"id": "s20",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef backup-20261113-101500.tar.gz\r\n",
+"verdict": "ok"
+},
+{
+"id": "s21",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef*backup-20261113-101500.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s22",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef */mnt/backup/backup-20261113-101500.tar.gz",
+"verdict": "ok"
+},
+{
+"id": "s23",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef /mnt/other.tar.gz",
+"verdict": "sidecar"
+},
+{
+"id": "s24",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef backup-20261113-101500.tar.gz x",
+"verdict": "sidecar"
+},
+{
+"id": "s25",
+"text_escaped": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdefbackup-20261113-101500.tar.gz",
+"verdict": "sidecar"
+}
+]
+}

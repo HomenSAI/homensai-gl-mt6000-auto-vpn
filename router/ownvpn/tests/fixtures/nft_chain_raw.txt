@@ -1,0 +1,9 @@
+table inet homensai_ov {
+	chain raw {
+		type filter hook prerouting priority raw; policy accept;
+		ip daddr 10.5.0.2 iifname != { "ovw1" } fib saddr type != local counter packets 0 bytes 0 drop comment "hv_ov_spoof"
+		ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment "hv_ov_hs72 203.0.113.1"
+		ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment "hv_ov_hs100 203.0.113.1"
+		ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment "hv_ov_hsx 203.0.113.1"
+	}
+}

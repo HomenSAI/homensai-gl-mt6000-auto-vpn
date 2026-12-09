@@ -1,0 +1,8 @@
+{"normalized":[
+ {"name":"absent: the new default","settings":{},"expect":{"return_policy":"hold_reserve","priority_member":"primary"}},
+ {"name":"explicit healthy_primary kept","settings":{"recovery_return_policy":"healthy_primary"},"expect":{"return_policy":"healthy_primary","priority_member":"primary"}},
+ {"name":"explicit hold_reserve","settings":{"recovery_return_policy":"hold_reserve"},"expect":{"return_policy":"hold_reserve","priority_member":"primary"}},
+ {"name":"priority primary","settings":{"recovery_return_policy":"priority_channel"},"expect":{"return_policy":"priority_channel","priority_member":"primary"}},
+ {"name":"priority reserve","settings":{"recovery_return_policy":"priority_channel","recovery_priority_member":"reserve"},"expect":{"return_policy":"priority_channel","priority_member":"reserve"}},
+ {"name":"unknown policy","settings":{"recovery_return_policy":"fastest","recovery_priority_member":"both"},"expect":{"return_policy":"hold_reserve","priority_member":"primary"}}
+]}

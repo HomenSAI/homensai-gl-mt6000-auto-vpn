@@ -1,0 +1,2886 @@
+{
+ "cases": [
+  {
+   "args": [
+    "gl",
+    {
+     "plain_owned": true
+    }
+   ],
+   "expect": "PLAIN-OWNED-GL-FIRMWARE",
+   "fn": "gate",
+   "model": null,
+   "name": "gate gl {'plain_owned': True}"
+  },
+  {
+   "args": [
+    "unknown",
+    {
+     "plain_owned": true
+    }
+   ],
+   "expect": "PLAIN-OWNED-PLATFORM-UNKNOWN",
+   "fn": "gate",
+   "model": null,
+   "name": "gate unknown {'plain_owned': True}"
+  },
+  {
+   "args": [
+    "plain-openwrt",
+    {}
+   ],
+   "expect": "PLAIN-OWNED-OFF",
+   "fn": "gate",
+   "model": null,
+   "name": "gate plain-openwrt {}"
+  },
+  {
+   "args": [
+    "plain-openwrt",
+    null
+   ],
+   "expect": "PLAIN-OWNED-OFF",
+   "fn": "gate",
+   "model": null,
+   "name": "gate plain-openwrt None"
+  },
+  {
+   "args": [
+    "plain-openwrt",
+    {
+     "plain_owned": 1
+    }
+   ],
+   "expect": "PLAIN-OWNED-OFF",
+   "fn": "gate",
+   "model": null,
+   "name": "gate plain-openwrt {'plain_owned': 1}"
+  },
+  {
+   "args": [
+    "plain-openwrt",
+    {
+     "plain_owned": true
+    }
+   ],
+   "expect": null,
+   "fn": "gate",
+   "model": null,
+   "name": "gate plain-openwrt {'plain_owned': True}"
+  },
+  {
+   "args": [
+    "hw1",
+    [
+     "hw1",
+     "hw1"
+    ],
+    7,
+    1
+   ],
+   "expect": {
+    "device": "hw1",
+    "ifindex": 7,
+    "kind": "plain-owned",
+    "mark": 16777216,
+    "table": 20201
+   },
+   "fn": "owned_binding",
+   "model": null,
+   "name": "owned_binding ok"
+  },
+  {
+   "args": [
+    "hw1",
+    [
+     "hw1",
+     "eth0"
+    ],
+    7,
+    1
+   ],
+   "expect": null,
+   "fn": "owned_binding",
+   "model": null,
+   "name": "owned_binding a target leaves elsewhere"
+  },
+  {
+   "args": [
+    "hw1",
+    [],
+    7,
+    1
+   ],
+   "expect": null,
+   "fn": "owned_binding",
+   "model": null,
+   "name": "owned_binding no answers"
+  },
+  {
+   "args": [
+    "hw1",
+    [
+     "hw1"
+    ],
+    7,
+    0
+   ],
+   "expect": null,
+   "fn": "owned_binding",
+   "model": null,
+   "name": "owned_binding bad channel"
+  },
+  {
+   "args": [
+    "hw1",
+    [
+     "hw1"
+    ],
+    0,
+    1
+   ],
+   "expect": null,
+   "fn": "owned_binding",
+   "model": null,
+   "name": "owned_binding bad ifindex"
+  },
+  {
+   "args": [
+    {
+     "ifindex": 7,
+     "kind": "plain-owned",
+     "mark": 16777216,
+     "table": 20201
+    }
+   ],
+   "expect": true,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted {'kind': 'plain-owned', 'mark': 16777216, 'table': 20201, 'ifindex': 7}"
+  },
+  {
+   "args": [
+    {
+     "ifindex": 7,
+     "kind": "plain-owned",
+     "mark": 16777216,
+     "table": 20202
+    }
+   ],
+   "expect": false,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted {'kind': 'plain-owned', 'mark': 16777216, 'table': 20202, 'ifindex': 7}"
+  },
+  {
+   "args": [
+    {
+     "ifindex": 7,
+     "kind": "plain-owned",
+     "mark": 65536,
+     "table": 20201
+    }
+   ],
+   "expect": false,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted {'kind': 'plain-owned', 'mark': 65536, 'table': 20201, 'ifindex': 7}"
+  },
+  {
+   "args": [
+    {
+     "mark": 0,
+     "table": "254"
+    }
+   ],
+   "expect": false,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted {'mark': 0, 'table': '254'}"
+  },
+  {
+   "args": [
+    {
+     "mark": 4096
+    }
+   ],
+   "expect": true,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted {'mark': 4096}"
+  },
+  {
+   "args": [
+    null
+   ],
+   "expect": false,
+   "fn": "binding_accepted",
+   "model": null,
+   "name": "binding_accepted None"
+  },
+  {
+   "args": [
+    [
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       }
+      },
+      "character": "stable",
+      "dns": {
+       "resolvers": [
+        "10.9.0.1"
+       ]
+      },
+      "lane_id": "L1",
+      "purpose": "Дом",
+      "selector": {
+       "kind": "all"
+      }
+     },
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       },
+       "p2": {
+        "protocol": "openvpn",
+        "servers": [
+         "s3"
+        ]
+       }
+      },
+      "dns": {
+       "resolvers": [
+        "10.9.0.2",
+        "2620:fe::fe"
+       ]
+      },
+      "lane_id": "L2",
+      "priority": 5,
+      "selector": {
+       "cidrs": [
+        "192.168.9.0/24"
+       ],
+       "ips": [
+        "192.168.8.10",
+        "fd00::10"
+       ],
+       "kind": "devices",
+       "macs": [
+        "AA:BB:CC:DD:EE:01",
+        "aa:bb:cc:dd:ee:02"
+       ]
+      }
+     }
+    ],
+    "s3"
+   ],
+   "expect": {
+    "code": "PLAIN-SERVER-IN-LANE",
+    "lane": "L2"
+   },
+   "fn": "server_in_lane",
+   "model": null,
+   "name": "server_in_lane s3"
+  },
+  {
+   "args": [
+    [
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       }
+      },
+      "character": "stable",
+      "dns": {
+       "resolvers": [
+        "10.9.0.1"
+       ]
+      },
+      "lane_id": "L1",
+      "purpose": "Дом",
+      "selector": {
+       "kind": "all"
+      }
+     },
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       },
+       "p2": {
+        "protocol": "openvpn",
+        "servers": [
+         "s3"
+        ]
+       }
+      },
+      "dns": {
+       "resolvers": [
+        "10.9.0.2",
+        "2620:fe::fe"
+       ]
+      },
+      "lane_id": "L2",
+      "priority": 5,
+      "selector": {
+       "cidrs": [
+        "192.168.9.0/24"
+       ],
+       "ips": [
+        "192.168.8.10",
+        "fd00::10"
+       ],
+       "kind": "devices",
+       "macs": [
+        "AA:BB:CC:DD:EE:01",
+        "aa:bb:cc:dd:ee:02"
+       ]
+      }
+     }
+    ],
+    "s1"
+   ],
+   "expect": {
+    "code": "PLAIN-SERVER-IN-LANE",
+    "lane": "L1"
+   },
+   "fn": "server_in_lane",
+   "model": null,
+   "name": "server_in_lane s1"
+  },
+  {
+   "args": [
+    [
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       }
+      },
+      "character": "stable",
+      "dns": {
+       "resolvers": [
+        "10.9.0.1"
+       ]
+      },
+      "lane_id": "L1",
+      "purpose": "Дом",
+      "selector": {
+       "kind": "all"
+      }
+     },
+     {
+      "chain": {
+       "p1": {
+        "protocol": "wireguard",
+        "servers": [
+         "s1",
+         "s2"
+        ]
+       },
+       "p2": {
+        "protocol": "openvpn",
+        "servers": [
+         "s3"
+        ]
+       }
+      },
+      "dns": {
+       "resolvers": [
+        "10.9.0.2",
+        "2620:fe::fe"
+       ]
+      },
+      "lane_id": "L2",
+      "priority": 5,
+      "selector": {
+       "cidrs": [
+        "192.168.9.0/24"
+       ],
+       "ips": [
+        "192.168.8.10",
+        "fd00::10"
+       ],
+       "kind": "devices",
+       "macs": [
+        "AA:BB:CC:DD:EE:01",
+        "aa:bb:cc:dd:ee:02"
+       ]
+      }
+     }
+    ],
+    "nope"
+   ],
+   "expect": null,
+   "fn": "server_in_lane",
+   "model": null,
+   "name": "server_in_lane nope"
+  },
+  {
+   "args": [
+    [
+     {
+      "administrative_state": "enabled",
+      "id": "wireguard:hw1",
+      "interface": "hw1",
+      "name": "Нидерланды",
+      "protocol": "wireguard"
+     },
+     {
+      "administrative_state": "disabled",
+      "id": "wireguard:off",
+      "interface": "off",
+      "name": "off",
+      "protocol": "wireguard"
+     },
+     {
+      "administrative_state": "enabled",
+      "id": "openvpn:nl1",
+      "interface": "nl1",
+      "name": "nl1",
+      "protocol": "openvpn",
+      "section": "nl1"
+     },
+     {
+      "administrative_state": "enabled",
+      "id": "openvpn:lost",
+      "interface": null,
+      "name": "lost",
+      "protocol": "openvpn",
+      "section": "lost"
+     },
+     {
+      "administrative_state": "enabled",
+      "id": "openvpn:nodev",
+      "interface": "nodev",
+      "protocol": "openvpn",
+      "section": "nodev"
+     },
+     {
+      "id": "ipsec:x",
+      "interface": "x",
+      "protocol": "ipsec"
+     },
+     "junk"
+    ],
+    [
+     {
+      ".name": "nl1",
+      ".type": "interface",
+      "device": "tun_nl1",
+      "proto": "none"
+     },
+     {
+      ".name": "nodev",
+      ".type": "interface",
+      "proto": "none"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "device": "br-lan"
+     }
+    ]
+   ],
+   "expect": {
+    "openvpn:nl1": {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "instance": "nl1",
+     "name": "nl1",
+     "protocol": "openvpn"
+    },
+    "wireguard:hw1": {
+     "device": "hw1",
+     "iface": "hw1",
+     "name": "Нидерланды",
+     "protocol": "wireguard"
+    }
+   },
+   "fn": "servers_from_rows",
+   "model": null,
+   "name": "servers_from_rows"
+  },
+  {
+   "args": [
+    null,
+    null
+   ],
+   "expect": {},
+   "fn": "servers_from_rows",
+   "model": null,
+   "name": "servers_from_rows nothing"
+  },
+  {
+   "args": [
+    [
+     {
+      "code": null,
+      "id": "a"
+     },
+     {
+      "code": "VPN-001",
+      "id": "b"
+     },
+     {
+      "code": "CHECK-LIMIT",
+      "id": "c"
+     },
+     {
+      "code": "PROFILE-INACTIVE",
+      "id": "d"
+     },
+     {
+      "id": "e"
+     },
+     {
+      "code": "",
+      "id": "f"
+     },
+     {
+      "id": 7
+     },
+     "junk"
+    ]
+   ],
+   "expect": {
+    "a": "up",
+    "b": "down",
+    "c": "unknown",
+    "d": "down",
+    "e": "up",
+    "f": "up"
+   },
+   "fn": "health",
+   "model": null,
+   "name": "health from monitor rows"
+  },
+  {
+   "args": [
+    null
+   ],
+   "expect": {},
+   "fn": "health",
+   "model": null,
+   "name": "health nothing"
+  },
+  {
+   "args": [
+    "$P0"
+   ],
+   "expect": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "fn": "ladder",
+   "model": "m1",
+   "name": "ladder normal"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 5
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: stay"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: one miss"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s2"
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 4
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: two misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s3"
+    },
+    {
+     "s1": {
+      "down": 3,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: three misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "down"
+    },
+    {
+     "s1": {
+      "down": 5,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": "s1",
+     "reason": "all-down",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 6,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 1,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: all down"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "unknown"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: unknown keeps streaks"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s2",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s2",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 6
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: return after one good pass"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 2
+     },
+     "s3": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s3",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s3",
+     "reason": "return",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 3
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 6
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: return after three good passes"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 9,
+      "up": 0
+     }
+    },
+    "s1",
+    true
+   ],
+   "expect": [
+    {
+     "action": "hold",
+     "from": "s1",
+     "reason": "stopped",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 10,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: owner Stop wins"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": null,
+     "reason": "no-server",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: nothing answers at start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    "gone",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m1",
+   "name": "pick normal: current not in ladder"
+  },
+  {
+   "args": [
+    "$P0"
+   ],
+   "expect": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "fn": "ladder",
+   "model": "m2",
+   "name": "ladder fast"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 5
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: stay"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s2"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: one miss"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s2"
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 4
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: two misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s3"
+    },
+    {
+     "s1": {
+      "down": 3,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: three misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "down"
+    },
+    {
+     "s1": {
+      "down": 5,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": "s1",
+     "reason": "all-down",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 6,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 1,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: all down"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "unknown"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": "s1",
+     "reason": "all-down",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: unknown keeps streaks"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s2",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s2",
+     "reason": "return",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 6
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: return after one good pass"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 2
+     },
+     "s3": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s3",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s3",
+     "reason": "return",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 3
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 6
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: return after three good passes"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 9,
+      "up": 0
+     }
+    },
+    "s1",
+    true
+   ],
+   "expect": [
+    {
+     "action": "hold",
+     "from": "s1",
+     "reason": "stopped",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 10,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: owner Stop wins"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": null,
+     "reason": "no-server",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: nothing answers at start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    "gone",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m2",
+   "name": "pick fast: current not in ladder"
+  },
+  {
+   "args": [
+    "$P0"
+   ],
+   "expect": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "fn": "ladder",
+   "model": "m3",
+   "name": "ladder stable"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 5
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: stay"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 4
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: one miss"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 4
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: two misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 2,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 3
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": "s1",
+     "reason": "failover",
+     "to": "s3"
+    },
+    {
+     "s1": {
+      "down": 3,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: three misses"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "down",
+     "s3": "down"
+    },
+    {
+     "s1": {
+      "down": 5,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": "s1",
+     "reason": "all-down",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 6,
+      "up": 0
+     },
+     "s2": {
+      "down": 1,
+      "up": 0
+     },
+     "s3": {
+      "down": 1,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: all down"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "unknown"
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     }
+    },
+    "s1",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s1",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: unknown keeps streaks"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s2",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s2",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 6
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: return after one good pass"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s3": "up"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 2
+     },
+     "s3": {
+      "down": 0,
+      "up": 5
+     }
+    },
+    "s3",
+    false
+   ],
+   "expect": [
+    {
+     "action": "stay",
+     "from": "s3",
+     "reason": "ok",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 3
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 6
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: return after three good passes"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down",
+     "s2": "up"
+    },
+    {
+     "s1": {
+      "down": 9,
+      "up": 0
+     }
+    },
+    "s1",
+    true
+   ],
+   "expect": [
+    {
+     "action": "hold",
+     "from": "s1",
+     "reason": "stopped",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 10,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: owner Stop wins"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "down"
+    },
+    {},
+    null,
+    false
+   ],
+   "expect": [
+    {
+     "action": "wait",
+     "from": null,
+     "reason": "no-server",
+     "to": null
+    },
+    {
+     "s1": {
+      "down": 1,
+      "up": 0
+     },
+     "s2": {
+      "down": 0,
+      "up": 0
+     },
+     "s3": {
+      "down": 0,
+      "up": 0
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: nothing answers at start"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "s1": "up",
+     "s2": "up",
+     "s3": "up"
+    },
+    {},
+    "gone",
+    false
+   ],
+   "expect": [
+    {
+     "action": "switch",
+     "from": null,
+     "reason": "start",
+     "to": "s1"
+    },
+    {
+     "s1": {
+      "down": 0,
+      "up": 1
+     },
+     "s2": {
+      "down": 0,
+      "up": 1
+     },
+     "s3": {
+      "down": 0,
+      "up": 1
+     }
+    }
+   ],
+   "fn": "pick",
+   "model": "m3",
+   "name": "pick stable: current not in ladder"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "iface": "hw1",
+     "protocol": "wireguard"
+    },
+    false
+   ],
+   "expect": {
+    "persist": [
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default=route"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.interface=hw1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.target=0.0.0.0/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.metric=10"
+     ],
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default6"
+     ],
+     [
+      "uci",
+      "commit",
+      "network"
+     ]
+    ],
+    "route": [
+     [
+      "ip",
+      "-4",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "hw1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ],
+     [
+      "ip",
+      "-6",
+      "route",
+      "del",
+      "default",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ]
+    ],
+    "up": [
+     [
+      "ubus",
+      "call",
+      "network.interface.hw1",
+      "up"
+     ]
+    ]
+   },
+   "fn": "move_steps",
+   "model": "m1",
+   "name": "move_steps wireguard v4"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "instance": "hso1",
+     "protocol": "openvpn"
+    },
+    true
+   ],
+   "expect": {
+    "persist": [
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default=route"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.interface=hso1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.target=0.0.0.0/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.metric=10"
+     ],
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default6"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6=route6"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.interface=hso1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.target=::/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.metric=10"
+     ],
+     [
+      "uci",
+      "commit",
+      "network"
+     ]
+    ],
+    "route": [
+     [
+      "ip",
+      "-4",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "hso1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ],
+     [
+      "ip",
+      "-6",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "hso1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ]
+    ],
+    "up": [
+     [
+      "/etc/init.d/openvpn",
+      "start",
+      "hso1"
+     ]
+    ]
+   },
+   "fn": "move_steps",
+   "model": "m1",
+   "name": "move_steps openvpn v6"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "instance": "nl1",
+     "protocol": "openvpn"
+    },
+    true
+   ],
+   "expect": {
+    "persist": [
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default=route"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.interface=nl1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.target=0.0.0.0/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.metric=10"
+     ],
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default6"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6=route6"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.interface=nl1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.target=::/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default6.metric=10"
+     ],
+     [
+      "uci",
+      "commit",
+      "network"
+     ]
+    ],
+    "route": [
+     [
+      "ip",
+      "-4",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "tun_nl1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ],
+     [
+      "ip",
+      "-6",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "tun_nl1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ]
+    ],
+    "up": [
+     [
+      "/etc/init.d/openvpn",
+      "start",
+      "nl1"
+     ]
+    ]
+   },
+   "fn": "move_steps",
+   "model": "m1",
+   "name": "move_steps imported openvpn"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "protocol": "openvpn"
+    },
+    false
+   ],
+   "expect": {
+    "persist": [
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default=route"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.interface=nl1"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.target=0.0.0.0/0"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.table=20101"
+     ],
+     [
+      "uci",
+      "set",
+      "network.hs_L1_default.metric=10"
+     ],
+     [
+      "uci",
+      "-q",
+      "delete",
+      "network.hs_L1_default6"
+     ],
+     [
+      "uci",
+      "commit",
+      "network"
+     ]
+    ],
+    "route": [
+     [
+      "ip",
+      "-4",
+      "route",
+      "replace",
+      "default",
+      "dev",
+      "tun_nl1",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ],
+     [
+      "ip",
+      "-6",
+      "route",
+      "del",
+      "default",
+      "table",
+      "20101",
+      "metric",
+      "10"
+     ]
+    ],
+    "up": [
+     [
+      "ubus",
+      "call",
+      "network.interface.nl1",
+      "up"
+     ]
+    ]
+   },
+   "fn": "move_steps",
+   "model": "m1",
+   "name": "move_steps openvpn without instance"
+  },
+  {
+   "args": [
+    "$P0",
+    {
+     "iface": "-x",
+     "protocol": "wireguard"
+    },
+    false
+   ],
+   "expect": null,
+   "fn": "move_steps",
+   "model": "m1",
+   "name": "move_steps bad server"
+  }
+ ],
+ "models": {
+  "m1": {
+   "ctx": {
+    "caps": {
+     "multi_instance": true,
+     "nat_redirect": true,
+     "nftset": true,
+     "zone": true
+    },
+    "chans": [
+     1,
+     2,
+     3
+    ],
+    "doh4": [
+     "8.8.8.8",
+     "1.1.1.0/24"
+    ],
+    "doh6": [
+     "2606:4700::/32"
+    ],
+    "lan_ifs": [
+     "br-lan",
+     "br-guest"
+    ],
+    "main_upstreams": [
+     "192.168.1.1"
+    ],
+    "wan_ifs": [
+     "eth0",
+     "pppoe-wan"
+    ]
+   },
+   "lanes": [
+    {
+     "chain": {
+      "p1": {
+       "protocol": "wireguard",
+       "servers": [
+        "s1",
+        "s2"
+       ]
+      },
+      "p2": {
+       "protocol": "openvpn",
+       "servers": [
+        "s3"
+       ]
+      }
+     },
+     "character": "normal",
+     "dns": {
+      "resolvers": [
+       "10.9.0.1"
+      ]
+     },
+     "lane_id": "L1",
+     "selector": {
+      "kind": "all"
+     }
+    }
+   ],
+   "servers": {
+    "bad": {
+     "iface": "-x",
+     "protocol": "wireguard"
+    },
+    "lan": {
+     "iface": "br-lan",
+     "protocol": "wireguard"
+    },
+    "s1": {
+     "iface": "hw1",
+     "protocol": "wireguard"
+    },
+    "s2": {
+     "iface": "hw2",
+     "protocol": "wireguard"
+    },
+    "s3": {
+     "instance": "hso1",
+     "protocol": "openvpn"
+    },
+    "s4": {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "instance": "nl1",
+     "protocol": "openvpn"
+    },
+    "wan": {
+     "iface": "eth0",
+     "protocol": "wireguard"
+    }
+   }
+  },
+  "m2": {
+   "ctx": {
+    "caps": {
+     "multi_instance": true,
+     "nat_redirect": true,
+     "nftset": true,
+     "zone": true
+    },
+    "chans": [
+     1,
+     2,
+     3
+    ],
+    "doh4": [
+     "8.8.8.8",
+     "1.1.1.0/24"
+    ],
+    "doh6": [
+     "2606:4700::/32"
+    ],
+    "lan_ifs": [
+     "br-lan",
+     "br-guest"
+    ],
+    "main_upstreams": [
+     "192.168.1.1"
+    ],
+    "wan_ifs": [
+     "eth0",
+     "pppoe-wan"
+    ]
+   },
+   "lanes": [
+    {
+     "chain": {
+      "p1": {
+       "protocol": "wireguard",
+       "servers": [
+        "s1",
+        "s2"
+       ]
+      },
+      "p2": {
+       "protocol": "openvpn",
+       "servers": [
+        "s3"
+       ]
+      }
+     },
+     "character": "fast",
+     "dns": {
+      "resolvers": [
+       "10.9.0.1"
+      ]
+     },
+     "lane_id": "L1",
+     "selector": {
+      "kind": "all"
+     }
+    }
+   ],
+   "servers": {
+    "bad": {
+     "iface": "-x",
+     "protocol": "wireguard"
+    },
+    "lan": {
+     "iface": "br-lan",
+     "protocol": "wireguard"
+    },
+    "s1": {
+     "iface": "hw1",
+     "protocol": "wireguard"
+    },
+    "s2": {
+     "iface": "hw2",
+     "protocol": "wireguard"
+    },
+    "s3": {
+     "instance": "hso1",
+     "protocol": "openvpn"
+    },
+    "s4": {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "instance": "nl1",
+     "protocol": "openvpn"
+    },
+    "wan": {
+     "iface": "eth0",
+     "protocol": "wireguard"
+    }
+   }
+  },
+  "m3": {
+   "ctx": {
+    "caps": {
+     "multi_instance": true,
+     "nat_redirect": true,
+     "nftset": true,
+     "zone": true
+    },
+    "chans": [
+     1,
+     2,
+     3
+    ],
+    "doh4": [
+     "8.8.8.8",
+     "1.1.1.0/24"
+    ],
+    "doh6": [
+     "2606:4700::/32"
+    ],
+    "lan_ifs": [
+     "br-lan",
+     "br-guest"
+    ],
+    "main_upstreams": [
+     "192.168.1.1"
+    ],
+    "wan_ifs": [
+     "eth0",
+     "pppoe-wan"
+    ]
+   },
+   "lanes": [
+    {
+     "chain": {
+      "p1": {
+       "protocol": "wireguard",
+       "servers": [
+        "s1",
+        "s2"
+       ]
+      },
+      "p2": {
+       "protocol": "openvpn",
+       "servers": [
+        "s3"
+       ]
+      }
+     },
+     "character": "stable",
+     "dns": {
+      "resolvers": [
+       "10.9.0.1"
+      ]
+     },
+     "lane_id": "L1",
+     "selector": {
+      "kind": "all"
+     }
+    }
+   ],
+   "servers": {
+    "bad": {
+     "iface": "-x",
+     "protocol": "wireguard"
+    },
+    "lan": {
+     "iface": "br-lan",
+     "protocol": "wireguard"
+    },
+    "s1": {
+     "iface": "hw1",
+     "protocol": "wireguard"
+    },
+    "s2": {
+     "iface": "hw2",
+     "protocol": "wireguard"
+    },
+    "s3": {
+     "instance": "hso1",
+     "protocol": "openvpn"
+    },
+    "s4": {
+     "device": "tun_nl1",
+     "iface": "nl1",
+     "instance": "nl1",
+     "protocol": "openvpn"
+    },
+    "wan": {
+     "iface": "eth0",
+     "protocol": "wireguard"
+    }
+   }
+  }
+ }
+}

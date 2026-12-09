@@ -1,0 +1,1760 @@
+{
+ "argv_of_spec": [
+  [
+   "openvpn",
+   "--client",
+   "--dev",
+   "ovo2",
+   "--dev-type",
+   "tun",
+   "--nobind",
+   "--remote",
+   "203.0.113.10",
+   "1194",
+   "udp",
+   "--proto",
+   "udp",
+   "--resolv-retry",
+   "0",
+   "--connect-retry",
+   "1",
+   "5",
+   "--connect-retry-max",
+   "1",
+   "--server-poll-timeout",
+   "10",
+   "--hand-window",
+   "20",
+   "--management",
+   "/var/run/homensai-ov/ovo2/mgmt.sock",
+   "unix",
+   "--management-hold",
+   "--management-query-passwords",
+   "--auth-user-pass",
+   "--auth-nocache",
+   "--auth-retry",
+   "none",
+   "--persist-tun",
+   "--persist-key",
+   "--route-nopull",
+   "--route-noexec",
+   "--pull-filter",
+   "ignore",
+   "redirect-gateway",
+   "--pull-filter",
+   "ignore",
+   "route",
+   "--pull-filter",
+   "ignore",
+   "route-ipv6",
+   "--pull-filter",
+   "ignore",
+   "ifconfig-ipv6",
+   "--pull-filter",
+   "ignore",
+   "dhcp-option",
+   "--pull-filter",
+   "ignore",
+   "dns",
+   "--pull-filter",
+   "ignore",
+   "ping-restart",
+   "--pull-filter",
+   "ignore",
+   "ping",
+   "--pull-filter",
+   "ignore",
+   "block-outside-dns",
+   "--pull-filter",
+   "ignore",
+   "register-dns",
+   "--pull-filter",
+   "ignore",
+   "inactive",
+   "--pull-filter",
+   "ignore",
+   "echo",
+   "--pull-filter",
+   "ignore",
+   "tun-mtu",
+   "--pull-filter",
+   "ignore",
+   "redirect-private",
+   "--pull-filter",
+   "ignore",
+   "comp-lzo",
+   "--pull-filter",
+   "ignore",
+   "compress",
+   "--allow-compression",
+   "no",
+   "--ping",
+   "10",
+   "--ping-restart",
+   "180",
+   "--reneg-sec",
+   "0",
+   "--script-security",
+   "1",
+   "--remote-cert-tls",
+   "server",
+   "--ca",
+   "/var/run/homensai-ov/ovo2/ca.pem",
+   "--data-ciphers",
+   "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305",
+   "--data-ciphers-fallback",
+   "AES-256-CBC",
+   "--explicit-exit-notify",
+   "2",
+   "--tls-auth",
+   "/var/run/homensai-ov/ovo2/tls.key",
+   "1",
+   "--auth",
+   "SHA512",
+   "--comp-lzo",
+   "no",
+   "--tun-mtu",
+   "1500",
+   "--verify-x509-name",
+   "CN=de1.example",
+   "--writepid",
+   "/var/run/homensai-ov/ovo2/pid",
+   "--verb",
+   "3"
+  ],
+  null
+ ],
+ "entry": {
+  "active": 0,
+  "auth": null,
+  "cipher": null,
+  "code": "VPN-OWN-122",
+  "comp_lzo": "adaptive",
+  "dev": "ovo1",
+  "id": "v1",
+  "key_direction": 1,
+  "kind": "ovpn",
+  "mtu": null,
+  "secrets": "ovpn:v1",
+  "servers": [
+   {
+    "host": "203.0.113.10",
+    "port": 1194,
+    "proto": "udp"
+   },
+   {
+    "host": "203.0.113.11",
+    "port": 443,
+    "proto": "tcp"
+   },
+   {
+    "host": "203.0.113.12",
+    "port": 1195,
+    "proto": "udp"
+   }
+  ],
+  "tls": "auth"
+ },
+ "entry_ta": {
+  "active": 0,
+  "auth": "SHA512",
+  "cipher": "AES-256-CBC",
+  "code": "VPN-OWN-122",
+  "comp_lzo": "no",
+  "dev": "ovo2",
+  "gl_iface": "ovpnclient1",
+  "id": "v2",
+  "key_direction": 1,
+  "kind": "ovpn",
+  "mtu": 1500,
+  "role": "pair",
+  "secrets": "ovpn:v2",
+  "servers": [
+   {
+    "host": "203.0.113.10",
+    "port": 1194,
+    "proto": "udp",
+    "x509": "CN=de1.example"
+   }
+  ],
+  "source": "ovpnclient:40354_2034",
+  "tls": "auth"
+ },
+ "files": [
+  [
+   {
+    "blob": "ca",
+    "path": "/var/run/homensai-ov/ovo2/ca.pem"
+   },
+   {
+    "blob": "tls",
+    "path": "/var/run/homensai-ov/ovo2/tls.key"
+   }
+  ],
+  [
+   {
+    "blob": "ca",
+    "path": "/var/run/homensai-ov/ovo1/ca.pem"
+   },
+   {
+    "blob": "tls",
+    "path": "/var/run/homensai-ov/ovo1/tls.key"
+   }
+  ]
+ ],
+ "four": {
+  "servers": [
+   {
+    "host": "203.0.113.10",
+    "port": 1194,
+    "proto": "udp"
+   },
+   {
+    "host": "203.0.113.10",
+    "port": 443,
+    "proto": "tcp"
+   },
+   {
+    "host": "203.0.113.10",
+    "port": 1195,
+    "proto": "udp"
+   },
+   {
+    "host": "203.0.113.11",
+    "port": 443,
+    "proto": "udp"
+   },
+   {
+    "host": "203.0.113.12",
+    "port": 1194,
+    "proto": "udp"
+   }
+  ]
+ },
+ "free_dev": [
+  "ovo1",
+  "ovo2",
+  "ovo3",
+  "ovo1"
+ ],
+ "imports": [
+  {
+   "name": "gl-ovpn-imported",
+   "out": [
+    {
+     "channels": [
+      {
+       "active": "v1",
+       "id": "c1",
+       "mark": null,
+       "members": [
+        "v1"
+       ],
+       "primary": "v1",
+       "prio": 5290,
+       "role": "pair",
+       "table": 5201,
+       "targets": null
+      }
+     ],
+     "country_mode": "strict",
+     "identities": [],
+     "notes": [
+      {
+       "code": "VPN-OWN-122",
+       "detail": "servers=1",
+       "source": "ovpnclient:40354_2034"
+      }
+     ],
+     "openvpn": [
+      {
+       "active": 0,
+       "auth": "SHA512",
+       "cipher": "AES-256-CBC",
+       "code": "VPN-OWN-122",
+       "comp_lzo": "no",
+       "dev": "ovo1",
+       "gl_iface": "ovpnclient1",
+       "id": "v1",
+       "key_direction": 1,
+       "kind": "ovpn",
+       "mtu": 1500,
+       "role": "pair",
+       "secrets": "ovpn:v1",
+       "servers": [
+        {
+         "host": "203.0.113.10",
+         "port": 1194,
+         "proto": "udp",
+         "x509": "CN=de1.example"
+        }
+       ],
+       "source": "ovpnclient:40354_2034",
+       "tls": "auth"
+      }
+     ],
+     "schema": 1,
+     "servers": [],
+     "tunnels": []
+    },
+    {
+     "ovpn:v1": {
+      "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+      "password": "fake-gl-word",
+      "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n",
+      "user": "example-user"
+     }
+    }
+   ],
+   "texts": {
+    "network": "network.ovpnclient1=interface\nnetwork.ovpnclient1.proto='ovpnclient'\nnetwork.ovpnclient1.config='40354_2034'\n",
+    "ovpn_profiles": {
+     "40354_2034": "client\ndev tun\nproto udp\nremote 203.0.113.10 1194\nresolv-retry infinite\nremote-random\nnobind\ntun-mtu 1500\nmssfix 1450\npersist-key\npersist-tun\nping 15\nping-restart 0\nreneg-sec 0\ncomp-lzo no\nverify-x509-name CN=de1.example\nremote-cert-tls server\nauth-user-pass\nverb 3\npull\nfast-io\ncipher AES-256-CBC\nauth SHA512\nkey-direction 1\nup /etc/evil.sh\nscript-security 2\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+    },
+    "ovpnclient": "ovpnclient.40354_2034=clients\novpnclient.40354_2034.username='example-user'\novpnclient.40354_2034.password='fake-gl-word'\n",
+    "route_policy": "route_policy.r1=rule\nroute_policy.r1.enabled='1'\nroute_policy.r1.via='ovpnclient1'\n"
+   }
+  },
+  {
+   "name": "gl-ovpn-no-profile",
+   "out": [
+    {
+     "channels": [],
+     "country_mode": "strict",
+     "identities": [],
+     "notes": [
+      {
+       "code": "VPN-OWN-009",
+       "detail": "ovpnclient1",
+       "source": "route_policy:r1"
+      }
+     ],
+     "openvpn": [
+      {
+       "code": "VPN-OWN-009",
+       "gl_iface": "ovpnclient1",
+       "role": "pair",
+       "source": "ovpnclient:40354_2034"
+      }
+     ],
+     "schema": 1,
+     "servers": [],
+     "tunnels": []
+    },
+    {}
+   ],
+   "texts": {
+    "network": "network.ovpnclient1=interface\nnetwork.ovpnclient1.proto='ovpnclient'\nnetwork.ovpnclient1.config='40354_2034'\n",
+    "ovpnclient": "ovpnclient.40354_2034=clients\novpnclient.40354_2034.username='example-user'\novpnclient.40354_2034.password='fake-gl-word'\n",
+    "route_policy": "route_policy.r1=rule\nroute_policy.r1.enabled='1'\nroute_policy.r1.via='ovpnclient1'\n"
+   }
+  },
+  {
+   "name": "gl-ovpn-no-login",
+   "out": [
+    {
+     "channels": [],
+     "country_mode": "strict",
+     "identities": [],
+     "notes": [
+      {
+       "code": "VPN-OWN-123",
+       "detail": "credentials",
+       "source": "ovpnclient:40354_2034"
+      },
+      {
+       "code": "VPN-OWN-009",
+       "detail": "ovpnclient1",
+       "source": "route_policy:r1"
+      }
+     ],
+     "openvpn": [
+      {
+       "code": "VPN-OWN-009",
+       "gl_iface": "ovpnclient1",
+       "reason": "credentials",
+       "role": "pair",
+       "source": "ovpnclient:40354_2034"
+      }
+     ],
+     "schema": 1,
+     "servers": [],
+     "tunnels": []
+    },
+    {}
+   ],
+   "texts": {
+    "network": "network.ovpnclient1=interface\nnetwork.ovpnclient1.proto='ovpnclient'\nnetwork.ovpnclient1.config='40354_2034'\n",
+    "ovpn_profiles": {
+     "40354_2034": "client\ndev tun\nproto udp\nremote 203.0.113.10 1194\nresolv-retry infinite\nremote-random\nnobind\ntun-mtu 1500\nmssfix 1450\npersist-key\npersist-tun\nping 15\nping-restart 0\nreneg-sec 0\ncomp-lzo no\nverify-x509-name CN=de1.example\nremote-cert-tls server\nauth-user-pass\nverb 3\npull\nfast-io\ncipher AES-256-CBC\nauth SHA512\nkey-direction 1\nup /etc/evil.sh\nscript-security 2\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+    },
+    "ovpnclient": "ovpnclient.40354_2034=clients\n",
+    "route_policy": "route_policy.r1=rule\nroute_policy.r1.enabled='1'\nroute_policy.r1.via='ovpnclient1'\n"
+   }
+  },
+  {
+   "name": "gl-ovpn-bad-profile",
+   "out": [
+    {
+     "channels": [],
+     "country_mode": "strict",
+     "identities": [],
+     "notes": [
+      {
+       "code": "VPN-OWN-123",
+       "detail": "tap",
+       "source": "ovpnclient:40354_2034"
+      },
+      {
+       "code": "VPN-OWN-009",
+       "detail": "ovpnclient1",
+       "source": "route_policy:r1"
+      }
+     ],
+     "openvpn": [
+      {
+       "code": "VPN-OWN-009",
+       "gl_iface": "ovpnclient1",
+       "reason": "tap",
+       "role": "pair",
+       "source": "ovpnclient:40354_2034"
+      }
+     ],
+     "schema": 1,
+     "servers": [],
+     "tunnels": []
+    },
+    {}
+   ],
+   "texts": {
+    "network": "network.ovpnclient1=interface\nnetwork.ovpnclient1.proto='ovpnclient'\nnetwork.ovpnclient1.config='40354_2034'\n",
+    "ovpn_profiles": {
+     "40354_2034": "client\ndev tap\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+    },
+    "ovpnclient": "ovpnclient.40354_2034=clients\novpnclient.40354_2034.username='example-user'\novpnclient.40354_2034.password='fake-gl-word'\n",
+    "route_policy": "route_policy.r1=rule\nroute_policy.r1.enabled='1'\nroute_policy.r1.via='ovpnclient1'\n"
+   }
+  }
+ ],
+ "kill": [
+  [
+   [
+    "ip",
+    "route",
+    "replace",
+    "blackhole",
+    "default",
+    "metric",
+    "65535",
+    "table",
+    "5201",
+    "proto",
+    "199"
+   ],
+   [
+    "ip",
+    "route",
+    "del",
+    "default",
+    "dev",
+    "ovo2",
+    "table",
+    "5201",
+    "proto",
+    "199"
+   ]
+  ],
+  [
+   [
+    "ip",
+    "route",
+    "replace",
+    "blackhole",
+    "default",
+    "metric",
+    "65535",
+    "table",
+    "5201",
+    "proto",
+    "199"
+   ]
+  ]
+ ],
+ "live": [
+  {
+   "input": [
+    0,
+    {
+     "alive": false
+    },
+    true
+   ],
+   "out": [
+    0,
+    "alive",
+    null
+   ]
+  },
+  {
+   "input": [
+    2,
+    {
+     "alive": true
+    },
+    false
+   ],
+   "out": [
+    0,
+    "alive",
+    "VPN-OWN-091"
+   ]
+  },
+  {
+   "input": [
+    0,
+    {
+     "code": "VPN-OWN-121"
+    },
+    false
+   ],
+   "out": [
+    1,
+    "dead",
+    "VPN-OWN-121"
+   ]
+  },
+  {
+   "input": [
+    0,
+    {},
+    false
+   ],
+   "out": [
+    1,
+    "wait",
+    null
+   ]
+  },
+  {
+   "input": [
+    2,
+    {},
+    false
+   ],
+   "out": [
+    3,
+    "dead",
+    "VPN-OWN-125"
+   ]
+  },
+  {
+   "input": [
+    1,
+    {},
+    null
+   ],
+   "out": [
+    1,
+    "wait",
+    null
+   ]
+  },
+  {
+   "input": [
+    null,
+    null,
+    null
+   ],
+   "out": [
+    0,
+    "wait",
+    null
+   ]
+  },
+  {
+   "input": [
+    -1,
+    {},
+    false
+   ],
+   "out": [
+    1,
+    "wait",
+    null
+   ]
+  }
+ ],
+ "order": [
+  {
+   "cur": 0,
+   "name": "from-0",
+   "out": [
+    4,
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "cur": 1,
+   "name": "from-1-tcp",
+   "out": [
+    3,
+    4,
+    0,
+    2
+   ]
+  },
+  {
+   "cur": 3,
+   "name": "from-3",
+   "out": [
+    0,
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "cur": 9,
+   "name": "cur-bad",
+   "out": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "cur": null,
+   "name": "cur-none",
+   "out": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "pick": [
+  {
+   "cur": 0,
+   "name": "free",
+   "now": 1000,
+   "out": [
+    4,
+    null,
+    []
+   ],
+   "st": {}
+  },
+  {
+   "cur": 0,
+   "name": "next-host-paused",
+   "now": 1000,
+   "out": [
+    4,
+    null,
+    []
+   ],
+   "st": {
+    "paused": {
+     "203.0.113.12": 1100
+    }
+   }
+  },
+  {
+   "cur": 0,
+   "name": "old-exclusion-forgiven",
+   "now": 1000,
+   "out": [
+    4,
+    null,
+    []
+   ],
+   "st": {
+    "excluded": [
+     "203.0.113.11"
+    ],
+    "paused": {
+     "203.0.113.12": 1100
+    }
+   }
+  },
+  {
+   "cur": 0,
+   "name": "account-stops-all",
+   "now": 1000,
+   "out": [
+    null,
+    "VPN-OWN-126",
+    [
+     {
+      "at": 1200,
+      "code": "VPN-OWN-113",
+      "idx": 4
+     },
+     {
+      "at": 1200,
+      "code": "VPN-OWN-113",
+      "idx": 3
+     },
+     {
+      "at": 1200,
+      "code": "VPN-OWN-113",
+      "idx": 2
+     },
+     {
+      "at": 1200,
+      "code": "VPN-OWN-113",
+      "idx": 1
+     }
+    ]
+   ],
+   "st": {
+    "account": {
+     "n": 1,
+     "until": 1200
+    }
+   }
+  },
+  {
+   "cur": 0,
+   "name": "storm",
+   "now": 1000,
+   "out": [
+    4,
+    null,
+    []
+   ],
+   "st": {
+    "att": [
+     995,
+     996,
+     997,
+     998,
+     999,
+     1000
+    ]
+   }
+  },
+  {
+   "cur": 0,
+   "name": "all-hosts-out",
+   "now": 1000,
+   "out": [
+    null,
+    "VPN-OWN-126",
+    [
+     {
+      "at": 1300,
+      "code": "VPN-OWN-111",
+      "idx": 4
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-111",
+      "idx": 3
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-111",
+      "idx": 2
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-111",
+      "idx": 1
+     }
+    ]
+   ],
+   "st": {
+    "account": {
+     "hosts": [
+      "203.0.113.10"
+     ],
+     "last": 1000,
+     "n": 1,
+     "until": 1300
+    }
+   }
+  },
+  {
+   "cur": 0,
+   "name": "storm-all-tried",
+   "now": 1000,
+   "out": [
+    null,
+    "VPN-OWN-126",
+    [
+     {
+      "at": 1055,
+      "code": "VPN-OWN-098",
+      "idx": 4
+     },
+     {
+      "at": 1055,
+      "code": "VPN-OWN-098",
+      "idx": 3
+     },
+     {
+      "at": 1055,
+      "code": "VPN-OWN-098",
+      "idx": 2
+     },
+     {
+      "at": 1055,
+      "code": "VPN-OWN-098",
+      "idx": 1
+     },
+     {
+      "at": 1055,
+      "code": "VPN-OWN-098",
+      "idx": 0
+     }
+    ]
+   ],
+   "st": {
+    "att": [
+     995,
+     996,
+     997,
+     998,
+     999,
+     1000
+    ],
+    "soft": {
+     "203.0.113.10": [
+      1,
+      100
+     ],
+     "203.0.113.11": [
+      1,
+      100
+     ],
+     "203.0.113.12": [
+      1,
+      100
+     ]
+    }
+   }
+  },
+  {
+   "cur": 0,
+   "name": "account-all-tried",
+   "now": 1000,
+   "out": [
+    null,
+    "VPN-OWN-126",
+    [
+     {
+      "at": 1300,
+      "code": "VPN-OWN-113",
+      "idx": 4
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-113",
+      "idx": 3
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-113",
+      "idx": 2
+     },
+     {
+      "at": 1300,
+      "code": "VPN-OWN-113",
+      "idx": 1
+     }
+    ]
+   ],
+   "st": {
+    "account": {
+     "hosts": [
+      "203.0.113.10",
+      "203.0.113.11",
+      "203.0.113.12"
+     ],
+     "last": 1000,
+     "n": 3,
+     "until": 1300
+    }
+   }
+  }
+ ],
+ "probe": [
+  {
+   "add": [
+    [
+     "ip",
+     "route",
+     "replace",
+     "default",
+     "dev",
+     "ovo3",
+     "table",
+     "5303",
+     "proto",
+     "199"
+    ],
+    [
+     "ip",
+     "rule",
+     "add",
+     "priority",
+     "5103",
+     "oif",
+     "ovo3",
+     "lookup",
+     "5303"
+    ]
+   ],
+   "del": [
+    [
+     "ip",
+     "rule",
+     "del",
+     "priority",
+     "5103",
+     "oif",
+     "ovo3",
+     "lookup",
+     "5303"
+    ],
+    [
+     "ip",
+     "route",
+     "flush",
+     "table",
+     "5303"
+    ]
+   ]
+  },
+  null
+ ],
+ "profiles": [
+  {
+   "name": "nord-udp",
+   "out": [
+    {
+     "auth": "SHA512",
+     "cipher": "AES-256-CBC",
+     "comp_lzo": "no",
+     "key_direction": 1,
+     "mtu": 1500,
+     "names": 0,
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp",
+       "x509": "CN=de1.example"
+      }
+     ],
+     "tls": "auth"
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n"
+    },
+    null
+   ],
+   "text": "client\ndev tun\nproto udp\nremote 203.0.113.10 1194\nresolv-retry infinite\nremote-random\nnobind\ntun-mtu 1500\nmssfix 1450\npersist-key\npersist-tun\nping 15\nping-restart 0\nreneg-sec 0\ncomp-lzo no\nverify-x509-name CN=de1.example\nremote-cert-tls server\nauth-user-pass\nverb 3\npull\nfast-io\ncipher AES-256-CBC\nauth SHA512\nkey-direction 1\nup /etc/evil.sh\nscript-security 2\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "nord-crlf",
+   "out": [
+    {
+     "auth": "SHA512",
+     "cipher": "AES-256-CBC",
+     "comp_lzo": "no",
+     "key_direction": 1,
+     "mtu": 1500,
+     "names": 0,
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp",
+       "x509": "CN=de1.example"
+      }
+     ],
+     "tls": "auth"
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n"
+    },
+    null
+   ],
+   "text": "client\r\ndev tun\r\nproto udp\r\nremote 203.0.113.10 1194\r\nresolv-retry infinite\r\nremote-random\r\nnobind\r\ntun-mtu 1500\r\nmssfix 1450\r\npersist-key\r\npersist-tun\r\nping 15\r\nping-restart 0\r\nreneg-sec 0\r\ncomp-lzo no\r\nverify-x509-name CN=de1.example\r\nremote-cert-tls server\r\nauth-user-pass\r\nverb 3\r\npull\r\nfast-io\r\ncipher AES-256-CBC\r\nauth SHA512\r\nkey-direction 1\r\nup /etc/evil.sh\r\nscript-security 2\r\n<ca>\r\n-----BEGIN CERTIFICATE-----\r\nFAKECAFAKECA\r\n-----END CERTIFICATE-----\r\n</ca>\r\n<tls-auth>\r\n-----BEGIN OpenVPN Static key V1-----\r\n00fake00\r\n-----END OpenVPN Static key V1-----\r\n</tls-auth>\r\n"
+  },
+  {
+   "name": "multi-remote",
+   "out": [
+    {
+     "auth": null,
+     "cipher": null,
+     "comp_lzo": "adaptive",
+     "key_direction": 1,
+     "mtu": null,
+     "names": 1,
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp"
+      },
+      {
+       "host": "203.0.113.11",
+       "port": 443,
+       "proto": "tcp"
+      },
+      {
+       "host": "203.0.113.12",
+       "port": 1195,
+       "proto": "udp"
+      }
+     ],
+     "tls": "auth"
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n"
+    },
+    null
+   ],
+   "text": "client\ndev tun\nproto udp\nport 1194\nremote 203.0.113.10\nremote 203.0.113.11 443 tcp\nremote de2.example.net 1194\nremote 203.0.113.10 1194\nremote 203.0.113.12 1195 udp\nauth-user-pass\ncomp-lzo\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "tls-crypt-gcm",
+   "out": [
+    {
+     "auth": null,
+     "cipher": "AES-256-GCM",
+     "comp_lzo": null,
+     "key_direction": null,
+     "mtu": null,
+     "names": 0,
+     "servers": [
+      {
+       "host": "198.51.100.7",
+       "port": 443,
+       "proto": "tcp"
+      }
+     ],
+     "tls": "crypt"
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n"
+    },
+    null
+   ],
+   "text": "client\ndev tun\nproto tcp-client\nremote 198.51.100.7 443\nauth-user-pass\ncipher aes-256-gcm\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-crypt>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-crypt>\n"
+  },
+  {
+   "name": "tls-auth-dir-inline",
+   "out": [
+    {
+     "auth": null,
+     "cipher": null,
+     "comp_lzo": null,
+     "key_direction": 0,
+     "mtu": null,
+     "names": 0,
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp"
+      }
+     ],
+     "tls": "auth"
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": "-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n"
+    },
+    null
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\ntls-auth [inline] 0\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "no-tls-key",
+   "out": [
+    {
+     "auth": null,
+     "cipher": null,
+     "comp_lzo": null,
+     "key_direction": null,
+     "mtu": null,
+     "names": 0,
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp"
+      }
+     ],
+     "tls": null
+    },
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n",
+     "tls": null
+    },
+    null
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n"
+  },
+  {
+   "name": "only-names",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "remote"
+    }
+   ],
+   "text": "client\nremote de1.example.net 1194\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "ca-file",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "key_file"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\nca /etc/ca.crt\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "no-ca",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "ca"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "client-cert",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "client_cert"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n<cert>\nX\n</cert>\n"
+  },
+  {
+   "name": "compress",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "compress"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\ncompress lz4\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "tap",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "tap"
+    }
+   ],
+   "text": "client\ndev tap\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "bf-cipher",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "cipher"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\ncipher BF-CBC\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "auth-file",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "auth_file"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass /etc/pw.txt\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "no-auth-user-pass",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "no_auth"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "remote-bad-port",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "remote"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10 70000\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "unclosed-block",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "block"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\n"
+  },
+  {
+   "name": "tls-both",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "tls_both"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n<tls-crypt>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-crypt>\n"
+  },
+  {
+   "name": "bad-key-body",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "tls_key"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\nnonsense\n</tls-auth>\n"
+  },
+  {
+   "name": "mtu-low",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "mtu"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\ntun-mtu 900\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n"
+  },
+  {
+   "name": "empty",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "text"
+    }
+   ],
+   "text": ""
+  },
+  {
+   "name": "not-text",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "text"
+    }
+   ],
+   "text": 42
+  },
+  {
+   "name": "too-big",
+   "out": [
+    null,
+    null,
+    {
+     "code": "VPN-OWN-123",
+     "reason": "text"
+    }
+   ],
+   "text": "client\nremote 203.0.113.10\nauth-user-pass\n<ca>\n-----BEGIN CERTIFICATE-----\nFAKECAFAKECA\n-----END CERTIFICATE-----\n</ca>\n<tls-auth>\n-----BEGIN OpenVPN Static key V1-----\n00fake00\n-----END OpenVPN Static key V1-----\n</tls-auth>\n################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################################"
+  }
+ ],
+ "route": [
+  [
+   [
+    "ip",
+    "route",
+    "replace",
+    "blackhole",
+    "default",
+    "metric",
+    "65535",
+    "table",
+    "5201",
+    "proto",
+    "199"
+   ],
+   [
+    "ip",
+    "route",
+    "replace",
+    "default",
+    "dev",
+    "ovo2",
+    "table",
+    "5201",
+    "proto",
+    "199"
+   ]
+  ],
+  null,
+  null
+ ],
+ "secrets": [
+  [
+   {
+    "ovpn:v2": {
+     "ca": "x",
+     "password": "fake-pa\"ss\\word",
+     "tls": null,
+     "user": "example-user"
+    }
+   },
+   null
+  ],
+  [
+   null,
+   "VPN-OWN-119"
+  ],
+  [
+   null,
+   "VPN-OWN-123"
+  ]
+ ],
+ "spec": [
+  {
+   "auth": "SHA512",
+   "ca": "/var/run/homensai-ov/ovo2/ca.pem",
+   "cipher": "AES-256-CBC",
+   "comp_lzo": "no",
+   "dev": "ovo2",
+   "host": "203.0.113.10",
+   "key_direction": 1,
+   "mtu": 1500,
+   "port": 1194,
+   "proto": "udp",
+   "tls_auth": "/var/run/homensai-ov/ovo2/tls.key",
+   "x509": "CN=de1.example"
+  },
+  {
+   "ca": "/var/run/homensai-ov/ovo3/ca.pem",
+   "comp_lzo": "adaptive",
+   "dev": "ovo3",
+   "host": "203.0.113.11",
+   "key_direction": 1,
+   "mark": 65536,
+   "port": 443,
+   "proto": "tcp",
+   "tls_auth": "/var/run/homensai-ov/ovo3/tls.key"
+  },
+  null,
+  null
+ ],
+ "switch": [
+  {
+   "entry": "ta",
+   "idx": 0,
+   "name": "first-start",
+   "new": "ovo2",
+   "old": null,
+   "out": {
+    "code": "VPN-OWN-109",
+    "on_fail": [
+     {
+      "dev": "ovo2",
+      "do": "stop"
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "rule",
+        "del",
+        "priority",
+        "5102",
+        "oif",
+        "ovo2",
+        "lookup",
+        "5302"
+       ],
+       [
+        "ip",
+        "route",
+        "flush",
+        "table",
+        "5302"
+       ]
+      ],
+      "do": "cmds"
+     }
+    ],
+    "steps": [
+     {
+      "dev": "ovo2",
+      "do": "files",
+      "files": [
+       {
+        "blob": "ca",
+        "path": "/var/run/homensai-ov/ovo2/ca.pem"
+       },
+       {
+        "blob": "tls",
+        "path": "/var/run/homensai-ov/ovo2/tls.key"
+       }
+      ],
+      "run_dir": "/var/run/homensai-ov/ovo2"
+     },
+     {
+      "dev": "ovo2",
+      "do": "start",
+      "idx": 0,
+      "run_dir": "/var/run/homensai-ov/ovo2",
+      "spec": {
+       "auth": "SHA512",
+       "ca": "/var/run/homensai-ov/ovo2/ca.pem",
+       "cipher": "AES-256-CBC",
+       "comp_lzo": "no",
+       "dev": "ovo2",
+       "host": "203.0.113.10",
+       "key_direction": 1,
+       "mtu": 1500,
+       "port": 1194,
+       "proto": "udp",
+       "tls_auth": "/var/run/homensai-ov/ovo2/tls.key",
+       "x509": "CN=de1.example"
+      }
+     },
+     {
+      "dev": "ovo2",
+      "do": "wait",
+      "for": "connected",
+      "seconds": 30
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo2",
+        "table",
+        "5302",
+        "proto",
+        "199"
+       ],
+       [
+        "ip",
+        "rule",
+        "add",
+        "priority",
+        "5102",
+        "oif",
+        "ovo2",
+        "lookup",
+        "5302"
+       ]
+      ],
+      "do": "cmds"
+     },
+     {
+      "dev": "ovo2",
+      "do": "probe"
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "route",
+        "replace",
+        "blackhole",
+        "default",
+        "metric",
+        "65535",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ],
+       [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo2",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      ],
+      "do": "cmds"
+     },
+     {
+      "dev": "ovo2",
+      "do": "active",
+      "idx": 0
+     }
+    ]
+   },
+   "table": 5201
+  },
+  {
+   "entry": "multi",
+   "idx": 2,
+   "name": "mbb-to-host-2",
+   "new": "ovo3",
+   "old": "ovo1",
+   "out": {
+    "code": "VPN-OWN-124",
+    "on_fail": [
+     {
+      "dev": "ovo3",
+      "do": "stop"
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "rule",
+        "del",
+        "priority",
+        "5103",
+        "oif",
+        "ovo3",
+        "lookup",
+        "5303"
+       ],
+       [
+        "ip",
+        "route",
+        "flush",
+        "table",
+        "5303"
+       ]
+      ],
+      "do": "cmds"
+     }
+    ],
+    "steps": [
+     {
+      "dev": "ovo1",
+      "do": "stop"
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "rule",
+        "del",
+        "priority",
+        "5101",
+        "oif",
+        "ovo1",
+        "lookup",
+        "5301"
+       ],
+       [
+        "ip",
+        "route",
+        "flush",
+        "table",
+        "5301"
+       ]
+      ],
+      "do": "cmds"
+     },
+     {
+      "dev": "ovo3",
+      "do": "files",
+      "files": [
+       {
+        "blob": "ca",
+        "path": "/var/run/homensai-ov/ovo3/ca.pem"
+       },
+       {
+        "blob": "tls",
+        "path": "/var/run/homensai-ov/ovo3/tls.key"
+       }
+      ],
+      "run_dir": "/var/run/homensai-ov/ovo3"
+     },
+     {
+      "dev": "ovo3",
+      "do": "start",
+      "idx": 2,
+      "run_dir": "/var/run/homensai-ov/ovo3",
+      "spec": {
+       "ca": "/var/run/homensai-ov/ovo3/ca.pem",
+       "comp_lzo": "adaptive",
+       "dev": "ovo3",
+       "host": "203.0.113.12",
+       "key_direction": 1,
+       "port": 1195,
+       "proto": "udp",
+       "tls_auth": "/var/run/homensai-ov/ovo3/tls.key"
+      }
+     },
+     {
+      "dev": "ovo3",
+      "do": "wait",
+      "for": "connected",
+      "seconds": 30
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo3",
+        "table",
+        "5303",
+        "proto",
+        "199"
+       ],
+       [
+        "ip",
+        "rule",
+        "add",
+        "priority",
+        "5103",
+        "oif",
+        "ovo3",
+        "lookup",
+        "5303"
+       ]
+      ],
+      "do": "cmds"
+     },
+     {
+      "dev": "ovo3",
+      "do": "probe"
+     },
+     {
+      "argv": [
+       [
+        "ip",
+        "route",
+        "replace",
+        "blackhole",
+        "default",
+        "metric",
+        "65535",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ],
+       [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo3",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      ],
+      "do": "cmds"
+     },
+     {
+      "dev": "ovo3",
+      "do": "active",
+      "idx": 2
+     }
+    ]
+   },
+   "table": 5201
+  },
+  {
+   "entry": "multi",
+   "idx": 1,
+   "name": "same-dev-refused",
+   "new": "ovo1",
+   "old": "ovo1",
+   "out": null,
+   "table": 5201
+  },
+  {
+   "entry": "multi",
+   "idx": 7,
+   "name": "bad-idx",
+   "new": "ovo2",
+   "old": "ovo1",
+   "out": null,
+   "table": 5201
+  },
+  {
+   "entry": "multi",
+   "idx": 1,
+   "name": "bad-dev",
+   "new": "tun0",
+   "old": "ovo1",
+   "out": null,
+   "table": 5201
+  },
+  {
+   "entry": "multi",
+   "idx": 1,
+   "name": "bad-table",
+   "new": "ovo2",
+   "old": "ovo1",
+   "out": null,
+   "table": 0
+  }
+ ]
+}

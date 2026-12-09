@@ -1,0 +1,117 @@
+{
+ "name": "a127_adoption_loop_ends_with_auto_off",
+ "rule": "R1",
+ "status": "fixed in 2.1.0-alpha12-7 (red on alpha12-6 in both runtimes: R1/R2/R7 - Auto off at the hour, FAILED/BOOT-RESERVE-UNVERIFIED, route on the reserve)",
+ "note": "The end state of MT3000 P3 nt10-plugp30744 on alpha12-6 (runner ABNORMAL 22:57:08Z: not recovered within 900 s; at uptime ~3400 s requested=off, pair FAILED, state STOPPED, journal HELD-ON-RESERVE, boot-resume WAITING BOOT-RESERVE-UNVERIFIED attempt 48): every Start (the boot resume's and the owner's) failed in adoptable() and fail_request turned Auto off; the cleanup handed the reserve over again for the whole resume window, so the journal never returned to the primary either. Same world as a127_adoption_with_the_preflight_selection, checked against R1 (Auto back at the hour).",
+ "timeline": {
+  "id": "P3-ctl-no-renum",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "P3-adopt-preflight-selection",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1206.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 2000.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  },
+  "boot_kernel": "empty",
+  "strict_attest": true
+ },
+ "case": {
+  "id": "P3-adopt-preflight-selection"
+ }
+}

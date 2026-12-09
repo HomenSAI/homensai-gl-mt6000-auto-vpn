@@ -1,0 +1,436 @@
+{
+ "field": [
+  {
+   "name": "no durations default 200, GL start (no controller state yet)",
+   "uptime": 90.4,
+   "native": null,
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 90,
+    "left": 110,
+    "longer": false,
+    "stage": "gl",
+    "ru": "Auto возвращается: ~110 с · ждём, пока GL.iNet закончит свой запуск · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~110 s · waiting for GL.iNet to finish its start · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "GL-SETTLING reason",
+   "uptime": 130,
+   "native": {
+    "state": "BLOCKED",
+    "reason": "GL-SETTLING",
+    "blockers": [
+     "GL-SETTLING"
+    ]
+   },
+   "fast_boot": {
+    "state": "carrying"
+   },
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 130,
+    "left": 70,
+    "longer": false,
+    "stage": "gl",
+    "ru": "Auto возвращается: ~70 с · ждём, пока GL.iNet закончит свой запуск · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~70 s · waiting for GL.iNet to finish its start · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "other GL- code: routes",
+   "uptime": 165,
+   "native": {
+    "state": "BLOCKED",
+    "reason": "GL-DNS-WAIT"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 165,
+    "left": 35,
+    "longer": false,
+    "stage": "routes",
+    "ru": "Auto возвращается: ~35 с · проверяем маршруты GL · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~35 s · checking the GL routes · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "checking both channels",
+   "uptime": 200.9,
+   "native": {
+    "state": "BLOCKED",
+    "reason": "PAIR-READINESS-CHANGED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [
+    150,
+    170,
+    190
+   ],
+   "expect": {
+    "est": 170,
+    "uptime": 200,
+    "left": null,
+    "longer": true,
+    "stage": "channels",
+    "ru": "Auto возвращается: дольше обычного · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: longer than usual · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "median of an even count rounds down",
+   "uptime": 60,
+   "native": {
+    "state": "ARMED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [
+    100,
+    101
+   ],
+   "expect": {
+    "est": 100,
+    "uptime": 60,
+    "left": 40,
+    "longer": false,
+    "stage": "channels",
+    "ru": "Auto возвращается: ~40 с · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~40 s · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "past the estimate: longer than usual, never negative",
+   "uptime": 260,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 260,
+    "left": null,
+    "longer": true,
+    "stage": "channels",
+    "ru": "Auto возвращается: дольше обычного · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: longer than usual · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "exactly at the estimate is longer than usual",
+   "uptime": 200,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 200,
+    "left": null,
+    "longer": true,
+    "stage": "channels",
+    "ru": "Auto возвращается: дольше обычного · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: longer than usual · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "Auto working: nothing",
+   "uptime": 120,
+   "native": {
+    "state": "OBSERVING"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "COMMITTED counts as working",
+   "uptime": 120,
+   "native": {
+    "state": "COMMITTED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "owner Stop (requested off): nothing",
+   "uptime": 60,
+   "native": null,
+   "fast_boot": null,
+   "auto": {
+    "requested": "off"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "unknown request: nothing",
+   "uptime": 60,
+   "native": null,
+   "fast_boot": null,
+   "auto": {
+    "requested": "unknown"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "outside the boot window: nothing",
+   "uptime": 901,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "no uptime: nothing",
+   "uptime": null,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "SERVICE-STOPPED counts as GL start",
+   "uptime": 70,
+   "native": {
+    "state": "SERVICE-STOPPED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": {
+    "est": 200,
+    "uptime": 70,
+    "left": 130,
+    "longer": false,
+    "stage": "gl",
+    "ru": "Auto возвращается: ~130 с · ждём, пока GL.iNet закончит свой запуск · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~130 s · waiting for GL.iNet to finish its start · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "invalid durations are ignored",
+   "uptime": 50,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [
+    0,
+    -5,
+    "x",
+    true,
+    5000,
+    150.5,
+    null
+   ],
+   "expect": {
+    "est": 200,
+    "uptime": 50,
+    "left": 150,
+    "longer": false,
+    "stage": "channels",
+    "ru": "Auto возвращается: ~150 с · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~150 s · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "only the last 10 count",
+   "uptime": 50,
+   "native": {
+    "state": "BLOCKED"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [
+    900,
+    900,
+    900,
+    900,
+    900,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+   ],
+   "expect": {
+    "est": 100,
+    "uptime": 50,
+    "left": 50,
+    "longer": false,
+    "stage": "channels",
+    "ru": "Auto возвращается: ~50 с · проверяем оба канала · Справка: «После включения интернет есть, а Auto возвращается ~3 минуты»",
+    "en": "Auto is returning: ~50 s · checking both channels · Help: \"Internet is back after power-on but Auto takes ~3 minutes\""
+   }
+  },
+  {
+   "name": "a12-54 ROLLBACK-GIVEN-UP in blockers: only the owner ends it, no countdown",
+   "uptime": 120,
+   "native": {
+    "state": "BLOCKED",
+    "reason": "GL-SETTLING",
+    "blockers": [
+     "ROLLBACK-GIVEN-UP"
+    ]
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  },
+  {
+   "name": "a12-54 ROLLBACK-GIVEN-UP as the reason: no countdown",
+   "uptime": 120,
+   "native": {
+    "state": "BLOCKED",
+    "reason": "ROLLBACK-GIVEN-UP"
+   },
+   "fast_boot": null,
+   "auto": {
+    "requested": "on",
+    "pair_phase": "STARTING"
+   },
+   "durations": [],
+   "expect": null
+  }
+ ],
+ "estimate": [
+  {
+   "durations": [],
+   "expect": 200
+  },
+  {
+   "durations": [
+    100
+   ],
+   "expect": 100
+  },
+  {
+   "durations": [
+    100,
+    300
+   ],
+   "expect": 200
+  },
+  {
+   "durations": [
+    1,
+    2,
+    3
+   ],
+   "expect": 2
+  },
+  {
+   "durations": [
+    250,
+    150,
+    50,
+    350
+   ],
+   "expect": 200
+  },
+  {
+   "durations": [
+    900,
+    900,
+    900,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "expect": 1
+  },
+  {
+   "durations": [
+    0,
+    901,
+    "x",
+    50
+   ],
+   "expect": 50
+  }
+ ]
+}

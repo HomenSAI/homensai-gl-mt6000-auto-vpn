@@ -1,0 +1,114 @@
+{
+ "name": "rn_1_reserve_renumber_primary_back",
+ "rule": "R8",
+ "status": "fixed (fix/hor1-rn-20261110, 2.1.0-alpha12-3)",
+ "note": "Auto on (owner Start after the boot), primary fails -> COMMITTED on the reserve; the GL firmware renumbers the WireGuard peer; the primary comes back. The session goes HELD PAIR-EXTERNAL-NETWORK-CHANGE and is never re-adopted; under healthy_primary the route stays on the reserve for the whole hour (R7, R8).",
+ "timeline": {
+  "id": "RN-res-pback",
+  "auto_at_start": "off",
+  "events": [
+   {
+    "t": 0,
+    "e": "power_off"
+   },
+   {
+    "t": 5,
+    "e": "power_on"
+   },
+   {
+    "t": 300,
+    "e": "owner_start"
+   },
+   {
+    "t": 400,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 500,
+    "e": "peer_renumbered"
+   },
+   {
+    "t": 600,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "RN-res-pback",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 0.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 5.0,
+    "e": "power_on"
+   },
+   {
+    "t": 5.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 35.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 65.0,
+    "e": "modules"
+   },
+   {
+    "t": 300.0,
+    "e": "owner_start"
+   },
+   {
+    "t": 400.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 500.0,
+    "e": "renumber"
+   },
+   {
+    "t": 600.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 5.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": true,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "off"
+  }
+ }
+}

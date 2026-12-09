@@ -1,0 +1,292 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# The page keeps calling the rpcd object 'homensai-vpn' (ACL unchanged); this dispatcher picks who answers.
+# Lua monitor (option lua_monitor '1', marker /var/run/homensai-vpn/lua-monitor.ready present): the read polls,
+# setup_probe/setup_response/setup_stats and the buttons pair_manual/native_start/native_stop/fault_start/fault_cancel and
+# speed_start/speed_cancel/speed_live/telegram_retry and the read-only probe_targets (per-target probe log)
+# go to the Lua monitor's ubus object 'homensai-vpn-lua' through two RAM files (request in, canonical JSON reply
+# out) - no Python. When Lua answers {"fallback":true} (it cannot decide a guard without waiting), its object is
+# missing, or it says it did not read the request (RPC-BRIDGE-PATH/RPC-UNKNOWN-METHOD/RPC-BRIDGE-STALE), agent.py
+# answers with the same request bytes. Any other unclear outcome (ubus timeout rc 7, SYSTEM-001 after a failed reply
+# write, any other rc) is answered by reads with agent.py, by setup_* with SETUP-SAVE-UNCONFIRMED and by a button with
+# RPC-BRIDGE-UNCONFIRMED (BH3-02): the queued ubus message may still reach Lua and act, so the click is never replayed
+# through agent.py; the request file is removed (a late delivery finds nothing to read) and the message carries the
+# /proc/uptime second it was sent ("sent"), so Lua drops it when it is processed too late. The page treats
+# RPC-BRIDGE-UNCONFIRMED as a lost answer (F-35): it re-reads the state and offers Retry.
+# Python monitor: read-only page polls and the queue/save buttons are answered by the running monitor
+# (status.sock) through a light client (python3 -I -S, no application imports).
+# Every other call, and any failure of these paths, runs agent.py exactly as before.
+LUA_READY=/var/run/homensai-vpn/lua-monitor.ready
+# a12-67 (status_cache.lua, private/fix-a1266/STATUS-CACHE.ru.md): rpcd is one process for the whole router. 'status'
+# with the Lua monitor is answered from the snapshot the monitor writes to RAM: builtins + head + cat, no date, no Lua,
+# no Python, no ubus, at most WAIT_LIMIT (1 s) of sleeping. The snapshot file is one line "<uptime s> <wall s>" (when it
+# was written) and the answer without its closing brace; the plugin appends server_time (now = wall + age), served_from,
+# served_age and served_code (null / STATUS-SNAPSHOT-OLD / STATUS-SNAPSHOT-BUSY). Constants are status_cache.lua's.
+# Without a snapshot yet (the first seconds of the monitor) exactly one call takes the old path (Lua bridge, agent.py on
+# an unclear outcome) under a lock; every concurrent call gets the last published pass (status.json) at once.
+if [ "$1:$2:$#" = call:status:2 ] && [ -f "$LUA_READY" ]; then
+    sdir=/var/run/homensai-vpn
+    part=$sdir/status-reply.part
+    snapshot_age() {
+        read -r up_at wall_at <"$part" 2>/dev/null || return 1
+        read -r up_now _ </proc/uptime 2>/dev/null || return 1
+        up_now=${up_now%%.*}
+        case "$up_at:$wall_at:$up_now" in *[!0-9:]*|:*|*::*|*:) return 1 ;; esac
+        age=$((up_now-up_at)); [ "$age" -ge 0 ] || age=0
+        now=$((wall_at+age))
+    }
+    lock=$sdir/status-slow.lock
+    held=
+    take_lock() {  # the single slow call; a lock left by a call rpcd killed (-t 30) is taken over after 40 s
+        mkdir "$lock" 2>/dev/null && { held=mine; return 0; }
+        lock_at=$(date -r "$lock" +%s 2>/dev/null); lock_now=$(date +%s)
+        case "$lock_at" in ''|*[!0-9]*) return 1 ;; esac  # each value on its own: an empty one is never 0 (Nano r2)
+        case "$lock_now" in ''|*[!0-9]*) return 1 ;; esac
+        [ $((lock_now-lock_at)) -ge 40 ] || return 1
+        rmdir "$lock" 2>/dev/null; mkdir "$lock" 2>/dev/null && { held=mine; return 0; }
+        return 1
+    }
+    if snapshot_age; then
+        if [ "$age" -ge 1 ]; then : >"$sdir/status.want" 2>/dev/null; fi
+        if [ "$age" -ge 3 ]; then
+            # wait at most 1 s for the monitor's next snapshot (its watcher runs every second)
+            if command -v usleep >/dev/null 2>&1; then n=5; nap='usleep 200000'; else n=1; nap='sleep 1'; fi
+            seen=$up_at
+            while [ "$n" -gt 0 ]; do
+                $nap; n=$((n-1))
+                snapshot_age || break
+                [ "$up_at" = "$seen" ] || break
+            done
+            snapshot_age || age=
+        fi
+        # Nano X1: an old snapshot may belong to a dead Lua monitor (killed, respawn exhausted) whose ready marker stayed:
+        # ONE caller at a time checks the monitor the old way (bridge; agent.py when the object is gone), the others
+        # get the old snapshot at once with its age and STATUS-SNAPSHOT-OLD.
+        if [ -n "$age" ] && [ "$age" -ge 30 ] && take_lock; then age=; fi
+        if [ -n "$age" ]; then
+            code=null; [ "$age" -lt 30 ] || code='"STATUS-SNAPSHOT-OLD"'
+            head -c 65537 >/dev/null
+            # the first line is the stamp; removed meanwhile (monitor restart): still one valid object
+            { read -r _ && cat; } <"$part" 2>/dev/null || printf '{'
+            printf '"server_time":%s,"served_from":"snapshot","served_age":%s,"served_code":%s}\n' "$now" "$age" "$code"
+            exit 0
+        fi
+    fi
+    : >"$sdir/status.want" 2>/dev/null
+    if [ "$held" != mine ] && ! take_lock; then
+        head -c 65537 >/dev/null
+        now=$(date +%s)
+        # the last published pass (one canonical JSON line, atomic rename), its closing brace replaced by a comma
+        pub=$sdir/status.json
+        if [ -s "$pub" ] && [ "$(head -c 1 "$pub")" = '{' ] && [ "$(head -c 2 "$pub")" != '{}' ] && [ "$(tail -c 1 "$pub")" = '}' ]; then
+            sed '$ s/}$/,/' "$pub" | tr -d '\n'
+        else
+            printf '{"mode":"monitor","error":"STATUS-SNAPSHOT-BUSY",'
+        fi
+        printf '"server_time":%s,"served_from":"status.json","served_age":null,"served_code":"STATUS-SNAPSHOT-BUSY"}\n' "$now"
+        exit 0
+    fi
+    trap 'rmdir "$lock" 2>/dev/null' EXIT
+fi
+case "$1:$2:$#" in
+    list::1)
+        # E-3 (emulator install runs 3-4): rpcd runs "list" whenever it starts or reloads and registers the object only
+        # after the answer; a Python start took 26 s in the emulator, so the object was "not found" for that long after
+        # every installation and every reload. The method list is a shipped file that equals agent.py's list
+        # (router/tests/test_status_server.py); agent.py answers only when the file is missing.
+        [ -s /usr/share/homensai-vpn/rpc-list.json ] && exec cat /usr/share/homensai-vpn/rpc-list.json
+        ;;
+    call:ext_check_start:2)
+        # a12-70 (ext_detect, «Проверить провайдера сейчас»): only the request file in RAM (unix time); the monitor picks it up
+        # on its next pass. Written here, the same for the Lua and the Python monitor - no Lua call, no Python.
+        # a12-71 (Nano 401d17f7 X3): server-side limit (agent.py twin: ext_detect.request_reply) - a pending request is not
+        # rewritten; at most one accepted request per 600 s (stamp ext-check.last in RAM, moved only on acceptance), else
+        # VPN-EXT-009 / 005-016-009 EXT-CHECK-TOO-SOON with retry_after (the page shows the code, the number and the decoding).
+        d=/var/run/homensai-vpn
+        now=$(date +%s 2>/dev/null)
+        case "$now" in ''|*[!0-9]*) now=0 ;; esac
+        last=$(head -c 32 "$d/ext-check.last" 2>/dev/null | tr -cd '0-9')
+        if [ -f "$d/ext-check.request" ]; then
+            printf '{"ok":true,"pending":true}\n'
+            exit 0
+        fi
+        if [ -n "$last" ] && [ "${#last}" -le 12 ] && [ "$now" -ge "$last" ] && [ $((now - last)) -lt 600 ]; then
+            wait=$((600 - (now - last)))
+            printf '{"ok":false,"code":"EXT-CHECK-TOO-SOON","error_code":"VPN-EXT-009","numeric":"005-016-009","retry_after":%d,"message":{"ru":"VPN-EXT-009 005-016-009 (EXT-CHECK-TOO-SOON): Проверка провайдера уже запрашивалась недавно; следующая — через %d с.","en":"VPN-EXT-009 005-016-009 (EXT-CHECK-TOO-SOON): The provider check was requested recently; the next one in %d s."}}\n' "$wait" "$wait" "$wait"
+            exit 0
+        fi
+        if [ -d "$d" ] && [ "$now" -gt 0 ] && echo "$now" >"$d/ext-check.request.part" 2>/dev/null && mv -f "$d/ext-check.request.part" "$d/ext-check.request" 2>/dev/null; then
+            echo "$now" >"$d/ext-check.last.part" 2>/dev/null && mv -f "$d/ext-check.last.part" "$d/ext-check.last" 2>/dev/null
+            printf '{"ok":true}\n'
+        else
+            rm -f "$d/ext-check.request.part" 2>/dev/null
+            printf '{"ok":false,"code":"EXT-CHECK-REQUEST-FAILED"}\n'
+        fi
+        exit 0
+        ;;
+    call:setup_onboarding:2|call:setup_onboarding_skip:2)
+        # E-2 (emulator install run 4): LuCI gives every call 20 s; the wizard's save in agent.py needed ~72 s in the
+        # emulator, so the page said ONBOARDING-SAVE-UNCONFIRMED although the router saved later. The save runs in its own
+        # background process (same request bytes, same checks and lock); its answer is returned when it comes within
+        # HOMENSAI_ONBOARDING_WAIT s (8; with 12 the emulator page got the reply after 16 s, too close to 20), otherwise
+        # {"pending":true,"code":"ONBOARDING-SAVE-PENDING"}: the save goes on and the page re-reads the settings until
+        # they show it. A job that did not save writes its answer to the log.
+        dir=/var/run/homensai-vpn
+        if mkdir -p "$dir" 2>/dev/null && req=$(mktemp "$dir/onboarding-in.XXXXXX" 2>/dev/null); then
+            head -c 65537 >"$req"
+            out=$req.out
+            (
+                /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req" >"$out.new" 2>/dev/null
+                mv -f "$out.new" "$out"
+                grep -q '"saved": *true' "$out" || logger -t homensai-vpn "ONBOARDING-SAVE-RESULT $2: $(head -c 200 "$out")"
+                rm -f "$req"
+                # nobody waits for the answer any more: the page reads the settings instead
+                [ ! -f "$req.gone" ] || rm -f "$out" "$req.gone"
+            ) </dev/null >/dev/null 2>&1 &
+            i=0
+            while [ ! -f "$out" ] && [ "$i" -lt "${HOMENSAI_ONBOARDING_WAIT:-8}" ]; do sleep 1; i=$((i+1)); done
+            if [ -f "$out" ]; then
+                answer=$(cat "$out"); rm -f "$out"
+                # agent.py ended without an answer (a crash): the page re-reads the settings like after a lost answer
+                [ -n "$answer" ] || answer='{"saved":false,"code":"ONBOARDING-SAVE-UNCONFIRMED"}'
+                printf '%s\n' "$answer"
+                exit 0
+            fi
+            : >"$req.gone"
+            printf '{"saved":false,"pending":true,"code":"ONBOARDING-SAVE-PENDING"}\n'
+            exit 0
+        fi
+        ;;
+    call:telegram_test:2|call:telegram_find_chat:2)
+        # plan item 7: the delivery test is sent by the Lua sender in its own process (up to 15 s; never inside the
+        # monitor's event loop). No answer from it (Lua missing or crashed) -> agent.py with the same request bytes.
+        if [ -f "$LUA_READY" ] && [ -f /usr/lib/homensai-vpn/lua/telegram.lua ] &&
+           req=$(mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            head -c 65537 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-vpn/lua/telegram.lua call "$2" <"$req" 2>/dev/null)  # a12-112: + telegram_find_chat
+            if [ -n "$answer" ]; then printf '%s\n' "$answer"; rm -f "$req"; exit 0; fi
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:restore_info:2)
+        # R6: the read-only check of the pre-install copy («Вернуть как было») in Lua (restore_point.lua, the same checks
+        # and codes as restore_point.py); no answer -> agent.py with the same request bytes. restore_apply always goes to
+        # agent.py (the default branch below).
+        if [ -f "$LUA_READY" ] && [ -f /usr/lib/homensai-vpn/lua/restore_point.lua ] &&
+           req=$(mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            head -c 65537 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-vpn/lua/restore_point.lua call restore_info <"$req" 2>/dev/null)
+            if [ -n "$answer" ]; then printf '%s\n' "$answer"; rm -f "$req"; exit 0; fi
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:boot_timeline:2)
+        # a12-18: «Загрузка по секундам» (Log tab), read only: lua/boot_timeline_rpc.lua (its own process, the same cache and
+        # rules as boot_timeline_rpc.py); no answer -> agent.py with the same request bytes.
+        if [ -x /usr/bin/lua ] && [ -f /usr/lib/homensai-vpn/lua/boot_timeline_rpc.lua ] && mkdir -p /var/run/homensai-vpn 2>/dev/null &&
+           req=$(mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            head -c 65537 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-vpn/lua/boot_timeline_rpc.lua call boot_timeline <"$req" 2>/dev/null)
+            if [ -n "$answer" ]; then printf '%s\n' "$answer"; rm -f "$req"; exit 0; fi
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:plain_channel:2)
+        # ROADMAP item 7: Up / Down / Bring up of one channel on plain OpenWrt in Lua (plain_channel.lua, its own process;
+        # it does not need the Lua monitor). No answer or {"fallback":true} -> agent.py (plain_openwrt.run, the same rules)
+        # with the same request bytes.
+        if [ -x /usr/bin/lua ] && [ -f /usr/lib/homensai-vpn/plain_channel.lua ] && mkdir -p /var/run/homensai-vpn 2>/dev/null &&
+           req=$(mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            head -c 65537 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-vpn/plain_channel.lua <"$req" 2>/dev/null)
+            case "$answer" in
+                ''|*'"fallback":true'*|*'"fallback": true'*) ;;
+                *) printf '%s\n' "$answer"; rm -f "$req"; exit 0 ;;
+            esac
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2)
+        # own VPN module («Свой VPN», default OFF): status read (read ACL), the read of the server list / a lane's addresses
+        # (ownvpn_view, read ACL: servers_get and lane_get only) and the owner's setting write
+        # (write ACL; confirm needs the current warning version) in Lua (ov_main.lua rpc, its own process, the module
+        # lock). No answer -> agent.py (py/ov_main.py rpc, the same rules) with the same request bytes.
+        # a12-111 (Proton lane test 30.11, finding 5): a «parse» request carries the text of a .conf with its private key - the request
+        # file is made under umask 077 like channel_import's (BusyBox mktemp gives 0600 already; this never depends on it).
+        if [ -x /usr/bin/lua ] && [ -f /usr/lib/homensai-ov/lua/ov_main.lua ] && mkdir -p /var/run/homensai-vpn 2>/dev/null &&
+           req=$(umask 077; mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            # security review 111 L-4: the request (a PIN, an OpenVPN login, the key of a .conf) never outlives the call; a SIGKILL
+            # from rpcd's time limit skips the trap - the module's daemon and its next call remove rpc-in.* older than 120 s
+            trap 'rm -f "$req"' EXIT
+            trap 'rm -f "$req"; exit 143' INT TERM HUP
+            head -c 65537 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-ov/lua/ov_main.lua rpc "$2" <"$req" 2>/dev/null)
+            if [ -n "$answer" ]; then printf '%s\n' "$answer"; rm -f "$req"; exit 0; fi
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:channel_import:2)
+        # R18 «Добавить VPN-канал»: the provider file is checked and written in Lua (channel_import.lua, its own process,
+        # under the control lock). No answer or {"fallback":true} -> agent.py (vpn_import.run, the same rules) with the same
+        # request bytes. The request holds a private key or password: it lives only in this RAM file and is removed.
+        if [ -x /usr/bin/lua ] && [ -f /usr/lib/homensai-vpn/channel_import.lua ] && mkdir -p /var/run/homensai-vpn 2>/dev/null &&
+           req=$(umask 077; mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            trap 'rm -f "$req"' EXIT  # security review 111 L-4 (see call:ownvpn)
+            trap 'rm -f "$req"; exit 143' INT TERM HUP
+            # 311 297 = vpn_import MAX_REQUEST + 1: a legal 48 KiB file can exceed 64 KiB once JSON-escaped (fuzz 08.11.2026)
+            head -c 311297 >"$req"
+            answer=$(/usr/bin/lua /usr/lib/homensai-vpn/channel_import.lua <"$req" 2>/dev/null)
+            case "$answer" in
+                ''|*'"fallback":true'*|*'"fallback": true'*) ;;
+                *) printf '%s\n' "$answer"; rm -f "$req"; exit 0 ;;
+            esac
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        ;;
+    call:status:2|call:events:2|call:history:2|call:auto_live:2|call:inventory:2|\
+    call:setup_probe:2|call:setup_response:2|call:setup_stats:2|call:setup_batch:2|call:pair_manual:2|\
+    call:native_start:2|call:native_stop:2|call:fault_start:2|call:fault_cancel:2|\
+    call:speed_start:2|call:speed_cancel:2|call:speed_live:2|call:telegram_retry:2|call:probe_targets:2)
+        if [ -f "$LUA_READY" ] && req=$(mktemp /var/run/homensai-vpn/rpc-in.XXXXXX 2>/dev/null); then
+            out=$(mktemp /var/run/homensai-vpn/rpc-out.XXXXXX 2>/dev/null) || out=
+            head -c 65537 >"$req"
+            if [ -n "$out" ]; then
+                sent=; read -r up _ </proc/uptime 2>/dev/null && sent=${up%%.*}
+                case "$sent" in ''|*[!0-9]*) stamp= ;; *) stamp=",\"sent\":$sent" ;; esac
+                answer=$(ubus -t 15 call homensai-vpn-lua rpc "{\"method\":\"$2\",\"request_file\":\"$req\",\"reply_file\":\"$out\"$stamp}" 2>/dev/null)
+                rc=$?
+                case "$rc:$answer" in
+                    0:*'"ok": true'*|0:*'"ok":true'*)
+                        cat "$out"; rm -f "$req" "$out"; exit 0 ;;
+                    0:*'"fallback": true'*|0:*'"fallback":true'*|4:*) ;;
+                    0:*'"RPC-BRIDGE-PATH"'*|0:*'"RPC-UNKNOWN-METHOD"'*|0:*'"RPC-BRIDGE-STALE"'*) ;;
+                    *)
+                        case "$2" in
+                            setup_*) printf '{"saved":false,"code":"SETUP-SAVE-UNCONFIRMED"}\n'; rm -f "$req" "$out"; exit 0 ;;
+                            pair_manual|native_start|native_stop|fault_start|fault_cancel|speed_start|speed_cancel|telegram_retry)
+                                rm -f "$req" "$out"
+                                printf '{"accepted":false,"queued":false,"code":"RPC-BRIDGE-UNCONFIRMED","blockers":["RPC-BRIDGE-UNCONFIRMED"]}\n'
+                                exit 0 ;;
+                        esac ;;
+                esac
+                rm -f "$out"
+            fi
+            /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@" <"$req"
+            rc=$?; rm -f "$req"; exit $rc
+        fi
+        case "$2" in
+            inventory|speed_start|speed_cancel|speed_live|telegram_retry|probe_targets|setup_batch) ;;
+            *)
+                [ -S /var/run/homensai-vpn/status.sock ] &&
+                    exec /usr/bin/python3 -I -S /usr/lib/homensai-vpn/status_client.py "$2"
+                ;;
+        esac
+        ;;
+esac
+exec /usr/bin/python3 /usr/lib/homensai-vpn/agent.py "$@"

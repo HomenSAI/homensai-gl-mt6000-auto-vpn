@@ -1,0 +1,99 @@
+{
+ "name": "a128_fast_boot_route_at_once",
+ "rule": "R2c",
+ "status": "fixed in 2.1.0-alpha12-8 (red on alpha12-7: no route policy until the resume session applied it)",
+ "note": "a12-8 FAST BOOT (owner 11.11.2026): Auto on the primary, power cut, cold boot of the prepared MT3000 (world boot_kernel=empty: no route-policy graph after the boot; the stock vpn-client boot is removed). Before, the LAN had no route until the resume session applied the policy; now the supervisor start builds the stock graph of the saved order at once (boot_mode fast, Auto wanted). R2c: no route policy at any moment after our modules while the owner wants Auto (on alpha12-7 the simulated resume session builds it 2 s after the modules, on the MT3000 ~140 s later; the fast boot builds it in the supervisor start). strict_attest on as well.",
+ "timeline": {
+  "id": "P3-ctl-no-renum",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "fast-boot-primary",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  },
+  "boot_kernel": "empty",
+  "strict_attest": true
+ },
+ "case": {
+  "id": "fast-boot-primary"
+ }
+}

@@ -1,0 +1,2032 @@
+{
+ "apply": [
+  {
+   "expect": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://a.example/",
+      "free_route": 1,
+      "lane_id": 676,
+      "priority": 5,
+      "purpose": "Украина"
+     }
+    ]
+   },
+   "name": "the pass settings follow the commit",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://a.example/",
+      "free_route": 1,
+      "lane_id": 7749,
+      "priority": 5,
+      "purpose": "Украина"
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://a.example/",
+      "free_route": 1,
+      "lane_id": 7749,
+      "priority": 5,
+      "purpose": "Украина"
+     }
+    ]
+   },
+   "name": "no remap: unchanged",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "7749:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": []
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "check_url": "https://a.example/",
+      "free_route": 1,
+      "lane_id": 7749,
+      "priority": 5,
+      "purpose": "Украина"
+     }
+    ]
+   }
+  }
+ ],
+ "findings": [
+  {
+   "expect": [
+    {
+     "code": "LANE-AUTO-NOT-FOUND",
+     "country": "",
+     "detail_en": "Lane 7749 of the Auto lanes setting is not among the GL rules: GL re-created the rule with a new number or the lane was removed. Auto does not run for this lane.",
+     "detail_ru": "Полоса 7749 из настройки Auto полос не найдена среди правил GL: GL пересоздал правило с новым номером или полоса удалена. Auto этой полосы не работает.",
+     "fix_en": "Open the 'Lanes architecture' wizard and choose the lane again. With rebinding on the product finds the lane by its rule by itself when it has seen it before.",
+     "fix_ru": "Откройте мастер «Архитектура полос» и выберите полосу заново. С включённой перепривязкой продукт сам находит полосу по её правилу, если видел её раньше.",
+     "lane": 7749,
+     "protocol": null,
+     "purpose": "Украина",
+     "severity": "red",
+     "state_en": "red: Auto does not run for the lane",
+     "state_ru": "красный: Auto полосы не работает"
+    }
+   ],
+   "memory": {},
+   "name": "NOT-FOUND red per missing lane, with the wizard name",
+   "plan": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "lane_id": 7749,
+      "purpose": "Украина"
+     },
+     {
+      "lane_id": 676,
+      "purpose": "Украина"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-AUTO-REMAPPED",
+     "country": "",
+     "detail_en": "GL gave the lane rule a new number: 7749 -> 676. The lane was found by its rule (the same targets); the Auto lanes setting now names 676.",
+     "detail_ru": "GL дал правилу полосы новый номер: 7749 → 676. Полоса найдена по своему правилу (те же цели), настройка Auto полос переписана на 676.",
+     "fix_en": "Nothing to do. Check in the lanes wizard that the right lane is chosen.",
+     "fix_ru": "Делать ничего не нужно. Проверьте в мастере полос, что выбрана нужная полоса.",
+     "lane": 676,
+     "protocol": null,
+     "purpose": "Украина",
+     "severity": "yellow",
+     "state_en": "the lane is rebound to the new rule number",
+     "state_ru": "полоса перепривязана к новому номеру правила"
+    }
+   ],
+   "memory": {
+    "remapped": [
+     {
+      "from": "7749",
+      "time": 1795243900,
+      "to": "676"
+     }
+    ]
+   },
+   "name": "REMAPPED yellow for a day",
+   "plan": {
+    "missing": []
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "lane_id": 7749,
+      "purpose": "Украина"
+     },
+     {
+      "lane_id": 676,
+      "purpose": "Украина"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "memory": {
+    "remapped": [
+     {
+      "from": "7749",
+      "time": 1795157600,
+      "to": "676"
+     }
+    ]
+   },
+   "name": "REMAPPED older than a day: gone",
+   "plan": {
+    "missing": []
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   }
+  },
+  {
+   "expect": [],
+   "memory": null,
+   "name": "junk",
+   "plan": null,
+   "settings": null
+  }
+ ],
+ "identity": [
+  {
+   "expect": {
+    "kind": "all",
+    "signature": "99999999",
+    "vias": "ovpnclient3,wgclient2"
+   },
+   "lane": {
+    "lane_id": 5841,
+    "mode": "pair",
+    "protocols": [
+     {
+      "interface": "wgclient2",
+      "position": 1,
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "ovpnclient3",
+      "position": 2,
+      "protocol": "openvpn",
+      "tunnel_id": 5842
+     }
+    ],
+    "rule": {
+     "from_count": 0,
+     "kind": "all",
+     "signature": "99999999",
+     "to_count": 3
+    },
+    "standard": true
+   }
+  },
+  {
+   "expect": {
+    "kind": "targets",
+    "signature": "a1b2c3d4",
+    "vias": "ovpnclient2,wgclient1"
+   },
+   "lane": {
+    "lane_id": 676,
+    "mode": "observe",
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "tunnel_id": 676
+     },
+     {
+      "interface": "ovpnclient2",
+      "position": 2,
+      "protocol": "openvpn",
+      "tunnel_id": 677
+     }
+    ],
+    "rule": {
+     "from_count": 0,
+     "kind": "targets",
+     "signature": "a1b2c3d4",
+     "to_count": 3
+    },
+    "standard": false
+   }
+  },
+  {
+   "expect": {
+    "kind": "targets",
+    "signature": "0f0e0d0c",
+    "vias": "ovpnclient1"
+   },
+   "lane": {
+    "lane_id": 8065,
+    "mode": "observe",
+    "protocols": [
+     {
+      "interface": "ovpnclient1",
+      "position": 1,
+      "protocol": "openvpn",
+      "tunnel_id": 8065
+     }
+    ],
+    "rule": {
+     "from_count": 0,
+     "kind": "targets",
+     "signature": "0f0e0d0c",
+     "to_count": 3
+    },
+    "standard": false
+   }
+  },
+  {
+   "expect": null,
+   "lane": {
+    "lane_id": 1,
+    "mode": "observe",
+    "protocols": [
+     {
+      "interface": "wgclient9",
+      "position": 1,
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     }
+    ],
+    "rule": null,
+    "standard": false
+   }
+  },
+  {
+   "expect": null,
+   "lane": "junk"
+  }
+ ],
+ "log_line": [
+  {
+   "expect": "LANE-AUTO-REMAPPED: lane 7749 -> 676 (rule signature a1b2c3d4): lanes_auto rewritten",
+   "remap": {
+    "from": "7749",
+    "signature": "a1b2c3d4",
+    "to": "676"
+   }
+  }
+ ],
+ "now": 1795244000,
+ "public": [
+  {
+   "expect": {
+    "deferred": [],
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "to": "676"
+     }
+    ]
+   },
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "deferred": [],
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "plan": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   }
+  },
+  {
+   "expect": {
+    "deferred": [],
+    "missing": [],
+    "rebind": true,
+    "remaps": []
+   },
+   "plan": null
+  }
+ ],
+ "rebind_on": [
+  {
+   "expect": true,
+   "settings": {}
+  },
+  {
+   "expect": true,
+   "settings": {
+    "lanes_rebind": true
+   }
+  },
+  {
+   "expect": false,
+   "settings": {
+    "lanes_rebind": false
+   }
+  },
+  {
+   "expect": true,
+   "settings": null
+  }
+ ],
+ "remember": [
+  {
+   "applied": null,
+   "expect": {
+    "lanes": {
+     "676": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "memory": {},
+   "name": "found lane remembered (not the pair)",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676 5841",
+    "lanes_character": "676:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "applied": null,
+   "expect": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "memory": {
+    "lanes": {
+     "1234": {
+      "kind": null,
+      "signature": "0f0e0d0c",
+      "vias": "x"
+     },
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "missing lane keeps its earlier identity; unchosen ones are dropped",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "applied": [
+    {
+     "from": "7749",
+     "signature": "a1b2c3d4",
+     "to": "676"
+    }
+   ],
+   "expect": {
+    "lanes": {
+     "676": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [
+     {
+      "from": "3",
+      "time": 1795243990,
+      "to": "4"
+     },
+     {
+      "from": "7749",
+      "time": 1795244000,
+      "to": "676"
+     }
+    ],
+    "schema": 1
+   },
+   "memory": {
+    "lanes": {},
+    "remapped": [
+     {
+      "from": "1",
+      "time": 1795157600,
+      "to": "2"
+     },
+     {
+      "from": "3",
+      "time": 1795243990,
+      "to": "4"
+     }
+    ],
+    "schema": 1
+   },
+   "name": "a remap of this pass is kept with its time; old ones age out",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "applied": null,
+   "expect": {
+    "lanes": {},
+    "remapped": [],
+    "schema": 1
+   },
+   "memory": "junk",
+   "name": "junk",
+   "settings": null,
+   "view": null
+  }
+ ],
+ "resolve": [
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {},
+   "name": "the stand: lanes_auto=7749, nothing remembered -> NOT-FOUND, no guess",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "remembered signature, GL renumbered 7749 -> 676: REMAPPED",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": false,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "owner turned rebinding off: NOT-FOUND even with the identity",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [],
+    "lanes_rebind": false
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "found: nothing to do",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "lanes off: nothing at all",
+   "settings": {
+    "lanes": false,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "two lanes with the signature: the same interfaces decide",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 9100,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient4",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 9100
+       },
+       {
+        "interface": "wgclient3",
+        "position": 2,
+        "protocol": "wireguard",
+        "tunnel_id": 9101
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "two lanes with the signature and the interfaces: no guess",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 9100,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 9100
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 9101
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "the matching lane is the pair: never",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 676,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": true
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749 676",
+    "lanes_character": "7749:stable 676:fast",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "the matching lane is chosen already: never twice",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749 676",
+    "lanes_character": "7749:stable 676:fast",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "676 8065",
+    "lanes_character": "8065:fast 676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "two chosen, one renumbered; comma list and characters rewritten",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749,8065",
+    "lanes_character": "8065:fast 7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "mode": "pair",
+      "protocols": [
+       {
+        "interface": "wgclient2",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 5841
+       },
+       {
+        "interface": "ovpnclient3",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 5842
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "99999999",
+       "to_count": 3
+      },
+      "standard": true
+     },
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       },
+       {
+        "interface": "ovpnclient2",
+        "position": 2,
+        "protocol": "openvpn",
+        "tunnel_id": 677
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "a1b2c3d4",
+       "to_count": 3
+      },
+      "standard": false
+     },
+     {
+      "lane_id": 8065,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "ovpnclient1",
+        "position": 1,
+        "protocol": "openvpn",
+        "tunnel_id": 8065
+       }
+      ],
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "0f0e0d0c",
+       "to_count": 3
+      },
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": {
+    "lanes": {
+     "7749": {
+      "kind": "targets",
+      "signature": "a1b2c3d4",
+      "vias": "ovpnclient2,wgclient1"
+     }
+    },
+    "remapped": [],
+    "schema": 1
+   },
+   "name": "a lane without a rule signature never matches",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 676,
+      "mode": "observe",
+      "protocols": [
+       {
+        "interface": "wgclient1",
+        "position": 1,
+        "protocol": "wireguard",
+        "tunnel_id": 676
+       }
+      ],
+      "rule": null,
+      "standard": false
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "missing": [
+     "7749"
+    ],
+    "rebind": true,
+    "remaps": []
+   },
+   "memory": "junk",
+   "name": "junk view and memory",
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   },
+   "view": null
+  }
+ ],
+ "steps": [
+  {
+   "expect": [
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "set",
+     "homensai_vpn.main.lanes_auto=676"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "set",
+     "homensai_vpn.main.lanes_character=676:stable"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "rename",
+     "homensai_vpn.lane_7749=lane_676"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "commit",
+     "homensai_vpn"
+    ]
+   ],
+   "name": "lanes_auto + character + section rename",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "check_url": "",
+      "free_route": 0,
+      "lane_id": 7749,
+      "priority": 5,
+      "purpose": "Украина"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "set",
+     "homensai_vpn.main.lanes_auto=676"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "commit",
+     "homensai_vpn"
+    ]
+   ],
+   "name": "no section: no rename; character unchanged when absent",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": null,
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": null,
+    "lanes_config": []
+   }
+  },
+  {
+   "expect": [
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "set",
+     "homensai_vpn.main.lanes_auto=676"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "set",
+     "homensai_vpn.main.lanes_character=676:stable"
+    ],
+    [
+     "uci",
+     "-q",
+     "-t",
+     "/var/run/homensai-vpn/lane-rebind",
+     "commit",
+     "homensai_vpn"
+    ]
+   ],
+   "name": "target section exists already: no rename",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "676:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": [
+     {
+      "from": "7749",
+      "signature": "a1b2c3d4",
+      "to": "676"
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "7749",
+    "lanes_character": "7749:stable",
+    "lanes_config": [
+     {
+      "check_url": "",
+      "free_route": 0,
+      "lane_id": 7749,
+      "priority": 5,
+      "purpose": "Украина"
+     },
+     {
+      "lane_id": 676,
+      "purpose": "x"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "name": "nothing to remap: no steps",
+   "plan": {
+    "lanes_auto": "676",
+    "lanes_character": "7749:stable",
+    "missing": [],
+    "rebind": true,
+    "remaps": []
+   },
+   "settings": {
+    "lanes": true,
+    "lanes_auto": "676",
+    "lanes_character": "7749:stable",
+    "lanes_config": []
+   }
+  }
+ ]
+}

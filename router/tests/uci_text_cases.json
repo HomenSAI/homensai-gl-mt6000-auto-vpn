@@ -1,0 +1,197 @@
+{
+ "note": "Shared cases of uci_text.py and lua/uci_text.lua (code review 10.11.2026 No 7, a12-13): one option of the package config read from its text; expectations written by hand.",
+ "cases": [
+  {
+   "name": "single quotes",
+   "text": "config main 'main'\n\toption fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "double quotes (CR-07)",
+   "text": "config main 'main'\n\toption fast_switch \"0\"\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "bare word",
+   "text": "config main 'main'\n  option fast_switch 0\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "trailing comment",
+   "text": "config main 'main'\n\toption fast_switch '0'  # owner\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "bare with comment",
+   "text": "config main 'main'\n\toption fast_switch 0 # x\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "CRLF line ends",
+   "text": "config main 'main'\r\n\toption fast_switch \"0\"\r\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "last one wins",
+   "text": "config main 'main'\n\toption fast_switch '0'\n\toption fast_switch '1'\n",
+   "option": "fast_switch",
+   "value": "1",
+   "off": false,
+   "on": true
+  },
+  {
+   "name": "other section ignored",
+   "text": "config main 'main'\n\toption enabled '1'\nconfig profile 'p1'\n\toption fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "main after another section",
+   "text": "config profile 'p1'\n\toption fast_switch '0'\nconfig main \"main\"\n\toption fast_switch 'off'\n",
+   "option": "fast_switch",
+   "value": "off",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "section type homensai_vpn named main",
+   "text": "config homensai_vpn 'main'\n\toption fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "before any config line",
+   "text": "\toption fast_switch 0\n",
+   "option": "fast_switch",
+   "value": "0",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "unnamed section is not main",
+   "text": "config main\n\toption fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "absent",
+   "text": "config main 'main'\n\toption enabled '1'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "prefix name does not match",
+   "text": "config main 'main'\n\toption fast_switch_x '0'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "unterminated quote is no value",
+   "text": "config main 'main'\n\toption fast_switch '0\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "mixed quotes are no value",
+   "text": "config main 'main'\n\toption fast_switch '0\"\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "junk after the value is no value",
+   "text": "config main 'main'\n\toption fast_switch '0' x\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "empty quoted value",
+   "text": "config main 'main'\n\toption fast_switch ''\n",
+   "option": "fast_switch",
+   "value": "",
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "list lines are not options",
+   "text": "config main 'main'\n\tlist fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "upper case word",
+   "text": "config main 'main'\n\toption fast_switch 'OFF'\n",
+   "option": "fast_switch",
+   "value": "OFF",
+   "off": true,
+   "on": false
+  },
+  {
+   "name": "yes",
+   "text": "config main 'main'\n\toption fast_switch \"yes\"\n",
+   "option": "fast_switch",
+   "value": "yes",
+   "off": false,
+   "on": true
+  },
+  {
+   "name": "value with a space",
+   "text": "config main 'main'\n\toption fast_switch \"0 1\"\n",
+   "option": "fast_switch",
+   "value": "0 1",
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "commented out line",
+   "text": "config main 'main'\n#\toption fast_switch '0'\n",
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  },
+  {
+   "name": "not a string",
+   "text": null,
+   "option": "fast_switch",
+   "value": null,
+   "off": false,
+   "on": false
+  }
+ ]
+}

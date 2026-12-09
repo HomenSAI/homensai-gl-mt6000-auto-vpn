@@ -1449,9 +1449,9 @@ ID чата выглядит неверно / The chat ID looks wrong
 
 **EN:** The chat ID has a wrong form.
 
-**Что делать:** Используйте цифры (123456789 или -100… для группы) или @имя_канала.
+**Что делать:** Используйте цифры (123456789 или -100… для группы) или @имя_канала. Имя, которое кончается на «bot», — это сам бот, а не получатель: нужен ваш chat id (нажмите Start в своём боте, затем узнайте свой id у @userinfobot).
 
-**Action:** Use digits (123456789, or -100… for a group) or @channel_name.
+**Action:** Use digits (123456789, or -100… for a group) or @channel_name. A name ending in «bot» is the bot itself, not the recipient: your chat id is needed (press Start in your bot, then ask @userinfobot for your id).
 
 ## TELEGRAM-PERMISSION
 
@@ -1463,9 +1463,9 @@ ID чата выглядит неверно / The chat ID looks wrong
 
 **EN:** The bot has no right to write to this chat.
 
-**Что делать:** Нажмите Start в чате с ботом или сделайте бота администратором группы/канала.
+**Что делать:** Бот не может писать в этот чат: нажмите Start в своём боте или проверьте Chat ID (нужен ваш chat id, а не имя бота); для группы или канала сделайте бота администратором.
 
-**Action:** Press Start in the bot chat, or make the bot an administrator of the group/channel.
+**Action:** The bot cannot write to this chat: press Start in your bot, or check the Chat ID (it must be your chat id, not the bot's name); for a group or channel make the bot an administrator.
 
 ## TELEGRAM-RATE-LIMIT
 
@@ -24313,9 +24313,9 @@ USB-флешка с журналами снова работает. / The USB st
 
 **База ошибок / Error database:** [VPN-OWN-495](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-495) · Цифровой код / Numeric code 005-015-495
 
-**RU:** Новости проекта и сведения о версиях получены с GitHub HomenSAI через VPN (via - через что: own - туннель «Своего VPN», gl - VPN GL; dev - устройство туннеля; news и latest - лента и файл версий: new - изменились, same - без изменений по ETag; items - записей принято, dropped - отброшено проверкой; by - кто начал: tick - раз в 6 часов, page - открытие страницы, owner - кнопка «Проверить сейчас»). Только в журнал, делать ничего не нужно.
+**RU:** Новости проекта и сведения о версиях получены с GitHub HomenSAI через VPN (via - через что: own - туннель «Своего VPN», gl - VPN GL; dev - устройство туннеля; news и latest - лента и файл версий: new - изменились, same - без изменений по ETag; items - записей принято, dropped - отброшено проверкой; by - кто начал: tick - каждые 30 минут, page - открытие страницы, owner - кнопка «Проверить сейчас»). Только в журнал, делать ничего не нужно.
 
-**EN:** The project news and the version information were fetched from GitHub HomenSAI through the VPN (via - through what: own - an «Own VPN» tunnel, gl - GL's VPN; dev - the tunnel device; news and latest - the feed and the version file: new - changed, same - unchanged by ETag; items - entries accepted, dropped - refused by the check; by - who started it: tick - every 6 hours, page - the page was opened, owner - the button «Check now»). Journal only, nothing to do.
+**EN:** The project news and the version information were fetched from GitHub HomenSAI through the VPN (via - through what: own - an «Own VPN» tunnel, gl - GL's VPN; dev - the tunnel device; news and latest - the feed and the version file: new - changed, same - unchanged by ETag; items - entries accepted, dropped - refused by the check; by - who started it: tick - every 30 minutes, page - the page was opened, owner - the button «Check now»). Journal only, nothing to do.
 
 **Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
 
@@ -25884,3 +25884,157 @@ DNS роутера снова отвечает после перезапуска
 **Что делать:** Нужно изменить настройки или данные (см. причину); пока этого нет, модуль это действие не повторяет. Выключение режима возвращает VPN под управление GL.
 
 **Action:** A setting or the data must change (see the cause); until then the module does not repeat this action. Turning the mode off hands VPN back to GL.
+
+## OWN-LOSS-ROUND
+
+Фоновая проверка потерь серверов завершена / The background loss check of the servers is done
+
+**База ошибок / Error database:** [VPN-OWN-700](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-700) · Цифровой код / Numeric code 005-015-700
+
+**RU:** Фоновая проверка потерь серверов завершена (раз в loss_every секунд, по умолчанию 15 минут; первая - через минуту после запуска): адреса серверов пингуются через WAN, вне туннелей, не больше 7 одновременно по 20 пакетов (больше одновременно - ложные потери из-за ограничения ICMP). Поля: n - сколько серверов измерено, bad - у скольких потери не меньше bar процентов (настройка loss_bad; 100 % без единого ответа - нет данных: ICMP режется по пути, это не bad), worst - наибольшие потери в процентах, best_ms - лучшая средняя задержка в мс, why - done (круг пройден) или stopped (остановлен: начался перебор или переключение, либо режим выключен), s - длительность в секундах. При порядке «сначала самые быстрые» перебор серверов WireGuard ставит сервер с потерями от bar процентов два замера подряд ниже серверов с меньшими потерями, а при равной скорости - по меньшей задержке; серверы OpenVPN замеры только показывают, порядок их перебора не меняется. Замеры старше 45 минут (или трёх интервалов loss_every, если он больше) перебор не учитывает. VPN не затронут.
+
+**EN:** The background loss check of the servers is done (every loss_every seconds, 15 minutes by default; the first one a minute after the start): the server addresses are pinged through the WAN, outside the tunnels, at most 7 at once with 20 packets each (more at once gives fake loss because of ICMP rate limits). Fields: n - how many servers were measured, bad - how many lose at least bar percent (setting loss_bad; 100 % without a single answer is no data: ICMP is cut on the way, not bad), worst - the highest loss in percent, best_ms - the best average delay in ms, why - done (the round is complete) or stopped (stopped: a walk or a switch began, or the mode was turned off), s - the duration in seconds. With the order «fastest first» the walk of the WireGuard servers puts a server losing bar percent or more in two measurements in a row below the servers that lose less and, at equal speed, prefers the lower delay; the OpenVPN servers only show their measurements, their walk order does not change. Measurements older than 45 minutes (or three loss_every intervals when that is longer) are ignored by the walk. VPN is not affected.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-LOSS-HELPER
+
+Фоновая проверка потерь серверов не отработала (поле why) / The background loss check of the servers did not finish (field why)
+
+**База ошибок / Error database:** [VPN-OWN-701](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-701) · Цифровой код / Numeric code 005-015-701
+
+**RU:** Фоновая проверка потерь серверов не отработала (поле why): start - её процесс не запустился, lost - процесс не сообщил итог за 10 минут (завершился с ошибкой или был остановлен). token - номер круга, s - сколько секунд прошло. Следующая проверка - через loss_every секунд; до тех пор перебор использует только свежие замеры (не старше 45 минут), а без них - порядок по скорости подключения, как раньше. VPN не затронут. Если повторяется - проверьте свободную память роутера.
+
+**EN:** The background loss check of the servers did not finish (field why): start - its process did not start, lost - the process gave no result within 10 minutes (it ended with an error or was stopped). token - the round number, s - the seconds passed. The next check comes after loss_every seconds; until then the walk uses only fresh measurements (at most 45 minutes old) and without them the order by connection speed as before. VPN is not affected. If it repeats, check the free memory of the router.
+
+**Что делать:** Обычно ничего делать не нужно: модуль повторит сам, когда условия позволят (пауза, WAN, сервер). Если код повторяется долго — посмотрите туннели и серверы на странице режима.
+
+**Action:** Usually nothing to do: the module retries by itself when the conditions allow (pause, WAN, server). If the code repeats for a long time, look at the tunnels and servers on the mode page.
+
+## OWN-OVPN-DEV-FOLLOW
+
+Маршрут канала перешёл на новое подключение OpenVPN / The channel route moved to the new OpenVPN connection
+
+**База ошибок / Error database:** [VPN-OWN-702](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-702) · Цифровой код / Numeric code 005-015-702
+
+**RU:** Маршрут канала перешёл на новое подключение OpenVPN: после смены сервера OpenVPN, который нёс трафик, старое подключение закрыто, и маршрут сети переведён на новое (поля table, from - старое устройство, to - новое). Делать ничего не нужно. Без этого шага сеть осталась бы без интернета, хотя проверки модуля через новое подключение проходили бы (случай 03.12.2026).
+
+**EN:** The channel route moved to the new OpenVPN connection: after a server change of the OpenVPN member that carried the traffic the old connection was closed and the network route was moved to the new one (fields table, from - the old device, to - the new one). Nothing to do. Without this step the network would stay without internet while the module checks through the new connection passed (case 03.12.2026).
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-TRANS-RESET
+
+Статистика переходов сброшена по просьбе владельца («Сбросить» в разделе «Переходы») / The transition statistics were reset at the owner's request
+
+**База ошибок / Error database:** [VPN-OWN-703](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-703) · Цифровой код / Numeric code 005-015-703
+
+**RU:** Статистика переходов сброшена по просьбе владельца («Сбросить» в разделе «Переходы»): старая сводка сохранена в архив во флеш-памяти роутера (поле archive: flash - в папку archive, none - сохранить не удалось), счётчики очищены, запись идёт заново. Поле phase: REQUESTED - просьба принята, модуль выполнит её на ближайшем шаге; DONE - сделано. Журнал событий и долгая история на флешке не затрагиваются.
+
+**EN:** The transition statistics were reset at the owner's request («Reset» in the section «Transitions»): the old summary is archived in the router's flash (field archive: flash - into the folder archive, none - it could not be saved), the counters are cleared, the recording starts anew. Field phase: REQUESTED - the request is accepted, the module does it at its next step; DONE - done. The event journal and the long history on the stick are not touched.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-VARIANT-UNAVAILABLE
+
+Вариант порядка недоступен / A variant of the order is unavailable
+
+**База ошибок / Error database:** [VPN-OWN-704](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-704) · Цифровой код / Numeric code 005-015-704
+
+**RU:** Вариант порядка недоступен: модуль не может запустить этот вариант «провайдер + протокол» и пропускает его при переборе (поле why: off - провайдер не выбран резервным, noserv - нет доступных серверов этого протокола). Порядок сохраняется: когда вариант станет доступен, он займёт своё место. Исправить: «Сделать резервным» или добавить серверы на странице «Серверы и линии».
+
+**EN:** A variant of the order is unavailable: the module cannot start this variant «provider + protocol» and skips it in the walk (field why: off - the provider is not chosen as the reserve, noserv - no available servers of this protocol). The order is kept: once the variant is available it takes its place. To fix: «Make reserve» or add servers on the page «Servers and lines».
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-LANE-FOLLOWS-PAIR
+
+Полоса едет на OpenVPN-туннеле пары, а он сейчас не поднят / The lane rides the pair's OpenVPN tunnel and that tunnel is not up now
+
+**База ошибок / Error database:** [VPN-OWN-705](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-705) · Цифровой код / Numeric code 005-015-705
+
+**RU:** Полоса едет на OpenVPN-туннеле пары, а он сейчас не поднят (например, пауза входа аккаунта VPN-OWN-111 после отказа): вместо блокировки её сайты временно идут через туннель, который сейчас несёт пару (via; по умолчанию WireGuard), - тоже через VPN, мимо VPN ничего не идёт. Как только свой туннель полосы снова поднят, полоса возвращается на него сама (on=0). Страна выхода на это время - страна пары. Решение владельца 05.12 («да»): 10 минут без сайтов полосы на MT6000 при паузе входа OpenVPN.
+
+**EN:** The lane rides the pair's OpenVPN tunnel and that tunnel is not up now (for example the account login pause VPN-OWN-111 after a refusal): instead of the block its sites go through the tunnel that carries the pair now (via; WireGuard by default) - through the VPN too, nothing bypasses it. As soon as the lane's own tunnel is up again the lane goes back to it by itself (on=0). The exit country meanwhile is the pair's. Owner decision 05.12 («yes»): 10 minutes without the lane's sites on MT6000 during an OpenVPN login pause.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-WEB-CONFIRM-ALIVE
+
+Туннель рабочий, переход не сделан / The tunnel works, no switch made
+
+**База ошибок / Error database:** [VPN-OWN-706](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-706) · Цифровой код / Numeric code 005-015-706
+
+**RU:** Туннель рабочий, переход не сделан. Пинги через туннель молчат, но сайты через этот же туннель открываются (проверка 4 сайтами в разных сетях: Google, Cloudflare, Apple, Microsoft). Это ложная тревога пинга, которую модуль поймал сам. answered - сколько сайтов ответило из asked; silent_s - сколько секунд молчали пинги при идущем трафике. Решение владельца 06.12: если трафик идёт, туннель не может быть нерабочим; переход только когда не открывается ни один из 4 сайтов. Делать ничего не нужно.
+
+**EN:** The tunnel works, no switch made. The pings through the tunnel are silent but sites open through this same tunnel (a check of 4 sites in different networks: Google, Cloudflare, Apple, Microsoft). A ping false alarm the module caught itself. answered - how many sites answered of asked; silent_s - how long the pings were silent while traffic flowed. Owner decision 06.12: while traffic flows the tunnel cannot be broken; a switch only when none of the 4 sites opens. Nothing to do.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-WEB-CONFIRM-DEAD
+
+Туннель не работает / The tunnel does not work
+
+**База ошибок / Error database:** [VPN-OWN-707](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-707) · Цифровой код / Numeric code 005-015-707
+
+**RU:** Туннель не работает: ни один из 4 сайтов через него не открылся. Пинги через туннель молчали, и проверка 4 сайтов в разных сетях это подтвердила. Переход на запасной канал (мост или другой сервер), если он нужен и возможен, - отдельной записью журнала. asked - сколько сайтов проверено; silent_s - сколько секунд молчали пинги. Если строка повторяется часто, а у вас интернет при этом был, сохраните журнал и сообщите разработчику.
+
+**EN:** The tunnel does not work: none of the 4 sites opened through it. The pings through the tunnel were silent and the check of 4 sites in different networks confirmed it. The switch to the reserve (the bridge or another server), when needed and possible, is its own journal record. asked - how many sites were checked; silent_s - how long the pings were silent. If the line repeats often while your internet was fine, keep the log and tell the developer.
+
+**Что делать:** Обычно ничего делать не нужно: модуль повторит сам, когда условия позволят (пауза, WAN, сервер). Если код повторяется долго — посмотрите туннели и серверы на странице режима.
+
+**Action:** Usually nothing to do: the module retries by itself when the conditions allow (pause, WAN, server). If the code repeats for a long time, look at the tunnels and servers on the mode page.
+
+## OWN-OWNER-WALK
+
+Команда владельца «Переключиться сюда» / The owner's command «Switch here»
+
+**База ошибок / Error database:** [VPN-OWN-708](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-708) · Цифровой код / Numeric code 005-015-708
+
+**RU:** Команда владельца «Переключиться сюда»: выбранный сервер не ответил (или на паузе) - модуль перебирает остальные серверы этого протокола по золотому правилу. LAN остаётся на несущем канале и переходит, как только сервер ответит. failed - сервер, который не ответил; server - следующий; tried - сколько уже попробовано.
+
+**EN:** The owner's command «Switch here»: the chosen server did not answer (or is paused) - the module walks the other servers of this protocol by the golden rule. The LAN stays on its carrier and moves as soon as one answers. failed - the server that did not answer; server - the next one; tried - how many were tried.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-OWNER-WALK-DONE
+
+Команда владельца выполнена / The owner's command is done
+
+**База ошибок / Error database:** [VPN-OWN-709](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-709) · Цифровой код / Numeric code 005-015-709
+
+**RU:** Команда владельца выполнена: сервер выбранного протокола ответил, LAN переводится на него. tried - сколько серверов попробовано.
+
+**EN:** The owner's command is done: a server of the chosen protocol answered, the LAN moves onto it. tried - how many servers were tried.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-OWNER-WALK-EXHAUSTED
+
+Команда владельца не выполнена / The owner's command is not done
+
+**База ошибок / Error database:** [VPN-OWN-710](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-710) · Цифровой код / Numeric code 005-015-710
+
+**RU:** Команда владельца не выполнена: ни один сервер выбранного протокола не ответил (why=no-server) или истекло время перебора (why=timeout). LAN остаётся на прежнем канале, интернет не прерывался. Выберите другой протокол или проверьте аккаунт провайдера.
+
+**EN:** The owner's command is not done: no server of the chosen protocol answered (why=no-server) or the walk timed out (why=timeout). The LAN stays on its channel, the internet was not interrupted. Choose the other protocol or check the provider account.
+
+**Что делать:** Обычно ничего делать не нужно: модуль повторит сам, когда условия позволят (пауза, WAN, сервер). Если код повторяется долго — посмотрите туннели и серверы на странице режима.
+
+**Action:** Usually nothing to do: the module retries by itself when the conditions allow (pause, WAN, server). If the code repeats for a long time, look at the tunnels and servers on the mode page.

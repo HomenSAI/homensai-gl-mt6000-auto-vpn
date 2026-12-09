@@ -1,0 +1,71 @@
+{
+  "_comment": "Fault matrix item 155 (08.11.2026): flash full/read-only and wall-clock-back findings F-155-1, F-155-3, F-155-4. Shared by tests/test_fault_findings_f155.py (scenarios on BOTH supervisors through tests/trace_driver.py and tests/lua/trace_driver.lua; readopt cases on pair_auto) and tests/lua/test_flash_unwritable.lua (readopt cases on pair.lua). Scenario checks: 'safe_after_power' = from the recovery after the first power cut on, no row has a starting/running/stopping session record without the nft guard; 'final' = abstract fields of the last row; 'no_down_after_recover' = the supervisor never dies again after its recovery (the Lua line used to restart every pass); 'stop_reply' = accepted replies of the Stop step (the Python driver calls auto_control.stop directly: agent.control_reply maps its OSError to STOP-UNCONFIRMED); 'readopt_kept' = the readopt count does not drop at the wall_back step; 'last_recover_no_stopping' = the recovery after the last power cut writes no STOPPING (the RAM record went back to flash); 'start_reply' = accepted replies of the last Start step; 'never_held_after_start' = no HELD session after the last Start (a failover transaction was not aborted by a stop latch stamped ahead of the clock). F-155-5 (09.11.2026): an owner Start after a Stop with the wall clock stepped back; 'start_marker' = boot_resume.start_time cases (latch/time relative to now; null = no latch file) checked with boot_resume.wanted on both runtimes. F-155-5 remaining places (09.11.2026): 'legacy_intent' = auto_control.effective_intent on a legacy Start request stamped just after a stop latch ahead of the clock (request_horizon); 'stop_floor' = every stop latch writer (Python auto_control.stop, native_switch.stop_latch; Lua control_request.stop, auto_control.stop_latch) reaches such a request stamp (latch/request relative to now, latch 0 = the wall time); 'owner_stopped' = pair_auto.owner_stopped / pair.owner_stopped with a latch ahead of the clock against the session's own start, decided by the control revision (same/other/none) and control_revision_failed. Driver gaps F/G (triage 09.11.2026): 'parity_rows' = these abstract fields equal on both drivers in EVERY row (F: one fake boot_clock/boot_id per power cycle on both drivers); 'same_clock' = both drivers' clocks equal in every row (G: the Lua resume in watch mode advances EVERY first, as Python's boot_resume.watch).",
+  "scenarios": [
+    {"name": "driver gap F: after a power cut and a wall clock step both drivers take the same failover decisions (budget clock)",
+     "events": "tick start tick tick busy p_down tick tick power tick tick wall_back tick tick gl_net tick tick wait tick stop start tick tick stop tick tick tick",
+     "parity_rows": ["sess", "rtp", "uci", "kern", "jr", "readopt", "intent", "guard"]},
+    {"name": "driver gap G: a supervisor restart resume takes the same time on both drivers",
+     "events": "tick start tick tick crash resume tick tick", "same_clock": true, "parity_rows": ["sess", "intent", "guard", "readopt"]},
+    {"name": "driver gap G: a failing supervisor restart resume takes the same time on both drivers",
+     "events": "tick start tick tick p_down tick tick crash resume tick tick tick", "same_clock": true},
+    {"name": "F-155-4 read-only flash, power cut, Stop", "events": "tick start tick tick flash_ro tick power tick tick stop tick tick",
+     "safe_after_power": true, "no_down_after_recover": true, "stop_reply": ["STOP-UNCONFIRMED", "error OSError"],
+     "final": {"sess": "STOPPED", "guard": "none", "intent": "off", "marker": true}},
+    {"name": "F-155-4 full flash, power cut, Stop removes the resume marker, flash back", "events": "tick start tick tick flash_full tick power tick tick stop tick tick flash_ok tick tick power tick tick",
+     "safe_after_power": true, "no_down_after_recover": true, "stop_reply": ["STOP-UNCONFIRMED", "error OSError"], "last_recover_no_stopping": true,
+     "final": {"sess": "STOPPED", "guard": "none", "intent": "off", "marker": false}},
+    {"name": "F-155-4 on the reserve, read-only flash, power cut", "events": "tick start tick tick p_down tick tick flash_ro tick power tick tick tick",
+     "safe_after_power": true, "no_down_after_recover": true},
+    {"name": "F-155-1 Stop while running on a full flash", "events": "tick start tick tick flash_full stop tick tick tick",
+     "no_down_after_recover": true, "stop_reply": ["STOP-UNCONFIRMED", "error OSError"],
+     "final": {"sess": "STOPPED", "guard": "none", "intent": "off", "marker": false}},
+    {"name": "F-155-4 Start on a full flash is refused, nothing runs RAM-only", "events": "tick flash_full start tick tick tick",
+     "no_down_after_recover": true, "final": {"sess": "NONE", "guard": "none", "intent": "off"}},
+    {"name": "F-155-3 adoption, wall clock steps back", "events": "tick start tick tick gl_net tick tick wall_back tick tick wait_long tick",
+     "readopt_kept": true, "final": {"readopt": 1}},
+    {"name": "F-155-5 Start after Stop, wall clock stepped back: the resume marker stays newer than the stop latch", "events": "tick start tick tick wall_back tick stop tick start tick tick",
+     "start_reply": ["accepted"], "final": {"sess": "RUNNING", "guard": "vpn", "intent": "on", "marker": true}},
+    {"name": "F-155-5 Start on a session held by an outside change after Stop, wall clock stepped back", "events": "tick start tick tick gl_pol tick tick wall_back tick stop start tick tick",
+     "start_reply": ["accepted"], "final": {"intent": "on", "marker": true}},
+    {"name": "F-155-5 failover after Stop and Start with the wall clock stepped back is not aborted CLIENT-STOP", "events": "tick start tick tick wall_back tick stop tick start tick p_down tick tick tick",
+     "start_reply": ["accepted"], "never_held_after_start": true, "final": {"sess": "RUNNING", "intent": "on", "marker": true, "uci": "R", "kern": "R", "jr": "COMMITTED"}}
+  ],
+  "readopt": [
+    {"name": "two in the past", "offsets": [-10, -100], "count": 2, "clamped": [-10, -100], "allowed": true},
+    {"name": "expired", "offsets": [-950, -900], "count": 0, "clamped": [], "allowed": true},
+    {"name": "from the future after a 700 s step back", "offsets": [700], "count": 1, "clamped": [0], "allowed": true},
+    {"name": "three, one from the future: the budget is spent", "offsets": [650, -20, -40], "count": 3, "clamped": [0, -20, -40], "allowed": false},
+    {"name": "junk ignored", "offsets": ["x", null, -5], "count": 1, "clamped": [-5], "allowed": true}
+  ],
+  "start_marker": [
+    {"name": "no stop latch: the wall time", "latch": null, "time": 0, "wanted": true},
+    {"name": "an older latch: the wall time", "latch": -100, "time": 0, "wanted": true},
+    {"name": "a latch ahead of a clock stepped back 700 s: just after the latch", "latch": 700, "time": 700.001, "wanted": true},
+    {"name": "a latch of this very second: just after it", "latch": 0, "time": 0.001, "wanted": true},
+    {"name": "a damaged latch stamp: the wall time, never resumed", "latch": "x", "time": 0, "wanted": false}
+  ],
+  "legacy_intent": [
+    {"name": "a request stamped just after a trial latch ahead of the clock: Auto on", "latch": 700, "all_trials": false, "time": 700.001, "intent": [true, false]},
+    {"name": "a request stamped just after a global latch ahead of the clock: Auto on", "latch": 700, "all_trials": true, "time": 700.001, "intent": [true, false]},
+    {"name": "a request far ahead of a latch ahead of the clock: never", "latch": 700, "all_trials": false, "time": 800, "intent": [false, true]},
+    {"name": "a request ahead of the clock without a latch: never", "latch": null, "all_trials": false, "time": 0.001, "intent": [false, true]},
+    {"name": "a Stop after it (trial latch floored at the request): off", "latch": 700.001, "all_trials": false, "time": 700.001, "intent": [false, true]},
+    {"name": "a Stop after it (global latch floored at the request): off", "latch": 700.001, "all_trials": true, "time": 700.001, "intent": [false, true]},
+    {"name": "ordinary: an older latch, a request before now", "latch": -100, "all_trials": false, "time": -10, "intent": [true, false]}
+  ],
+  "stop_floor": [
+    {"name": "a request stamped just after a latch ahead of the clock: the new latch reaches it", "previous": 700, "request": 700.001, "latch": 700.001},
+    {"name": "an ordinary request and an older latch: the wall time", "previous": -100, "request": -10, "latch": 0},
+    {"name": "no request: the previous latch ahead of the clock stays", "previous": 700, "request": null, "latch": 700}
+  ],
+  "owner_stopped": [
+    {"name": "a latch ahead of the clock against a programmatic start, revision unchanged: no Stop since", "latch": 700, "marker": null, "started": -5, "revision": "same", "failed": false, "stopped": false},
+    {"name": "the same with a rotated revision: a Stop", "latch": 700, "marker": null, "started": -5, "revision": "other", "failed": false, "stopped": true},
+    {"name": "the same without a revision file: a Stop (as before)", "latch": 700, "marker": null, "started": -5, "revision": "none", "failed": false, "stopped": true},
+    {"name": "the same, the latch's rotation failed: a Stop", "latch": 700, "marker": null, "started": -5, "revision": "same", "failed": true, "stopped": true},
+    {"name": "a latch the clock has passed, newer than the start: a Stop", "latch": -1, "marker": null, "started": -5, "revision": "same", "failed": false, "stopped": true},
+    {"name": "an older latch: no Stop", "latch": -10, "marker": null, "started": -5, "revision": "same", "failed": false, "stopped": false},
+    {"name": "the owner's marker stamped after a latch ahead of the clock: no Stop", "latch": 700, "marker": 700.001, "started": -5, "revision": "other", "failed": false, "stopped": false},
+    {"name": "a latch ahead of the clock newer than the owner's marker: a Stop", "latch": 700, "marker": 650, "started": -5, "revision": "same", "failed": false, "stopped": true}
+  ]
+}

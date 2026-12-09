@@ -1,0 +1,860 @@
+{
+ "_comment": "ROADMAP 21 (09.11.2026): one Telegram notice \"Auto did not resume\" per give-up episode. Shared by tests/test_boot_notice.py (telegram_report.boot_notice_key / boot_notice_text / boot_notice) and tests/lua/test_boot_notice.lua (telegram.lua twins): both runtimes must give these exact results. key: row -> episode id or \"none\". text: code + UI language (\"\" = unset) -> the exact message (unknown or unset language: EN, blank line, RU). sender: a sequence of delivery rounds on RAM files; per step: row (object = boot-resume.json, \"garbage\" = unreadable, absent = unchanged), reboot (RAM wiped), latch (owner Stop time in native-stop.json), send (ok|known|uncertain|other), write_fails (the told key cannot be written), then expect: cumulative messages sent, the told key (RAM telegram-boot-notice.json), the sender state last_code, optional text (the message of the text case of that name or the language), attempt, known, unknown counters. marker: the owner Start time in auto-resume.json (\"none\" absent, \"garbage\" damaged).",
+ "ids": {
+  "A": "0123456789abcdef0123456789abcdef",
+  "B": "ffffffffffffffffffffffffffffffff",
+  "C": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+ },
+ "key": [
+  {
+   "name": "ok",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "0123456789abcdef0123456789abcdef"
+  },
+  {
+   "name": "not_failed",
+   "row": {
+    "state": "RESUMED",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "waiting",
+   "row": {
+    "state": "WAITING",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "restart_trigger",
+   "row": {
+    "state": "FAILED",
+    "trigger": "supervisor-restart",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "uppercase_id",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789ABCDEF0123456789ABCDEF"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "short_id",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "abc"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "no_id",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "no_code",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": null,
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "lowercase_code",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "auth-failed",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  },
+  {
+   "name": "code_with_text",
+   "row": {
+    "state": "FAILED",
+    "trigger": "boot",
+    "code": "X-1 token=123:abc",
+    "attempts": 7,
+    "time": 1000.5,
+    "supervisor": "none",
+    "notice": "0123456789abcdef0123456789abcdef"
+   },
+   "expect": "none"
+  }
+ ],
+ "text": [
+  {
+   "name": "en",
+   "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+   "lang": "en",
+   "expect": "HomenSAI Auto VPN: Auto did not resume\nThe router restarted and Auto did not come back within 1 hour. Last code: VENDOR-WORKER-QUIET-UNVERIFIED\nThe router keeps trying every 10 minutes; the working tunnels stay up. This notice is sent once.\nWhat to do: open the Auto page and Help for the code, then press Start when you want Auto on."
+  },
+  {
+   "name": "ru",
+   "code": "AUTH-FAILED",
+   "lang": "ru",
+   "expect": "HomenSAI Auto VPN: Auto не вернулся\nРоутер перезагрузился, и Auto не вернулся за 1 час. Последний код: AUTH-FAILED\nРоутер продолжает пробовать каждые 10 минут; работающие туннели остаются поднятыми. Это уведомление отправляется один раз.\nЧто сделать: откройте страницу Auto и Справку по этому коду, затем нажмите «Старт», когда Auto нужен."
+  },
+  {
+   "name": "unset_both",
+   "code": "AUTH-FAILED",
+   "lang": "",
+   "expect": "HomenSAI Auto VPN: Auto did not resume\nThe router restarted and Auto did not come back within 1 hour. Last code: AUTH-FAILED\nThe router keeps trying every 10 minutes; the working tunnels stay up. This notice is sent once.\nWhat to do: open the Auto page and Help for the code, then press Start when you want Auto on.\n\nHomenSAI Auto VPN: Auto не вернулся\nРоутер перезагрузился, и Auto не вернулся за 1 час. Последний код: AUTH-FAILED\nРоутер продолжает пробовать каждые 10 минут; работающие туннели остаются поднятыми. Это уведомление отправляется один раз.\nЧто сделать: откройте страницу Auto и Справку по этому коду, затем нажмите «Старт», когда Auto нужен."
+  },
+  {
+   "name": "unknown_both",
+   "code": "AUTH-FAILED",
+   "lang": "de",
+   "expect": "HomenSAI Auto VPN: Auto did not resume\nThe router restarted and Auto did not come back within 1 hour. Last code: AUTH-FAILED\nThe router keeps trying every 10 minutes; the working tunnels stay up. This notice is sent once.\nWhat to do: open the Auto page and Help for the code, then press Start when you want Auto on.\n\nHomenSAI Auto VPN: Auto не вернулся\nРоутер перезагрузился, и Auto не вернулся за 1 час. Последний код: AUTH-FAILED\nРоутер продолжает пробовать каждые 10 минут; работающие туннели остаются поднятыми. Это уведомление отправляется один раз.\nЧто сделать: откройте страницу Auto и Справку по этому коду, затем нажмите «Старт», когда Auto нужен."
+  }
+ ],
+ "sender": [
+  {
+   "name": "sent_once_then_never_even_on_slow_retries",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "text": "en"
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "AUTH-FAILED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "RESUMED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "reset_then_a_new_episode_is_told_again",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "none",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "RESUMED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 2,
+      "told": "ffffffffffffffffffffffffffffffff",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "ffffffffffffffffffffffffffffffff"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 2,
+      "told": "none",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "SKIPPED",
+      "trigger": "boot",
+      "code": "AUTO-RESUME-STOPPED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none"
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner_stop_wins_before_the_send",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "latch": 600
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "latch": 600
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "latch": 400
+    }
+   ]
+  },
+  {
+   "name": "a_start_after_the_stop_is_wanted",
+   "lang": "en",
+   "marker": 700,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "latch": 600
+    }
+   ]
+  },
+  {
+   "name": "no_marker_or_damaged_marker_sends_nothing",
+   "lang": "en",
+   "marker": "none",
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "damaged_marker_sends_nothing",
+   "lang": "en",
+   "marker": "garbage",
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a_known_failure_is_backed_off_and_not_marked",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "known",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "TELEGRAM-DNS"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "attempt": true,
+     "known": 1,
+     "unknown": 0
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "known": 1,
+     "unknown": 0
+    }
+   ]
+  },
+  {
+   "name": "an_uncertain_or_foreign_failure_counts_as_unknown",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "uncertain",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "TELEGRAM-TIMEOUT"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "attempt": true,
+     "known": 0,
+     "unknown": 1
+    },
+    {
+     "send": "other",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "TELEGRAM-DELIVERY-UNKNOWN"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "attempt": true,
+     "known": 0,
+     "unknown": 2
+    }
+   ]
+  },
+  {
+   "name": "power_cut_starts_a_new_hour_a_new_episode_a_new_notice",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "none",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "reboot": true
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 2,
+      "told": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 2,
+      "told": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a_lost_told_key_tells_again_never_loses_the_notice",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "none",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "write_fails": true
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 2,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "a_damaged_row_decides_nothing",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": "garbage"
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "restart_trigger_and_other_states_are_not_told",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "supervisor-restart",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "WAITING",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    },
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 0,
+      "told": "none",
+      "last_code": "none"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": null,
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     }
+    }
+   ]
+  },
+  {
+   "name": "language_en",
+   "lang": "en",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "VENDOR-WORKER-QUIET-UNVERIFIED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "text": "en"
+    }
+   ]
+  },
+  {
+   "name": "language_ru",
+   "lang": "ru",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "AUTH-FAILED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "text": "ru"
+    }
+   ]
+  },
+  {
+   "name": "language_unset_sends_both",
+   "lang": "",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "AUTH-FAILED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "text": "unset_both"
+    }
+   ]
+  },
+  {
+   "name": "language_unknown_sends_both",
+   "lang": "de",
+   "marker": 500,
+   "steps": [
+    {
+     "send": "ok",
+     "expect": {
+      "sent": 1,
+      "told": "0123456789abcdef0123456789abcdef",
+      "last_code": "TELEGRAM-DELIVERED"
+     },
+     "row": {
+      "state": "FAILED",
+      "trigger": "boot",
+      "code": "AUTH-FAILED",
+      "attempts": 7,
+      "time": 1000.5,
+      "supervisor": "none",
+      "notice": "0123456789abcdef0123456789abcdef"
+     },
+     "text": "unknown_both"
+    }
+   ]
+  }
+ ]
+}

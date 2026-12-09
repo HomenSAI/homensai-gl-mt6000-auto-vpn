@@ -1,0 +1,18 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# Own VPN module, stage A (T4/R4): the clock-synchronised flag of the module. OpenWrt's sysntpd (busybox ntpd -S) calls
+# the hotplug subsystem «ntp» with ACTION=stratum|step|periodic|unsync. Before the first stratum/step event a failed
+# WireGuard handshake is NO evidence against a server (the handshake timestamp is the wall clock): ov_main reads
+# <ram>/clock-synced (ov_main.clock_synced) and never blocks a server while it is absent.
+# Installed later (stage B, with the mode in the package) as /etc/hotplug.d/ntp/90-homensai-ov; not in router/files yet.
+RAM=/var/run/homensai-ov
+case "$ACTION" in
+  stratum|step|periodic)
+    [ -d "$RAM" ] || { mkdir -p "$RAM" && chmod 700 "$RAM"; }
+    [ -e "$RAM/clock-synced" ] || : >"$RAM/clock-synced"
+    ;;
+  unsync)
+    rm -f "$RAM/clock-synced"
+    ;;
+esac
+exit 0

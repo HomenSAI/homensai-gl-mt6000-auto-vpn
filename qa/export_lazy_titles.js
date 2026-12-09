@@ -1,0 +1,26 @@
+/* The same canonical registry as documentation, without long texts in the first screen.
+   VENDOR-BUSY-*: no eager name either (shipped main module budget, test_lazy_help_ui.js): the first screen shows the code, the
+   whole row comes with the optional module. Same for the codes that only the install scripts on the router print (never shown on the
+   page): KIT-UNAVAILABLE, SIGNATURE-*, CHAIN-* (AI-prompt test run 1, P4), and the computer-side and router-copy codes
+   PC-PREREQUISITES-NOT-READY, ARCHIVER-MISSING, SUDO-PASSWORD-NEEDED, PREINSTALL-BACKUP-* (install runs 6A/6B), PREINSTALL-RESTORE-*
+   (R6: the «Restore as it was» panel is itself an optional module restore<N>.js; main page budget), EVIDENCE-*
+   (R9: printed by 02-install.sh only), ACCELERATION-PREPARE-STEP-FAILED / -TIMEOUT (R17, 2.1.0-alpha12: rare preparation step
+   codes; owner 08.11 "do not shrink the page" -> the whole row comes with the optional help module), FLOW-RESET-RST-* (own rows of the optional active TCP reset, expert opt-in), WG-SEED-* (a12-22 WireGuard endpoint seed, shipped off; system log only), the family HISTORY-C-*
+   (optional C history journal, OFF by default; system log only), and the codes of
+   the one-command install install-all.sh/.ps1 (INSTALL-USAGE ... VERIFY-FAILED, printed only on the computer). R18 / ROADMAP item 7:
+   FIRMWARE-NOT-OPENWRT, VPN-PACKAGES-MISSING, NO-VPN-CHANNELS, ONE-VPN-CHANNEL (install scripts), PLAIN-WG-*, PLAIN-OVPN-*,
+   PLAIN-CHANNEL-*, the R31 plain lanes codes (PLAIN-OWNED-*, PLAIN-LANE-*, PLAIN-KS-*, PLAIN-DNS-UNAVAILABLE, PLAIN-DOH-BESTEFFORT,
+   PLAIN-TABLE-CONFLICT, PLAIN-APPLY-FAILED, PLAIN-NFT-CHECK-FAILED, PLAIN-SERVER-IN-LANE) and the «Добавить VPN-канал» codes VPN-IMPORT-*, WG-IMPORT-*, OVPN-IMPORT-* (the wizard module vpnadd<N>.js
+   carries its own texts); only PLAIN-OPENWRT-MONITOR-ONLY (the model row) keeps an eager title. RT-01 (2.1.0-alpha12-12):
+   the own early-carry codes OWN-*, OWN-CARRY-* and GL-DEVICE/TABLE/RULE/FORWARD/MASQ (a12-20: also GL-MARK/ROUTE/LAN/DNS; a12-23: BOOT-CARRY-GUARD-NARROWED; a12-24: PREP-STOCK-NETWORK-APPLIED/-APPLY-FAILED, BOOT-CARRY-SESSION-WAIT) (fast boot; main module bound 616 914 B)
+   come with the optional help module only. a12-18: the row family BOOT-TL-* of «Boot by seconds» (Log tab) and the lanes codes LANE-X... likewise; a12-55: the 30 E1 rows (PAIR-OUTSIDE-CHANGE-RELEASED, log, HV-CORE-*, Telegram notices) come with the optional help module (main page rule 09.11, 625 000 B); only the family title LANE-* stays eager (the journal names the row by it). */
+'use strict';
+const write=process.stdout.write;
+// a12-98: the generated rows of the database codes that the first screen never names (router/errdb_build.py, ERROR_DB_LAZY) come with the help module only
+const lazyDb=new Set(JSON.parse(/var ERROR_DB_LAZY=(\[.*?\]);/.exec(require('fs').readFileSync(__dirname+'/../router/error_rows_db.inc.js','utf8'))[1]));
+process.stdout.write=function(text){
+ const data=JSON.parse(text),en=data.languages.en.topics.find(t=>t.id==='telegram'),ru=data.languages.ru.topics.find(t=>t.id==='telegram');
+ const telegram={id:'telegram',steps:en.steps.slice(0,5).map((step,i)=>({t:[step.text,ru.steps[i].text],c:step.command}))};
+ write.call(process.stdout,JSON.stringify({rows:data.errorRows.filter(row=>!lazyDb.has(row[0])&&!row[0].startsWith('VENDOR-BUSY-')&&!/^(LANE-[A-Z]|BOOT-TL-|KIT-UNAVAILABLE|SIGNATURE-|CHAIN-|PC-PREREQUISITES-|ARCHIVER-MISSING|SUDO-PASSWORD-NEEDED|PREINSTALL-BACKUP-|PREINSTALL-RESTORE-|EVIDENCE-|ACCELERATION-PREPARE-STEP-FAILED|ACCELERATION-PREPARE-TIMEOUT|HISTORY-C-|INSTALL-USAGE|KIT-INCOMPLETE|KIT-TAG-MISMATCH|KIT-KEYS-MISMATCH|DOWNLOAD-FAILED|PACKAGE-SIZE-MISMATCH|PACKAGE-HASH-MISMATCH|HOSTKEY-UNVERIFIED|HOSTKEY-MISMATCH|ROUTER-UNREACHABLE|SSH-LOGIN-FAILED|SSH-PASSWORD-NEEDED|PERSON-STEP-NEEDED|PC-BACKUP-|BACKUP-FAILED|BACKUP-ENCRYPT-FAILED|COPY-FAILED|ROUTER-PACKAGES-|PREFLIGHT-NOT-READY|INSTALL-FAILED|VERIFY-FAILED|FINGERPRINT-NEEDED|KIT-MODIFIED|ROUTER-FEEDS-UNSIGNED|FIRMWARE-NOT-OPENWRT|VPN-PACKAGES-MISSING|WIREGUARD-NETIFD-RESTART-NEEDED|NO-VPN-CHANNELS|ONE-VPN-CHANNEL|PLAIN-OPENWRT-MONITOR-ONLY|PLAIN-WG-|PLAIN-OVPN-|PLAIN-CHANNEL-|PLAIN-OWNED-|PLAIN-LANE-|PLAIN-DNS-UNAVAILABLE$|PLAIN-DOH-BESTEFFORT$|PLAIN-TABLE-CONFLICT$|PLAIN-KS-|PLAIN-APPLY-FAILED$|PLAIN-NFT-CHECK-FAILED$|PLAIN-SERVER-IN-LANE$|VPN-IMPORT-|WG-IMPORT-|OVPN-IMPORT-|FLOW-RESET-RST-|OWN-|WG-SEED-|GL-DEVICE$|GL-TABLE$|GL-RULE$|GL-FORWARD$|GL-MASQ$|GL-MARK$|GL-ROUTE$|GL-LAN$|GL-DNS$|BOOT-CARRY-GUARD-NARROWED$|PREP-STOCK-NETWORK-APPLIED$|PREP-STOCK-NETWORK-APPLY-FAILED$|BOOT-CARRY-SESSION-WAIT$|START-REFUSED$|SESSION-BOUND$|SESSION-GL$|GL-SETTLING$|LANE-COUNTRY-CHANGED$|LANE-ROUTE-BORROWED$|PAIR-OUTSIDE-CHANGE-RELEASED|DNS-DUAL-SYNC|DNS-MARK-SYNC|ROLLBACK-OWNER-RECOVERY|ROLLBACK-GIVE-UP-RETRY|ROLLBACK-BOOT-FAILED|SERVER-PICK-RESUMED|TAKEOVER-JOURNAL-FAILED|MONITOR-LOOP-ERROR|MONITOR-LOOP-FATAL|MONITOR-PASS-STUCK|MONITOR-TICK-LOST|MONITOR-TICK-REARMED|HV-CORE-|NATIVE-SUPERVISOR-BUSY|UCI-STALE-TEMP-CLEANED|SHA256-UNAVAILABLE|ONBOARDING-SAVE-RESULT|TELEGRAM-BOOT-CARRY|TELEGRAM-BOOT-ONLINE|TELEGRAM-REPORT-PERIOD|EXPERIMENT-PROGRESS|EXPERIMENT-FINISHED)/.test(row[0])).map(row=>row.slice(0,4)),telegram}));return true;
+};
+require('./export_documentation.js');

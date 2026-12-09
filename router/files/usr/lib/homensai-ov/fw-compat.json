@@ -1,0 +1,5 @@
+{"v": 1, "what": "HomenS.AI own VPN module: the firmware compatibility list of this package (= ov_gate.SHIPPED_ALLOW; one board per line for the shell)",
+"boards": {
+"glinet,mt3000-snand": {"firmware": ["4.11.0"], "vpn_client_sha256": ["3b751f0691202bc930b8113d7b55d0a38003369c015c672d0797723f1aa79e9a"]},
+"glinet,gl-mt6000": {"firmware": ["4.11.0"], "vpn_client_sha256": ["3b751f0691202bc930b8113d7b55d0a38003369c015c672d0797723f1aa79e9a"]}
+}}

@@ -1,0 +1,1585 @@
+{
+ "cases": [
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-full",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000600, 300, \"loss\", \"c0\", 30], [1800001600, 80, \"loss\", \"c1\", 31], [1800002600, 600, \"loss\", \"c0\", 32], [1800002605, 200, \"loss\", \"c1\", 33], [1800002590, 700, \"loss\", \"c1\", 34], [1800003500, 50, \"loss\", \"c1\", 35]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 35, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 30, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83500.0, \"u1\": 83530.0, \"w0\": 1800000600, \"w1\": 1800000630, \"ds\": 300, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 31, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 84500.0, \"u1\": 84508.0, \"w0\": 1800001600, \"w1\": 1800001608, \"ds\": 80, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 32, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85500.0, \"u1\": 85560.0, \"w0\": 1800002600, \"w1\": 1800002660, \"ds\": 600, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 33, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85505.0, \"u1\": 85525.0, \"w0\": 1800002605, \"w1\": 1800002625, \"ds\": 200, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"tunnel=t2 server=s2\"], [60, \"VPN-OWN-012\", \"tunnel=t2 to_server=s2\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 34, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85490.0, \"u1\": 85560.0, \"w0\": 1800002590, \"w1\": 1800002660, \"ds\": 700, \"cause\": \"dns\", \"code\": null, \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"], [20, \"VPN-OWN-054\", \"\"], [30, \"VPN-OWN-054\", \"\"], [40, \"VPN-OWN-054\", \"\"], [50, \"VPN-OWN-054\", \"\"], [60, \"VPN-OWN-054\", \"\"], [70, \"VPN-OWN-054\", \"\"], [80, \"VPN-OWN-054\", \"\"], [90, \"VPN-OWN-054\", \"\"], [100, \"VPN-OWN-054\", \"\"]], \"more\": 2, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 35, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.0, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 50, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": []}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "lanes-overlap",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "Time: 09:43:20 – 09:44:20 · lasted 1 min 0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Lanes that lost their internet meanwhile:",
+     "• Lane netflix: from +00:05, lasted 20.0 s · the VPN server stopped answering",
+     "  VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:06 server change → ro12 RO · VPN-OWN-012 (005-015-012)",
+     "• Lane netflix: from -00:10, lasted 1 min 10 s · DNS did not answer",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:02 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:08 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:09 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:10 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  Steps not shown: 6 (the journal on the page holds them)",
+     "Lane losses since the last message: 1 (8.0 s in total)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "Время: 09:43:20 – 09:44:20 · длилось 1 мин 0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Полосы, потерявшие интернет в это время:",
+     "• Полоса netflix: с +00:05, длилось 20,0 с · VPN-сервер перестал отвечать",
+     "  VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:06 смена сервера → ro12 RO · VPN-OWN-012 (005-015-012)",
+     "• Полоса netflix: с -00:10, длилось 1 мин 10 с · не отвечал DNS",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:02 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:08 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:09 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:10 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  Шагов не показано: 6 (они в журнале на странице)",
+     "Потери полос с прошлого сообщения: 1 (всего 8,0 с)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "32"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000600, 300, \"loss\", \"c0\", 30], [1800001600, 80, \"loss\", \"c1\", 31], [1800002600, 600, \"loss\", \"c0\", 32], [1800002605, 200, \"loss\", \"c1\", 33], [1800002590, 700, \"loss\", \"c1\", 34], [1800003500, 50, \"loss\", \"c1\", 35]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 35, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 30, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83500.0, \"u1\": 83530.0, \"w0\": 1800000600, \"w1\": 1800000630, \"ds\": 300, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 31, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 84500.0, \"u1\": 84508.0, \"w0\": 1800001600, \"w1\": 1800001608, \"ds\": 80, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 32, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85500.0, \"u1\": 85560.0, \"w0\": 1800002600, \"w1\": 1800002660, \"ds\": 600, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 33, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85505.0, \"u1\": 85525.0, \"w0\": 1800002605, \"w1\": 1800002625, \"ds\": 200, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"tunnel=t2 server=s2\"], [60, \"VPN-OWN-012\", \"tunnel=t2 to_server=s2\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 34, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85490.0, \"u1\": 85560.0, \"w0\": 1800002590, \"w1\": 1800002660, \"ds\": 700, \"cause\": \"dns\", \"code\": null, \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"], [20, \"VPN-OWN-054\", \"\"], [30, \"VPN-OWN-054\", \"\"], [40, \"VPN-OWN-054\", \"\"], [50, \"VPN-OWN-054\", \"\"], [60, \"VPN-OWN-054\", \"\"], [70, \"VPN-OWN-054\", \"\"], [80, \"VPN-OWN-054\", \"\"], [90, \"VPN-OWN-054\", \"\"], [100, \"VPN-OWN-054\", \"\"]], \"more\": 2, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 35, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.0, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 50, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": []}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "lanes-none",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "Time: 09:10:00 – 09:10:30 · lasted 30.0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the WAN of the router was down (the internet line outside the VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — No WAN",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Result: the channel works through WG de1538 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "Время: 09:10:00 – 09:10:30 · длилось 30,0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: пропал внешний интернет у роутера (WAN, вне VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — Нет WAN",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Итог: канал работает через WG de1538 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "30"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000600, 300, \"loss\", \"c0\", 30], [1800001600, 80, \"loss\", \"c1\", 31], [1800002600, 600, \"loss\", \"c0\", 32], [1800002605, 200, \"loss\", \"c1\", 33], [1800002590, 700, \"loss\", \"c1\", 34], [1800003500, 50, \"loss\", \"c1\", 35]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 35, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 30, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83500.0, \"u1\": 83530.0, \"w0\": 1800000600, \"w1\": 1800000630, \"ds\": 300, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 31, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 84500.0, \"u1\": 84508.0, \"w0\": 1800001600, \"w1\": 1800001608, \"ds\": 80, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 32, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85500.0, \"u1\": 85560.0, \"w0\": 1800002600, \"w1\": 1800002660, \"ds\": 600, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 33, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85505.0, \"u1\": 85525.0, \"w0\": 1800002605, \"w1\": 1800002625, \"ds\": 200, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"tunnel=t2 server=s2\"], [60, \"VPN-OWN-012\", \"tunnel=t2 to_server=s2\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 34, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85490.0, \"u1\": 85560.0, \"w0\": 1800002590, \"w1\": 1800002660, \"ds\": 700, \"cause\": \"dns\", \"code\": null, \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"], [20, \"VPN-OWN-054\", \"\"], [30, \"VPN-OWN-054\", \"\"], [40, \"VPN-OWN-054\", \"\"], [50, \"VPN-OWN-054\", \"\"], [60, \"VPN-OWN-054\", \"\"], [70, \"VPN-OWN-054\", \"\"], [80, \"VPN-OWN-054\", \"\"], [90, \"VPN-OWN-054\", \"\"], [100, \"VPN-OWN-054\", \"\"]], \"more\": 2, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 35, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.0, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 50, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": []}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "lane-only-request",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "Time: 09:26:40 – 09:26:48 · lasted 8.0 s",
+     "Channel: Lane netflix · was WG ro12 RO (WireGuard)",
+     "Cause: the VPN server stopped answering",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Result: the channel works through WG de1402 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "Время: 09:26:40 – 09:26:48 · длилось 8,0 с",
+     "Канал: Полоса netflix · был WG ro12 RO (WireGuard)",
+     "Причина: VPN-сервер перестал отвечать",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Итог: канал работает через WG de1402 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "31"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000600, 300, \"loss\", \"c0\", 30], [1800001600, 80, \"loss\", \"c1\", 31], [1800002600, 600, \"loss\", \"c0\", 32], [1800002605, 200, \"loss\", \"c1\", 33], [1800002590, 700, \"loss\", \"c1\", 34], [1800003500, 50, \"loss\", \"c1\", 35]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 35, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 30, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83500.0, \"u1\": 83530.0, \"w0\": 1800000600, \"w1\": 1800000630, \"ds\": 300, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 31, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 84500.0, \"u1\": 84508.0, \"w0\": 1800001600, \"w1\": 1800001608, \"ds\": 80, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 32, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85500.0, \"u1\": 85560.0, \"w0\": 1800002600, \"w1\": 1800002660, \"ds\": 600, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 33, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85505.0, \"u1\": 85525.0, \"w0\": 1800002605, \"w1\": 1800002625, \"ds\": 200, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"tunnel=t2 server=s2\"], [60, \"VPN-OWN-012\", \"tunnel=t2 to_server=s2\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 34, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 85490.0, \"u1\": 85560.0, \"w0\": 1800002590, \"w1\": 1800002660, \"ds\": 700, \"cause\": \"dns\", \"code\": null, \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-054\", \"\"], [20, \"VPN-OWN-054\", \"\"], [30, \"VPN-OWN-054\", \"\"], [40, \"VPN-OWN-054\", \"\"], [50, \"VPN-OWN-054\", \"\"], [60, \"VPN-OWN-054\", \"\"], [70, \"VPN-OWN-054\", \"\"], [80, \"VPN-OWN-054\", \"\"], [90, \"VPN-OWN-054\", \"\"], [100, \"VPN-OWN-054\", \"\"]], \"more\": 2, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 35, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.0, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 50, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": []}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-FOLDED",
+   "name": "fold-lanes",
+   "out": {
+    "en": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
+     "🌐 2 internet losses within the hour — summary",
+     "",
+     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "Time: 09:10:00 – 09:10:30 · lasted 30.0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the WAN of the router was down (the internet line outside the VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — No WAN",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Result: the channel works through WG de1538 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)",
+     "",
+     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "Time: 09:43:20 – 09:44:20 · lasted 1 min 0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Lanes that lost their internet meanwhile:",
+     "• Lane netflix: from +00:05, lasted 20.0 s · the VPN server stopped answering",
+     "  VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:06 server change → ro12 RO · VPN-OWN-012 (005-015-012)",
+     "• Lane netflix: from -00:10, lasted 1 min 10 s · DNS did not answer",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:02 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:08 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:09 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  +00:10 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "  Steps not shown: 6 (the journal on the page holds them)",
+     "Lane losses since the last message: 1 (8.0 s in total)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
+     "🌐 2 пропаж интернета за час — сводка",
+     "",
+     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "Время: 09:10:00 – 09:10:30 · длилось 30,0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: пропал внешний интернет у роутера (WAN, вне VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — Нет WAN",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Итог: канал работает через WG de1538 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
+     "",
+     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "Время: 09:43:20 – 09:44:20 · длилось 1 мин 0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Полосы, потерявшие интернет в это время:",
+     "• Полоса netflix: с +00:05, длилось 20,0 с · VPN-сервер перестал отвечать",
+     "  VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:06 смена сервера → ro12 RO · VPN-OWN-012 (005-015-012)",
+     "• Полоса netflix: с -00:10, длилось 1 мин 10 с · не отвечал DNS",
+     "  +00:01 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:02 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:08 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:09 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  +00:10 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "  Шагов не показано: 6 (они в журнале на странице)",
+     "Потери полос с прошлого сообщения: 1 (всего 8,0 с)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "30-35"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-wan-short",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the WAN of the router was down (the internet line outside the VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — No WAN",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:02 WAN down · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN back · VPN-OWN-061",
+     "Result: the channel works through WG de1538 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: пропал внешний интернет у роутера (WAN, вне VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — Нет WAN",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:02 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN вернулся · VPN-OWN-061",
+     "Итог: канал работает через WG de1538 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "15"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-gl",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 3 today (4 this week)",
+     "Time: 09:55:00 – 09:56:10 · lasted 1 min 10 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the VPN control passed to GL",
+     "Cause code: no data",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:01 handover to GL (the module block waits for the GL VPN) · VPN-OWN-229",
+     "Result: handed to GL",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №3 за сутки (4 за неделю)",
+     "Время: 09:55:00 – 09:56:10 · длилось 1 мин 10 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: управление VPN перешло к GL",
+     "Код причины: нет данных",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:01 передача GL (блокировка модуля ждёт VPN GL) · VPN-OWN-229",
+     "Итог: передано GL",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "17"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-mode-off",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "Time: 09:56:40 – 09:56:49 · lasted 9.0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the cause is not determined",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 2 · bridge: no",
+     "Steps: none (the system switched nothing)",
+     "Result: handed to GL (the «Own VPN» mode was switched off)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "Время: 09:56:40 – 09:56:49 · длилось 9,0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: причина не определена",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги: нет (система ничего не переключала)",
+     "Итог: передано GL (режим «Свой VPN» выключен)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "18"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-lane",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "Time: 09:58:20 – 09:58:25 · lasted 5.5 s",
+     "Channel: Lane netflix · was WG ro12 RO (WireGuard)",
+     "Cause: DNS did not answer",
+     "VPN-OWN-571 (005-015-571) OWN-PROVIDER-NO-RESERVE — No reserve provider",
+     "Servers tried: 2 · bridge: no",
+     "Steps: none (the system switched nothing)",
+     "Result: the channel works through WG ro12 RO (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "Время: 09:58:20 – 09:58:25 · длилось 5,5 с",
+     "Канал: Полоса netflix · был WG ro12 RO (WireGuard)",
+     "Причина: не отвечал DNS",
+     "VPN-OWN-571 (005-015-571) OWN-PROVIDER-NO-RESERVE — Нет резервного провайдера",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги: нет (система ничего не переключала)",
+     "Итог: канал работает через WG ro12 RO (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "19"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-noclock",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "Time: no data (clock not synchronised) – no data (clock not synchronised) · lasted 30.0 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the VPN server stopped answering",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:00 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Result: the channel works through WG de1402 DE (WireGuard)",
+     "Lane losses since the last message: 1 (5.5 s in total)",
+     "Short drops since the last message: no data"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "Время: нет данных (часы не сверены) – нет данных (часы не сверены) · длилось 30,0 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: VPN-сервер перестал отвечать",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:00 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Итог: канал работает через WG de1402 DE (WireGuard)",
+     "Потери полос с прошлого сообщения: 1 (всего 5,5 с)",
+     "Короткие провалы с прошлого сообщения: нет данных"
+    ]
+   },
+   "reason": "20"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "episode-minimal",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "Time: no data (clock not synchronised) – no data (clock not synchronised) · lasted no data",
+     "Channel: no data",
+     "Cause: no data",
+     "Cause code: no data",
+     "Servers tried: no data · bridge: no data",
+     "Steps: no data",
+     "Result: no data",
+     "Lane losses since the last message: 1 (5.5 s in total)",
+     "Short drops since the last message: no data"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "Время: нет данных (часы не сверены) – нет данных (часы не сверены) · длилось нет данных",
+     "Канал: нет данных",
+     "Причина: нет данных",
+     "Код причины: нет данных",
+     "Серверов перебрано: нет данных · мост: нет данных",
+     "Шаги: нет данных",
+     "Итог: нет данных",
+     "Потери полос с прошлого сообщения: 1 (всего 5,5 с)",
+     "Короткие провалы с прошлого сообщения: нет данных"
+    ]
+   },
+   "reason": "21"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-FOLDED",
+   "name": "fold",
+   "out": {
+    "en": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
+     "🌐 3 internet losses within the hour — summary",
+     "",
+     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the WAN of the router was down (the internet line outside the VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — No WAN",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:02 WAN down · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN back · VPN-OWN-061",
+     "Result: the channel works through WG de1538 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)",
+     "",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)",
+     "",
+     "🌐 Internet was lost — No. 3 today (4 this week)",
+     "Time: 09:55:00 – 09:56:10 · lasted 1 min 10 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the VPN control passed to GL",
+     "Cause code: no data",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:01 handover to GL (the module block waits for the GL VPN) · VPN-OWN-229",
+     "Result: handed to GL",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
+     "🌐 3 пропаж интернета за час — сводка",
+     "",
+     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: пропал внешний интернет у роутера (WAN, вне VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — Нет WAN",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:02 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN вернулся · VPN-OWN-061",
+     "Итог: канал работает через WG de1538 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
+     "",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)",
+     "",
+     "🌐 Интернет пропадал — №3 за сутки (4 за неделю)",
+     "Время: 09:55:00 – 09:56:10 · длилось 1 мин 10 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: управление VPN перешло к GL",
+     "Код причины: нет данных",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:01 передача GL (блокировка модуля ждёт VPN GL) · VPN-OWN-229",
+     "Итог: передано GL",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "15-17"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-FOLDED",
+   "name": "fold-missing",
+   "out": {
+    "en": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
+     "🌐 4 internet losses within the hour — summary",
+     "",
+     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: the WAN of the router was down (the internet line outside the VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — No WAN",
+     "Servers tried: 2 · bridge: no",
+     "Steps:",
+     "+00:02 WAN down · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN back · VPN-OWN-061",
+     "Result: the channel works through WG de1538 DE (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)",
+     "",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)",
+     "",
+     "No data for 2 more episodes (the journal on the page holds them)"
+    ],
+    "ru": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
+     "🌐 4 пропаж интернета за час — сводка",
+     "",
+     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: пропал внешний интернет у роутера (WAN, вне VPN)",
+     "VPN-OWN-060 (005-015-060) OWN-WAN-DOWN — Нет WAN",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги:",
+     "+00:02 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "+00:38 WAN вернулся · VPN-OWN-061",
+     "Итог: канал работает через WG de1538 DE (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
+     "",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)",
+     "",
+     "Нет данных по эпизодам: 2 (они в журнале на странице)"
+    ]
+   },
+   "reason": "13-16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000100, 120, \"loss\", \"c0\", 100], [1800000200, 121, \"loss\", \"c0\", 101], [1800000300, 122, \"loss\", \"c0\", 102], [1800000400, 123, \"loss\", \"c0\", 103], [1800000500, 124, \"loss\", \"c0\", 104], [1800000600, 125, \"loss\", \"c0\", 105], [1800000700, 126, \"loss\", \"c0\", 106], [1800000800, 127, \"loss\", \"c0\", 107], [1800000900, 128, \"loss\", \"c0\", 108], [1800001000, 129, \"loss\", \"c0\", 109], [1800001100, 130, \"loss\", \"c0\", 110], [1800001200, 131, \"loss\", \"c0\", 111], [1800001300, 132, \"loss\", \"c0\", 112], [1800001400, 133, \"loss\", \"c0\", 113], [1800001500, 134, \"loss\", \"c0\", 114], [1800001600, 135, \"loss\", \"c0\", 115], [1800001700, 136, \"loss\", \"c0\", 116], [1800001800, 137, \"loss\", \"c0\", 117], [1800001900, 138, \"loss\", \"c0\", 118], [1800002000, 139, \"loss\", \"c0\", 119], [1800002100, 140, \"loss\", \"c0\", 120], [1800002200, 141, \"loss\", \"c0\", 121], [1800002300, 142, \"loss\", \"c0\", 122], [1800002400, 143, \"loss\", \"c0\", 123], [1800002500, 144, \"loss\", \"c0\", 124], [1800002600, 145, \"loss\", \"c0\", 125], [1800002700, 146, \"loss\", \"c0\", 126], [1800002800, 147, \"loss\", \"c0\", 127], [1800002900, 148, \"loss\", \"c0\", 128], [1800003000, 149, \"loss\", \"c0\", 129]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 129, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 100, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83000.0, \"u1\": 83012.0, \"w0\": 1800000100, \"w1\": 1800000112, \"ds\": 120, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 101, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83100.0, \"u1\": 83112.1, \"w0\": 1800000200, \"w1\": 1800000212, \"ds\": 121, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 102, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83200.0, \"u1\": 83212.2, \"w0\": 1800000300, \"w1\": 1800000312, \"ds\": 122, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 103, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83300.0, \"u1\": 83312.3, \"w0\": 1800000400, \"w1\": 1800000412, \"ds\": 123, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 104, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83400.0, \"u1\": 83412.4, \"w0\": 1800000500, \"w1\": 1800000512, \"ds\": 124, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 105, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83500.0, \"u1\": 83512.5, \"w0\": 1800000600, \"w1\": 1800000612, \"ds\": 125, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 106, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83600.0, \"u1\": 83612.6, \"w0\": 1800000700, \"w1\": 1800000712, \"ds\": 126, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 107, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83700.0, \"u1\": 83712.7, \"w0\": 1800000800, \"w1\": 1800000812, \"ds\": 127, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 108, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83800.0, \"u1\": 83812.8, \"w0\": 1800000900, \"w1\": 1800000912, \"ds\": 128, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 109, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 83900.0, \"u1\": 83912.9, \"w0\": 1800001000, \"w1\": 1800001012, \"ds\": 129, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 110, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84000.0, \"u1\": 84013.0, \"w0\": 1800001100, \"w1\": 1800001113, \"ds\": 130, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 111, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84100.0, \"u1\": 84113.1, \"w0\": 1800001200, \"w1\": 1800001213, \"ds\": 131, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 112, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84200.0, \"u1\": 84213.2, \"w0\": 1800001300, \"w1\": 1800001313, \"ds\": 132, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 113, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84300.0, \"u1\": 84313.3, \"w0\": 1800001400, \"w1\": 1800001413, \"ds\": 133, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 114, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84400.0, \"u1\": 84413.4, \"w0\": 1800001500, \"w1\": 1800001513, \"ds\": 134, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 115, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84500.0, \"u1\": 84513.5, \"w0\": 1800001600, \"w1\": 1800001613, \"ds\": 135, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 116, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84600.0, \"u1\": 84613.6, \"w0\": 1800001700, \"w1\": 1800001713, \"ds\": 136, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 117, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84700.0, \"u1\": 84713.7, \"w0\": 1800001800, \"w1\": 1800001813, \"ds\": 137, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 118, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84800.0, \"u1\": 84813.8, \"w0\": 1800001900, \"w1\": 1800001913, \"ds\": 138, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 119, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 84900.0, \"u1\": 84913.9, \"w0\": 1800002000, \"w1\": 1800002013, \"ds\": 139, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 120, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85000.0, \"u1\": 85014.0, \"w0\": 1800002100, \"w1\": 1800002114, \"ds\": 140, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 121, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85100.0, \"u1\": 85114.1, \"w0\": 1800002200, \"w1\": 1800002214, \"ds\": 141, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 122, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85200.0, \"u1\": 85214.2, \"w0\": 1800002300, \"w1\": 1800002314, \"ds\": 142, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 123, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85300.0, \"u1\": 85314.3, \"w0\": 1800002400, \"w1\": 1800002414, \"ds\": 143, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 124, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85400.0, \"u1\": 85414.4, \"w0\": 1800002500, \"w1\": 1800002514, \"ds\": 144, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 125, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85500.0, \"u1\": 85514.5, \"w0\": 1800002600, \"w1\": 1800002614, \"ds\": 145, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 126, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85600.0, \"u1\": 85614.6, \"w0\": 1800002700, \"w1\": 1800002714, \"ds\": 146, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 127, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85700.0, \"u1\": 85714.7, \"w0\": 1800002800, \"w1\": 1800002814, \"ds\": 147, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 128, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85800.0, \"u1\": 85814.8, \"w0\": 1800002900, \"w1\": 1800002914, \"ds\": 148, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 129, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 85914.9, \"w0\": 1800003000, \"w1\": 1800003014, \"ds\": 149, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-FOLDED",
+   "name": "fold-many",
+   "out": {
+    "en": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
+     "🌐 30 internet losses within the hour — summary",
+     "No. 1 · 09:01:40 – 09:01:52 · 12.0 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 2 · 09:03:20 – 09:03:32 · 12.1 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 3 · 09:05:00 – 09:05:12 · 12.2 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 4 · 09:06:40 – 09:06:52 · 12.3 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 5 · 09:08:20 – 09:08:32 · 12.4 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 6 · 09:10:00 – 09:10:12 · 12.5 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 7 · 09:11:40 – 09:11:52 · 12.6 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 8 · 09:13:20 – 09:13:32 · 12.7 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 9 · 09:15:00 – 09:15:12 · 12.8 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 10 · 09:16:40 – 09:16:52 · 12.9 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 11 · 09:18:20 – 09:18:33 · 13.0 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 12 · 09:20:00 – 09:20:13 · 13.1 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 13 · 09:21:40 – 09:21:53 · 13.2 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 14 · 09:23:20 – 09:23:33 · 13.3 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 15 · 09:25:00 – 09:25:13 · 13.4 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 16 · 09:26:40 – 09:26:53 · 13.5 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 17 · 09:28:20 – 09:28:33 · 13.6 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 18 · 09:30:00 – 09:30:13 · 13.7 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 19 · 09:31:40 – 09:31:53 · 13.8 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 20 · 09:33:20 – 09:33:33 · 13.9 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 21 · 09:35:00 – 09:35:14 · 14.0 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 22 · 09:36:40 – 09:36:54 · 14.1 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 23 · 09:38:20 – 09:38:34 · 14.2 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 24 · 09:40:00 – 09:40:14 · 14.3 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 25 · 09:41:40 – 09:41:54 · 14.4 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 26 · 09:43:20 – 09:43:34 · 14.5 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4",
+     "No. 27 · 09:45:00 – 09:45:14 · 14.6 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 5",
+     "No. 28 · 09:46:40 – 09:46:54 · 14.7 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 6",
+     "No. 29 · 09:48:20 – 09:48:34 · 14.8 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 3",
+     "No. 30 · 09:50:00 – 09:50:14 · 14.9 s · the VPN server stopped answering · VPN-OWN-054 (005-015-054) · steps: 4"
+    ],
+    "ru": [
+     "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
+     "🌐 30 пропаж интернета за час — сводка",
+     "№1 · 09:01:40 – 09:01:52 · 12,0 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№2 · 09:03:20 – 09:03:32 · 12,1 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№3 · 09:05:00 – 09:05:12 · 12,2 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№4 · 09:06:40 – 09:06:52 · 12,3 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№5 · 09:08:20 – 09:08:32 · 12,4 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№6 · 09:10:00 – 09:10:12 · 12,5 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№7 · 09:11:40 – 09:11:52 · 12,6 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№8 · 09:13:20 – 09:13:32 · 12,7 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№9 · 09:15:00 – 09:15:12 · 12,8 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№10 · 09:16:40 – 09:16:52 · 12,9 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№11 · 09:18:20 – 09:18:33 · 13,0 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№12 · 09:20:00 – 09:20:13 · 13,1 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№13 · 09:21:40 – 09:21:53 · 13,2 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№14 · 09:23:20 – 09:23:33 · 13,3 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№15 · 09:25:00 – 09:25:13 · 13,4 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№16 · 09:26:40 – 09:26:53 · 13,5 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№17 · 09:28:20 – 09:28:33 · 13,6 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№18 · 09:30:00 – 09:30:13 · 13,7 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№19 · 09:31:40 – 09:31:53 · 13,8 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№20 · 09:33:20 – 09:33:33 · 13,9 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№21 · 09:35:00 – 09:35:14 · 14,0 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№22 · 09:36:40 – 09:36:54 · 14,1 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№23 · 09:38:20 – 09:38:34 · 14,2 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№24 · 09:40:00 – 09:40:14 · 14,3 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№25 · 09:41:40 – 09:41:54 · 14,4 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№26 · 09:43:20 – 09:43:34 · 14,5 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4",
+     "№27 · 09:45:00 – 09:45:14 · 14,6 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 5",
+     "№28 · 09:46:40 – 09:46:54 · 14,7 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 6",
+     "№29 · 09:48:20 – 09:48:34 · 14,8 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 3",
+     "№30 · 09:50:00 – 09:50:14 · 14,9 с · VPN-сервер перестал отвечать · VPN-OWN-054 (005-015-054) · шагов: 4"
+    ]
+   },
+   "reason": "100-129"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "no-netloss-file",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "no data — the module kept no record of this internet loss (the journal on the page holds the facts)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "нет данных — модуль не сохранил запись об этой пропаже интернета (факты в журнале на странице)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{broken",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "damaged-netloss-file",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "no data — the module kept no record of this internet loss (the journal on the page holds the facts)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "нет данных — модуль не сохранил запись об этой пропаже интернета (факты в журнале на странице)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "no-hist-file",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "no-model",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "Time: 09:58:20 – 09:58:25 · lasted 5.5 s",
+     "Channel: Lane c1 · was WG s2 (WireGuard)",
+     "Cause: DNS did not answer",
+     "VPN-OWN-571 (005-015-571) OWN-PROVIDER-NO-RESERVE — No reserve provider",
+     "Servers tried: 2 · bridge: no",
+     "Steps: none (the system switched nothing)",
+     "Result: the channel works through WG s2 (WireGuard)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "Время: 09:58:20 – 09:58:25 · длилось 5,5 с",
+     "Канал: Полоса c1 · был WG s2 (WireGuard)",
+     "Причина: не отвечал DNS",
+     "VPN-OWN-571 (005-015-571) OWN-PROVIDER-NO-RESERVE — Нет резервного провайдера",
+     "Серверов перебрано: 2 · мост: нет",
+     "Шаги: нет (система ничего не переключала)",
+     "Итог: канал работает через WG s2 (WireGuard)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "19"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "no-codes-table",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054",
+     "+00:04 server change → de1402 DE · VPN-OWN-012",
+     "+00:09 bridge on · VPN-OWN-175",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290",
+     "+02:01 move to the reserve provider · VPN-OWN-560",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012",
+     "+00:09 мост включён · VPN-OWN-175",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "bad-reason",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "no data — the module kept no record of this internet loss (the journal on the page holds the facts)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "нет данных — модуль не сохранил запись об этой пропаже интернета (факты в журнале на странице)"
+    ]
+   },
+   "reason": "x-y"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "reason-none",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — the counters of the day and the week: no data",
+     "no data — the module kept no record of this internet loss (the journal on the page holds the facts)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных",
+     "нет данных — модуль не сохранил запись об этой пропаже интернета (факты в журнале на странице)"
+    ]
+   },
+   "reason": null
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NOT-IN-TABLE",
+   "name": "unknown-key",
+   "out": {
+    "en": [
+     "OWN-NOT-IN-TABLE",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "OWN-NOT-IN-TABLE",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 16, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": []}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "no-blips",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+00:25 OpenVPN host attempt → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 move to the reserve provider · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 0 (0.0 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 16, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 85910.0, \"w0\": 1800003000, \"w1\": 1800003010, \"ds\": 100, \"cause\": [\"x\"], \"code\": 7, \"from\": 5, \"to\": \"x\", \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": \"many\", \"bridge\": true, \"steps\": [1, [\"a\"], [5, \"VPN-OWN-012\", \"to_server=\\u0007evil\"], [6, 7, 8]], \"more\": \"lots\", \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": null,
+   "key": "OWN-NET-BACK",
+   "name": "hostile-values",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:50:10 · lasted 10.0 s",
+     "Channel: Pair",
+     "Cause: no data",
+     "Cause code: no data",
+     "Servers tried: no data · bridge: no data",
+     "Steps:",
+     "+00:00 server change · VPN-OWN-012 (005-015-012)",
+     "Steps not shown: 3 (the journal on the page holds them)",
+     "Result: no data",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:50:10 · длилось 10,0 с",
+     "Канал: Пара",
+     "Причина: нет данных",
+     "Код причины: нет данных",
+     "Серверов перебрано: нет данных · мост: нет данных",
+     "Шаги:",
+     "+00:00 смена сервера · VPN-OWN-012 (005-015-012)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: нет данных",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  },
+  {
+   "d": {
+    "boot": "x",
+    "internet": true,
+    "kind": null,
+    "now": 1800003600,
+    "tz": 3600,
+    "up": 5000
+   },
+   "files": {
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c0\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c1\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\", \"label\": \"netflix\"}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s9\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de1538.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\"}, {\"id\": \"s9\", \"name\": \"de1402.example-vpn.test\", \"host\": \"203.0.113.11\", \"country\": \"de\"}, {\"id\": \"s2\", \"name\": \"ro12.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"RO\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"es45.example-vpn.test\", \"country\": \"es\"}]}]}",
+    "/etc/homensai-ov/netloss-hist.json": "{\"v\": 1, \"e\": [[1800000000, 413, \"loss\", \"c0\", 15], [1800003000, 4130, \"loss\", \"c0\", 16], [1799913000, 80, \"loss\", \"c0\", 12], [1799303000, 90, \"loss\", \"c0\", 3], [1800002000, 12, \"blip\", \"c0\", 0], [1800003300, 700, \"loss\", \"c0\", 17], [1800003400, 90, \"loss\", \"c0\", 18], [1800003500, 55, \"loss\", \"c1\", 19]]}",
+    "/usr/lib/homensai-ov/lua/ov_codes.lua": "{\"VPN-OWN-012\",\"OWN-SERVER-CHANGE\",\"info\"\n{\"VPN-OWN-054\",\"OWN-PROBE-FAIL\",\"temp\"\n{\"VPN-OWN-060\",\"OWN-WAN-DOWN\",\"temp\"\n{\"VPN-OWN-175\",\"OWN-BRIDGE\",\"info\"\n{\"VPN-OWN-290\",\"OWN-OVPN-HOST-TRY\",\"info\"\n{\"VPN-OWN-560\",\"OWN-PROVIDER-FAILOVER\",\"temp\"\n{\"VPN-OWN-571\",\"OWN-PROVIDER-NO-RESERVE\",\"perm\"\n{\"VPN-OWN-670\",\"OWN-NET-BACK\",\"info\"\n{\"VPN-OWN-672\",\"OWN-NET-FOLDED\",\"info\"\n",
+    "/var/run/homensai-ov/netloss.json": "{\"v\": 1, \"seq\": 21, \"told\": 0, \"open\": {}, \"items\": [{\"id\": 15, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 82900.0, \"u1\": 82941.3, \"w0\": 1800000000, \"w1\": 1800000041, \"ds\": 413, \"cause\": \"wan\", \"code\": \"VPN-OWN-060\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[20, \"VPN-OWN-060\", \"wan=down\"], [380, \"VPN-OWN-061\", \"wan=up\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 16, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 85900.0, \"u1\": 86313.0, \"w0\": 1800003000, \"w1\": 1800003413, \"ds\": 4130, \"cause\": \"all-dead\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"o1\", \"s\": \"h1\", \"p\": \"ovpn\"}, \"end\": \"answer\", \"wan_s\": 12, \"gap_s\": 4, \"tried\": 5, \"bridge\": 1, \"steps\": [[30, \"VPN-OWN-054\", \"tunnel=t1 server=s1\"], [41, \"VPN-OWN-012\", \"tunnel=t1 from=s1 to_server=s9\"], [95, \"VPN-OWN-175\", \"channel=c0\"], [250, \"VPN-OWN-290\", \"tunnel=o1 server=h1 ok=false\"], [1210, \"VPN-OWN-560\", \"provider=reserve\"], [1850, \"VPN-OWN-999\", \"x=1\"], [2400, \"VPN-OWN-063\", \"\"], [3615, \"VPN-OWN-060\", \"wan=down\"]], \"more\": 3, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 17, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86200.0, \"u1\": 86270.0, \"w0\": 1800003300, \"w1\": 1800003370, \"ds\": 700, \"cause\": \"gl\", \"code\": null, \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"gl\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[10, \"VPN-OWN-229\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 18, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 86300.0, \"u1\": 86309.0, \"w0\": 1800003400, \"w1\": 1800003409, \"ds\": 90, \"cause\": \"unknown\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": null, \"end\": \"off\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 19, \"ch\": \"c1\", \"role\": \"lane\", \"u0\": 86400.0, \"u1\": 86405.5, \"w0\": 1800003500, \"w1\": 1800003505, \"ds\": 55, \"cause\": \"dns\", \"code\": \"VPN-OWN-571\", \"from\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"to\": {\"t\": \"t2\", \"s\": \"s2\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 20, \"ch\": \"c0\", \"role\": \"pair\", \"u0\": 120.0, \"u1\": 150.0, \"w0\": 0, \"w1\": 0, \"ds\": 300, \"cause\": \"server\", \"code\": \"VPN-OWN-054\", \"from\": {\"t\": \"t1\", \"s\": \"s1\", \"p\": \"wg\"}, \"to\": {\"t\": \"t1\", \"s\": \"s9\", \"p\": \"wg\"}, \"end\": \"answer\", \"wan_s\": 0, \"gap_s\": 0, \"tried\": 2, \"bridge\": 0, \"steps\": [[5, \"VPN-OWN-054\", \"\"]], \"more\": 0, \"mem\": 345678, \"load\": 12, \"b\": \"3f2a9c1e\"}, {\"id\": 21}], \"blips\": [[1800001000, 31, \"c0\"], [1800001500, 22, \"c0\"], [1800002900, 40, \"c1\"], [1800001600, 18, \"c0\"], [0, 10, \"c0\"]]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "fit": 1000,
+   "key": "OWN-NET-BACK",
+   "name": "fit-half",
+   "out": {
+    "en": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
+     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
+     "Channel: Pair · was WG de1538 DE (WireGuard)",
+     "Cause: no server of the channel answered",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "Servers tried: 5 · bridge: yes",
+     "The WAN was down for 12 s of it",
+     "Not observed by the module: 4 s",
+     "Steps:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — The traffic probe failed",
+     "+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 bridge on · VPN-OWN-175 (005-015-175)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 back to the primary tunnel · VPN-OWN-063",
+     "+06:01 WAN down · VPN-OWN-060 (005-015-060)",
+     "Steps not shown: 5 (the journal on the page holds them)",
+     "Result: the channel works through OVPN es45 ES (OpenVPN)",
+     "Short drops since the last message: 4 (11.1 s in total)"
+    ],
+    "ru": [
+     "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
+     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
+     "Канал: Пара · был WG de1538 DE (WireGuard)",
+     "Причина: не отвечал ни один сервер канала",
+     "VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "Серверов перебрано: 5 · мост: да",
+     "WAN не работал 12 с из этого времени",
+     "Модуль не наблюдал: 4 с",
+     "Шаги:",
+     "+00:03 VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла",
+     "+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)",
+     "+00:09 мост включён · VPN-OWN-175 (005-015-175)",
+     "+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)",
+     "+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)",
+     "+03:05 VPN-OWN-999",
+     "+04:00 возврат на основной туннель · VPN-OWN-063",
+     "+06:01 WAN пропал · VPN-OWN-060 (005-015-060)",
+     "Шагов не показано: 3 (они в журнале на странице)",
+     "Итог: канал работает через OVPN es45 ES (OpenVPN)",
+     "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)"
+    ]
+   },
+   "reason": "16"
+  }
+ ],
+ "codes": {
+  "VPN-OWN-012": [
+   "OWN-SERVER-CHANGE",
+   "In-channel server change",
+   "Смена сервера внутри канала"
+  ],
+  "VPN-OWN-054": [
+   "OWN-PROBE-FAIL",
+   "The traffic probe failed",
+   "Проба трафика не прошла"
+  ],
+  "VPN-OWN-060": [
+   "OWN-WAN-DOWN",
+   "No WAN",
+   "Нет WAN"
+  ],
+  "VPN-OWN-175": [
+   "OWN-BRIDGE",
+   "The bridge",
+   "Мост"
+  ],
+  "VPN-OWN-290": [
+   "OWN-OVPN-HOST-TRY",
+   "An OpenVPN host attempt",
+   "Попытка хоста OpenVPN"
+  ],
+  "VPN-OWN-560": [
+   "OWN-PROVIDER-FAILOVER",
+   "The network moved to the reserve provider",
+   "Сеть перешла на резервного провайдера"
+  ],
+  "VPN-OWN-571": [
+   "OWN-PROVIDER-NO-RESERVE",
+   "No reserve provider",
+   "Нет резервного провайдера"
+  ],
+  "VPN-OWN-670": [
+   "OWN-NET-BACK",
+   "The internet came back",
+   "Интернет вернулся"
+  ],
+  "VPN-OWN-672": [
+   "OWN-NET-FOLDED",
+   "Losses folded into one message",
+   "Пропажи сведены в одно сообщение"
+  ],
+  "VPN-OWN-999": [
+   "OWN-FAKE-UNKNOWN",
+   "Not in the table",
+   "Нет в таблице"
+  ]
+ }
+}

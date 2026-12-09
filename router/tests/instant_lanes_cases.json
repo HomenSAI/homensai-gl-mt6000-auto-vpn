@@ -1,0 +1,330 @@
+{
+ "_doc": "a12-70 (private/fix-a1270/A70-FAST-RULES.ru.md): the MT3000 stand of 22.11 06:03 (rule names neutralised) (fix-a1268/pre: 5 route_policy rules, the lanes 676/9231/8065 above the pair 4192 OpenVPN / 5841 WG; iptables-save with its COMMIT trailer restored - the saved evidence lost it). Each case: literal first-occurrence replacements of the stand uci / mangle, the skip (lane tunnels, null = none) and the result of fast_policy.uci_rules + the pair-only plan of the lane layout (Lua kernel.prepare_lanes, Python Linux._fast_plan); route = the ROUTE_POLICY lines of the payload; after = the kernel after the restore verifies. Twins: tests/lua/test_a1270_instant_lanes.lua, tests/test_a1270_instant_lanes.py. sections: the same uci as native_policy rows (anonymous names cfgrule<N>), for backend.instant_request / instant_tunnels.",
+ "uci": "route_policy.global=policy\nroute_policy.global.mode='0'\nroute_policy.global.service_policy_en='0'\nroute_policy.global.append_source_if='iot'\nroute_policy.global.enabled='1'\nroute_policy.global.instance_on='1'\nroute_policy.@default[0]=default\nroute_policy.@default[0].type='default'\nroute_policy.@default[0].via='novpn'\nroute_policy.@default[0].name='last sort default policy'\nroute_policy.@default[0].from_type='device'\nroute_policy.@default[0].tunnel_id='100'\nroute_policy.@default[0].mark='0x8000'\nroute_policy.@default[0].enabled='0'\nroute_policy.@rule[0]=rule\nroute_policy.@rule[0].name='lane 676'\nroute_policy.@rule[0].tunnel_id='676'\nroute_policy.@rule[0].killswitch='1'\nroute_policy.@rule[0].via_type='wireguard'\nroute_policy.@rule[0].group_id='10004'\nroute_policy.@rule[0].profiles='/etc/vpn_profiles.d/profile676'\nroute_policy.@rule[0].to_type='ipset'\nroute_policy.@rule[0].to_manual='1'\nroute_policy.@rule[0].to='dst_net676'\nroute_policy.@rule[0].to_list_external='/etc/domain_mac_list/dst_net676'\nroute_policy.@rule[0].via='wgclient1'\nroute_policy.@rule[0].options_in_used='0'\nroute_policy.@rule[0].mark='0x1000'\nroute_policy.@rule[0].enabled='1'\nroute_policy.@rule[0].peer_id='2061'\nroute_policy.@rule[1]=rule\nroute_policy.@rule[1].name='lane 9231'\nroute_policy.@rule[1].tunnel_id='9231'\nroute_policy.@rule[1].killswitch='1'\nroute_policy.@rule[1].via_type='openvpn'\nroute_policy.@rule[1].group_id='40354'\nroute_policy.@rule[1].client_id='2035'\nroute_policy.@rule[1].profiles='/etc/vpn_profiles.d/profile9231'\nroute_policy.@rule[1].to_type='ipset'\nroute_policy.@rule[1].to_manual='1'\nroute_policy.@rule[1].to='dst_net9231'\nroute_policy.@rule[1].to_list_external='/etc/domain_mac_list/dst_net9231'\nroute_policy.@rule[1].via='ovpnclient2'\nroute_policy.@rule[1].options_in_used='0'\nroute_policy.@rule[1].mark='0xb000'\nroute_policy.@rule[1].enabled='1'\nroute_policy.@rule[2]=rule\nroute_policy.@rule[2].name='lane 8065'\nroute_policy.@rule[2].tunnel_id='8065'\nroute_policy.@rule[2].killswitch='1'\nroute_policy.@rule[2].via_type='openvpn'\nroute_policy.@rule[2].group_id='40354'\nroute_policy.@rule[2].profiles='/etc/vpn_profiles.d/profile8065'\nroute_policy.@rule[2].to_type='ipset'\nroute_policy.@rule[2].to_manual='1'\nroute_policy.@rule[2].to='dst_net8065'\nroute_policy.@rule[2].to_list_external='/etc/domain_mac_list/dst_net8065'\nroute_policy.@rule[2].via='ovpnclient1'\nroute_policy.@rule[2].options_in_used='0'\nroute_policy.@rule[2].mark='0xa000'\nroute_policy.@rule[2].client_id='2054'\nroute_policy.@rule[2].enabled='1'\nroute_policy.@rule[3]=rule\nroute_policy.@rule[3].name='pair OpenVPN 4192'\nroute_policy.@rule[3].tunnel_id='4192'\nroute_policy.@rule[3].killswitch='1'\nroute_policy.@rule[3].via_type='openvpn'\nroute_policy.@rule[3].group_id='40354'\nroute_policy.@rule[3].profiles='/etc/vpn_profiles.d/profile4192'\nroute_policy.@rule[3].via='ovpnclient3'\nroute_policy.@rule[3].options_in_used='0'\nroute_policy.@rule[3].enabled='1'\nroute_policy.@rule[3].mark='0xc000'\nroute_policy.@rule[3].client_id='2037'\nroute_policy.@rule[4]=rule\nroute_policy.@rule[4].name='pair WireGuard 5841'\nroute_policy.@rule[4].tunnel_id='5841'\nroute_policy.@rule[4].enabled='1'\nroute_policy.@rule[4].killswitch='1'\nroute_policy.@rule[4].via_type='wireguard'\nroute_policy.@rule[4].group_id='10004'\nroute_policy.@rule[4].profiles='/etc/vpn_profiles.d/profile5841'\nroute_policy.@rule[4].via='wgclient2'\nroute_policy.@rule[4].options_in_used='0'\nroute_policy.@rule[4].mark='0x2000'\nroute_policy.@rule[4].peer_id='2064'\nroute_policy.gl_process=rule_process\nroute_policy.gl_process.name='process policy'\nroute_policy.gl_process.from_type='process_gid'\nroute_policy.gl_process.from='10000'\nroute_policy.gl_process.tunnel_id='201'\nroute_policy.gl_process.enabled='1'\nroute_policy.gl_process.via='novpn'\nroute_policy.gl_process.mark='0x8000'\nroute_policy.gl_process_vpn=rule_process\nroute_policy.gl_process_vpn.name='process policy'\nroute_policy.gl_process_vpn.from_type='process_gid'\nroute_policy.gl_process_vpn.from='20000'\nroute_policy.gl_process_vpn.tunnel_id='10100'\nroute_policy.gl_process_vpn.enabled='1'\nroute_policy.gl_process_vpn.via='wgclient1'\nroute_policy.gl_process_vpn.mark='0x1000'\n\n",
+ "mangle": "# Generated by iptables-save v1.8.7 on Sun Nov 22 06:03:16 2026\n*mangle\n:PREROUTING ACCEPT [23271:7165159]\n:INPUT ACCEPT [15595:5183169]\n:FORWARD ACCEPT [7655:1980826]\n:OUTPUT ACCEPT [15969:15768621]\n:POSTROUTING ACCEPT [23624:17749447]\n:LOCAL_POLICY - [0:0]\n:PORTAL_TTL - [0:0]\n:POST_ROUTE_POLICY - [0:0]\n:ROUTE_POLICY - [0:0]\n:TUNNEL10100_LOCAL_POLICY - [0:0]\n:TUNNEL201_LOCAL_POLICY - [0:0]\n:TUNNEL4192_ROUTE_POLICY - [0:0]\n:TUNNEL5841_ROUTE_POLICY - [0:0]\n:TUNNEL676_ROUTE_POLICY - [0:0]\n:TUNNEL8065_ROUTE_POLICY - [0:0]\n:TUNNEL9231_ROUTE_POLICY - [0:0]\n:VPN_LOCAL_POLICY_DROP - [0:0]\n:VPN_PREROUTING_HOOK - [0:0]\n:vpn_in_new_mark - [0:0]\n:wan_in_new_mark - [0:0]\n-A PREROUTING -j VPN_PREROUTING_HOOK\n-A FORWARD -o eth0 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wan MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i eth0 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wan MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o apcli0 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wan MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i apcli0 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wan MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o ovpnclient2 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient2 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i ovpnclient2 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient2 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o ovpnclient1 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient1 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i ovpnclient1 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient1 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o ovpnclient3 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient3 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i ovpnclient3 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone ovpnclient3 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o wgclient1 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wgclient1 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i wgclient1 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wgclient1 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -o wgclient2 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wgclient2 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A FORWARD -i wgclient2 -p tcp -m tcp --tcp-flags SYN,RST SYN -m comment --comment \"!fw3: Zone wgclient2 MTU fixing\" -j TCPMSS --clamp-mss-to-pmtu\n-A OUTPUT -j LOCAL_POLICY\n-A POSTROUTING -j POST_ROUTE_POLICY\n-A POSTROUTING -p tcp -m mark ! --mark 0x0/0xf000 -m tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu\n-A LOCAL_POLICY -m connmark ! --mark 0x0/0xf000 -j CONNMARK --restore-mark --nfmask 0xf000 --ctmask 0xf000\n-A LOCAL_POLICY -p tcp -m set --match-set output_vpn_bypass_tcp_ports src -j RETURN\n-A LOCAL_POLICY -p udp -m set --match-set output_vpn_bypass_udp_ports src -j RETURN\n-A LOCAL_POLICY -m mark --mark 0x0/0xf000 -m owner --gid-owner 4200 -j MARK --set-xmark 0xb000/0xf000\n-A LOCAL_POLICY -m mark --mark 0x0/0xf000 -m owner --gid-owner 4100 -j MARK --set-xmark 0xa000/0xf000\n-A LOCAL_POLICY -m mark --mark 0x0/0xf000 -m owner --gid-owner 4300 -j MARK --set-xmark 0xc000/0xf000\n-A LOCAL_POLICY -m mark --mark 0x0/0xf000 -m owner --gid-owner 2100 -j MARK --set-xmark 0x1000/0xf000\n-A LOCAL_POLICY -m mark --mark 0x0/0xf000 -m owner --gid-owner 2200 -j MARK --set-xmark 0x2000/0xf000\n-A LOCAL_POLICY -j TUNNEL201_LOCAL_POLICY\n-A LOCAL_POLICY -j TUNNEL10100_LOCAL_POLICY\n-A LOCAL_POLICY -p udp -m connmark --mark 0x0/0xf000 -m mark ! --mark 0x0/0xf000 -m udp --dport 5453 -j CONNMARK --save-mark --nfmask 0xf000 --ctmask 0xf000\n-A LOCAL_POLICY -p tcp -m connmark --mark 0x0/0xf000 -m mark ! --mark 0x0/0xf000 -m tcp --dport 5453 -j CONNMARK --save-mark --nfmask 0xf000 --ctmask 0xf000\n-A ROUTE_POLICY -m connmark ! --mark 0x0/0xf000 -j CONNMARK --restore-mark --nfmask 0xf000 --ctmask 0xf000\n-A ROUTE_POLICY -p udp -m addrtype --dst-type LOCAL -m udp --dport 53 -j RETURN\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL676_ROUTE_POLICY\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL9231_ROUTE_POLICY\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL8065_ROUTE_POLICY\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL4192_ROUTE_POLICY\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL5841_ROUTE_POLICY\n-A TUNNEL10100_LOCAL_POLICY -m comment --comment \"TUNNEL10100 rule for set mark\" -m connmark --mark 0x0/0xf000 -m mark --mark 0x0/0xf000 -m owner --gid-owner 20000 -j MARK --set-xmark 0x1000/0xf000\n-A TUNNEL10100_LOCAL_POLICY -m connmark --mark 0x0/0xf000 -m mark --mark 0x0/0xf000 -m owner --gid-owner 20000 -j VPN_LOCAL_POLICY_DROP\n-A TUNNEL201_LOCAL_POLICY -m comment --comment \"TUNNEL201 rule for set mark\" -m connmark --mark 0x0/0xf000 -m mark --mark 0x0/0xf000 -m owner --gid-owner 10000 -j MARK --set-xmark 0x8000/0xf000\n-A TUNNEL201_LOCAL_POLICY -m connmark --mark 0x0/0xf000 -m mark --mark 0x0/0xf000 -m owner --gid-owner 10000 -j VPN_LOCAL_POLICY_DROP\n-A TUNNEL4192_ROUTE_POLICY -m comment --comment \"TUNNEL4192 rule for set mark\" -m mark --mark 0x0/0xf000 -j MARK --set-xmark 0xc000/0xf000\n-A TUNNEL4192_ROUTE_POLICY -m mark --mark 0x0/0xf000 -j DROP\n-A TUNNEL5841_ROUTE_POLICY -m comment --comment \"TUNNEL5841 rule for set mark\" -m mark --mark 0x0/0xf000 -j MARK --set-xmark 0x2000/0xf000\n-A TUNNEL5841_ROUTE_POLICY -m mark --mark 0x0/0xf000 -j DROP\n-A TUNNEL676_ROUTE_POLICY -m comment --comment \"TUNNEL676 rule for set mark\" -m mark --mark 0x0/0xf000 -m set --match-set dst_net676 dst -j MARK --set-xmark 0x1000/0xf000\n-A TUNNEL676_ROUTE_POLICY -m mark --mark 0x0/0xf000 -m set --match-set dst_net676 dst -j DROP\n-A TUNNEL8065_ROUTE_POLICY -m comment --comment \"TUNNEL8065 rule for set mark\" -m mark --mark 0x0/0xf000 -m set --match-set dst_net8065 dst -j MARK --set-xmark 0xa000/0xf000\n-A TUNNEL8065_ROUTE_POLICY -m mark --mark 0x0/0xf000 -m set --match-set dst_net8065 dst -j DROP\n-A TUNNEL9231_ROUTE_POLICY -m comment --comment \"TUNNEL9231 rule for set mark\" -m mark --mark 0x0/0xf000 -m set --match-set dst_net9231 dst -j MARK --set-xmark 0xb000/0xf000\n-A TUNNEL9231_ROUTE_POLICY -m mark --mark 0x0/0xf000 -m set --match-set dst_net9231 dst -j DROP\n-A VPN_LOCAL_POLICY_DROP -o br-lan -j RETURN\n-A VPN_LOCAL_POLICY_DROP -j DROP\n-A VPN_PREROUTING_HOOK -j vpn_in_new_mark\n-A VPN_PREROUTING_HOOK -j wan_in_new_mark\n-A VPN_PREROUTING_HOOK -i br-lan -j ROUTE_POLICY\n-A VPN_PREROUTING_HOOK -p udp -m connmark --mark 0x0/0xf000 -m udp --dport 3053 -j CONNMARK --save-mark --nfmask 0xf000 --ctmask 0xf000\n-A VPN_PREROUTING_HOOK -p udp -m connmark --mark 0x0/0xf000 -m udp --dport 5453 -j CONNMARK --save-mark --nfmask 0xf000 --ctmask 0xf000\n\nCOMMIT\n# Completed on Sun Nov 22 06:03:16 2026\n",
+ "lanes": [
+  "676",
+  "8065",
+  "9231"
+ ],
+ "cases": [
+  {
+   "name": "stand, no skip (the manual instant switch of -68): FAST-RULES",
+   "uci": [],
+   "mangle": [],
+   "skip": null,
+   "expect": {
+    "code": "FAST-RULES"
+   }
+  },
+  {
+   "name": "stand, reserve first (as it was): READY, nothing to write",
+   "uci": [],
+   "mangle": [],
+   "skip": [
+    "676",
+    "8065",
+    "9231"
+   ],
+   "expect": {
+    "order": [
+     "4192",
+     "5841"
+    ],
+    "local_tunnel": "10100",
+    "local_mark": "0x1000",
+    "changed": false
+   }
+  },
+  {
+   "name": "stand, manual return to the primary WG: READY, only the pair jumps swap",
+   "uci": [
+    [
+     "@rule[3].tunnel_id='4192'",
+     "@rule[3].tunnel_id='5841'"
+    ],
+    [
+     "@rule[4].tunnel_id='5841'",
+     "@rule[4].tunnel_id='4192'"
+    ]
+   ],
+   "mangle": [],
+   "skip": [
+    "676",
+    "8065",
+    "9231"
+   ],
+   "expect": {
+    "order": [
+     "5841",
+     "4192"
+    ],
+    "local_tunnel": "10100",
+    "local_mark": "0x1000",
+    "changed": true,
+    "old_first": "4192",
+    "old_mark": "0xc000",
+    "route": [
+     "-A ROUTE_POLICY -m connmark ! --mark 0x0/0xf000 -j CONNMARK --restore-mark --nfmask 0xf000 --ctmask 0xf000",
+     "-A ROUTE_POLICY -p udp -m addrtype --dst-type LOCAL -m udp --dport 53 -j RETURN",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL676_ROUTE_POLICY",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL9231_ROUTE_POLICY",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL8065_ROUTE_POLICY",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL5841_ROUTE_POLICY",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL4192_ROUTE_POLICY"
+    ],
+    "after": true
+   }
+  },
+  {
+   "name": "the saved evidence without its COMMIT line: FAST-GRAPH-SHAPE (not a GL graph)",
+   "uci": [
+    [
+     "@rule[3].tunnel_id='4192'",
+     "@rule[3].tunnel_id='5841'"
+    ],
+    [
+     "@rule[4].tunnel_id='5841'",
+     "@rule[4].tunnel_id='4192'"
+    ]
+   ],
+   "mangle": [
+    [
+     "\nCOMMIT\n",
+     "\n"
+    ]
+   ],
+   "skip": [
+    "676",
+    "8065",
+    "9231"
+   ],
+   "expect": {
+    "code": "FAST-GRAPH-SHAPE"
+   }
+  },
+  {
+   "name": "a lane jump below the pair: FAST-GRAPH-SHAPE",
+   "uci": [
+    [
+     "@rule[3].tunnel_id='4192'",
+     "@rule[3].tunnel_id='5841'"
+    ],
+    [
+     "@rule[4].tunnel_id='5841'",
+     "@rule[4].tunnel_id='4192'"
+    ]
+   ],
+   "mangle": [
+    [
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL8065_ROUTE_POLICY\n",
+     ""
+    ],
+    [
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL5841_ROUTE_POLICY\n",
+     "-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL5841_ROUTE_POLICY\n-A ROUTE_POLICY -m addrtype ! --dst-type LOCAL -j TUNNEL8065_ROUTE_POLICY\n"
+    ]
+   ],
+   "skip": [
+    "676",
+    "8065",
+    "9231"
+   ],
+   "expect": {
+    "code": "FAST-GRAPH-SHAPE"
+   }
+  },
+  {
+   "name": "a skipped id whose chain catches everything (no set match): FAST-GRAPH-SHAPE - a wrong skip cannot hide a catch-all rule",
+   "uci": [
+    [
+     "@rule[3].tunnel_id='4192'",
+     "@rule[3].tunnel_id='5841'"
+    ],
+    [
+     "@rule[4].tunnel_id='5841'",
+     "@rule[4].tunnel_id='4192'"
+    ]
+   ],
+   "mangle": [
+    [
+     " -m set --match-set dst_net9231 dst -j MARK",
+     " -j MARK"
+    ],
+    [
+     " -m set --match-set dst_net9231 dst -j DROP",
+     " -j DROP"
+    ]
+   ],
+   "skip": [
+    "676",
+    "8065",
+    "9231"
+   ],
+   "expect": {
+    "code": "FAST-GRAPH-SHAPE"
+   }
+  },
+  {
+   "name": "a skip without one of the lanes: FAST-RULES",
+   "uci": [
+    [
+     "@rule[3].tunnel_id='4192'",
+     "@rule[3].tunnel_id='5841'"
+    ],
+    [
+     "@rule[4].tunnel_id='5841'",
+     "@rule[4].tunnel_id='4192'"
+    ]
+   ],
+   "mangle": [],
+   "skip": [
+    "676",
+    "9231"
+   ],
+   "expect": {
+    "code": "FAST-RULES"
+   }
+  }
+ ],
+ "sections": [
+  {
+   ".name": "global",
+   ".type": "policy",
+   ".anonymous": false,
+   "mode": "0",
+   "service_policy_en": "0",
+   "append_source_if": "iot",
+   "enabled": "1",
+   "instance_on": "1"
+  },
+  {
+   ".name": "cfgdefault0",
+   ".type": "default",
+   ".anonymous": true,
+   "type": "default",
+   "via": "novpn",
+   "name": "last sort default policy",
+   "from_type": "device",
+   "tunnel_id": "100",
+   "mark": "0x8000",
+   "enabled": "0"
+  },
+  {
+   ".name": "cfgrule0",
+   ".type": "rule",
+   ".anonymous": true,
+   "name": "lane 676",
+   "tunnel_id": "676",
+   "killswitch": "1",
+   "via_type": "wireguard",
+   "group_id": "10004",
+   "profiles": "/etc/vpn_profiles.d/profile676",
+   "to_type": "ipset",
+   "to_manual": "1",
+   "to": "dst_net676",
+   "to_list_external": "/etc/domain_mac_list/dst_net676",
+   "via": "wgclient1",
+   "options_in_used": "0",
+   "mark": "0x1000",
+   "enabled": "1",
+   "peer_id": "2061"
+  },
+  {
+   ".name": "cfgrule1",
+   ".type": "rule",
+   ".anonymous": true,
+   "name": "lane 9231",
+   "tunnel_id": "9231",
+   "killswitch": "1",
+   "via_type": "openvpn",
+   "group_id": "40354",
+   "client_id": "2035",
+   "profiles": "/etc/vpn_profiles.d/profile9231",
+   "to_type": "ipset",
+   "to_manual": "1",
+   "to": "dst_net9231",
+   "to_list_external": "/etc/domain_mac_list/dst_net9231",
+   "via": "ovpnclient2",
+   "options_in_used": "0",
+   "mark": "0xb000",
+   "enabled": "1"
+  },
+  {
+   ".name": "cfgrule2",
+   ".type": "rule",
+   ".anonymous": true,
+   "name": "lane 8065",
+   "tunnel_id": "8065",
+   "killswitch": "1",
+   "via_type": "openvpn",
+   "group_id": "40354",
+   "profiles": "/etc/vpn_profiles.d/profile8065",
+   "to_type": "ipset",
+   "to_manual": "1",
+   "to": "dst_net8065",
+   "to_list_external": "/etc/domain_mac_list/dst_net8065",
+   "via": "ovpnclient1",
+   "options_in_used": "0",
+   "mark": "0xa000",
+   "client_id": "2054",
+   "enabled": "1"
+  },
+  {
+   ".name": "cfgrule3",
+   ".type": "rule",
+   ".anonymous": true,
+   "name": "pair OpenVPN 4192",
+   "tunnel_id": "4192",
+   "killswitch": "1",
+   "via_type": "openvpn",
+   "group_id": "40354",
+   "profiles": "/etc/vpn_profiles.d/profile4192",
+   "via": "ovpnclient3",
+   "options_in_used": "0",
+   "enabled": "1",
+   "mark": "0xc000",
+   "client_id": "2037"
+  },
+  {
+   ".name": "cfgrule4",
+   ".type": "rule",
+   ".anonymous": true,
+   "name": "pair WireGuard 5841",
+   "tunnel_id": "5841",
+   "enabled": "1",
+   "killswitch": "1",
+   "via_type": "wireguard",
+   "group_id": "10004",
+   "profiles": "/etc/vpn_profiles.d/profile5841",
+   "via": "wgclient2",
+   "options_in_used": "0",
+   "mark": "0x2000",
+   "peer_id": "2064"
+  },
+  {
+   ".name": "gl_process",
+   ".type": "rule_process",
+   ".anonymous": false,
+   "name": "process policy",
+   "from_type": "process_gid",
+   "from": "10000",
+   "tunnel_id": "201",
+   "enabled": "1",
+   "via": "novpn",
+   "mark": "0x8000"
+  },
+  {
+   ".name": "gl_process_vpn",
+   ".type": "rule_process",
+   ".anonymous": false,
+   "name": "process policy",
+   "from_type": "process_gid",
+   "from": "20000",
+   "tunnel_id": "10100",
+   "enabled": "1",
+   "via": "wgclient1",
+   "mark": "0x1000"
+  }
+ ]
+}

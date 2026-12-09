@@ -1,0 +1,27 @@
+*nat
+:HV_OV_POST - [0:0]
+:HV_OV_DNS - [0:0]
+-F HV_OV_POST
+-F HV_OV_DNS
+-A HV_OV_POST -o ovw1 -j MASQUERADE
+-A HV_OV_POST -o ovw2 -j MASQUERADE
+-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353
+-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353
+COMMIT
+*filter
+:HV_OV_FWD - [0:0]
+:HV_OV_IN - [0:0]
+-F HV_OV_FWD
+-F HV_OV_IN
+-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT
+-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT
+-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT
+-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+COMMIT
+*raw
+:HV_OV_RAW - [0:0]
+-F HV_OV_RAW
+-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT
+COMMIT

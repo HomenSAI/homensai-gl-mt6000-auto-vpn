@@ -1,0 +1,22 @@
+# Restricted server-side offline CI. See docs/GITEA-CI.en.md. No secrets, no publishing, no third-party actions.
+name: CI
+on:
+  push:
+    branches:
+      - main
+      - 'integ/**'
+  pull_request:
+    branches:
+      - main
+      - 'integ/**'
+permissions:
+  contents: read
+jobs:
+  offline-ci:
+    runs-on: offline-py39
+    timeout-minutes: 30
+    steps:
+      - name: Offline CI (Python 3.9.15 + Lua runtime matrix, exact commit)
+        env:
+          CI_JOB_TOKEN: ${{ github.token }}
+        run: python3 /opt/ci/ci-job.py

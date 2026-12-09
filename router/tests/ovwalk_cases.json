@@ -1,0 +1,14 @@
+{
+  "hold": [
+    {"name": "a failed reserve (fresh negative probe), the primary not ready: walk", "decision": {"action": "HOLD", "reason": "RESERVE-FAILED", "reserve_healthy": false}, "dead": false, "expect": true},
+    {"name": "failed per the detector, the probe unknown: walk", "decision": {"action": "HOLD", "reason": "RESERVE-HEALTH-UNKNOWN", "reserve_healthy": null}, "dead": false, "expect": true},
+    {"name": "the failed reserve with an unaccepted key on the primary (the key reason is published): walk", "decision": {"action": "HOLD", "reason": "KEY-UNACCEPTED", "reserve_healthy": false}, "dead": false, "expect": true},
+    {"name": "the failed reserve, key reason, probe unknown: walk", "decision": {"action": "HOLD", "reason": "KEY-UNACCEPTED", "reserve_healthy": null}, "dead": false, "expect": true},
+    {"name": "identity unknown, no data-plane verdict: no walk (nothing says the reserve failed)", "decision": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "dead": false, "expect": false},
+    {"name": "identity unknown, the live data-plane verdict says the reserve carries nothing: walk", "decision": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "dead": true, "expect": true},
+    {"name": "identity unknown, the monitor itself says the carrying tunnel failed (P1d d3): walk", "decision": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "dead": false, "monitor": true, "expect": true},
+    {"name": "observing: no walk", "decision": {"action": "OBSERVE", "reason": "CLIENT-CONFIRMED"}, "dead": true, "expect": false},
+    {"name": "the return is under way: the old path owns it", "decision": {"action": "RESTORE-PRIMARY", "reason": "RESERVE-FAILED-PRIMARY-VERIFIED"}, "dead": true, "expect": false},
+    {"name": "a healthy reserve held (explicit true): no walk", "decision": {"action": "HOLD", "reason": "RESERVE-FAILED", "reserve_healthy": true}, "dead": false, "expect": false}
+  ]
+}

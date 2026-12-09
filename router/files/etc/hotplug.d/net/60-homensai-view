@@ -1,0 +1,23 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# Events of the Auto idle view (TODO-PERF 4.2/4.3, owner decision 08.11.2026; DIAGNOSTIC-CACHE-2026-11-01.ru.md).
+# The idle Auto pass may reuse the route/rule tables and the /proc walk it read up to 50 s ago (platform.view in Lua,
+# native_platform.view in Python). Every netifd interface event (class iface: ifup, ifdown, ifupdate, ...) and every
+# network device add/remove (class net) appends one byte to a RAM file; Auto compares that file's inode, size, mtime and
+# ctime with what it saw before its read, so the next diagnostic reads the kernel again. hotplug-call sources every file
+# of the directory in its own subshell: nothing else changes, a missing runtime directory (Auto not running) is skipped,
+# and the file never grows beyond about LIMIT bytes (emptied, then the byte appended: the key still changes).
+# The same file is installed as /etc/hotplug.d/iface/60-homensai-view and /etc/hotplug.d/net/60-homensai-view.
+HOMENSAI_VIEW_RUN=${HOMENSAI_VIEW_RUN:-/var/run/homensai-vpn}
+homensai_view_event() {
+    local file="$HOMENSAI_VIEW_RUN/view-events" size
+    [ -d "$HOMENSAI_VIEW_RUN" ] || return 0
+    if [ -f "$file" ]; then
+        size=$(wc -c < "$file" 2>/dev/null)
+        size=$(( ${size:-0} + 0 ))
+        [ "$size" -lt 4096 ] || : > "$file"
+    fi
+    printf x >> "$file" 2>/dev/null
+    return 0
+}
+homensai_view_event

@@ -1,0 +1,41 @@
+/* Experiment page (2.1.0-alpha11, router/ui/experiment.js). F1 golden grid: the page reuses .gold (38.2 / 61.8), charts are
+   610 x 377 (φ), every gap / padding / radius is a Fibonacci token of fib-base.css (--f3 … --f34, --r). Colours: the core
+   tokens only (--ok / --bad and their -soft, --acc, --mute, --line). Up = better (green, above zero), down = worse (red). */
+.hvx .ex-page .card+.card{margin-top:var(--f13)}
+.hvx .ex-status .hline{display:flex;align-items:center;gap:var(--f8)}
+.hvx .ex-name{margin:var(--f8) 0}
+.hvx .ex-dl{display:grid;grid-template-columns:38.2fr 61.8fr;gap:var(--f5) var(--f13);margin:0 0 var(--f13)}
+.hvx .ex-dl dt{color:var(--mute);font-size:.86rem}
+.hvx .ex-dl dd{margin:0;font-size:.9rem}
+.hvx .ex-prog{width:100%;height:var(--f8);margin:0 0 var(--f13);accent-color:var(--acc)}
+.hvx .ex-tw{overflow-x:auto;margin:var(--f8) 0}
+.hvx .ex-tw .tbl{width:100%;border-collapse:collapse}
+.hvx .ex-tw th,.hvx .ex-tw td{padding:var(--f5) var(--f8);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.hvx .ex-tw td.num{white-space:nowrap}
+.hvx .ex-methods label{cursor:pointer}
+.hvx .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--f13)}
+.hvx .ex-range{width:100%;accent-color:var(--acc);min-height:var(--f34)}
+.hvx .ex-form .btn.pri,.hvx .ex-status .btn{margin-top:var(--f13);min-height:44px}
+.hvx .ex-note{border-left:var(--f3) solid var(--acc);padding:var(--f5) var(--f13);background:var(--acc-soft);border-radius:var(--r-s)}
+.hvx .ex-warn{border-left:var(--f3) solid var(--warn);padding:var(--f5) var(--f13);background:var(--warn-soft);border-radius:var(--r-s)}
+.hvx .ex-bad{color:var(--bad)}
+.hvx .ex-sum{font-size:1.13rem;margin:var(--f8) 0}
+.hvx .ex-sum.up{color:var(--ok)}.hvx .ex-sum.dn{color:var(--bad)}
+.hvx .ex-up-t{color:var(--ok)}.hvx .ex-dn-t{color:var(--bad)}
+.hvx .ex-chart{margin:var(--f8) 0;aspect-ratio:1.618034/1}
+.hvx .ex-chart .ex-up{fill:var(--ok-soft)}
+.hvx .ex-chart .ex-down{fill:var(--bad-soft)}
+.hvx .ex-chart .ex-zero{stroke:var(--ink);stroke-width:2}
+.hvx .ex-chart .ex-band{fill:var(--acc);opacity:.18}
+.hvx .ex-chart .ex-ci{stroke:var(--acc);stroke-width:2;opacity:.5}
+.hvx .ex-chart .ex-adv{fill:none;stroke:var(--acc);stroke-width:2}
+.hvx .ex-chart .ex-pt.up{fill:var(--ok)}.hvx .ex-chart .ex-pt.dn{fill:var(--bad)}
+.hvx .ex-chart .ex-dir{font-size:13px;font-weight:700}
+.hvx .ex-chart .ex-dir.up{fill:var(--ok)}.hvx .ex-chart .ex-dir.dn{fill:var(--bad)}
+.hvx .ex-chart .ex-o{fill:none;stroke:var(--mute);stroke-width:2}
+.hvx .ex-chart .ex-s{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:8 5}
+.hvx .ex-chart .ex-o.pt{fill:var(--mute)}.hvx .ex-chart .ex-s.pt{fill:var(--acc)}
+.hvx .legend .ex-lo,.hvx .legend .ex-ls{display:inline-block;width:var(--f21);height:var(--f3);margin-right:var(--f5);vertical-align:middle}
+.hvx .legend .ex-lo{background:var(--mute)}.hvx .legend .ex-ls{background:var(--acc)}
+.hvx .ex-split .row{display:flex;flex-wrap:wrap;gap:var(--f8)}
+@media (max-width:900px){.hvx .ex-grid{grid-template-columns:1fr}.hvx .ex-dl{grid-template-columns:1fr}}

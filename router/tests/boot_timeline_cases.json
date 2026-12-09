@@ -1,0 +1,638 @@
+{
+  "about": "alpha12-18 part 1: boot timeline shared cases (boot_timeline.py / lua/boot_timeline.lua). build: logread = lines joined with \\n; expect = exact rows, or expect_count + expect_first + expect_last. format: format_rows(rows, lang) exact.",
+  "build": [
+    {
+      "name": "sample-alpha12-15-boot",
+      "lines": [
+        "Thu Nov 12 12:32:50 2026 kern.debug kernel: [   65.441703] BcnCheck start after 2500 ms (ra0)",
+        "Thu Nov 12 12:32:51 2026 daemon.warn ovpnclient1[14118]: WARNING: --ping should normally be used with --ping-restart or --ping-exit",
+        "Thu Nov 12 12:32:51 2026 daemon.warn ovpnclient1[14118]: NOTE: the current --script-security setting may allow this configuration to call user-defined scripts",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: NOTE: --fast-io is disabled since we are not using UDP",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: TCP/UDP: Preserving recently used remote address: [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: Socket Buffers: R=[131072->131072] S=[16384->16384]",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: Attempting to establish TCP connection with [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:51 2026 daemon.err ovpnclient1[14118]: TCP: connect to [AF_INET]187.13.10.80:1232 failed: Invalid argument",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: FREE key_schedule (sig=10 free_ssl_ctx=1)",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: SIGHUP[soft,connection-failed] received, process restarting",
+        "Thu Nov 12 12:32:51 2026 daemon.warn ovpnclient1[14118]: DEPRECATED OPTION: --cipher set to 'AES-256-CBC' but missing in --data-ciphers (AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305). OpenVPN ignores --cipher for cipher negotiations.",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: Note: '--allow-compression' is not set to 'no', disabling data channel offload.",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: OpenVPN 2.6.12 aarch64-openwrt-linux-gnu [SSL (OpenSSL)] [LZO] [LZ4] [EPOLL] [MH/PKTINFO] [AEAD] [DCO]",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: library versions: OpenSSL 1.1.1q  5 Jul 2022, LZO 2.10",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: DCO version: N/A",
+        "Thu Nov 12 12:32:51 2026 daemon.notice ovpnclient1[14118]: Restart pause, 2 second(s)",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): udhcpc: sending select for 192.168.1.3",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): udhcpc: lease of 192.168.1.3 obtained, lease time 7200",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: Interface 'wwan' is now up",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): PING 192.168.1.1 (192.168.1.1): 56 data bytes",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): 64 bytes from 192.168.1.1: seq=0 ttl=64 time=3.998 ms",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062):",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): --- 192.168.1.1 ping statistics ---",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): 1 packets transmitted, 1 packets received, 0% packet loss",
+        "Thu Nov 12 12:32:51 2026 daemon.notice netifd: wwan (15062): round-trip min/avg/max = 3.998/3.998/3.998 ms",
+        "Thu Nov 12 12:32:52 2026 kern.debug kernel: [   66.457151] [add_dev_config 322]add node success. iface:wwan, dev:apcli0, ifindex:13",
+        "Thu Nov 12 12:32:52 2026 daemon.notice netifd: wgclient1 (13990): Try again: `kyiv.ua.wg.nordhold.net:51820'. Trying again in 1.20 seconds...",
+        "Thu Nov 12 12:32:53 2026 daemon.warn ovpnclient1[14118]: WARNING: --ping should normally be used with --ping-restart or --ping-exit",
+        "Thu Nov 12 12:32:53 2026 daemon.warn ovpnclient1[14118]: NOTE: the current --script-security setting may allow this configuration to call user-defined scripts",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: NOTE: --fast-io is disabled since we are not using UDP",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: TCP/UDP: Preserving recently used remote address: [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: Socket Buffers: R=[131072->131072] S=[16384->16384]",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: Attempting to establish TCP connection with [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: TCP connection established with [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: TCPv4_CLIENT link local: (not bound)",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: TCPv4_CLIENT link remote: [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: TLS: Initial packet from [AF_INET]187.13.10.80:1232, sid=30574226 e4095cad",
+        "Thu Nov 12 12:32:53 2026 daemon.warn ovpnclient1[14118]: WARNING: this configuration may cache passwords in memory -- use the auth-nocache option to prevent this",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: VERIFY OK: depth=2, C=PA, O=NordVPN, CN=NordVPN Root CA",
+        "Thu Nov 12 12:32:53 2026 daemon.notice ovpnclient1[14118]: NOTE: --mute triggered...",
+        "Thu Nov 12 12:32:54 2026 daemon.info dnsmasq[13178]: reading /tmp/resolv.conf.d/resolv.conf.wgclient1",
+        "Thu Nov 12 12:32:54 2026 daemon.notice ovpnclient1[14118]: 8 variation(s) on previous 5 message(s) suppressed by --mute",
+        "Thu Nov 12 12:32:54 2026 daemon.notice ovpnclient1[14118]: [de1469.nordvpn.com] Peer Connection Initiated with [AF_INET]187.13.10.80:1232",
+        "Thu Nov 12 12:32:54 2026 daemon.notice netifd: Interface 'wgclient1' is now up",
+        "Thu Nov 12 12:32:54 2026 daemon.notice netifd: Network device 'wgclient1' link is up",
+        "Thu Nov 12 12:32:54 2026 daemon.notice ovpnclient1[14118]: TLS: move_session: dest=TM_ACTIVE src=TM_INITIAL reinit_src=1",
+        "Thu Nov 12 12:32:54 2026 daemon.notice ovpnclient1[14118]: NOTE: --mute triggered...",
+        "Thu Nov 12 12:32:54 2026 user.notice firewall: Reloading firewall due to ifup of wgclient1 (wgclient1)",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: 1 variation(s) on previous 5 message(s) suppressed by --mute",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: SENT CONTROL [de1469.nordvpn.com]: 'PUSH_REQUEST' (status=1)",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: NOTE: --mute triggered...",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: 6 variation(s) on previous 5 message(s) suppressed by --mute",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: net_route_v4_best_gw query: dst 0.0.0.0",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: net_route_v4_best_gw result: via 192.168.1.1 dev apcli0",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: TUN/TAP device ovpnclient1 opened",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: /etc/openvpn/scripts/ovpnclient-up ovpnclient1  mtu_is_set=1 ovpnclient1 1500 0 10.100.0.2 255.255.240.0 init",
+        "_context=init ifconfig_local=10.100.0.2 common_name=de1469.nordvpn.com tls_digest_sha256_1=90:15:b6:b3:86:ce:54:1e:46:89:5d:a3:4f:0a:f4:03:57:f5:86:c6:5c:cd:2a:b3:c4:26:4a:73:db:1e:60:d0 tls_digest_sha256_2=8b:5a:49:5d:b4:98:a6:c2:c8:ca:7a:f6:ae:4a:5c:df:65:e6",
+        "Thu Nov 12 12:32:55 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on wireguard:peer_2006 at 69 s at 69.9",
+        "Thu Nov 12 12:32:55 2026 user.notice homensai-vpn: fast boot: own carry on wireguard:peer_2006 at 69 s",
+        "Thu Nov 12 12:32:55 2026 daemon.info dnsmasq[13177]: reading /tmp/resolv.conf.d/resolv.conf.ovpnclient1",
+        "Thu Nov 12 12:32:55 2026 daemon.info dnsmasq[13177]: reading /tmp/resolv.conf.d/resolv.conf.ovpnclient1",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Joining mDNS multicast group on interface ovpnclient1.IPv4 with address 10.100.0.2.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: New relevant interface ovpnclient1.IPv4 for mDNS.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Registering new address record for 10.100.0.2 on ovpnclient1.IPv4.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Joining mDNS multicast group on interface ovpnclient1.IPv6 with address fe80::426c:ae64:f79a:ee9a.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: New relevant interface ovpnclient1.IPv6 for mDNS.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Registering new address record for fe80::426c:ae64:f79a:ee9a on ovpnclient1.*.",
+        "Thu Nov 12 12:32:55 2026 daemon.notice netifd: Interface 'ovpnclient1' is now up",
+        "Thu Nov 12 12:32:55 2026 daemon.notice netifd: Network device 'ovpnclient1' link is up",
+        "Thu Nov 12 12:32:55 2026 daemon.notice netifd: ovpnclient1 (14118): {\"id\":101,\"jsonrpc\":\"2.0\",\"result\":[]}",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: Data Channel: cipher 'AES-256-GCM', peer-id: 0, compression: 'stub'",
+        "Thu Nov 12 12:32:55 2026 daemon.notice ovpnclient1[14118]: NOTE: --mute triggered...",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Withdrawing address record for fe80::426c:ae64:f79a:ee9a on ovpnclient1.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Leaving mDNS multicast group on interface ovpnclient1.IPv6 with address fe80::426c:ae64:f79a:ee9a.",
+        "Thu Nov 12 12:32:55 2026 daemon.info avahi-daemon[6377]: Interface ovpnclient1.IPv6 no longer relevant for mDNS.",
+        "Thu Nov 12 12:32:56 2026 kern.debug kernel: [   70.885385] SetPowerDropCtrl: ucPowerDrop = 100",
+        "Thu Nov 12 12:32:56 2026 user.notice firewall: Reloading firewall due to ifup of ovpnclient1 (ovpnclient1)",
+        "Thu Nov 12 12:32:57 2026 daemon.notice ovpnclient1[14118]: 1 variation(s) on previous 5 message(s) suppressed by --mute",
+        "Thu Nov 12 12:32:57 2026 daemon.notice ovpnclient1[14118]: Initialization Sequence Completed",
+        "Thu Nov 12 12:36:05 2026 kern.info kernel: [  118.278856] value=0, hook is disabled now!",
+        "Thu Nov 12 12:36:17 2026 kern.notice kernel: [  129.477020] 7981@C23L3,DfsCacEndUpdate() 3508: [RDM] CAC end. Enable MAC TX.",
+        "Thu Nov 12 12:36:18 2026 kern.debug kernel: [  130.985812] SetPowerDropCtrl: ucPowerDrop = 100",
+        "Thu Nov 12 12:36:30 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry removed (JOURNAL) at 142 s at 142.2",
+        "Thu Nov 12 12:36:30 2026 user.notice homensai-vpn: fast boot: own carry removed (JOURNAL) at 142 s",
+        "Thu Nov 12 12:37:07 2026 kern.info kernel: [  179.899584] value=0, hook is disabled now!",
+        "Thu Nov 12 12:38:09 2026 kern.info kernel: [  242.109815] value=0, hook is disabled now!",
+        "Thu Nov 12 12:39:12 2026 kern.info kernel: [  304.421177] value=0, hook is disabled now!",
+        "Thu Nov 12 12:40:14 2026 kern.info kernel: [  366.866153] value=0, hook is disabled now!",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6005]: reading /tmp/resolv.conf.d/resolv.conf.ovpnclient1",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6005]: read /tmp/hosts/dhcp.ovpnclient1 - 4 names",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6004]: read /tmp/hosts/dhcp.ovpnclient1 - 4 names",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6004]: read /tmp/hosts/dhcp.wgclient1 - 4 names",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6006]: reading /tmp/resolv.conf.d/resolv.conf.wgclient1",
+        "Thu Nov 12 12:40:37 2026 daemon.info dnsmasq[6006]: read /tmp/hosts/dhcp.wgclient1 - 4 names",
+        "Thu Nov 12 12:40:40 2026 user.notice homensai-vpn: DNS-MARK-SYNC: active 0x1000 written 1 code none"
+      ],
+      "uptime": 400.68,
+      "epoch": 1794483648.472031,
+      "files": {"vpn_client_booted_mtime": 1794483413.4, "fw3_state_mtime": 1794483486.1},
+      "expect": [
+        {"t": 65, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wwan поднят", "text_en": "interface wwan up", "detail": "wwan"},
+        {"t": 65, "who": "VPN", "code": "BOOT-TL-VPN-OVPN-START", "text_ru": "OpenVPN запущен (ovpnclient1)", "text_en": "OpenVPN started (ovpnclient1)", "detail": "ovpnclient1"},
+        {"t": 68, "who": "VPN", "code": "BOOT-TL-NET-IF-UP", "text_ru": "WireGuard: интерфейс wgclient1 поднят", "text_en": "WireGuard: interface wgclient1 up", "detail": "wgclient1"},
+        {"t": 68, "who": "VPN", "code": "BOOT-TL-NET-LINK-UP", "text_ru": "устройство wgclient1: линк поднят", "text_en": "device wgclient1: link up", "detail": "wgclient1"},
+        {"t": 68, "who": "GL", "code": "BOOT-TL-GL-FW-RELOAD", "text_ru": "файрвол перезагружен (ifup wgclient1)", "text_en": "firewall reloaded (ifup wgclient1)", "detail": "wgclient1"},
+        {"t": 69, "who": "VPN", "code": "BOOT-TL-NET-IF-UP", "text_ru": "OpenVPN: интерфейс ovpnclient1 поднят", "text_en": "OpenVPN: interface ovpnclient1 up", "detail": "ovpnclient1"},
+        {"t": 69, "who": "VPN", "code": "BOOT-TL-NET-LINK-UP", "text_ru": "устройство ovpnclient1: линк поднят", "text_en": "device ovpnclient1: link up", "detail": "ovpnclient1"},
+        {"t": 70, "who": "GL", "code": "BOOT-TL-GL-FW-RELOAD", "text_ru": "файрвол перезагружен (ifup ovpnclient1)", "text_en": "firewall reloaded (ifup ovpnclient1)", "detail": "ovpnclient1"},
+        {"t": 70, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через wireguard:peer_2006", "text_en": "clients online via wireguard:peer_2006", "detail": "wireguard:peer_2006"},
+        {"t": 71, "who": "VPN", "code": "BOOT-TL-VPN-OVPN-UP", "text_ru": "OpenVPN: соединение установлено (ovpnclient1)", "text_en": "OpenVPN: connection established (ovpnclient1)", "detail": "ovpnclient1"},
+        {"t": 118, "who": "GL", "code": "BOOT-TL-GL-HNAT-OFF", "text_ru": "аппаратное ускорение NAT выключено", "text_en": "hardware NAT offload off", "detail": ""},
+        {"t": 142, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-OFF", "text_ru": "перенос снят: транзакция пары в журнале", "text_en": "carry removed: a pair transaction in the journal", "detail": "JOURNAL"},
+        {"t": 166, "who": "GL", "code": "BOOT-TL-GL-VPN-CLIENT-BOOTED", "text_ru": "VPN-клиент GL загрузился", "text_en": "GL VPN client booted", "detail": ""},
+        {"t": 238, "who": "GL", "code": "BOOT-TL-GL-FW-STATE", "text_ru": "файрвол GL перестроен (последний раз)", "text_en": "GL firewall rebuilt (last time)", "detail": ""}
+      ]
+    },
+    {
+      "name": "empty-input",
+      "lines": [],
+      "uptime": 0,
+      "epoch": 0,
+      "files": {"vpn_client_booted_mtime": null, "fw3_state_mtime": null},
+      "expect": []
+    },
+    {
+      "name": "junk-values",
+      "logread": 12345,
+      "uptime": "abc",
+      "epoch": true,
+      "files": "x",
+      "expect": []
+    },
+    {
+      "name": "garbage-lines-skipped",
+      "lines": [
+        "not a log line",
+        "Xyz Nov 12 12:00:00 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Foo 12 12:00:00 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 32 12:00:00 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 0 12:00:00 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 12 25:00:00 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 12 12:00:00 2026 kern.info kernel [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 12 12:00:20 2026 kern.info kernel: [   20.400000] value=0, hook is disabled now!",
+        "Thu Nov 12 12:00:25 2026 kern.info kernel: [ abc] value=0, hook is disabled now!",
+        "Thu Nov 12 12:00:30 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: ",
+        "Thu Nov 12 12:00:31 2026 daemon.notice netifd: Interface '' is now up",
+        "Thu Nov 12 12:00:32 2026 daemon.notice netifd: Interface 'wan is now up"
+      ],
+      "uptime": 100,
+      "epoch": 1000000,
+      "files": null,
+      "expect": [
+        {"t": 20, "who": "GL", "code": "BOOT-TL-GL-HNAT-OFF", "text_ru": "аппаратное ускорение NAT выключено", "text_en": "hardware NAT offload off", "detail": ""}
+      ]
+    },
+    {
+      "name": "auto-steps-mapping",
+      "lines": [
+        "Thu Nov 12 10:00:30 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: tunnels wgclient1,ovpnclient1 started at 30.2",
+        "Thu Nov 12 10:00:40 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on openvpn:40354_2034 at 40 s at 40.0",
+        "Thu Nov 12 10:01:46 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry kept through the session switch at 106.0",
+        "Thu Nov 12 10:02:00 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: pair session adopted: wgclient1+ovpnclient1 at 120.5",
+        "Thu Nov 12 10:02:03 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry removed (SESSION-GL) at 123 s at 123.4",
+        "Thu Nov 12 10:02:05 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: handover to GL done at 125.0",
+        "Thu Nov 12 10:02:06 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: pair cleanup at 126.0",
+        "Thu Nov 12 10:02:07 2026 user.notice homensai-vpn: PAIR-HELD-REATTESTED: wgclient1 ovpnclient1",
+        "Thu Nov 12 10:02:10 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: supervisor recovery: journal clean at 130.0",
+        "Thu Nov 12 10:02:12 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry removed (FOO-BAR) at 132.0"
+      ],
+      "uptime": 600,
+      "epoch": 1794470000,
+      "files": null,
+      "expect": [
+        {"t": 30, "who": "Auto", "code": "BOOT-TL-AUTO-TUNNELS-STARTED", "text_ru": "туннели запущены: wgclient1,ovpnclient1", "text_en": "tunnels started: wgclient1,ovpnclient1", "detail": "wgclient1,ovpnclient1"},
+        {"t": 40, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через openvpn:40354_2034", "text_en": "clients online via openvpn:40354_2034", "detail": "openvpn:40354_2034"},
+        {"t": 106, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-KEPT", "text_ru": "сессия начала переключение — перенос сохранён", "text_en": "the session started switching — carry kept", "detail": ""},
+        {"t": 121, "who": "Auto", "code": "BOOT-TL-AUTO-SESSION-ADOPTED", "text_ru": "сессия пары принята: wgclient1+ovpnclient1", "text_en": "pair session adopted: wgclient1+ovpnclient1", "detail": ""},
+        {"t": 123, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-OFF", "text_ru": "перенос снят: сеть ведёт GL", "text_en": "carry removed: GL carries the network", "detail": "SESSION-GL"},
+        {"t": 125, "who": "Auto", "code": "BOOT-TL-AUTO-HANDOVER", "text_ru": "передача сети: to GL done", "text_en": "handover: to GL done", "detail": ""},
+        {"t": 126, "who": "Auto", "code": "BOOT-TL-AUTO-PAIR-CLEANUP", "text_ru": "очистка пары", "text_en": "pair cleanup", "detail": ""},
+        {"t": 127, "who": "Auto", "code": "BOOT-TL-AUTO-PAIR-REATTESTED", "text_ru": "удержанная пара снова подтверждена", "text_en": "held pair re-attested", "detail": ""},
+        {"t": 130, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "supervisor recovery: journal clean", "text_en": "supervisor recovery: journal clean", "detail": ""},
+        {"t": 132, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-OFF", "text_ru": "перенос снят: FOO-BAR", "text_en": "carry removed: FOO-BAR", "detail": "FOO-BAR"}
+      ]
+    },
+    {
+      "name": "step-text-cut-and-non-ascii",
+      "lines": [
+        "Thu Nov 12 10:00:10 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: 0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789 at 10.0",
+        "Thu Nov 12 10:00:11 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: wait ÿ ok at 11.0"
+      ],
+      "uptime": 60,
+      "epoch": 1794470000,
+      "files": null,
+      "expect": [
+        {"t": 10, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "01234567890123456789012345678901234567890123456789012345678901234567890123456789", "text_en": "01234567890123456789012345678901234567890123456789012345678901234567890123456789", "detail": ""},
+        {"t": 11, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "wait ?? ok", "text_en": "wait ?? ok", "detail": ""}
+      ]
+    },
+    {
+      "name": "ntp-jump-corrects-earlier-lines",
+      "lines": [
+        "Thu Nov 12 08:00:10 2026 kern.info kernel: [   10.100000] boot",
+        "Thu Nov 12 08:00:20 2026 daemon.notice netifd: Interface 'wan' is now up",
+        "Thu Nov 12 08:00:30 2026 kern.info kernel: [   30.500000] x",
+        "Thu Nov 12 12:00:40 2026 daemon.notice netifd: Interface 'wgclient1' is now up",
+        "Thu Nov 12 12:00:50 2026 kern.info kernel: [   50.300000] value=0, hook is disabled now!",
+        "Thu Nov 12 12:01:00 2026 user.notice firewall: Reloading firewall due to ifup of wan (wan)"
+      ],
+      "uptime": 120,
+      "epoch": 1794484919.7,
+      "files": {"vpn_client_booted_mtime": 1794484854.9, "fw3_state_mtime": null},
+      "expect": [
+        {"t": 20, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wan поднят", "text_en": "interface wan up", "detail": "wan"},
+        {"t": 40, "who": "VPN", "code": "BOOT-TL-NET-IF-UP", "text_ru": "WireGuard: интерфейс wgclient1 поднят", "text_en": "WireGuard: interface wgclient1 up", "detail": "wgclient1"},
+        {"t": 50, "who": "GL", "code": "BOOT-TL-GL-HNAT-OFF", "text_ru": "аппаратное ускорение NAT выключено", "text_en": "hardware NAT offload off", "detail": ""},
+        {"t": 55, "who": "GL", "code": "BOOT-TL-GL-VPN-CLIENT-BOOTED", "text_ru": "VPN-клиент GL загрузился", "text_en": "GL VPN client booted", "detail": ""},
+        {"t": 60, "who": "GL", "code": "BOOT-TL-GL-FW-RELOAD", "text_ru": "файрвол перезагружен (ifup wan)", "text_en": "firewall reloaded (ifup wan)", "detail": "wan"}
+      ]
+    },
+    {
+      "name": "files-local-zone-and-early-segment",
+      "lines": [
+        "Thu Nov 12 08:00:10 2026 kern.info kernel: [   10.000000] init",
+        "Thu Nov 12 08:00:20 2026 kern.info kernel: [   20.000000] init",
+        "Thu Nov 12 12:31:00 2026 kern.info kernel: [   60.000000] init",
+        "Thu Nov 12 12:31:05 2026 daemon.notice netifd: Interface 'wan' is now up"
+      ],
+      "uptime": 100,
+      "epoch": 1794466900,
+      "files": {"vpn_client_booted_mtime": 1794450615.3, "fw3_state_mtime": 1794466870.6},
+      "expect": [
+        {"t": 15, "who": "GL", "code": "BOOT-TL-GL-VPN-CLIENT-BOOTED", "text_ru": "VPN-клиент GL загрузился", "text_en": "GL VPN client booted", "detail": ""},
+        {"t": 65, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wan поднят", "text_en": "interface wan up", "detail": "wan"},
+        {"t": 71, "who": "GL", "code": "BOOT-TL-GL-FW-STATE", "text_ru": "файрвол GL перестроен (последний раз)", "text_en": "GL firewall rebuilt (last time)", "detail": ""}
+      ]
+    },
+    {
+      "name": "no-anchor-utc",
+      "lines": [
+        "Thu Nov 12 12:00:30 2026 daemon.notice netifd: Interface 'wwan' is now up",
+        "Thu Nov 12 12:00:45 2026 daemon.notice ovpnclient1[100]: Initialization Sequence Completed"
+      ],
+      "uptime": 100,
+      "epoch": 1794484900,
+      "files": {"vpn_client_booted_mtime": null, "fw3_state_mtime": 1794484890.4},
+      "expect": [
+        {"t": 30, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wwan поднят", "text_en": "interface wwan up", "detail": "wwan"},
+        {"t": 45, "who": "VPN", "code": "BOOT-TL-VPN-OVPN-UP", "text_ru": "OpenVPN: соединение установлено (ovpnclient1)", "text_en": "OpenVPN: connection established (ovpnclient1)", "detail": "ovpnclient1"},
+        {"t": 90, "who": "GL", "code": "BOOT-TL-GL-FW-STATE", "text_ru": "файрвол GL перестроен (последний раз)", "text_en": "GL firewall rebuilt (last time)", "detail": ""}
+      ]
+    },
+    {
+      "name": "no-anchor-no-uptime",
+      "lines": [
+        "Thu Nov 12 12:00:30 2026 daemon.notice netifd: Interface 'wwan' is now up",
+        "Thu Nov 12 12:00:45 2026 daemon.notice ovpnclient1[100]: Initialization Sequence Completed"
+      ],
+      "uptime": null,
+      "epoch": 1794484900,
+      "files": {"vpn_client_booted_mtime": null, "fw3_state_mtime": 1794484890.4},
+      "expect": []
+    },
+    {
+      "name": "dedup-and-order-same-second",
+      "lines": [
+        "Thu Nov 12 12:00:10 2026 kern.info kernel: [   10.000000] value=0, hook is disabled now!",
+        "Thu Nov 12 12:00:10 2026 user.notice firewall: Reloading firewall due to ifup of wan (wan)",
+        "Thu Nov 12 12:00:10 2026 daemon.notice netifd: Network device 'eth0' link is up",
+        "Thu Nov 12 12:00:10 2026 daemon.notice netifd: Interface 'wan' is now up",
+        "Thu Nov 12 12:00:12 2026 daemon.notice netifd: Interface 'wan' is now up",
+        "Thu Nov 12 12:00:13 2026 user.notice firewall: Reloading firewall due to ifup of wan (wan)",
+        "Thu Nov 12 12:00:14 2026 user.notice firewall: Reloading firewall",
+        "Thu Nov 12 12:00:15 2026 kern.info kernel: [   15.200000] value=0, hook is disabled now!"
+      ],
+      "uptime": 60,
+      "epoch": 1794484900,
+      "files": null,
+      "expect": [
+        {"t": 10, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wan поднят", "text_en": "interface wan up", "detail": "wan"},
+        {"t": 10, "who": "Net", "code": "BOOT-TL-NET-LINK-UP", "text_ru": "устройство eth0: линк поднят", "text_en": "device eth0: link up", "detail": "eth0"},
+        {"t": 10, "who": "GL", "code": "BOOT-TL-GL-HNAT-OFF", "text_ru": "аппаратное ускорение NAT выключено", "text_en": "hardware NAT offload off", "detail": ""},
+        {"t": 10, "who": "GL", "code": "BOOT-TL-GL-FW-RELOAD", "text_ru": "файрвол перезагружен (ifup wan)", "text_en": "firewall reloaded (ifup wan)", "detail": "wan"},
+        {"t": 14, "who": "GL", "code": "BOOT-TL-GL-FW-RELOAD", "text_ru": "файрвол перезагружен", "text_en": "firewall reloaded", "detail": ""}
+      ]
+    },
+    {
+      "name": "filtered-interfaces",
+      "lines": [
+        "Thu Nov 12 12:00:05 2026 kern.info kernel: [    5.000000] init",
+        "Thu Nov 12 12:00:06 2026 daemon.notice netifd: Interface 'lan' is now up",
+        "Thu Nov 12 12:00:06 2026 daemon.notice netifd: Interface 'loopback' is now up",
+        "Thu Nov 12 12:00:07 2026 daemon.notice netifd: Interface 'wan6' is now up",
+        "Thu Nov 12 12:00:08 2026 daemon.notice netifd: Interface 'modem_0001' is now up",
+        "Thu Nov 12 12:00:08 2026 daemon.notice netifd: Network device 'br-lan' link is up",
+        "Thu Nov 12 12:00:09 2026 daemon.notice netifd: Network device 'apcli0' link is up",
+        "Thu Nov 12 12:00:09 2026 daemon.notice netifd: Interface 'wgclient' is now up",
+        "Thu Nov 12 12:00:11 2026 daemon.notice openvpn[123]: Initialization Sequence Completed",
+        "Thu Nov 12 12:00:12 2026 daemon.notice ovpnclient2[124]: OpenVPN 2.6.12 aarch64-openwrt-linux-gnu [SSL (OpenSSL)]",
+        "Thu Nov 12 12:00:13 2026 daemon.notice dnsmasq[5]: Interface 'wan' is now up",
+        "Thu Nov 12 12:00:14 2026 user.notice homensai-vpn: DNS-MARK-SYNC: active 0x1000 written 1 code none"
+      ],
+      "uptime": 30,
+      "epoch": 1794484830,
+      "files": null,
+      "expect": [
+        {"t": 7, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wan6 поднят", "text_en": "interface wan6 up", "detail": "wan6"},
+        {"t": 8, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс modem_0001 поднят", "text_en": "interface modem_0001 up", "detail": "modem_0001"},
+        {"t": 9, "who": "Net", "code": "BOOT-TL-NET-LINK-UP", "text_ru": "устройство apcli0: линк поднят", "text_en": "device apcli0: link up", "detail": "apcli0"},
+        {"t": 11, "who": "VPN", "code": "BOOT-TL-VPN-OVPN-UP", "text_ru": "OpenVPN: соединение установлено", "text_en": "OpenVPN: connection established", "detail": ""},
+        {"t": 12, "who": "VPN", "code": "BOOT-TL-VPN-OVPN-START", "text_ru": "OpenVPN запущен (ovpnclient2)", "text_en": "OpenVPN started (ovpnclient2)", "detail": "ovpnclient2"}
+      ]
+    },
+    {
+      "name": "outside-window-dropped",
+      "lines": [
+        "Thu Nov 12 11:59:50 2026 daemon.notice netifd: Interface 'wwan' is now up",
+        "Thu Nov 12 12:00:05 2026 daemon.notice netifd: Interface 'wan' is now up",
+        "Thu Nov 12 12:00:10 2026 kern.info kernel: [   10.000000] init",
+        "Thu Nov 12 12:00:20 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: step at 2000000000.0",
+        "Thu Nov 12 12:00:31 2026 daemon.notice netifd: Interface 'ovpnclient1' is now up",
+        "Thu Nov 12 12:00:40 2026 daemon.notice netifd: Interface 'wgclient1' is now up"
+      ],
+      "uptime": 30,
+      "epoch": 1794484830,
+      "files": {"vpn_client_booted_mtime": "123", "fw3_state_mtime": 0},
+      "expect": [
+        {"t": 5, "who": "Net", "code": "BOOT-TL-NET-IF-UP", "text_ru": "интерфейс wan поднят", "text_en": "interface wan up", "detail": "wan"},
+        {"t": 20, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "step at 2000000000.0", "text_en": "step at 2000000000.0", "detail": ""},
+        {"t": 31, "who": "VPN", "code": "BOOT-TL-NET-IF-UP", "text_ru": "OpenVPN: интерфейс ovpnclient1 поднят", "text_en": "OpenVPN: interface ovpnclient1 up", "detail": "ovpnclient1"}
+      ]
+    },
+    {
+      "name": "max-60-rows",
+      "generate": {"count": 70, "line": "Thu Nov 12 12:00:00 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: step {i} at {i}.0"},
+      "uptime": 100,
+      "epoch": 1794484900,
+      "files": null,
+      "expect_count": 60,
+      "expect_first": {"t": 1, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "step 1", "text_en": "step 1", "detail": ""},
+      "expect_last": {"t": 60, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "step 60", "text_en": "step 60", "detail": ""}
+    },
+    {"name": "float-uptime-epoch-mtime", "lines": ["Thu Nov 12 10:00:30 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: tunnels wgclient1,ovpnclient1 started at 30.2", "Thu Nov 12 10:00:40 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on openvpn:40354_2034 at 40 s at 40.0", "Thu Nov 12 10:01:46 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry kept through the session switch at 106.0", "Thu Nov 12 10:02:00 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: pair session adopted: wgclient1+ovpnclient1 at 120.5", "Thu Nov 12 10:02:03 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry removed (SESSION-GL) at 123 s at 123.4", "Thu Nov 12 10:02:05 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: handover to GL done at 125.0", "Thu Nov 12 10:02:06 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: pair cleanup at 126.0", "Thu Nov 12 10:02:07 2026 user.notice homensai-vpn: PAIR-HELD-REATTESTED: wgclient1 ovpnclient1", "Thu Nov 12 10:02:10 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: supervisor recovery: journal clean at 130.0", "Thu Nov 12 10:02:12 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry removed (FOO-BAR) at 132.0"], "uptime": 600.5, "epoch": 1794470000.25, "files": {"vpn_client_booted_mtime": 1794469950.5, "fw3_state_mtime": 1794469990.75}, "expect": [{"t": 30, "who": "Auto", "code": "BOOT-TL-AUTO-TUNNELS-STARTED", "text_ru": "туннели запущены: wgclient1,ovpnclient1", "text_en": "tunnels started: wgclient1,ovpnclient1", "detail": "wgclient1,ovpnclient1"}, {"t": 40, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через openvpn:40354_2034", "text_en": "clients online via openvpn:40354_2034", "detail": "openvpn:40354_2034"}, {"t": 106, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-KEPT", "text_ru": "сессия начала переключение — перенос сохранён", "text_en": "the session started switching — carry kept", "detail": ""}, {"t": 121, "who": "Auto", "code": "BOOT-TL-AUTO-SESSION-ADOPTED", "text_ru": "сессия пары принята: wgclient1+ovpnclient1", "text_en": "pair session adopted: wgclient1+ovpnclient1", "detail": ""}, {"t": 123, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-OFF", "text_ru": "перенос снят: сеть ведёт GL", "text_en": "carry removed: GL carries the network", "detail": "SESSION-GL"}, {"t": 125, "who": "Auto", "code": "BOOT-TL-AUTO-HANDOVER", "text_ru": "передача сети: to GL done", "text_en": "handover: to GL done", "detail": ""}, {"t": 126, "who": "Auto", "code": "BOOT-TL-AUTO-PAIR-CLEANUP", "text_ru": "очистка пары", "text_en": "pair cleanup", "detail": ""}, {"t": 127, "who": "Auto", "code": "BOOT-TL-AUTO-PAIR-REATTESTED", "text_ru": "удержанная пара снова подтверждена", "text_en": "held pair re-attested", "detail": ""}, {"t": 130, "who": "Auto", "code": "BOOT-TL-AUTO-STEP", "text_ru": "supervisor recovery: journal clean", "text_en": "supervisor recovery: journal clean", "detail": ""}, {"t": 132, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-OFF", "text_ru": "перенос снят: FOO-BAR", "text_en": "carry removed: FOO-BAR", "detail": "FOO-BAR"}, {"t": 451, "who": "GL", "code": "BOOT-TL-GL-VPN-CLIENT-BOOTED", "text_ru": "VPN-клиент GL загрузился", "text_en": "GL VPN client booted", "detail": ""}, {"t": 491, "who": "GL", "code": "BOOT-TL-GL-FW-STATE", "text_ru": "файрвол GL перестроен (последний раз)", "text_en": "GL firewall rebuilt (last time)", "detail": ""}]},
+    {
+      "name": "gl-rotation-done-after-carry",
+      "lines": [
+        "Tue Nov 17 10:00:40 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on openvpn:40354_2034 at 40.0",
+        "Tue Nov 17 10:01:20 2026 user.info tunnel_id_5841: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover",
+        "Tue Nov 17 10:02:05 2026 user.info tunnel_id_5841: (tunnel-switch.sh:57) Tunnel switched successfully to 3",
+        "Tue Nov 17 10:02:06 2026 user.info tunnel_id_5841: (tunnel-switch.sh:60) tunnel switch completed successfully"
+      ],
+      "uptime": 300,
+      "epoch": 1794909900,
+      "files": null,
+      "expect": [
+        {
+          "t": 40,
+          "who": "Auto",
+          "code": "BOOT-TL-AUTO-CARRY-ON",
+          "text_ru": "клиенты в интернете через openvpn:40354_2034",
+          "text_en": "clients online via openvpn:40354_2034",
+          "detail": "openvpn:40354_2034"
+        },
+        {
+          "t": 80,
+          "who": "GL",
+          "code": "BOOT-TL-GL-ROTATION",
+          "text_ru": "GL перебирает серверы VPN — интернета через VPN у устройств нет (wgclient1)",
+          "text_en": "GL is rotating the VPN servers — the devices have no VPN internet (wgclient1)",
+          "detail": "wgclient1"
+        },
+        {
+          "t": 125,
+          "who": "GL",
+          "code": "BOOT-TL-GL-ROTATION-DONE",
+          "text_ru": "GL переключился на сервер 3 — интернет через VPN снова есть",
+          "text_en": "GL switched to server 3 — VPN internet is back",
+          "detail": "3"
+        }
+      ]
+    },
+    {
+      "name": "gl-rotation-failed-after-carry",
+      "lines": [
+        "Tue Nov 17 10:00:40 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on openvpn:40354_2034 at 40.0",
+        "Tue Nov 17 10:01:20 2026 user.info tunnel_id_5841: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover",
+        "Tue Nov 17 10:01:50 2026 user.info tunnel_id_5841: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover",
+        "Tue Nov 17 10:02:30 2026 user.err tunnel_id_5841: (tunnel-switch.sh:88) no working tunnel found"
+      ],
+      "uptime": 300,
+      "epoch": 1794909900,
+      "files": null,
+      "expect": [
+        {
+          "t": 40,
+          "who": "Auto",
+          "code": "BOOT-TL-AUTO-CARRY-ON",
+          "text_ru": "клиенты в интернете через openvpn:40354_2034",
+          "text_en": "clients online via openvpn:40354_2034",
+          "detail": "openvpn:40354_2034"
+        },
+        {
+          "t": 80,
+          "who": "GL",
+          "code": "BOOT-TL-GL-ROTATION",
+          "text_ru": "GL перебирает серверы VPN — интернета через VPN у устройств нет (wgclient1)",
+          "text_en": "GL is rotating the VPN servers — the devices have no VPN internet (wgclient1)",
+          "detail": "wgclient1"
+        },
+        {
+          "t": 150,
+          "who": "GL",
+          "code": "BOOT-TL-GL-ROTATION-FAILED",
+          "text_ru": "GL не нашёл рабочий сервер VPN — интернета через VPN нет",
+          "text_en": "GL found no working VPN server — no VPN internet",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "gl-rotation-no-iface-detail",
+      "lines": [
+        "Tue Nov 17 10:01:20 2026 user.info tunnel_id_77: (tunnel-switch.sh:21) interface eth0 still down after 8s, proceeding with failover"
+      ],
+      "uptime": 300,
+      "epoch": 1794909900,
+      "files": null,
+      "expect": [
+        {
+          "t": 80,
+          "who": "GL",
+          "code": "BOOT-TL-GL-ROTATION",
+          "text_ru": "GL перебирает серверы VPN — интернета через VPN у устройств нет",
+          "text_en": "GL is rotating the VPN servers — the devices have no VPN internet",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "gl-rotation-bad-tag-ignored",
+      "lines": [
+        "Tue Nov 17 10:01:21 2026 user.info tunnel_idX: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover",
+        "Tue Nov 17 10:01:22 2026 user.info tunnel_id_: (tunnel-switch.sh:21) proceeding with failover",
+        "Tue Nov 17 10:01:23 2026 user.info tunnel_id_1234567890: (tunnel-switch.sh:57) Tunnel switched successfully to 9",
+        "Tue Nov 17 10:01:24 2026 user.info xtunnel_id_5841: (tunnel-switch.sh:88) no working tunnel found",
+        "Tue Nov 17 10:02:06 2026 user.info tunnel_id_5841: (tunnel-switch.sh:60) tunnel switch completed successfully"
+      ],
+      "uptime": 300,
+      "epoch": 1794909900,
+      "files": null,
+      "expect": []
+    },
+    {"name": "a1245-repeated-gl-rotation-is-shown-again", "lines": ["Tue Nov 17 10:00:40 2026 user.notice homensai-vpn: BOOT-RECOVERY-STEP: fast boot: own carry on openvpn:40354_2034 at 40.0", "Tue Nov 17 10:01:20 2026 user.info tunnel_id_5841: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover", "Tue Nov 17 10:02:05 2026 user.info tunnel_id_5841: (tunnel-switch.sh:57) Tunnel switched successfully to 3", "Tue Nov 17 10:02:06 2026 user.info tunnel_id_5841: (tunnel-switch.sh:60) tunnel switch completed successfully", "Tue Nov 17 10:02:40 2026 user.info tunnel_id_5841: (tunnel-switch.sh:21) interface wgclient1 still down after 8s, proceeding with failover", "Tue Nov 17 10:03:20 2026 user.info tunnel_id_5841: (tunnel-switch.sh:57) Tunnel switched successfully to 3"], "uptime": 300, "epoch": 1794909900, "files": null, "expect": [{"t": 40, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через openvpn:40354_2034", "text_en": "clients online via openvpn:40354_2034", "detail": "openvpn:40354_2034"}, {"t": 80, "who": "GL", "code": "BOOT-TL-GL-ROTATION", "text_ru": "GL перебирает серверы VPN — интернета через VPN у устройств нет (wgclient1)", "text_en": "GL is rotating the VPN servers — the devices have no VPN internet (wgclient1)", "detail": "wgclient1"}, {"t": 125, "who": "GL", "code": "BOOT-TL-GL-ROTATION-DONE", "text_ru": "GL переключился на сервер 3 — интернет через VPN снова есть", "text_en": "GL switched to server 3 — VPN internet is back", "detail": "3"}, {"t": 160, "who": "GL", "code": "BOOT-TL-GL-ROTATION", "text_ru": "GL перебирает серверы VPN — интернета через VPN у устройств нет (wgclient1)", "text_en": "GL is rotating the VPN servers — the devices have no VPN internet (wgclient1)", "detail": "wgclient1"}, {"t": 200, "who": "GL", "code": "BOOT-TL-GL-ROTATION-DONE", "text_ru": "GL переключился на сервер 3 — интернет через VPN снова есть", "text_en": "GL switched to server 3 — VPN internet is back", "detail": "3"}]}
+  ],
+  "format": [
+    {
+      "name": "sample-ru",
+      "rows_from": "sample-alpha12-15-boot",
+      "lang": "ru",
+      "expect": [
+        "+065 с  Net    интерфейс wwan поднят",
+        "+065 с  VPN    OpenVPN запущен (ovpnclient1)",
+        "+068 с  VPN    WireGuard: интерфейс wgclient1 поднят",
+        "+068 с  VPN    устройство wgclient1: линк поднят",
+        "+068 с  GL     файрвол перезагружен (ifup wgclient1)",
+        "+069 с  VPN    OpenVPN: интерфейс ovpnclient1 поднят",
+        "+069 с  VPN    устройство ovpnclient1: линк поднят",
+        "+070 с  GL     файрвол перезагружен (ifup ovpnclient1)",
+        "+070 с  Auto   клиенты в интернете через wireguard:peer_2006",
+        "+071 с  VPN    OpenVPN: соединение установлено (ovpnclient1)",
+        "+118 с  GL     аппаратное ускорение NAT выключено",
+        "+142 с  Auto   перенос снят: транзакция пары в журнале",
+        "+166 с  GL     VPN-клиент GL загрузился",
+        "+238 с  GL     файрвол GL перестроен (последний раз)"
+      ]
+    },
+    {
+      "name": "spec-line-en",
+      "rows": [{"t": 70, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через openvpn:40354_2034", "text_en": "clients online via openvpn:40354_2034", "detail": "openvpn:40354_2034"}],
+      "lang": "en",
+      "expect": ["+070 s  Auto   clients online via openvpn:40354_2034"]
+    },
+    {
+      "name": "spec-line-ru",
+      "rows": [{"t": 70, "who": "Auto", "code": "BOOT-TL-AUTO-CARRY-ON", "text_ru": "клиенты в интернете через openvpn:40354_2034", "text_en": "clients online via openvpn:40354_2034", "detail": "openvpn:40354_2034"}],
+      "lang": "ru",
+      "expect": ["+070 с  Auto   клиенты в интернете через openvpn:40354_2034"]
+    },
+    {
+      "name": "unknown-language-is-english",
+      "rows": [{"t": 7, "who": "GL", "code": "BOOT-TL-GL-HNAT-OFF", "text_ru": "аппаратное ускорение NAT выключено", "text_en": "hardware NAT offload off", "detail": ""}],
+      "lang": "de",
+      "expect": ["+007 s  GL     hardware NAT offload off"]
+    },
+    {
+      "name": "junk-rows-skipped",
+      "rows": [
+        "string row",
+        {"t": -1, "who": "GL", "text_en": "a", "text_ru": "а"},
+        {"t": "5", "who": "GL", "text_en": "b"},
+        {"t": 5.5, "who": "GL", "text_en": "c"},
+        {"t": true, "who": "GL", "text_en": "d"},
+        {"t": 6, "who": "Root", "text_en": "e"},
+        {"t": 7, "who": "GL"},
+        {"t": 8, "who": "Net", "text_en": "interface wan up"},
+        {"t": 1234, "who": "GL", "text_en": "late"},
+        {"t": 9, "who": "VPN", "text_en": "x", "text_ru": "х"}
+      ],
+      "lang": null,
+      "expect": ["+008 s  Net    interface wan up", "+1234 s  GL     late", "+009 s  VPN    x"]
+    },
+    {
+      "name": "rows-not-a-list",
+      "rows": "x",
+      "lang": "ru",
+      "expect": []
+    },
+    {
+      "name": "rows-an-object",
+      "rows": {"t": 1, "who": "GL", "text_ru": "x"},
+      "lang": "ru",
+      "expect": []
+    }
+  ],
+  "online": [
+    {
+      "name": "carry-then-rotation-done",
+      "rows_from": "gl-rotation-done-after-carry",
+      "expect": 125
+    },
+    {
+      "name": "carry-then-rotation-failed",
+      "rows_from": "gl-rotation-failed-after-carry",
+      "expect_none": true
+    },
+    {
+      "name": "carry-no-rotation",
+      "rows": [
+        {
+          "t": 40,
+          "code": "BOOT-TL-AUTO-CARRY-ON",
+          "detail": "x"
+        }
+      ],
+      "expect": 40
+    },
+    {
+      "name": "rotation-before-carry-is-ignored",
+      "rows": [
+        {
+          "t": 10,
+          "code": "BOOT-TL-GL-ROTATION",
+          "detail": ""
+        },
+        {
+          "t": 20,
+          "code": "BOOT-TL-GL-ROTATION-DONE",
+          "detail": "3"
+        },
+        {
+          "t": 40,
+          "code": "BOOT-TL-AUTO-CARRY-ON",
+          "detail": "x"
+        }
+      ],
+      "expect": 40
+    },
+    {
+      "name": "rotation-done-without-carry",
+      "rows": [
+        {
+          "t": 20,
+          "code": "BOOT-TL-GL-ROTATION",
+          "detail": ""
+        },
+        {
+          "t": 30,
+          "code": "BOOT-TL-GL-ROTATION-DONE",
+          "detail": "3"
+        }
+      ],
+      "expect_none": true
+    },
+    {
+      "name": "second-rotation-needs-its-own-done",
+      "rows": [
+        {
+          "t": 40,
+          "code": "BOOT-TL-AUTO-CARRY-ON",
+          "detail": "x"
+        },
+        {
+          "t": 50,
+          "code": "BOOT-TL-GL-ROTATION",
+          "detail": ""
+        },
+        {
+          "t": 60,
+          "code": "BOOT-TL-GL-ROTATION-DONE",
+          "detail": "3"
+        },
+        {
+          "t": 70,
+          "code": "BOOT-TL-GL-ROTATION",
+          "detail": ""
+        }
+      ],
+      "expect_none": true
+    },
+    {
+      "name": "session-gl-handover-then-rotation-done",
+      "rows": [
+        {
+          "t": 40,
+          "code": "BOOT-TL-AUTO-CARRY-OFF",
+          "detail": "SESSION-GL"
+        },
+        {
+          "t": 50,
+          "code": "BOOT-TL-GL-ROTATION",
+          "detail": ""
+        },
+        {
+          "t": 60,
+          "code": "BOOT-TL-GL-ROTATION-DONE",
+          "detail": "3"
+        }
+      ],
+      "expect": 60
+    }
+  ]
+}

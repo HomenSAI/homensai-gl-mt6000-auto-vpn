@@ -1,0 +1,97 @@
+	"up": true,
+#### A: the executor WITHOUT the reload (baseline)
+== A1 lane on hw1, uci committed, no reload
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+default dev hw1 scope link metric 10 
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== A2 after ifdown/ifup hw1 (no reload): is the default route back?
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== A3 removed (no reload)
+rules:
+routes4:
+routes6:
+== A4 flap after removal (no reload): does netifd re-add a removed route?
+rules:
+routes4:
+routes6:
+== A5 after a later reload
+rules:
+routes4:
+routes6:
+#### B: the executor WITH the reload (fix)
+== B1 route_steps + reload (before runtime_cmds)
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+blackhole default proto static metric 65000 
+routes6:
+blackhole default dev lo proto static metric 65000 pref medium
+== B2 runtime_cmds after the reload (duplicate rules?)
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== B3 move to hw1 + reload
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+default dev hw1 proto static scope link metric 10 
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== B4 flap hw1 with reload: default route back?
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+default dev hw1 proto static scope link metric 10 
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== B5 move to hw2 + reload (old hw1 route deleted by netifd - ours on hw2 kept?)
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+default dev hw2 proto static scope link metric 10 
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== B6 flap hw2
+rules:
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+8008:	from all fwmark 0x90000/0xff0000 lookup 20109
+routes4:
+default dev hw2 proto static scope link metric 10 
+blackhole default metric 65000 
+routes6:
+blackhole default dev lo metric 65000 pref medium
+== B7 removed + reload
+rules:
+routes4:
+routes6:
+== B8 flap after removal + reload: nothing must come back
+rules:
+routes4:
+routes6:
+#### cleanup
+== C end
+rules:
+routes4:
+routes6:

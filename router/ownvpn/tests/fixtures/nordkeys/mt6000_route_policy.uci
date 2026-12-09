@@ -1,0 +1,10 @@
+package route_policy
+
+config rule 'rule_wire'
+	option name 'Wire'
+	option tunnel_id '3475'
+	option enabled '1'
+	option killswitch '1'
+	option via_type 'wireguard'
+	option group_id '5696'
+	option via 'wgclient1'

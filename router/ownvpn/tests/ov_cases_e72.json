@@ -1,0 +1,3324 @@
+{
+ "cases": [
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    true,
+    {
+     "booted": true,
+     "enabled": "1"
+    }
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-takes-the-route-policy-when-on",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": true,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "rtp": {
+     "booted": true,
+     "enabled": "1"
+    },
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    true,
+    {
+     "booted": false,
+     "enabled": "1"
+    }
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-marker-absent",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": true,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "rtp": {
+     "booted": false,
+     "enabled": "1"
+    },
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    true,
+    {
+     "booted": true,
+     "enabled": "0"
+    }
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-policy-off-nothing-to-take",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": true,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    true,
+    {
+     "booted": true,
+     "enabled": null
+    }
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-policy-option-absent",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": true,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    true,
+    {
+     "booted": true,
+     "enabled": "yes"
+    }
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-policy-foreign-value",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": true,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    [
+     {
+      ".name": "wgclient1",
+      ".type": "interface",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "wgclient2",
+      ".type": "interface",
+      "auto": "1",
+      "proto": "wgclient"
+     },
+     {
+      ".name": "ovpnclient1",
+      ".type": "interface",
+      "auto": "0",
+      "proto": "ovpnclient"
+     },
+     {
+      ".name": "lan",
+      ".type": "interface",
+      "proto": "static"
+     }
+    ],
+    [
+     "S95vpn-client",
+     "K10vpn-client",
+     "S99homensai-vpn"
+    ],
+    [
+     "wgclient2",
+     "ovpnclient1"
+    ],
+    false,
+    null
+   ],
+   "fn": "plan.gl_backup",
+   "name": "backup-setting-off-no-rtp",
+   "out": {
+    "clients": [
+     {
+      "auto": "0",
+      "iface": "ovpnclient1"
+     },
+     {
+      "auto": null,
+      "iface": "wgclient1"
+     },
+     {
+      "auto": "1",
+      "iface": "wgclient2"
+     }
+    ],
+    "hotplug": false,
+    "links": [
+     "K10vpn-client",
+     "S95vpn-client"
+    ],
+    "schema": 1,
+    "up": [
+     "ovpnclient1",
+     "wgclient2"
+    ]
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_rtp",
+   "name": "rtp-of-a-copy",
+   "out": {
+    "booted": true,
+    "enabled": "1"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_rtp",
+   "name": "rtp-of-an-old-copy",
+   "out": null
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": "yes",
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_rtp",
+   "name": "rtp-damaged",
+   "out": null
+  },
+  {
+   "args": [],
+   "fn": "plan.rtp_scripts",
+   "name": "rtp-scripts",
+   "out": {
+    "off": "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted",
+    "on_mark": "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted",
+    "on_nomark": "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; true",
+    "on_run": "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted && /usr/bin/rtp2.sh not_reload_network"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_off_steps",
+   "name": "off-steps-route-policy-last",
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-off",
+      "stdin": "uci:off",
+      "undo": {
+       "argv": [
+        "uci",
+        "batch"
+       ],
+       "stdin": "uci:on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "disable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "enable"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "stop"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "start"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.ovpnclient1",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.wgclient2",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 7,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted && /usr/bin/rtp2.sh not_reload_network"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-s"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 8,
+      "phase": "gl-off",
+      "stdin": "sh:netrules-off",
+      "undo": {
+       "argv": [
+        "sh",
+        "-s"
+       ],
+       "stdin": "sh:netrules-on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network",
+       "reload"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 9,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     }
+    ],
+    "texts": {
+     "sh:netrules-off": "f=/etc/homensai-ov/gl-neutral/network-rules\nmkdir -p /etc/homensai-ov/gl-neutral\nuci -q show network | grep -E '^network\\.(novpn_to_main|vpn_leak_block|vpn_block_[A-Za-z0-9_]+_leak|main_static_net)[.=]' > \"$f.now\"\ntouch \"$f\" || exit 1\nfor s in $(sed -n 's/^network\\.\\([A-Za-z0-9_]*\\)=rule$/\\1/p' \"$f.now\"); do\n  grep -q \"^network\\.$s=\" \"$f\" || grep -E \"^network\\.$s[.=]\" \"$f.now\" >> \"$f\" || exit 1\n  uci -q delete \"network.$s\"\ndone\nrm -f \"$f.now\"\nuci commit network\n",
+     "sh:netrules-on": "f=/etc/homensai-ov/gl-neutral/network-rules\nif [ -s \"$f\" ]; then\n  sed 's/^/set /' \"$f\" | uci batch && uci commit network && rm -f \"$f\" && ubus call network reload || exit 1\nfi\nrm -f \"$f\"\n",
+     "uci:off": "set network.ovpnclient1.auto='0'\nset network.wgclient1.auto='0'\nset network.wgclient2.auto='0'\ncommit network\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": false,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_off_steps",
+   "name": "off-steps-marker-absent",
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-off",
+      "stdin": "uci:off",
+      "undo": {
+       "argv": [
+        "uci",
+        "batch"
+       ],
+       "stdin": "uci:on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "disable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "enable"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "stop"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "start"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.ovpnclient1",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.wgclient2",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 7,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; true"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-s"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 8,
+      "phase": "gl-off",
+      "stdin": "sh:netrules-off",
+      "undo": {
+       "argv": [
+        "sh",
+        "-s"
+       ],
+       "stdin": "sh:netrules-on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network",
+       "reload"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 9,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     }
+    ],
+    "texts": {
+     "sh:netrules-off": "f=/etc/homensai-ov/gl-neutral/network-rules\nmkdir -p /etc/homensai-ov/gl-neutral\nuci -q show network | grep -E '^network\\.(novpn_to_main|vpn_leak_block|vpn_block_[A-Za-z0-9_]+_leak|main_static_net)[.=]' > \"$f.now\"\ntouch \"$f\" || exit 1\nfor s in $(sed -n 's/^network\\.\\([A-Za-z0-9_]*\\)=rule$/\\1/p' \"$f.now\"); do\n  grep -q \"^network\\.$s=\" \"$f\" || grep -E \"^network\\.$s[.=]\" \"$f.now\" >> \"$f\" || exit 1\n  uci -q delete \"network.$s\"\ndone\nrm -f \"$f.now\"\nuci commit network\n",
+     "sh:netrules-on": "f=/etc/homensai-ov/gl-neutral/network-rules\nif [ -s \"$f\" ]; then\n  sed 's/^/set /' \"$f\" | uci batch && uci commit network && rm -f \"$f\" && ubus call network reload || exit 1\nfi\nrm -f \"$f\"\n",
+     "uci:off": "set network.ovpnclient1.auto='0'\nset network.wgclient1.auto='0'\nset network.wgclient2.auto='0'\ncommit network\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_off_steps",
+   "name": "off-steps-old-copy-as-72d",
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-off",
+      "stdin": "uci:off",
+      "undo": {
+       "argv": [
+        "uci",
+        "batch"
+       ],
+       "stdin": "uci:on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "disable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "enable"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "stop"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "start"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.ovpnclient1",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.wgclient2",
+        "up"
+       ]
+      },
+      "wait": null
+     }
+    ],
+    "texts": {
+     "uci:off": "set network.ovpnclient1.auto='0'\nset network.wgclient1.auto='0'\nset network.wgclient2.auto='0'\ncommit network\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_off_steps",
+   "name": "off-steps-oldest-copy",
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-off",
+      "stdin": "uci:off",
+      "undo": {
+       "argv": [
+        "uci",
+        "batch"
+       ],
+       "stdin": "uci:on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "disable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "enable"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "stop"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "start"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.ovpnclient1",
+        "up"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "down"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "ubus",
+        "call",
+        "network.interface.wgclient2",
+        "up"
+       ]
+      },
+      "wait": null
+     }
+    ],
+    "texts": {
+     "uci:off": "set network.ovpnclient1.auto='0'\nset network.wgclient1.auto='0'\nset network.wgclient2.auto='0'\ncommit network\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": []
+    }
+   ],
+   "fn": "plan.gl_off_steps",
+   "name": "off-steps-no-links",
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-off",
+      "stdin": "uci:off",
+      "undo": {
+       "argv": [
+        "uci",
+        "batch"
+       ],
+       "stdin": "uci:on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "stop"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "/etc/init.d/vpn-client",
+        "start"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted && /usr/bin/rtp2.sh not_reload_network"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-s"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-off",
+      "stdin": "sh:netrules-off",
+      "undo": {
+       "argv": [
+        "sh",
+        "-s"
+       ],
+       "stdin": "sh:netrules-on"
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network",
+       "reload"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-off",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     }
+    ],
+    "texts": {
+     "sh:netrules-off": "f=/etc/homensai-ov/gl-neutral/network-rules\nmkdir -p /etc/homensai-ov/gl-neutral\nuci -q show network | grep -E '^network\\.(novpn_to_main|vpn_leak_block|vpn_block_[A-Za-z0-9_]+_leak|main_static_net)[.=]' > \"$f.now\"\ntouch \"$f\" || exit 1\nfor s in $(sed -n 's/^network\\.\\([A-Za-z0-9_]*\\)=rule$/\\1/p' \"$f.now\"); do\n  grep -q \"^network\\.$s=\" \"$f\" || grep -E \"^network\\.$s[.=]\" \"$f.now\" >> \"$f\" || exit 1\n  uci -q delete \"network.$s\"\ndone\nrm -f \"$f.now\"\nuci commit network\n",
+     "sh:netrules-on": "f=/etc/homensai-ov/gl-neutral/network-rules\nif [ -s \"$f\" ]; then\n  sed 's/^/set /' \"$f\" | uci batch && uci commit network && rm -f \"$f\" && ubus call network reload || exit 1\nfi\nrm -f \"$f\"\n",
+     "uci:off": "set network.ovpnclient1.auto='0'\nset network.wgclient1.auto='0'\nset network.wgclient2.auto='0'\ncommit network\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    false
+   ],
+   "fn": "plan.gl_restore_steps",
+   "name": "restore-steps-route-policy-before-start",
+   "out": {
+    "code": "VPN-OWN-027",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-restore",
+      "stdin": "uci:on",
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-s"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-restore",
+      "stdin": "sh:netrules-on",
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "enable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "start"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 7,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": [
+       "wgclient1"
+      ],
+      "argv": null,
+      "ifaces": [
+       "ovpnclient1",
+       "wgclient2"
+      ],
+      "kind": "wait",
+      "late_default": null,
+      "n": 8,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": "gl-route"
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 9,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     }
+    ],
+    "texts": {
+     "sh:netrules-on": "f=/etc/homensai-ov/gl-neutral/network-rules\nif [ -s \"$f\" ]; then\n  sed 's/^/set /' \"$f\" | uci batch && uci commit network && rm -f \"$f\" && ubus call network reload || exit 1\nfi\nrm -f \"$f\"\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": false,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    true
+   ],
+   "fn": "plan.gl_restore_steps",
+   "name": "restore-steps-marker-absent",
+   "out": {
+    "code": "VPN-OWN-027",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-restore",
+      "stdin": "uci:on",
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; true"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+       ]
+      },
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-s"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-restore",
+      "stdin": "sh:netrules-on",
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "enable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "start"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 7,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": [
+       "wgclient1"
+      ],
+      "argv": null,
+      "ifaces": [
+       "ovpnclient1",
+       "wgclient2"
+      ],
+      "kind": "wait",
+      "late_default": true,
+      "n": 8,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": "gl-route"
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 9,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     }
+    ],
+    "texts": {
+     "sh:netrules-on": "f=/etc/homensai-ov/gl-neutral/network-rules\nif [ -s \"$f\" ]; then\n  sed 's/^/set /' \"$f\" | uci batch && uci commit network && rm -f \"$f\" && ubus call network reload || exit 1\nfi\nrm -f \"$f\"\n",
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    false
+   ],
+   "fn": "plan.gl_restore_steps",
+   "name": "restore-steps-old-copy-as-72d",
+   "out": {
+    "code": "VPN-OWN-027",
+    "steps": [
+     {
+      "any_of": null,
+      "argv": [
+       "uci",
+       "batch"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 1,
+      "phase": "gl-restore",
+      "stdin": "uci:on",
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "enable"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 2,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "/etc/init.d/vpn-client",
+       "start"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 3,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.ovpnclient1",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 4,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "ubus",
+       "call",
+       "network.interface.wgclient2",
+       "up"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 5,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": null
+     },
+     {
+      "any_of": [
+       "wgclient1"
+      ],
+      "argv": null,
+      "ifaces": [
+       "ovpnclient1",
+       "wgclient2"
+      ],
+      "kind": "wait",
+      "late_default": null,
+      "n": 6,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": null,
+      "wait": "gl-route"
+     },
+     {
+      "any_of": null,
+      "argv": [
+       "sh",
+       "-c",
+       "if [ -e /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch ]; then mv /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch 2>/dev/null || sync; }; fi"
+      ],
+      "ifaces": null,
+      "kind": "cmd",
+      "late_default": null,
+      "n": 7,
+      "phase": "gl-restore",
+      "stdin": null,
+      "undo": {
+       "argv": [
+        "sh",
+        "-c",
+        "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+       ]
+      },
+      "wait": null
+     }
+    ],
+    "texts": {
+     "uci:on": "set network.ovpnclient1.auto='0'\ndelete network.wgclient1.auto\nset network.wgclient2.auto='1'\ncommit network\n"
+    }
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_taken",
+   "name": "taken-all",
+   "out": [
+    "hotplug",
+    "auto",
+    "links",
+    "clients",
+    "rtp",
+    "marker",
+    "netrules"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    }
+   ],
+   "fn": "plan.gl_taken",
+   "name": "taken-old-copy",
+   "out": [
+    "hotplug",
+    "auto",
+    "links",
+    "clients"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": []
+    }
+   ],
+   "fn": "plan.gl_taken",
+   "name": "taken-nothing-up",
+   "out": [
+    "hotplug",
+    "auto",
+    "rtp",
+    "marker",
+    "netrules"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": false,
+     "hotplug": false,
+     "links": [],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-none",
+   "out": []
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": null,
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-everything-back",
+   "out": [
+    "hotplug",
+    "links",
+    "rtp"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": true,
+     "hotplug": false,
+     "links": [],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-only-the-marker",
+   "out": [
+    "marker"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": null,
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-route-policy-not-taken",
+   "out": [
+    "hotplug",
+    "links"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": false,
+     "hotplug": true,
+     "links": [],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-oldest-copy-hotplug",
+   "out": [
+    "hotplug"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": []
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": false,
+     "hotplug": false,
+     "links": [
+      "S95vpn-client"
+     ],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-links-gl-enabled-them",
+   "out": [
+    "links"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "booted": null,
+     "hotplug": null,
+     "links": null,
+     "rp": null
+    }
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-unread-is-no-drift",
+   "out": []
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    null
+   ],
+   "fn": "plan.gl_drift",
+   "name": "drift-not-a-dict",
+   "out": []
+  },
+  {
+   "args": [
+    [
+     "hotplug",
+     "links",
+     "rtp"
+    ]
+   ],
+   "fn": "plan.gl_heal_steps",
+   "name": "heal-steps-all",
+   "out": [
+    [
+     "sh",
+     "-c",
+     "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+    ],
+    [
+     "/etc/init.d/vpn-client",
+     "disable"
+    ],
+    [
+     "sh",
+     "-c",
+     "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+    ]
+   ]
+  },
+  {
+   "args": [
+    [
+     "marker"
+    ]
+   ],
+   "fn": "plan.gl_heal_steps",
+   "name": "heal-steps-marker",
+   "out": [
+    [
+     "sh",
+     "-c",
+     "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+    ]
+   ]
+  },
+  {
+   "args": [
+    []
+   ],
+   "fn": "plan.gl_heal_steps",
+   "name": "heal-steps-none",
+   "out": []
+  },
+  {
+   "args": [
+    1,
+    60
+   ],
+   "fn": "plan.gl_heal_wait",
+   "name": "heal-wait-first",
+   "out": 120
+  },
+  {
+   "args": [
+    3,
+    60
+   ],
+   "fn": "plan.gl_heal_wait",
+   "name": "heal-wait-third",
+   "out": 480
+  },
+  {
+   "args": [
+    9,
+    60
+   ],
+   "fn": "plan.gl_heal_wait",
+   "name": "heal-wait-capped",
+   "out": 1800
+  },
+  {
+   "args": [
+    1,
+    5
+   ],
+   "fn": "plan.gl_heal_wait",
+   "name": "heal-wait-lab",
+   "out": 10
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": false,
+     "hotplug": false,
+     "links": [],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_take_state",
+   "name": "state-all-off",
+   "out": {
+    "hotplug": "off",
+    "links": "off",
+    "marker": "off",
+    "rtp": "off"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": null,
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_take_state",
+   "name": "state-all-back",
+   "out": {
+    "hotplug": "gl",
+    "links": "gl",
+    "marker": "gl",
+    "rtp": "gl"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {}
+   ],
+   "fn": "plan.gl_take_state",
+   "name": "state-unread",
+   "out": {
+    "hotplug": "?",
+    "links": "?",
+    "marker": "?",
+    "rtp": "?"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "0"
+     },
+     "booted": false,
+     "hotplug": false,
+     "links": [],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_take_state",
+   "name": "state-old-copy",
+   "out": {
+    "hotplug": "off",
+    "links": "off",
+    "marker": "-",
+    "rtp": "-"
+   }
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-exactly-as-before",
+   "out": []
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": false,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-route-policy-and-marker-not-back",
+   "out": [
+    "rtp",
+    "marker"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": false,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": false,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-marker-absent-before-and-after",
+   "out": []
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": false,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-marker-created-though-absent-before",
+   "out": [
+    "marker"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": "0",
+      "wgclient2": "1"
+     },
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-auto-and-links",
+   "out": [
+    "auto",
+    "links"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": true,
+     "hotplug": false,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-hotplug-not-back",
+   "out": [
+    "hotplug"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rtp": {
+      "booted": true,
+      "enabled": "1"
+     },
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": null,
+     "booted": true,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "1"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-unread-auto-is-a-diff",
+   "out": [
+    "auto"
+   ]
+  },
+  {
+   "args": [
+    {
+     "clients": [
+      {
+       "auto": "0",
+       "iface": "ovpnclient1"
+      },
+      {
+       "auto": null,
+       "iface": "wgclient1"
+      },
+      {
+       "auto": "1",
+       "iface": "wgclient2"
+      }
+     ],
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "schema": 1,
+     "up": [
+      "ovpnclient1",
+      "wgclient2"
+     ]
+    },
+    {
+     "auto": {
+      "ovpnclient1": "0",
+      "wgclient1": null,
+      "wgclient2": "1"
+     },
+     "booted": false,
+     "hotplug": true,
+     "links": [
+      "K10vpn-client",
+      "S95vpn-client"
+     ],
+     "rp": "0"
+    }
+   ],
+   "fn": "plan.gl_diff",
+   "name": "diff-old-copy-route-policy-not-judged",
+   "out": []
+  },
+  {
+   "args": [
+    [
+     "sh",
+     "-c",
+     "uci set route_policy.global.enabled=0 && uci commit route_policy || exit 1; if [ -f /tmp/run/vpn-client-booted ]; then z=$(uci -q -X show route_policy 2>/dev/null | sed -n \"s/^\\(route_policy[.][A-Za-z0-9_]*[.]enabled\\)=.0.$/\\1/p\"); /usr/bin/rtp2.sh not_reload_network || exit 1; for k in route_policy.global.enabled $z; do uci set $k=0 || exit 1; done; uci commit route_policy || exit 1; fi; rm -f /tmp/run/vpn-client-booted"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-route-policy-step",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "sh",
+     "-c",
+     "uci set route_policy.global.enabled=1 && uci commit route_policy || exit 1; mkdir -p /tmp/resolv.conf.d /tmp/hosts.vpn && touch /tmp/run/vpn-client-booted && /usr/bin/rtp2.sh not_reload_network"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-route-policy-undo",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "sh",
+     "-c",
+     "rm -f /tmp/run/vpn-client-booted"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-marker-only-stays-short",
+   "out": 10
+  },
+  {
+   "args": [
+    [
+     "sh",
+     "-c",
+     "mkdir -p /etc/homensai-ov/gl-neutral && if [ -e /etc/hotplug.d/iface/99-vpn-client-tunnel-switch ]; then cp -p /etc/hotplug.d/iface/99-vpn-client-tunnel-switch /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new 2>/dev/null || sync; } && mv -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch.new /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch && { sync -f /etc/homensai-ov/gl-neutral/99-vpn-client-tunnel-switch 2>/dev/null || sync; } && rm -f /etc/hotplug.d/iface/99-vpn-client-tunnel-switch && { sync -f /etc/hotplug.d/iface 2>/dev/null || sync; }; fi"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-hotplug-move-stays-short",
+   "out": 10
+  }
+ ]
+}

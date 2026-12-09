@@ -1,0 +1,4310 @@
+{
+ "act": {
+  "code": "VPN-OWN-001",
+  "do": "restart",
+  "server": null,
+  "tunnel": "v1"
+ },
+ "addr": [
+  {
+   "ovo1": [
+    "10.8.0.6/24"
+   ],
+   "ovo2": [
+    "10.9.0.2/32"
+   ]
+  },
+  {},
+  {},
+  {},
+  {}
+ ],
+ "addr_in": [
+  "[{\"ifname\": \"lo\", \"addr_info\": [{\"family\": \"inet\", \"local\": \"127.0.0.1\", \"prefixlen\": 8}]}, {\"ifname\": \"ovo1\", \"addr_info\": [{\"family\": \"inet\", \"local\": \"10.8.0.6\", \"prefixlen\": 24}, {\"family\": \"inet6\", \"local\": \"fe80::1\", \"prefixlen\": 64}]}, {\"ifname\": \"ovo51\", \"addr_info\": []}, {\"ifname\": \"ovw1\", \"addr_info\": [{\"family\": \"inet\", \"local\": \"10.5.0.2\", \"prefixlen\": 32}]}, {\"ifname\": \"ovo2\", \"addr_info\": [{\"family\": \"inet\", \"local\": \"10.9.0.2\", \"prefixlen\": \"x\"}]}]",
+  "",
+  "not json",
+  "{\"ifname\": \"ovo1\"}",
+  "[1, null, {\"ifname\": 5}]"
+ ],
+ "alive": [
+  {},
+  {
+   "v1": "ovo1"
+  },
+  {},
+  {},
+  {},
+  {
+   "v1": "ovo51",
+   "v2": "ovo2"
+  }
+ ],
+ "allowed": [
+  {
+   "code": "VPN-OWN-129",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-129",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-129",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-130",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-130",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-130",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-130",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-130",
+   "ok": false
+  },
+  {
+   "code": "VPN-OWN-129",
+   "ok": false
+  },
+  {
+   "code": null,
+   "ok": true
+  }
+ ],
+ "allowed_in": [
+  null,
+  {},
+  {
+   "full_control": false,
+   "full_control_consent": 1
+  },
+  {
+   "full_control": true
+  },
+  {
+   "full_control": true,
+   "full_control_consent": 0
+  },
+  {
+   "full_control": true,
+   "full_control_consent": 2
+  },
+  {
+   "full_control": true,
+   "full_control_consent": true
+  },
+  {
+   "full_control": true,
+   "full_control_consent": "1"
+  },
+  {
+   "full_control": "yes",
+   "full_control_consent": 1
+  },
+  {
+   "full_control": true,
+   "full_control_consent": 1
+  }
+ ],
+ "async": [
+  {
+   "name": "async-first-start-ok",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ],
+    [
+     "poll",
+     1002
+    ],
+    [
+     "check"
+    ],
+    [
+     "poll",
+     1003
+    ]
+   ],
+   "out": {
+    "dev": "ovo1",
+    "gen": 1,
+    "idx": 0,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-109",
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": true,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     },
+     [
+      "alive",
+      null
+     ],
+     null
+    ],
+    "procs": [
+     "ovo1"
+    ],
+    "st": {
+     "account": {
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "cmd",
+      "ip route replace blackhole default metric 65535 table 5202 proto 199"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5202 proto 199"
+     ],
+     [
+      "tick",
+      "ovo1"
+     ],
+     [
+      "dead",
+      "ovo1"
+     ],
+     [
+      "probe",
+      "ovo1",
+      1
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "pending",
+      null
+     ],
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ],
+    "probe": [
+     true,
+     true
+    ]
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-reserve-ok",
+   "ops": [
+    [
+     "switch_async",
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ]
+   ],
+   "out": {
+    "dev": "ovo1",
+    "gen": 1,
+    "idx": 0,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-109",
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": true,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     }
+    ],
+    "procs": [
+     "ovo1"
+    ],
+    "st": {
+     "account": {
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ],
+    "probe": [
+     true
+    ]
+   },
+   "table": null
+  },
+  {
+   "name": "async-timeout-hold",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1010
+    ],
+    [
+     "poll",
+     1029
+    ],
+    [
+     "poll",
+     1031
+    ],
+    [
+     "begin",
+     0,
+     1032
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-114",
+      "dev": "ovo1",
+      "gen": 1,
+      "hold": {
+       "code": "VPN-OWN-127",
+       "host": "203.0.113.10",
+       "n": 1,
+       "retry_at": 1211
+      },
+      "idx": 0,
+      "ok": false,
+      "verdict": null
+     },
+     {
+      "code": "VPN-OWN-127",
+      "idx": 0,
+      "ok": false,
+      "retry_at": 1211,
+      "wait": false
+     }
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1032.0,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1211
+     },
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1031
+      ]
+     }
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "wan_up": true
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-tls-hold",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-114",
+      "dev": "ovo1",
+      "gen": 1,
+      "hold": {
+       "code": "VPN-OWN-127",
+       "host": "203.0.113.10",
+       "n": 1,
+       "retry_at": 1181
+      },
+      "idx": 0,
+      "ok": false,
+      "verdict": {
+       "code": "VPN-OWN-114",
+       "decide": true
+      }
+     }
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1002.0,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1181
+     },
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1001
+      ]
+     }
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "down",
+      {
+       "code": "VPN-OWN-114",
+       "decide": true
+      }
+     ]
+    ],
+    "wan_up": true
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-auth-pause",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ],
+    [
+     "begin",
+     0,
+     1002
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "auth": true,
+      "code": "VPN-OWN-111",
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": false,
+      "policy": {
+       "code": "VPN-OWN-111",
+       "host": "203.0.113.10",
+       "n": 1,
+       "penalised": false,
+       "retry_at": 1301
+      },
+      "verdict": {
+       "auth": true,
+       "code": "VPN-OWN-110",
+       "decide": true
+      }
+     },
+     {
+      "code": "VPN-OWN-111",
+      "idx": 0,
+      "ok": false,
+      "retry_at": 1301,
+      "wait": false
+     }
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [
+       "203.0.113.10"
+      ],
+      "last": 1001,
+      "n": 1,
+      "until": 1301
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1002.0,
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "auth",
+      {
+       "auth": true,
+       "code": "VPN-OWN-110",
+       "decide": true
+      }
+     ]
+    ]
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-busy",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "begin",
+     1,
+     1001
+    ],
+    [
+     "switch_async",
+     1002
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": true,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "busy": true,
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "busy": true,
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     }
+    ],
+    "procs": [
+     "ovo1"
+    ],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ]
+    ]
+   },
+   "script": {},
+   "table": 5202
+  },
+  {
+   "name": "async-down-cancels",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "down"
+    ],
+    [
+     "poll",
+     1001
+    ],
+    [
+     "begin",
+     0,
+     1002
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 3,
+    "idx": null,
+    "job": true,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     null,
+     null,
+     {
+      "dev": "ovo1",
+      "gen": 3,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     }
+    ],
+    "procs": [
+     "ovo1"
+    ],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000,
+      1002
+     ],
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1002,
+     "logins": [
+      1000,
+      1002
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "cmd",
+      "ip route replace blackhole default metric 65535 table 5202 proto 199"
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ],
+     [
+      "start",
+      "ovo1",
+      0
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ]
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-mbb-switch",
+   "ops": [
+    [
+     "connect",
+     0,
+     1000
+    ],
+    [
+     "switch_async",
+     1100
+    ],
+    [
+     "check"
+    ],
+    [
+     "poll",
+     1101
+    ],
+    [
+     "poll",
+     1102
+    ],
+    [
+     "check"
+    ]
+   ],
+   "out": {
+    "dev": "ovo51",
+    "gen": 2,
+    "idx": 1,
+    "job": false,
+    "out": [
+     {
+      "code": "VPN-OWN-109",
+      "dev": "ovo1",
+      "idx": 0,
+      "ok": true,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     },
+     {
+      "dev": "ovo51",
+      "gen": 2,
+      "idx": 1,
+      "ok": null,
+      "pending": true
+     },
+     [
+      "wait",
+      null
+     ],
+     {
+      "dev": "ovo51",
+      "gen": 2,
+      "idx": 1,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-124",
+      "dev": "ovo51",
+      "gen": 2,
+      "idx": 1,
+      "ok": true,
+      "old_stop": {
+       "code": null,
+       "exited": true,
+       "waited": 1.1
+      },
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     },
+     [
+      "alive",
+      null
+     ]
+    ],
+    "procs": [
+     "ovo51"
+    ],
+    "st": {
+     "account": {
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1100
+     ],
+     "closed": 1101.1,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1280
+     },
+     "last": 1100,
+     "logins": [
+      1000,
+      1100
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1100
+      ]
+     }
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "wait",
+      "ovo1",
+      30
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "cmd",
+      "ip route replace blackhole default metric 65535 table 5202 proto 199"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5202 proto 199"
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ],
+     [
+      "start",
+      "ovo51",
+      1
+     ],
+     [
+      "poll",
+      "ovo51"
+     ],
+     [
+      "poll",
+      "ovo51"
+     ],
+     [
+      "rp",
+      "ovo51"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo51 table 5351 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5151 oif ovo51 lookup 5351"
+     ],
+     [
+      "probe",
+      "ovo51",
+      3
+     ],
+     [
+      "cmd",
+      "ip route replace blackhole default metric 65535 table 5202 proto 199"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo51 table 5202 proto 199"
+     ],
+     [
+      "tick",
+      "ovo51"
+     ],
+     [
+      "dead",
+      "ovo51"
+     ],
+     [
+      "probe",
+      "ovo51",
+      1
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "pending",
+      null
+     ],
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ],
+    "probe": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "stop": [
+     [
+      true,
+      1.1
+     ]
+    ],
+    "wait": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ]
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-start-fail",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": false,
+    "out": [
+     {
+      "backoff": 1,
+      "code": "VPN-OWN-128",
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": false,
+      "retry_at": 1005
+     },
+     null
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1001.0,
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "ltry": {
+      "203.0.113.10": 1000
+     },
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "start": {
+     "ovo1": "VPN-OWN-128"
+    }
+   },
+   "table": 5202
+  },
+  {
+   "name": "async-probe-fail",
+   "ops": [
+    [
+     "begin",
+     0,
+     1000
+    ],
+    [
+     "poll",
+     1001
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "gen": 1,
+    "idx": null,
+    "job": false,
+    "out": [
+     {
+      "dev": "ovo1",
+      "gen": 1,
+      "idx": 0,
+      "ok": null,
+      "pending": true
+     },
+     {
+      "code": "VPN-OWN-125",
+      "dev": "ovo1",
+      "gen": 1,
+      "hold": {
+       "code": "VPN-OWN-127",
+       "host": "203.0.113.10",
+       "n": 1,
+       "retry_at": 1181
+      },
+      "idx": 0,
+      "ok": false,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     }
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1002.0,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1181
+     },
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1001
+      ]
+     },
+     "unclean": 1001
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "poll",
+      "ovo1"
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "poll": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ],
+    "probe": [
+     false
+    ],
+    "wan_up": true
+   },
+   "table": 5202
+  }
+ ],
+ "checks_in": [
+  {},
+  {
+   "v1": {
+    "code": null,
+    "dev": "ovo1",
+    "verdict": "alive"
+   }
+  },
+  {
+   "v1": {
+    "code": "VPN-OWN-118",
+    "dev": "ovo51",
+    "verdict": "dead"
+   }
+  },
+  {
+   "v1": {
+    "dev": null,
+    "verdict": "alive"
+   }
+  },
+  {
+   "v1": {
+    "dev": "ovw1",
+    "verdict": "alive"
+   }
+  },
+  {
+   "v1": {
+    "dev": "ovo51",
+    "verdict": "alive"
+   },
+   "v2": {
+    "dev": "ovo2",
+    "verdict": "alive"
+   }
+  }
+ ],
+ "desired": [
+  {
+   "model": "pair-ov",
+   "name": "ovpn-active-addr",
+   "opts": {
+    "ovpn_addr": {
+     "bad": "x",
+     "ovo1": [
+      "10.8.0.6/24"
+     ],
+     "ovo51": [],
+     "ovo7": [
+      "10.7.0.2/24"
+     ]
+    },
+    "ovpn_dev": {
+     "v1": "ovo1"
+    }
+   },
+   "out": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.8.0.6/24"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": false,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovo1",
+      "ovpn": "v1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   }
+  },
+  {
+   "model": "pair",
+   "name": "wg-active-addr",
+   "opts": {
+    "ovpn_addr": {
+     "bad": "x",
+     "ovo1": [
+      "10.8.0.6/24"
+     ],
+     "ovo51": [],
+     "ovo7": [
+      "10.7.0.2/24"
+     ]
+    }
+   },
+   "out": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.8.0.6/24"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   }
+  },
+  {
+   "model": "pair",
+   "name": "wg-active-addr-same-as-wg",
+   "opts": {
+    "ovpn_addr": {
+     "ovo1": [
+      "10.5.0.2/32"
+     ]
+    }
+   },
+   "out": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.5.0.2/32"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   }
+  },
+  {
+   "model": "pair",
+   "name": "wg-active-no-conntrack",
+   "opts": {
+    "conntrack": false,
+    "ovpn_addr": {
+     "bad": "x",
+     "ovo1": [
+      "10.8.0.6/24"
+     ],
+     "ovo51": [],
+     "ovo7": [
+      "10.7.0.2/24"
+     ]
+    }
+   },
+   "out": {
+    "conntrack": false,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.8.0.6/24"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   }
+  },
+  {
+   "model": "pair",
+   "name": "wg-active",
+   "opts": {},
+   "out": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   }
+  }
+ ],
+ "entry": {
+  "active": 0,
+  "auth": null,
+  "cipher": null,
+  "code": "VPN-OWN-122",
+  "comp_lzo": "adaptive",
+  "dev": "ovo1",
+  "id": "v1",
+  "key_direction": 1,
+  "kind": "ovpn",
+  "mtu": null,
+  "secrets": "ovpn:v1",
+  "servers": [
+   {
+    "host": "203.0.113.10",
+    "port": 1194,
+    "proto": "udp"
+   },
+   {
+    "host": "203.0.113.11",
+    "port": 443,
+    "proto": "tcp"
+   },
+   {
+    "host": "203.0.113.12",
+    "port": 1195,
+    "proto": "udp"
+   }
+  ],
+  "tls": "auth"
+ },
+ "is_ovpn": [
+  false,
+  true,
+  false,
+  false
+ ],
+ "members": {
+  "pair": [
+   "v1"
+  ],
+  "pair-ov": [
+   "v1"
+  ]
+ },
+ "models": {
+  "pair": {
+   "channels": [
+    {
+     "active": "t1",
+     "id": "c1",
+     "mark": null,
+     "members": [
+      "t1",
+      "v1"
+     ],
+     "primary": "t1",
+     "prio": 5290,
+     "role": "pair",
+     "table": 5201,
+     "targets": null
+    },
+    {
+     "active": "t2",
+     "id": "c2",
+     "mark": "0x00020000",
+     "members": [
+      "t2"
+     ],
+     "prio": 5212,
+     "role": "lane",
+     "table": 5202,
+     "targets": {
+      "list": "/etc/domain_mac_list/dst_net7749",
+      "set": "dst_net7749"
+     }
+    }
+   ],
+   "country_mode": "strict",
+   "identities": [
+    {
+     "address": [
+      "10.5.0.2/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i1",
+     "mtu": 1420,
+     "provider": "nordvpn",
+     "source": "wireguard:peer_2001"
+    },
+    {
+     "address": [
+      "10.7.0.2/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i2",
+     "mtu": 1420,
+     "provider": "wg",
+     "source": "wireguard:peer_3001"
+    },
+    {
+     "address": [
+      "10.7.0.9/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i3",
+     "mtu": 1420,
+     "provider": "wg",
+     "source": "wireguard:peer_3003"
+    }
+   ],
+   "notes": [
+    {
+     "code": "VPN-OWN-006",
+     "source": "wireguard:peer_2004"
+    },
+    {
+     "code": "VPN-OWN-004",
+     "source": "wireguard:peer_2006"
+    },
+    {
+     "code": "VPN-OWN-030",
+     "detail": "s2",
+     "source": "wireguard:peer_2008"
+    },
+    {
+     "code": "VPN-OWN-011",
+     "detail": "tunnel=wgclient1",
+     "source": "wireguard:peer_2003"
+    },
+    {
+     "code": "VPN-OWN-122",
+     "detail": "servers=1",
+     "source": "ovpnclient:1_2"
+    },
+    {
+     "code": "VPN-OWN-008",
+     "source": "wireguard:peer_3002"
+    },
+    {
+     "code": "VPN-OWN-005",
+     "source": "wireguard:peer_3004"
+    },
+    {
+     "code": "VPN-OWN-007",
+     "source": "wireguard:peer_3005"
+    },
+    {
+     "code": "VPN-OWN-104",
+     "source": "wireguard:peer_3006"
+    },
+    {
+     "code": "VPN-OWN-029",
+     "source": "route_policy:r4"
+    },
+    {
+     "code": "VPN-OWN-029",
+     "source": "route_policy:r6"
+    },
+    {
+     "code": "VPN-OWN-172",
+     "detail": "wgclient1",
+     "source": "route_policy:r5"
+    }
+   ],
+   "openvpn": [
+    {
+     "active": 0,
+     "auth": "SHA512",
+     "cipher": "AES-256-CBC",
+     "code": "VPN-OWN-122",
+     "comp_lzo": "no",
+     "dev": "ovo1",
+     "gl_iface": "ovpnclient1",
+     "id": "v1",
+     "key_direction": 1,
+     "kind": "ovpn",
+     "mtu": 1500,
+     "role": "pair",
+     "secrets": "ovpn:v1",
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp",
+       "x509": "CN=de1.example"
+      }
+     ],
+     "source": "ovpnclient:1_2",
+     "tls": "auth"
+    }
+   ],
+   "schema": 1,
+   "servers": [
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.54",
+     "id": "s1",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1554.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2001",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "198.51.100.7",
+     "id": "s2",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1555.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1555FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2002",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "ua",
+     "group": "1",
+     "host": "203.0.113.110",
+     "id": "s3",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "ua10.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubUA10FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_2003",
+     "usable": true
+    },
+    {
+     "city": "berlin",
+     "code": "VPN-OWN-006",
+     "country": "de",
+     "group": "1",
+     "host": "berlin.de.wg.nordhold.net",
+     "id": "s4",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1600.nordvpn.com",
+     "port": 51820,
+     "proposed_host": "de1600.nordvpn.com",
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1600FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2004",
+     "usable": false
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.54",
+     "id": "s5",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1554.nordvpn.com",
+     "port": 51821,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2005",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.57",
+     "id": "s6",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1557.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1557FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2007",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "nl",
+     "group": "2",
+     "host": "198.51.100.21",
+     "id": "s7",
+     "identity": "i2",
+     "keepalive": 25,
+     "name": "Office one",
+     "port": 51820,
+     "provider": "wg",
+     "psk": true,
+     "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3001",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "nl",
+     "group": "2",
+     "host": "198.51.100.23",
+     "id": "s8",
+     "identity": "i3",
+     "keepalive": 25,
+     "name": "Office two",
+     "port": 4500,
+     "provider": "wg",
+     "psk": false,
+     "pub": "pubOFF3FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3003",
+     "usable": true
+    },
+    {
+     "city": null,
+     "code": "VPN-OWN-104",
+     "country": "nl",
+     "group": "2",
+     "host": "vpn6.example.net",
+     "id": "s9",
+     "identity": "i2",
+     "keepalive": 25,
+     "name": "Office by name",
+     "port": 51820,
+     "proposed_host": null,
+     "provider": "wg",
+     "psk": false,
+     "pub": "pubOFF6FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3006",
+     "usable": false
+    }
+   ],
+   "tunnels": [
+    {
+     "active": "s1",
+     "cost": 0,
+     "countries": [
+      "de"
+     ],
+     "dev": "ovw1",
+     "gl_iface": "wgclient1",
+     "id": "t1",
+     "identity": "i1",
+     "kind": "wg",
+     "other": [
+      "s3"
+     ],
+     "servers": [
+      "s1",
+      "s2",
+      "s4",
+      "s5",
+      "s6"
+     ]
+    },
+    {
+     "active": "s7",
+     "cost": 0,
+     "countries": [
+      "nl"
+     ],
+     "dev": "ovw2",
+     "gl_iface": "wgclient2",
+     "id": "t2",
+     "identity": "i2",
+     "kind": "wg",
+     "servers": [
+      "s7",
+      "s8",
+      "s9"
+     ]
+    }
+   ]
+  },
+  "pair-ov": {
+   "channels": [
+    {
+     "active": "v1",
+     "id": "c1",
+     "mark": null,
+     "members": [
+      "t1",
+      "v1"
+     ],
+     "primary": "t1",
+     "prio": 5290,
+     "role": "pair",
+     "table": 5201,
+     "targets": null
+    },
+    {
+     "active": "t2",
+     "id": "c2",
+     "mark": "0x00020000",
+     "members": [
+      "t2"
+     ],
+     "prio": 5212,
+     "role": "lane",
+     "table": 5202,
+     "targets": {
+      "list": "/etc/domain_mac_list/dst_net7749",
+      "set": "dst_net7749"
+     }
+    }
+   ],
+   "country_mode": "strict",
+   "identities": [
+    {
+     "address": [
+      "10.5.0.2/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i1",
+     "mtu": 1420,
+     "provider": "nordvpn",
+     "source": "wireguard:peer_2001"
+    },
+    {
+     "address": [
+      "10.7.0.2/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i2",
+     "mtu": 1420,
+     "provider": "wg",
+     "source": "wireguard:peer_3001"
+    },
+    {
+     "address": [
+      "10.7.0.9/32"
+     ],
+     "dns": [
+      "103.86.96.100",
+      "103.86.99.100"
+     ],
+     "id": "i3",
+     "mtu": 1420,
+     "provider": "wg",
+     "source": "wireguard:peer_3003"
+    }
+   ],
+   "notes": [
+    {
+     "code": "VPN-OWN-006",
+     "source": "wireguard:peer_2004"
+    },
+    {
+     "code": "VPN-OWN-004",
+     "source": "wireguard:peer_2006"
+    },
+    {
+     "code": "VPN-OWN-030",
+     "detail": "s2",
+     "source": "wireguard:peer_2008"
+    },
+    {
+     "code": "VPN-OWN-011",
+     "detail": "tunnel=wgclient1",
+     "source": "wireguard:peer_2003"
+    },
+    {
+     "code": "VPN-OWN-122",
+     "detail": "servers=1",
+     "source": "ovpnclient:1_2"
+    },
+    {
+     "code": "VPN-OWN-008",
+     "source": "wireguard:peer_3002"
+    },
+    {
+     "code": "VPN-OWN-005",
+     "source": "wireguard:peer_3004"
+    },
+    {
+     "code": "VPN-OWN-007",
+     "source": "wireguard:peer_3005"
+    },
+    {
+     "code": "VPN-OWN-104",
+     "source": "wireguard:peer_3006"
+    },
+    {
+     "code": "VPN-OWN-029",
+     "source": "route_policy:r4"
+    },
+    {
+     "code": "VPN-OWN-029",
+     "source": "route_policy:r6"
+    },
+    {
+     "code": "VPN-OWN-172",
+     "detail": "wgclient1",
+     "source": "route_policy:r5"
+    }
+   ],
+   "openvpn": [
+    {
+     "active": 0,
+     "auth": "SHA512",
+     "cipher": "AES-256-CBC",
+     "code": "VPN-OWN-122",
+     "comp_lzo": "no",
+     "dev": "ovo1",
+     "gl_iface": "ovpnclient1",
+     "id": "v1",
+     "key_direction": 1,
+     "kind": "ovpn",
+     "mtu": 1500,
+     "role": "pair",
+     "secrets": "ovpn:v1",
+     "servers": [
+      {
+       "host": "203.0.113.10",
+       "port": 1194,
+       "proto": "udp",
+       "x509": "CN=de1.example"
+      }
+     ],
+     "source": "ovpnclient:1_2",
+     "tls": "auth"
+    }
+   ],
+   "schema": 1,
+   "servers": [
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.54",
+     "id": "s1",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1554.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2001",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "198.51.100.7",
+     "id": "s2",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1555.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1555FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2002",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "ua",
+     "group": "1",
+     "host": "203.0.113.110",
+     "id": "s3",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "ua10.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubUA10FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_2003",
+     "usable": true
+    },
+    {
+     "city": "berlin",
+     "code": "VPN-OWN-006",
+     "country": "de",
+     "group": "1",
+     "host": "berlin.de.wg.nordhold.net",
+     "id": "s4",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1600.nordvpn.com",
+     "port": 51820,
+     "proposed_host": "de1600.nordvpn.com",
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1600FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2004",
+     "usable": false
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.54",
+     "id": "s5",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1554.nordvpn.com",
+     "port": 51821,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2005",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "de",
+     "group": "1",
+     "host": "203.0.113.57",
+     "id": "s6",
+     "identity": "i1",
+     "keepalive": 25,
+     "name": "de1557.nordvpn.com",
+     "port": 51820,
+     "provider": "nordvpn",
+     "psk": false,
+     "pub": "pubDE1557FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+     "source": "wireguard:peer_2007",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "nl",
+     "group": "2",
+     "host": "198.51.100.21",
+     "id": "s7",
+     "identity": "i2",
+     "keepalive": 25,
+     "name": "Office one",
+     "port": 51820,
+     "provider": "wg",
+     "psk": true,
+     "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3001",
+     "usable": true
+    },
+    {
+     "city": null,
+     "country": "nl",
+     "group": "2",
+     "host": "198.51.100.23",
+     "id": "s8",
+     "identity": "i3",
+     "keepalive": 25,
+     "name": "Office two",
+     "port": 4500,
+     "provider": "wg",
+     "psk": false,
+     "pub": "pubOFF3FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3003",
+     "usable": true
+    },
+    {
+     "city": null,
+     "code": "VPN-OWN-104",
+     "country": "nl",
+     "group": "2",
+     "host": "vpn6.example.net",
+     "id": "s9",
+     "identity": "i2",
+     "keepalive": 25,
+     "name": "Office by name",
+     "port": 51820,
+     "proposed_host": null,
+     "provider": "wg",
+     "psk": false,
+     "pub": "pubOFF6FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+     "source": "wireguard:peer_3006",
+     "usable": false
+    }
+   ],
+   "tunnels": [
+    {
+     "active": "s1",
+     "cost": 0,
+     "countries": [
+      "de"
+     ],
+     "dev": "ovw1",
+     "gl_iface": "wgclient1",
+     "id": "t1",
+     "identity": "i1",
+     "kind": "wg",
+     "other": [
+      "s3"
+     ],
+     "servers": [
+      "s1",
+      "s2",
+      "s4",
+      "s5",
+      "s6"
+     ]
+    },
+    {
+     "active": "s7",
+     "cost": 0,
+     "countries": [
+      "nl"
+     ],
+     "dev": "ovw2",
+     "gl_iface": "wgclient2",
+     "id": "t2",
+     "identity": "i2",
+     "kind": "wg",
+     "servers": [
+      "s7",
+      "s8",
+      "s9"
+     ]
+    }
+   ]
+  }
+ },
+ "pending": [
+  {
+   "name": "hold-then-ok",
+   "ops": [
+    [
+     "start",
+     1000
+    ],
+    [
+     "hold",
+     "v1",
+     1020
+    ],
+    [
+     "resolve",
+     "v1",
+     true,
+     1025
+    ]
+   ],
+   "out": {
+    "att": [
+     1000,
+     1025
+    ],
+    "gen": 2,
+    "out": [
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     },
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1020,
+       0,
+       1,
+       false
+      ]
+     },
+     {
+      "do": "restart",
+      "ok": true,
+      "server": "",
+      "tunnel": "v1"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "name": "hold-then-fail",
+   "ops": [
+    [
+     "start",
+     1000
+    ],
+    [
+     "hold",
+     "v1",
+     1020
+    ],
+    [
+     "resolve",
+     "v1",
+     false,
+     1031
+    ]
+   ],
+   "out": {
+    "att": [
+     1000,
+     1031
+    ],
+    "gen": 2,
+    "out": [
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     },
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1020,
+       0,
+       1,
+       false
+      ]
+     },
+     {
+      "do": "restart",
+      "ok": false,
+      "server": "",
+      "tunnel": "v1"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "name": "resolve-wan-down",
+   "ops": [
+    [
+     "start",
+     1000
+    ],
+    [
+     "resolve",
+     "v1",
+     null,
+     1005
+    ]
+   ],
+   "out": {
+    "att": [
+     1000,
+     1005
+    ],
+    "gen": 2,
+    "out": [
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     },
+     {
+      "do": "restart",
+      "ok": null,
+      "server": "",
+      "tunnel": "v1"
+     },
+     {}
+    ]
+   }
+  },
+  {
+   "name": "no-pending",
+   "ops": [
+    [
+     "hold",
+     "v1",
+     1000
+    ],
+    [
+     "resolve",
+     "v1",
+     true,
+     1001
+    ]
+   ],
+   "out": {
+    "att": [],
+    "gen": 0,
+    "out": [
+     null,
+     {},
+     null,
+     {}
+    ]
+   }
+  },
+  {
+   "name": "other-tunnel",
+   "ops": [
+    [
+     "start",
+     1000
+    ],
+    [
+     "hold",
+     "t2",
+     1020
+    ],
+    [
+     "resolve",
+     "t2",
+     true,
+     1021
+    ]
+   ],
+   "out": {
+    "att": [
+     1000
+    ],
+    "gen": 1,
+    "out": [
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     },
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     },
+     null,
+     {
+      "v1": [
+       "restart",
+       "",
+       1000,
+       0,
+       1,
+       false
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "plans": [
+  {
+   "desired": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.8.0.6/24"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "name": "ovpn-to-wg-conntrack",
+   "observed": {
+    "blackholes": [
+     5201,
+     5202
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "nft": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+    "peers": [
+     {
+      "allowed": true,
+      "carrier": false,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "allowed": true,
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovo1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "dead": 11,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "kind": "wait",
+      "n": 1,
+      "peer": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "phase": "routes",
+      "required": true,
+      "seconds": 10,
+      "wait": "handshake"
+     },
+     {
+      "argv": [
+       "ip",
+       "route",
+       "replace",
+       "default",
+       "dev",
+       "ovw1",
+       "table",
+       "5201",
+       "proto",
+       "199"
+      ],
+      "kind": "cmd",
+      "n": 2,
+      "phase": "routes",
+      "undo": {
+       "argv": [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo1",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      }
+     },
+     {
+      "argv": [
+       "conntrack",
+       "-D",
+       "-f",
+       "ipv4",
+       "--reply-dst",
+       "10.8.0.6"
+      ],
+      "kind": "cmd",
+      "n": 3,
+      "ok_rc": [
+       0,
+       1
+      ],
+      "phase": "routes",
+      "undo": null
+     }
+    ],
+    "texts": {
+     "nft:final": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:old": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:union": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n"
+    }
+   }
+  },
+  {
+   "desired": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.5.0.2/32"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "name": "ovpn-to-wg-same-address-kept",
+   "observed": {
+    "blackholes": [
+     5201,
+     5202
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "nft": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+    "peers": [
+     {
+      "allowed": true,
+      "carrier": false,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "allowed": true,
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovo1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "dead": 11,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "kind": "wait",
+      "n": 1,
+      "peer": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "phase": "routes",
+      "required": true,
+      "seconds": 10,
+      "wait": "handshake"
+     },
+     {
+      "argv": [
+       "ip",
+       "route",
+       "replace",
+       "default",
+       "dev",
+       "ovw1",
+       "table",
+       "5201",
+       "proto",
+       "199"
+      ],
+      "kind": "cmd",
+      "n": 2,
+      "phase": "routes",
+      "undo": {
+       "argv": [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo1",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      }
+     }
+    ],
+    "texts": {
+     "nft:final": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:old": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:union": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n"
+    }
+   }
+  },
+  {
+   "desired": {
+    "conntrack": false,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "ovpn_addr": {
+     "ovo1": [
+      "10.8.0.6/24"
+     ]
+    },
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "name": "ovpn-to-wg-setting-off",
+   "observed": {
+    "blackholes": [
+     5201,
+     5202
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "nft": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+    "peers": [
+     {
+      "allowed": true,
+      "carrier": false,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "allowed": true,
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovo1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "dead": 11,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "kind": "wait",
+      "n": 1,
+      "peer": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "phase": "routes",
+      "required": true,
+      "seconds": 10,
+      "wait": "handshake"
+     },
+     {
+      "argv": [
+       "ip",
+       "route",
+       "replace",
+       "default",
+       "dev",
+       "ovw1",
+       "table",
+       "5201",
+       "proto",
+       "199"
+      ],
+      "kind": "cmd",
+      "n": 2,
+      "phase": "routes",
+      "undo": {
+       "argv": [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo1",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      }
+     }
+    ],
+    "texts": {
+     "nft:final": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:old": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:union": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n"
+    }
+   }
+  },
+  {
+   "desired": {
+    "conntrack": true,
+    "dns": null,
+    "lanes": [
+     {
+      "mark": "0x00020000",
+      "set": "dst_net7749"
+     }
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "local": [],
+    "owned": [
+     "ovw1",
+     "ovw2",
+     "ovo1",
+     "ovo51"
+    ],
+    "peers": [
+     {
+      "carrier": true,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovw1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "name": "ovpn-to-wg-no-address-known",
+   "observed": {
+    "blackholes": [
+     5201,
+     5202
+    ],
+    "links": [
+     {
+      "address": [
+       "10.5.0.2/32"
+      ],
+      "dev": "ovw1",
+      "identity": "i1",
+      "mtu": 1420
+     },
+     {
+      "address": [
+       "10.7.0.2/32"
+      ],
+      "dev": "ovw2",
+      "identity": "i2",
+      "mtu": 1420
+     }
+    ],
+    "nft": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+    "peers": [
+     {
+      "allowed": true,
+      "carrier": false,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": false,
+      "pub": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "server": "s1"
+     },
+     {
+      "allowed": true,
+      "carrier": true,
+      "dev": "ovw2",
+      "host": "198.51.100.21",
+      "keepalive": 25,
+      "port": 51820,
+      "psk": true,
+      "pub": "pubOFF1FAKEtestFAKEtestFAKEtestFAKEtestFAKA=",
+      "server": "s7"
+     }
+    ],
+    "routes": [
+     {
+      "dev": "ovo1",
+      "table": 5201
+     },
+     {
+      "dev": "ovw2",
+      "table": 5202
+     }
+    ],
+    "rules": [
+     {
+      "iif": "br-lan",
+      "prio": 5200,
+      "suppress": 0,
+      "table": "main"
+     },
+     {
+      "mark": "0x00020000",
+      "mask": "0x00ff0000",
+      "prio": 5212,
+      "table": 5202
+     },
+     {
+      "iif": "br-lan",
+      "prio": 5290,
+      "table": 5201
+     }
+    ]
+   },
+   "out": {
+    "code": "VPN-OWN-016",
+    "steps": [
+     {
+      "dead": 11,
+      "dev": "ovw1",
+      "host": "203.0.113.54",
+      "kind": "wait",
+      "n": 1,
+      "peer": "pubDE1554FAKEtestFAKEtestFAKEtestFAKEtestFA=",
+      "phase": "routes",
+      "required": true,
+      "seconds": 10,
+      "wait": "handshake"
+     },
+     {
+      "argv": [
+       "ip",
+       "route",
+       "replace",
+       "default",
+       "dev",
+       "ovw1",
+       "table",
+       "5201",
+       "proto",
+       "199"
+      ],
+      "kind": "cmd",
+      "n": 2,
+      "phase": "routes",
+      "undo": {
+       "argv": [
+        "ip",
+        "route",
+        "replace",
+        "default",
+        "dev",
+        "ovo1",
+        "table",
+        "5201",
+        "proto",
+        "199"
+       ]
+      }
+     }
+    ],
+    "texts": {
+     "nft:final": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:old": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n",
+     "nft:union": "add table inet homensai_ov\nadd set inet homensai_ov lane_dst_net7749 { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_dst_net7749_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 udp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 tcp dport 53 counter drop comment \"hv_ov_dns6\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto udp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta nfproto ipv6 meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } counter drop comment \"hv_ov_dns6o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_dst_net7749_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\", \"ovo1\", \"ovo51\" } masquerade\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip daddr 10.7.0.2 iifname != { \"ovw2\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 198.51.100.21 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 198.51.100.21\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.54\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.54 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.54\"\n"
+    }
+   }
+  }
+ ],
+ "refused": [
+  "VPN-OWN-131",
+  null,
+  "VPN-OWN-131",
+  "VPN-OWN-131",
+  "VPN-OWN-131",
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "reserve": [
+  {
+   "name": "reserve-connect-check-down",
+   "ops": [
+    [
+     "connect",
+     0,
+     1000
+    ],
+    [
+     "check"
+    ],
+    [
+     "down"
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "idx": null,
+    "out": [
+     {
+      "code": "VPN-OWN-109",
+      "dev": "ovo1",
+      "idx": 0,
+      "ok": true,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     },
+     [
+      "alive",
+      null
+     ],
+     null
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "excluded": [],
+     "fails": {},
+     "held": {},
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {}
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "wait",
+      "ovo1",
+      30
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "tick",
+      "ovo1"
+     ],
+     [
+      "dead",
+      "ovo1"
+     ],
+     [
+      "probe",
+      "ovo1",
+      1
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "probe": [
+     true,
+     true
+    ],
+    "wait": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "reserve-switch-mbb",
+   "ops": [
+    [
+     "connect",
+     0,
+     1000
+    ],
+    [
+     "switch",
+     1100
+    ]
+   ],
+   "out": {
+    "dev": "ovo51",
+    "idx": 1,
+    "out": [
+     {
+      "code": "VPN-OWN-109",
+      "dev": "ovo1",
+      "idx": 0,
+      "ok": true,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     },
+     {
+      "code": "VPN-OWN-124",
+      "dev": "ovo51",
+      "idx": 1,
+      "ok": true,
+      "old_stop": {
+       "code": null,
+       "exited": true,
+       "waited": 1.0
+      },
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     }
+    ],
+    "procs": [
+     "ovo51"
+    ],
+    "st": {
+     "account": {
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1100
+     ],
+     "closed": 1101.0,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1280
+     },
+     "last": 1100,
+     "logins": [
+      1000,
+      1100
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1100
+      ]
+     }
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "wait",
+      "ovo1",
+      30
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ],
+     [
+      "start",
+      "ovo51",
+      1
+     ],
+     [
+      "wait",
+      "ovo51",
+      30
+     ],
+     [
+      "rp",
+      "ovo51"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo51 table 5351 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5151 oif ovo51 lookup 5351"
+     ],
+     [
+      "probe",
+      "ovo51",
+      3
+     ]
+    ]
+   },
+   "script": {
+    "probe": [
+     true,
+     true
+    ],
+    "wait": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ],
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "reserve-probe-fail-hold",
+   "ops": [
+    [
+     "connect",
+     0,
+     1000
+    ]
+   ],
+   "out": {
+    "dev": null,
+    "idx": null,
+    "out": [
+     {
+      "code": "VPN-OWN-125",
+      "dev": "ovo1",
+      "hold": {
+       "code": "VPN-OWN-127",
+       "host": "203.0.113.10",
+       "n": 1,
+       "retry_at": 1180
+      },
+      "idx": 0,
+      "ok": false,
+      "verdict": {
+       "code": "VPN-OWN-109"
+      }
+     }
+    ],
+    "procs": [],
+    "st": {
+     "account": {
+      "acct": false,
+      "hosts": [],
+      "last": null,
+      "n": 0,
+      "until": null
+     },
+     "att": [
+      1000
+     ],
+     "closed": 1001.0,
+     "excluded": [],
+     "fails": {},
+     "held": {
+      "203.0.113.10": 1180
+     },
+     "last": 1000,
+     "logins": [
+      1000
+     ],
+     "paused": {},
+     "recent": [],
+     "soft": {
+      "203.0.113.10": [
+       1,
+       1000
+      ]
+     },
+     "unclean": 1000
+    },
+    "trace": [
+     [
+      "start",
+      "ovo1",
+      0
+     ],
+     [
+      "wait",
+      "ovo1",
+      30
+     ],
+     [
+      "rp",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip route replace default dev ovo1 table 5301 proto 199"
+     ],
+     [
+      "cmd",
+      "ip rule add priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "probe",
+      "ovo1",
+      3
+     ],
+     [
+      "stop",
+      "ovo1"
+     ],
+     [
+      "cmd",
+      "ip rule del priority 5101 oif ovo1 lookup 5301"
+     ],
+     [
+      "cmd",
+      "ip route flush table 5301"
+     ]
+    ]
+   },
+   "script": {
+    "probe": [
+     false
+    ],
+    "wait": [
+     [
+      "up",
+      {
+       "code": "VPN-OWN-109"
+      }
+     ]
+    ],
+    "wan_up": true
+   }
+  }
+ ],
+ "run": "/var/run/homensai-ov",
+ "target": "198.51.100.1",
+ "warning": {
+  "en": "«Own VPN»: while the mode is on, the VPN of this router is run by the HomenS.AI module. The GL app, the GL cloud and the VPN pages of the GL interface no longer control VPN (their changes are not applied). Turning the mode off hands everything back to GL. IPv6 from the network to the internet is blocked in this mode.",
+  "ru": "«Свой VPN»: пока режим включён, VPN этого роутера ведёт модуль HomenS.AI. Приложение GL, облако GL и страницы VPN в интерфейсе GL больше не управляют VPN (их изменения не применяются). Выключение режима возвращает всё под управление GL. IPv6 из сети в интернет в этом режиме блокируется."
+ },
+ "warning_version": 1
+}

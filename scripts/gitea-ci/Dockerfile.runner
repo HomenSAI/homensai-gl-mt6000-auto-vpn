@@ -1,0 +1,17 @@
+# Restricted Gitea Actions runner for the offline CI (see docs/GITEA-CI.en.md).
+# Base: the same pinned Python 3.9.15 + Lua image the offline CI already uses (built from qa/runtime-python39).
+# Build only from local images:  scripts/gitea-ci/runner.sh build
+ARG RUNTIME_IMAGE=homensai-vpn-python39:local
+ARG RUNNER_IMAGE=gitea/act_runner:0.2.13
+FROM ${RUNNER_IMAGE} AS runner
+FROM ${RUNTIME_IMAGE}
+COPY --from=runner /usr/local/bin/act_runner /usr/local/bin/act_runner
+COPY ci-job.py /opt/ci/ci-job.py
+COPY config.yaml /opt/ci/config.yaml
+RUN useradd --uid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin ci \
+    && mkdir -p /data && chown 10001:10001 /data \
+    && chmod 0555 /opt/ci /opt/ci/ci-job.py && chmod 0444 /opt/ci/config.yaml
+USER 10001:10001
+WORKDIR /data
+ENTRYPOINT ["act_runner"]
+CMD ["daemon", "--config", "/opt/ci/config.yaml"]

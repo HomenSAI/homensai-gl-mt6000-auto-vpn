@@ -1,0 +1,2028 @@
+{
+ "audit": [
+  {
+   "expect": [],
+   "name": "complete lane: Germany on both protocols, spare servers",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE",
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    }
+   ],
+   "name": "owner's bank example: Ukraine only on WireGuard",
+   "places": {
+    "185.3.3.1": "PL",
+    "185.3.3.2": "PL",
+    "pl1.nordvpn.com": "PL",
+    "ua1.nordvpn.com": "UA",
+    "ua2.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         },
+         {
+          "current": false,
+          "endpoint": "pl1.nordvpn.com",
+          "profile": "10004_3003"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.3.3.1",
+          "profile": "40354_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "185.3.3.2",
+          "profile": "40354_3002"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    }
+   ],
+   "name": "different countries: Ukraine on WireGuard, Germany on OpenVPN",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE",
+    "ua1.nordvpn.com": "UA",
+    "ua2.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "one protocol only (WireGuard)",
+   "places": {
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "one server in a protocol",
+   "places": {
+    "185.1.1.16": "DE",
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "name": "one protocol with one server: red before yellow",
+   "places": {
+    "185.2.2.1": "NL"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.2.2.1",
+          "profile": "40354_4001"
+         }
+        ],
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": "Video"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "name": "unknown countries are never a finding",
+   "places": {
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.9.9.8",
+          "profile": "40354_9008"
+         },
+         {
+          "current": false,
+          "endpoint": "185.9.9.9",
+          "profile": "40354_9009"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "DE",
+     "detail_en": "Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.",
+     "detail_ru": "Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "partly located protocol: only the fully located side is compared",
+   "places": {
+    "185.1.1.16": "DE",
+    "ua1.nordvpn.com": "UA",
+    "ua2.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.9.9.9",
+          "profile": "40354_9009"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": ""
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "",
+     "detail_en": "WireGuard has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На WireGuard только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "single server of unknown country",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "x.example",
+          "profile": "10004_2009"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: NL): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: NL): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "several lanes ordering: red before yellow, then lane id",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE",
+    "185.2.2.1": "NL",
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE",
+    "nl1.nordvpn.com": "NL",
+    "ua1.nordvpn.com": "UA",
+    "ua2.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 7001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         }
+        ],
+        "tunnel_id": 7002
+       }
+      ],
+      "purpose": null
+     },
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "nl1.nordvpn.com",
+          "profile": "40354_4002"
+         },
+         {
+          "current": false,
+          "endpoint": "185.2.2.1",
+          "profile": "40354_4001"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     },
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 5841
+       }
+      ],
+      "purpose": null
+     },
+     {
+      "lane_id": 4192,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 4192
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4193
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "NL",
+     "detail_en": "Netherlands servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Нидерландов есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    }
+   ],
+   "name": "two countries only on WireGuard: ordered by country",
+   "places": {
+    "185.3.3.1": "PL",
+    "185.3.3.2": "PL",
+    "nl1.nordvpn.com": "NL",
+    "pl1.nordvpn.com": "PL",
+    "ua1.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "nl1.nordvpn.com",
+          "profile": "10004_3004"
+         },
+         {
+          "current": false,
+          "endpoint": "pl1.nordvpn.com",
+          "profile": "10004_3003"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.3.3.1",
+          "profile": "40354_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "185.3.3.2",
+          "profile": "40354_3002"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "DE",
+     "detail_en": "Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.",
+     "detail_ru": "Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "a country on each side only",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.3.3.1": "PL",
+    "pl1.nordvpn.com": "PL",
+    "ua1.nordvpn.com": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "pl1.nordvpn.com",
+          "profile": "10004_3003"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.3.3.1",
+          "profile": "40354_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "ZA",
+     "detail_en": "The protocols share no country (WireGuard: ZA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: ZA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add ZA servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы страны ZA на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 9001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "red"
+    }
+   ],
+   "name": "host:port and [IPv6]:port endpoints, lower case, a country outside the name table",
+   "places": {
+    "198.51.100.7": "de",
+    "198.51.100.8": "DE",
+    "2001:db8::1": "ZA",
+    "203.0.113.5": "za"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 9001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "203.0.113.5:51820",
+          "profile": "10004_5001"
+         },
+         {
+          "current": false,
+          "endpoint": "[2001:db8::1]:51820",
+          "profile": "10004_5002"
+         }
+        ],
+        "tunnel_id": 9001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "198.51.100.7",
+          "profile": "40354_5001"
+         },
+         {
+          "current": false,
+          "endpoint": "198.51.100.8",
+          "profile": "40354_5002"
+         }
+        ],
+        "tunnel_id": 9002
+       }
+      ],
+      "purpose": "Video"
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "name": "two WireGuard tunnels in one lane count as one protocol",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE",
+    "de1.nordvpn.com": "DE",
+    "de2.nordvpn.com": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5842
+       },
+       {
+        "position": 3,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "a tunnel without servers is not a protocol",
+   "places": {
+    "185.1.1.16": "DE",
+    "185.1.1.17": "DE"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "name": "junk view: not an object",
+   "places": {},
+   "view": "x"
+  },
+  {
+   "expect": [],
+   "name": "junk view: lanes not a list",
+   "places": null,
+   "view": {
+    "lanes": {
+     "a": 1
+    }
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 8001,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "junk lanes and fields are skipped",
+   "places": {
+    "de1.nordvpn.com": "DE",
+    "x": 7
+   },
+   "view": {
+    "lanes": [
+     null,
+     5,
+     "x",
+     {
+      "lane_id": "7",
+      "protocols": []
+     },
+     {
+      "lane_id": true,
+      "protocols": [
+       {
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "endpoint": "de1.nordvpn.com"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "lane_id": 8001,
+      "protocols": [
+       null,
+       {
+        "protocol": "pptp",
+        "servers": [
+         {
+          "endpoint": "de1.nordvpn.com"
+         }
+        ]
+       },
+       {
+        "protocol": "wireguard",
+        "servers": "x"
+       },
+       {
+        "protocol": "openvpn",
+        "servers": [
+         null,
+         3,
+         {
+          "endpoint": 5
+         },
+         {
+          "current": "yes",
+          "endpoint": "de1.nordvpn.com"
+         }
+        ]
+       }
+      ],
+      "purpose": 7
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "",
+     "detail_en": "WireGuard has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На WireGuard только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "junk country codes are unknown",
+   "places": {
+    "185.1.1.16": null,
+    "185.1.1.17": "1A",
+    "de1.nordvpn.com": "DEU"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add same-country servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы той же страны на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "places not an object: every country unknown",
+   "places": [
+    "185.1.1.16"
+   ],
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "expect": [],
+   "name": "L2 two GL lists, same content (one lane): nothing about targets",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_1"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_2"
+         }
+        ],
+        "tunnel_id": 7749
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_3"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_4"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "71d9f985",
+       "slot": 3,
+       "targets": "71d9f985",
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-TARGETS",
+     "country": "",
+     "detail_en": "Lanes 7749 and 9231 (WireGuard and OpenVPN) stand next to each other but their target lists differ: they are two lanes, there is no protocol switch between them.",
+     "detail_ru": "Полосы 7749 и 9231 (WireGuard и OpenVPN) стоят рядом, но списки целей отличаются: это две полосы, переключения протокола между ними нет.",
+     "fix_en": "In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+     "fix_ru": "В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "L2 two single-protocol lanes next to each other, target lists differ: LANE-PROTOCOLS-DIFFERENT-TARGETS",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_7749"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_7750"
+         }
+        ],
+        "tunnel_id": 7749
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "71d9f985",
+       "slot": 3,
+       "targets": "71d9f985",
+       "to_count": 3
+      }
+     },
+     {
+      "lane_id": 9231,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_9231"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_9232"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "3757f8f5",
+       "slot": 4,
+       "targets": "3757f8f5",
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "a12-54 D5 same targets, other devices (signature differs only in the from-side): no finding about targets",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_7749"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_7750"
+         }
+        ],
+        "tunnel_id": 7749
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f1",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "71d9f985",
+       "slot": 3,
+       "targets": "aaaa0001",
+       "to_count": 3
+      }
+     },
+     {
+      "lane_id": 9231,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_9231"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_9232"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "3757f8f5",
+       "slot": 4,
+       "targets": "aaaa0001",
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "L2 same two lanes with another rule between them: no finding about targets",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_7749"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_7750"
+         }
+        ],
+        "tunnel_id": 7749
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "71d9f985",
+       "slot": 3,
+       "targets": "71d9f985",
+       "to_count": 3
+      }
+     },
+     {
+      "lane_id": 9231,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_9231"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_9232"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "3757f8f5",
+       "slot": 5,
+       "targets": "3757f8f5",
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    }
+   ],
+   "name": "L2 two WireGuard lanes next to each other: no finding about targets",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_7749"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_7750"
+         }
+        ],
+        "tunnel_id": 7749
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "71d9f985",
+       "slot": 3,
+       "targets": "71d9f985",
+       "to_count": 3
+      }
+     },
+     {
+      "lane_id": 9231,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_9231"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_9232"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "from_key": "f0f0f0f0",
+       "kind": "targets",
+       "list": "ok",
+       "signature": "3757f8f5",
+       "slot": 4,
+       "targets": "3757f8f5",
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "expect": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "UA",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-TARGETS-UNREADABLE",
+     "country": "",
+     "detail_en": "GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.",
+     "detail_ru": "Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.",
+     "fix_en": "In the GL panel give the tunnel on WireGuard the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+     "fix_ru": "В панели GL сделайте цели туннеля на WireGuard такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+     "lane": 7749,
+     "protocol": "wireguard",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-TARGETS-UNREADABLE",
+     "country": "",
+     "detail_en": "GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.",
+     "detail_ru": "Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.",
+     "fix_en": "In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+     "fix_ru": "В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+     "lane": 9231,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    }
+   ],
+   "name": "L2 target list unreadable: LANE-TARGETS-UNREADABLE (and no different-targets guess)",
+   "places": {
+    "ov.a": "UA",
+    "ov.b": "UA",
+    "wg.a": "UA",
+    "wg.b": "UA"
+   },
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7749,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "wg.a",
+          "profile": "1_7749"
+         },
+         {
+          "current": false,
+          "endpoint": "wg.b",
+          "profile": "1_7750"
+         }
+        ],
+        "tunnel_id": 7749
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "list": "unreadable",
+       "signature": "fd454913",
+       "slot": 3,
+       "to_count": 3
+      }
+     },
+     {
+      "lane_id": 9231,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ov.a",
+          "profile": "1_9231"
+         },
+         {
+          "current": false,
+          "endpoint": "ov.b",
+          "profile": "1_9232"
+         }
+        ],
+        "tunnel_id": 9231
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "list": "unreadable",
+       "signature": "ead2eb55",
+       "slot": 4,
+       "to_count": 3
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "country_of": [
+  {
+   "endpoint": "de1.nordvpn.com",
+   "expect": "DE",
+   "name": "exact host",
+   "places": {
+    "de1.nordvpn.com": "DE"
+   }
+  },
+  {
+   "endpoint": "x.example",
+   "expect": "NL",
+   "name": "lower case code",
+   "places": {
+    "x.example": "nl"
+   }
+  },
+  {
+   "endpoint": "203.0.113.5:51820",
+   "expect": "UA",
+   "name": "host:port",
+   "places": {
+    "203.0.113.5": "UA"
+   }
+  },
+  {
+   "endpoint": "203.0.113.9:443",
+   "expect": "NL",
+   "name": "exact key first",
+   "places": {
+    "203.0.113.9": "DE",
+    "203.0.113.9:443": "NL"
+   }
+  },
+  {
+   "endpoint": "203.0.113.9:443",
+   "expect": "DE",
+   "name": "junk exact value falls back to the host",
+   "places": {
+    "203.0.113.9": "DE",
+    "203.0.113.9:443": "NLD"
+   }
+  },
+  {
+   "endpoint": "[2001:db8::1]:51820",
+   "expect": "PL",
+   "name": "[IPv6]:port",
+   "places": {
+    "2001:db8::1": "PL"
+   }
+  },
+  {
+   "endpoint": "[2001:db8::1]",
+   "expect": "PL",
+   "name": "[IPv6]",
+   "places": {
+    "2001:db8::1": "PL"
+   }
+  },
+  {
+   "endpoint": "2001:db8::1",
+   "expect": "PL",
+   "name": "bare IPv6",
+   "places": {
+    "2001:db8::1": "PL"
+   }
+  },
+  {
+   "endpoint": "203.0.113.5:123456",
+   "expect": "",
+   "name": "port too long",
+   "places": {
+    "203.0.113.5": "UA"
+   }
+  },
+  {
+   "endpoint": "nowhere.example",
+   "expect": "",
+   "name": "missing host",
+   "places": {}
+  },
+  {
+   "endpoint": "x.example",
+   "expect": "",
+   "name": "three letters",
+   "places": {
+    "x.example": "UKR"
+   }
+  },
+  {
+   "endpoint": 5,
+   "expect": "",
+   "name": "not a string",
+   "places": {
+    "5": "DE"
+   }
+  },
+  {
+   "endpoint": null,
+   "expect": "",
+   "name": "no endpoint",
+   "places": {
+    "null": "DE"
+   }
+  },
+  {
+   "endpoint": "x.example",
+   "expect": "",
+   "name": "places not an object",
+   "places": [
+    "x.example"
+   ]
+  }
+ ],
+ "note": "Shared by tests/test_lane_audit.py and tests/lua/test_lane_audit.lua (lanes completeness audit, read only). Inputs and expectations written by hand from the owner spec 12.11.2026; tests/test_lane_audit.py restates the rules by hand."
+}

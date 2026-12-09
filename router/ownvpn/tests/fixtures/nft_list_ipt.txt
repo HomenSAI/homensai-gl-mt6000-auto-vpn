@@ -1,0 +1,53 @@
+table inet homensai_ov {
+	set lane_video {
+		type ipv4_addr
+		flags timeout
+	}
+
+	set lane_video_n {
+		type ipv4_addr
+		flags interval
+	}
+
+	chain forward {
+		type filter hook forward priority filter - 5; policy accept;
+		meta nfproto ipv6 counter packets 0 bytes 0 drop comment "hv_ov_leak6"
+		oifname { "ovw1", "ovw2" } tcp flags syn tcp option maxseg size set rt mtu comment "hv_ov_mss"
+		iifname "br-lan" oifname { "ovw9" } accept comment "hv_ov_local"
+		iifname "br-lan" oifname { "ovw1", "ovw2" } accept
+		iifname "br-lan" counter packets 0 bytes 0 drop comment "hv_ov_leak"
+		oifname != { "br-lan", "ovw1", "ovw2", "ovw9" } counter packets 0 bytes 0 drop comment "hv_ov_out"
+	}
+
+	chain prerouting {
+		type filter hook prerouting priority mangle; policy accept;
+		iifname "br-lan" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000
+		iifname "br-lan" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000
+	}
+
+	chain output {
+		type route hook output priority mangle; policy accept;
+		udp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000
+	}
+
+	chain outfilter {
+		type filter hook postrouting priority filter; policy accept;
+		iif 0 udp sport { 5361 } oifname != { "ovw1", "ovw2" } counter packets 0 bytes 0 drop comment "hv_ov_leak_lanedns"
+	}
+
+	chain raw {
+		type filter hook prerouting priority raw; policy accept;
+		ip daddr 10.5.0.2 iifname != { "lo", "ovw1" } counter packets 0 bytes 0 drop comment "hv_ov_spoof"
+		ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment "hv_ov_hs72 203.0.113.1"
+		ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment "hv_ov_hs100 203.0.113.1"
+		ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment "hv_ov_hsx 203.0.113.1"
+	}
+
+	chain input {
+		type filter hook input priority filter; policy accept;
+		iifname != "lo" udp dport 53 counter packets 0 bytes 0 drop comment "hv_ov_dns53"
+		iifname != "lo" tcp dport 53 counter packets 0 bytes 0 drop comment "hv_ov_dns53"
+		iifname != "lo" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment "hv_ov_dns53o"
+		iifname != "lo" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment "hv_ov_dns53o"
+	}
+}

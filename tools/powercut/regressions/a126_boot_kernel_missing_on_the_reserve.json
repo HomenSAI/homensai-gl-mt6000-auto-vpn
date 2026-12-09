@@ -1,0 +1,116 @@
+{
+ "name": "a126_boot_kernel_missing_on_the_reserve",
+ "rule": "R2b",
+ "status": "fixed in 2.1.0-alpha12-6 (red on alpha12-5: the healthy reserve unused until the primary is back)",
+ "note": "MT3000 plug P3 on 2.1.0-alpha12-5 (10.11.2026, cycles nt10-plugp30675 and nt10-plugp30711; read-only probes in the held window at uptime 91/153/214 s): Auto on the reserve, the return starts and the cut tears the RESTORING write (the journal stays COMMITTED on the reserve). After the boot the mangle table has NO route-policy graph (the prepared MT3000 has no stock vpn-client boot, rtp2.sh exits without /tmp/run/vpn-client-booted), so every handover attestation fails KERNEL-POLICY-UNVERIFIED and the LAN has no route until the damped rollback runs the stock rebuild (~560 s). World flag boot_kernel=empty: the simulator kernel is missing after each boot until a rebuild (before: always rebuilt from UCI, which hid this). Here (as p3_control_committed_reserve_no_renumber) the journal is COMMITTED on the reserve at the cut and the primary is not provable until t=2000, the reserve is healthy. Fix: the boot handover rebuilds the stock graph of the committed order once per boot.",
+ "timeline": {
+  "id": "P3-ctl-no-renum",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "P3-boot-kernel-missing",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1206.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 2000.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  },
+  "boot_kernel": "empty"
+ },
+ "case": {
+  "id": "P3-boot-kernel-missing"
+ }
+}

@@ -1,0 +1,19 @@
+<!-- Reconstructed (a12-111 glui) from /www/views/gl-sdk4-ui-vpn-client.common.js.gz, GL 4.11.0 MT3000 (read only, 30.11.2026):
+     #/vpn-client, the config list of a group; the row menu (gl-dropdown, appended to body by the popper) holds Start/Stop
+     (span.iconfont.icon-play / icon-stop: handleChangeEnable, then startStopClient.doStart / doStop), Modify, Delete. -->
+<div id="app"><div class="main-container"><section class="app-main">
+<div class="vpn-client-wrapper">
+  <div class="vpn-client-title">VPN Client</div>
+  <div class="vpn-type-toggle"><span class="toggle-inp btn-text" data-gl-handler="type">WireGuard</span></div>
+  <div class="wg-configs-wrapper"><div class="config-list">
+    <table class="gl-table"><tr><td>de1605.nordvpn.com</td><td class="op-column"><span class="gl-dropdown"><i class="iconfont icon-more"></i></span></td></tr></table>
+  </div></div>
+  <button class="gl-button" data-gl-handler="handleGoToDashboard">Go to VPN Dashboard</button>
+</div>
+</section></div></div>
+<ul class="gl-dropdown-menu el-popper">
+  <li class="gl-dropdown-item" data-gl-handler="handleChangeEnable"><span class="iconfont icon-play"></span> Start</li>
+  <li class="gl-dropdown-item" data-gl-handler="handleChangeEnable"><span class="iconfont icon-stop"></span> Stop</li>
+  <li class="gl-dropdown-item" data-gl-handler="handleModify"><span class="iconfont icon-edit"></span> Modify</li>
+  <li class="gl-dropdown-item" data-gl-handler="handleRemoveSingle"><span class="iconfont icon-delete"></span> Delete</li>
+</ul>

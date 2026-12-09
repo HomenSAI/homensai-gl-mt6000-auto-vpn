@@ -1,0 +1,8 @@
+{
+ "files": {
+  "README-RECOVERY.txt": "b8516703363e1d77992cdec352720cee17b076ed30384b4119cf0685a9cf33de",
+  "hs-crypt.sh": "44d288ec66eda82b6cb2cc79ebc76551585fe88e89d608a167fdae10e52162c7",
+  "hs-recover.sh": "893bb3bec77d9897c50ea9d1f061671157eaf86a399d03e52f074b38253d61f3"
+ },
+ "version": "2.1.0-alpha13-135"
+}

@@ -1,0 +1,3751 @@
+{
+  "namespace": "VPN",
+  "area": "SRV",
+  "codes": [
+    {
+      "code": "VPN-SRV-001",
+      "number": "005-010-001",
+      "key": "ENDPOINT_FAMILY",
+      "aliases": [
+        "ENDPOINT-*"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Текущий адрес сервера неизвестен",
+        "uk": "Поточна адреса сервера невідома",
+        "en": "Current server address not known",
+        "de": "Aktuelle Serveradresse unbekannt"
+      },
+      "cause": {
+        "ru": "Код группы о чтении адреса VPN-сервера, к которому канал подключён прямо сейчас. Роутер не смог надёжно его прочитать, или адрес изменился во время чтения. Одно имя сервера в настройках не показывает, какой сервер используется на самом деле. Это семейство: описание относится ко всем кодам с префиксом «ENDPOINT-».",
+        "uk": "Код групи про читання адреси VPN-сервера, до якого канал підключений саме зараз. Роутер не зміг надійно її прочитати, або адреса змінилася під час читання. Сама лише назва сервера в налаштуваннях не показує, який сервер використовується насправді. Це сімейство: опис стосується всіх кодів із префіксом «ENDPOINT-».",
+        "en": "A code of the group about reading the address of the VPN server a channel is connected to right now. The router could not read it reliably, or it changed while being read. The server name in the settings alone does not show which server is really in use. This is a family: the description applies to all codes starting with \"ENDPOINT-\".",
+        "de": "Ein Code der Gruppe zum Auslesen der Adresse des VPN-Servers, mit dem ein Kanal gerade verbunden ist. Der Router konnte sie nicht zuverlässig lesen, oder sie hat sich beim Lesen geändert. Der Servername in den Einstellungen allein zeigt nicht, welcher Server wirklich genutzt wird. Dies ist eine Familie: Die Beschreibung gilt für alle Codes mit dem Präfix „ENDPOINT-“."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно: адрес будет прочитан снова сам.\n2. Не перезапускайте рабочий канал только ради того, чтобы увидеть его адрес.",
+        "uk": "1. Нічого робити не потрібно: адресу буде прочитано знову автоматично.\n2. Не перезапускайте робочий канал лише для того, щоб побачити його адресу.",
+        "en": "1. Nothing to do: the address is read again by itself.\n2. Do not restart a working channel only to see its address.",
+        "de": "1. Sie müssen nichts tun: Die Adresse wird von selbst erneut gelesen.\n2. Starten Sie einen funktionierenden Kanal nicht neu, nur um seine Adresse zu sehen."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-001",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data",
+        "family"
+      ]
+    },
+    {
+      "code": "VPN-SRV-002",
+      "number": "005-010-002",
+      "key": "ENDPOINT_ADDRESS",
+      "aliases": [
+        "ENDPOINT-ADDRESS"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес сервера непригоден",
+        "uk": "Адреса сервера непридатна",
+        "en": "Server address not usable",
+        "de": "Serveradresse nicht verwendbar"
+      },
+      "cause": {
+        "ru": "Адрес или порт сервера, которые сообщил роутер, пустые, слишком длинные или непригодные, поэтому они не показываются. На сам канал это не влияет.",
+        "uk": "Адреса чи порт сервера, які повідомив роутер, порожні, задовгі або непридатні, тому вони не показуються. На сам канал це не впливає.",
+        "en": "The server address or port the router reported is empty, too long or not usable, so it is not shown. The channel itself is not affected.",
+        "de": "Die vom Router gemeldete Serveradresse oder der Port ist leer, zu lang oder nicht verwendbar und wird daher nicht angezeigt. Der Kanal selbst ist davon nicht betroffen."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-002",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-003",
+      "number": "005-010-003",
+      "key": "ENDPOINT_PROC",
+      "aliases": [
+        "ENDPOINT-PROC"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес сервера не удалось прочитать",
+        "uk": "Адресу сервера не вдалося прочитати",
+        "en": "Server address could not be read",
+        "de": "Serveradresse konnte nicht gelesen werden"
+      },
+      "cause": {
+        "ru": "Внутреннюю таблицу роутера с текущим адресом сервера в этот раз прочитать не удалось.",
+        "uk": "Внутрішню таблицю роутера з поточною адресою сервера цього разу прочитати не вдалося.",
+        "en": "The router's internal table with the current server address could not be read this time.",
+        "de": "Die interne Tabelle des Routers mit der aktuellen Serveradresse konnte diesmal nicht gelesen werden."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно: роутер попробует снова сам.",
+        "uk": "1. Нічого робити не потрібно: роутер спробує знову сам.",
+        "en": "1. Nothing to do: the router tries again by itself.",
+        "de": "1. Sie müssen nichts tun: Der Router versucht es von selbst erneut."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-003",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-004",
+      "number": "005-010-004",
+      "key": "ENDPOINT_PROCESS_EPOCH",
+      "aliases": [
+        "ENDPOINT-PROCESS-EPOCH"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес сервера изменился во время чтения",
+        "uk": "Адреса сервера змінилася під час читання",
+        "en": "Server address changed while reading",
+        "de": "Serveradresse hat sich beim Lesen geändert"
+      },
+      "cause": {
+        "ru": "Канал перезапустился, пока читался адрес его сервера, поэтому значение отброшено.",
+        "uk": "Канал перезапустився, поки читалася адреса його сервера, тому значення відкинуто.",
+        "en": "The channel restarted while its server address was being read, so the value was dropped.",
+        "de": "Der Kanal wurde neu gestartet, während seine Serveradresse gelesen wurde, daher wurde der Wert verworfen."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-004",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-005",
+      "number": "005-010-005",
+      "key": "ENDPOINT_READ_LIMIT",
+      "aliases": [
+        "ENDPOINT-READ-LIMIT"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Таблица адресов серверов слишком большая",
+        "uk": "Таблиця адрес серверів завелика",
+        "en": "Server address table too large",
+        "de": "Tabelle der Serveradressen zu groß"
+      },
+      "cause": {
+        "ru": "Внутренняя таблица роутера с адресами серверов оказалась больше допустимого, поэтому её не читали. Сам канал работает как раньше.",
+        "uk": "Внутрішня таблиця роутера з адресами серверів виявилася більшою за допустиму, тому її не читали. Сам канал працює як раніше.",
+        "en": "The router's internal table with server addresses was larger than allowed, so it was not read. The channel itself works as before.",
+        "de": "Die interne Tabelle des Routers mit Serveradressen war größer als erlaubt und wurde daher nicht gelesen. Der Kanal selbst arbeitet wie bisher."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-005",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-006",
+      "number": "005-010-006",
+      "key": "SERVER_CHANGING",
+      "aliases": [
+        "SERVER-CHANGING"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Auto меняет сервер незанятого канала",
+        "uk": "Auto змінює сервер незайнятого каналу",
+        "en": "Auto is changing the server of an idle channel",
+        "de": "Auto wechselt den Server eines unbenutzten Kanals"
+      },
+      "cause": {
+        "ru": "Auto поставил новый сервер в канал, по которому сейчас не идёт трафик, и недолго ждёт, пока тот подключится и пройдёт проверку канала. В это время Auto не принимает решений о переключении; рабочий канал передаёт трафик как раньше.",
+        "uk": "Auto поставив новий сервер у канал, яким зараз не йде трафік, і недовго чекає, поки той підключиться й пройде перевірку каналу. У цей час Auto не ухвалює рішень про перемикання; робочий канал передає трафік як раніше.",
+        "en": "Auto put a new server into a channel that carries no traffic and is waiting a short while for it to connect and pass the channel check. Meanwhile it makes no switch decision; the working channel carries the traffic as before.",
+        "de": "Auto hat einen neuen Server in einen Kanal ohne Verkehr eingesetzt und wartet kurz, bis er sich verbindet und die Kanalprüfung besteht. Währenddessen trifft Auto keine Wechselentscheidung; der funktionierende Kanal trägt den Verkehr wie bisher."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-006",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-007",
+      "number": "005-010-007",
+      "key": "SERVER_KEY_ACCEPTED",
+      "aliases": [
+        "SERVER-KEY-ACCEPTED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Новый ключ сервера принят",
+        "uk": "Новий ключ сервера прийнято",
+        "en": "New server key accepted",
+        "de": "Neuer Serverschlüssel akzeptiert"
+      },
+      "cause": {
+        "ru": "Новый ключ сервера, у которого ключ менялся, принят. Теперь он запомнен, и Auto снова может использовать этот канал.",
+        "uk": "Новий ключ сервера, у якого ключ змінювався, прийнято. Тепер його запам'ятовано, і Auto знову може використовувати цей канал.",
+        "en": "The new key of a server whose key had changed was accepted. From now on it is the remembered key, and Auto can use this channel again.",
+        "de": "Der neue Schlüssel eines Servers, dessen Schlüssel sich geändert hatte, wurde akzeptiert. Ab jetzt ist er der gemerkte Schlüssel, und Auto kann diesen Kanal wieder nutzen."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-007",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-008",
+      "number": "005-010-008",
+      "key": "SERVER_KEY_CHANGED",
+      "aliases": [
+        "SERVER-KEY-CHANGED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Ключ сервера изменился",
+        "uk": "Ключ сервера змінився",
+        "en": "Server key changed",
+        "de": "Serverschlüssel hat sich geändert"
+      },
+      "cause": {
+        "ru": "Тот же сервер теперь показывает другой ключ, чем запомненный при первом подключении. Провайдер может менять ключи, но так же выглядит и подменённый или перехваченный сервер. В зависимости от настроек Auto либо только предупреждает, либо не переводит трафик на этот канал, пока вы не примете ключ.",
+        "uk": "Той самий сервер тепер показує інший ключ, ніж запам'ятований під час першого підключення. Провайдер може змінювати ключі, але так само виглядає й підмінений чи перехоплений сервер. Залежно від налаштувань Auto або лише попереджає, або не переводить трафік на цей канал, доки ви не приймете ключ.",
+        "en": "The same server now presents another key than the one remembered at first use. A provider can change keys, but a changed key is also what a substituted or intercepted server looks like. Depending on your settings, Auto either only warns or does not move traffic onto this channel until you accept the key.",
+        "de": "Derselbe Server zeigt jetzt einen anderen Schlüssel als den, der bei der ersten Verbindung gemerkt wurde. Ein Anbieter kann Schlüssel wechseln, aber genauso sieht auch ein untergeschobener oder abgefangener Server aus. Je nach Einstellung warnt Auto nur oder verlegt den Verkehr erst auf diesen Kanal, wenn Sie den Schlüssel akzeptieren."
+      },
+      "action": {
+        "ru": "1. Сверьте новый ключ с данными VPN-провайдера, например в заново скачанной конфигурации.\n2. Если ключ верный, примите его на странице роутера.\n3. Если нет, выключите этот профиль и обратитесь к провайдеру.",
+        "uk": "1. Звірте новий ключ із даними VPN-провайдера, наприклад у заново завантаженій конфігурації.\n2. Якщо ключ правильний, прийміть його на сторінці роутера.\n3. Якщо ні, вимкніть цей профіль і зверніться до провайдера.",
+        "en": "1. Compare the new key with your VPN provider, for example in a freshly downloaded configuration.\n2. If it is correct, accept the new key on the router page.\n3. If it is not, turn this profile off and contact the provider.",
+        "de": "1. Vergleichen Sie den neuen Schlüssel mit den Angaben Ihres VPN-Anbieters, zum Beispiel in einer frisch heruntergeladenen Konfiguration.\n2. Ist er korrekt, akzeptieren Sie den neuen Schlüssel auf der Seite des Routers.\n3. Wenn nicht, schalten Sie dieses Profil aus und wenden Sie sich an den Anbieter."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-008",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-009",
+      "number": "005-010-009",
+      "key": "SERVER_KEY_FORGOTTEN",
+      "aliases": [
+        "SERVER-KEY-FORGOTTEN"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Запомненный ключ сервера удалён",
+        "uk": "Запам'ятований ключ сервера видалено",
+        "en": "Remembered server key removed",
+        "de": "Gemerkter Serverschlüssel entfernt"
+      },
+      "cause": {
+        "ru": "Администратор удалил запомненные ключи профиля. При следующей успешной проверке ключ снова запоминается как в первый раз, без сравнения со старым.",
+        "uk": "Адміністратор видалив запам'ятовані ключі профілю. Під час наступної успішної перевірки ключ знову запам'ятовується як уперше, без порівняння зі старим.",
+        "en": "The remembered keys of a profile were removed by the administrator. At its next healthy check the key is remembered again as if for the first time, without comparing it with the old one.",
+        "de": "Der Administrator hat die gemerkten Schlüssel eines Profils entfernt. Bei der nächsten erfolgreichen Prüfung wird der Schlüssel wie beim ersten Mal neu gemerkt, ohne Vergleich mit dem alten."
+      },
+      "action": {
+        "ru": "1. Удаляйте запомненные ключи только после намеренной замены профиля, например при новом провайдере или новой конфигурации.",
+        "uk": "1. Видаляйте запам'ятовані ключі лише після навмисної заміни профілю, наприклад за нового провайдера чи нової конфігурації.",
+        "en": "1. Remove remembered keys only after you replaced the profile on purpose, for example with a new provider or configuration.",
+        "de": "1. Entfernen Sie gemerkte Schlüssel nur, nachdem Sie das Profil bewusst ersetzt haben, zum Beispiel bei neuem Anbieter oder neuer Konfiguration."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-009",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-010",
+      "number": "005-010-010",
+      "key": "SERVER_KEY_NOT_CHANGED",
+      "aliases": [
+        "SERVER-KEY-NOT-CHANGED"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Нет такой смены ключа для принятия",
+        "uk": "Немає такої зміни ключа для прийняття",
+        "en": "No such key change to accept",
+        "de": "Keine solche Schlüsseländerung zum Akzeptieren"
+      },
+      "cause": {
+        "ru": "Страница попросила принять ключ сервера, но у роутера больше нет такой непринятой смены именно с этим ключом: её уже приняли, профиль сбросили или сервер показывает уже другой ключ. Ничего не принято.",
+        "uk": "Сторінка попросила прийняти ключ сервера, але в роутера більше немає такої неприйнятої зміни саме з цим ключем: її вже прийняли, профіль скинули або сервер показує вже інший ключ. Нічого не прийнято.",
+        "en": "The page asked to accept a server key, but the router no longer has this open change with exactly this key: it was already accepted, the profile was reset, or the server now shows yet another key. Nothing was accepted.",
+        "de": "Die Seite wollte einen Serverschlüssel akzeptieren, aber der Router hat keine offene Änderung mit genau diesem Schlüssel mehr: Sie wurde bereits akzeptiert, das Profil wurde zurückgesetzt, oder der Server zeigt jetzt wieder einen anderen Schlüssel. Es wurde nichts akzeptiert."
+      },
+      "action": {
+        "ru": "1. Дождитесь следующего обновления состояния.\n2. Сверьте показанный сейчас ключ с данными провайдера.\n3. Если ключ верный, примите его снова.",
+        "uk": "1. Дочекайтеся наступного оновлення стану.\n2. Звірте показаний зараз ключ із даними провайдера.\n3. Якщо ключ правильний, прийміть його знову.",
+        "en": "1. Wait for the next status update.\n2. Check the key now shown with your provider.\n3. If it is correct, accept it again.",
+        "de": "1. Warten Sie auf die nächste Statusaktualisierung.\n2. Prüfen Sie den jetzt angezeigten Schlüssel mit Ihrem Anbieter.\n3. Ist er korrekt, akzeptieren Sie ihn erneut."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        },
+        {
+          "to": "developer",
+          "channel": "support-bundle",
+          "data": [
+            "code",
+            "app_version",
+            "os",
+            "log_excerpt_redacted"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-010",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-011",
+      "number": "005-010-011",
+      "key": "SERVER_KEY_PINNED",
+      "aliases": [
+        "SERVER-KEY-PINNED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Ключ сервера запомнен",
+        "uk": "Ключ сервера запам'ятовано",
+        "en": "Server key remembered",
+        "de": "Serverschlüssel gemerkt"
+      },
+      "cause": {
+        "ru": "При первой успешной проверке этого сервера роутер запомнил его ключ. Теперь он время от времени и при каждой смене адреса сервера сравнивает ключ. Если провайдер выдаёт профилю другой сервер, тот тоже просто запоминается.",
+        "uk": "Під час першої успішної перевірки цього сервера роутер запам'ятав його ключ. Тепер він час від часу й під час кожної зміни адреси сервера порівнює ключ. Якщо провайдер видає профілю інший сервер, той теж просто запам'ятовується.",
+        "en": "At the first successful check of this server the router remembered its key. From now on it compares the key from time to time and whenever the server address changes. If the provider gives the profile another server, that server is simply remembered too.",
+        "de": "Bei der ersten erfolgreichen Prüfung dieses Servers hat sich der Router seinen Schlüssel gemerkt. Ab jetzt vergleicht er den Schlüssel von Zeit zu Zeit und bei jeder Änderung der Serveradresse. Gibt der Anbieter dem Profil einen anderen Server, wird auch dieser einfach gemerkt."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-011",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-012",
+      "number": "005-010-012",
+      "key": "SERVER_KEY_PROFILE_INVALID",
+      "aliases": [
+        "SERVER-KEY-PROFILE-INVALID"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Запрос о ключе сервера не распознан",
+        "uk": "Запит щодо ключа сервера не розпізнано",
+        "en": "Server key request not understood",
+        "de": "Anfrage zum Serverschlüssel nicht verstanden"
+      },
+      "cause": {
+        "ru": "Запрос на принятие ключа сервера не содержал правильного профиля или ключа. Ничего не изменено.",
+        "uk": "Запит на прийняття ключа сервера не містив правильного профілю або ключа. Нічого не змінено.",
+        "en": "The request to accept a server key did not name a valid profile or key. Nothing was changed.",
+        "de": "Die Anfrage zum Akzeptieren eines Serverschlüssels enthielt kein gültiges Profil oder keinen Schlüssel. Es wurde nichts geändert."
+      },
+      "action": {
+        "ru": "1. Обновите страницу.\n2. Нажмите кнопку ещё раз.",
+        "uk": "1. Оновіть сторінку.\n2. Натисніть кнопку ще раз.",
+        "en": "1. Reload the page.\n2. Press the button again.",
+        "de": "1. Laden Sie die Seite neu.\n2. Drücken Sie die Schaltfläche erneut."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        },
+        {
+          "to": "developer",
+          "channel": "support-bundle",
+          "data": [
+            "code",
+            "app_version",
+            "os",
+            "log_excerpt_redacted"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-012",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-013",
+      "number": "005-010-013",
+      "key": "SERVER_KEY_STATE_CORRUPT",
+      "aliases": [
+        "SERVER-KEY-STATE-CORRUPT"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Запомненные ключи серверов не читаются",
+        "uk": "Запам'ятовані ключі серверів не читаються",
+        "en": "Remembered server keys unreadable",
+        "de": "Gemerkte Serverschlüssel nicht lesbar"
+      },
+      "cause": {
+        "ru": "Запись запомненных ключей серверов была повреждена. Её копия сохранена для разбора, а запоминание начинается заново: каждый сервер снова считается новым, поэтому смену ключа, случившуюся за это время, для этих серверов заметить нельзя.",
+        "uk": "Запис запам'ятованих ключів серверів був пошкоджений. Його копію збережено для аналізу, а запам'ятовування починається заново: кожен сервер знову вважається новим, тому зміну ключа, що сталася за цей час, для цих серверів помітити неможливо.",
+        "en": "The record of remembered server keys was damaged. A copy was kept for analysis, and remembering starts afresh: every server counts as new again, so a key change made in the meantime cannot be noticed for those servers.",
+        "de": "Die Aufzeichnung der gemerkten Serverschlüssel war beschädigt. Eine Kopie wurde zur Analyse aufbewahrt, und das Merken beginnt neu: Jeder Server gilt wieder als neu, daher kann eine zwischenzeitliche Schlüsseländerung für diese Server nicht erkannt werden."
+      },
+      "action": {
+        "ru": "1. Если это повторяется, проверьте память роутера в диагностике.\n2. Отправьте диагностический отчёт в поддержку.",
+        "uk": "1. Якщо це повторюється, перевірте пам'ять роутера в діагностиці.\n2. Надішліть діагностичний звіт до підтримки.",
+        "en": "1. If it repeats, check the router memory in the diagnostics.\n2. Send the diagnostic report to support.",
+        "de": "1. Wiederholt es sich, prüfen Sie den Speicher des Routers in der Diagnose.\n2. Senden Sie den Diagnosebericht an den Support."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        },
+        {
+          "to": "developer",
+          "channel": "support-bundle",
+          "data": [
+            "code",
+            "app_version",
+            "os",
+            "log_excerpt_redacted"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-013",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-014",
+      "number": "005-010-014",
+      "key": "SERVER_KEY_UNACCEPTED",
+      "aliases": [
+        "SERVER-KEY-UNACCEPTED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Изменённый ключ сервера ещё не принят",
+        "uk": "Змінений ключ сервера ще не прийнято",
+        "en": "Changed server key not accepted yet",
+        "de": "Geänderter Serverschlüssel noch nicht akzeptiert"
+      },
+      "cause": {
+        "ru": "Включена строгая проверка ключей, и в одном из каналов пары Auto есть сервер, ключ которого изменился и ещё не принят. Если это канал, который должен передавать трафик, Auto не запускается; иначе Auto запускается, но не переводит трафик на этот канал. Уйти с этого канала, Stop и откат возможны всегда.",
+        "uk": "Увімкнено сувору перевірку ключів, і в одному з каналів пари Auto є сервер, ключ якого змінився й ще не прийнятий. Якщо це канал, який має передавати трафік, Auto не запускається; інакше Auto запускається, але не переводить трафік на цей канал. Вийти з цього каналу, «Стоп» (Stop) і відкат можливі завжди.",
+        "en": "Strict key checking is on, and a channel of the Auto pair has a server whose key changed and was not accepted yet. If this is the channel that would carry the traffic, Auto does not start; otherwise Auto starts but does not move traffic onto that channel. Leaving the channel, Stop and rollback always stay possible.",
+        "de": "Die strenge Schlüsselprüfung ist eingeschaltet, und ein Kanal des Auto-Paares hat einen Server, dessen Schlüssel sich geändert hat und noch nicht akzeptiert wurde. Ist es der Kanal, der den Verkehr tragen soll, startet Auto nicht; sonst startet Auto, verlegt den Verkehr aber nicht auf diesen Kanal. Das Verlassen des Kanals, „Stop“ (Stop) und das Zurücksetzen bleiben immer möglich."
+      },
+      "action": {
+        "ru": "1. Сверьте этот ключ сервера с провайдером через надёжный источник.\n2. Примите его, только если смена ожидаемая.\n3. Если проверить ключ нельзя, не используйте этот канал и не ослабляйте проверку ключей.",
+        "uk": "1. Звірте цей ключ сервера з провайдером через надійне джерело.\n2. Прийміть його, лише якщо зміна очікувана.\n3. Якщо перевірити ключ неможливо, не використовуйте цей канал і не послаблюйте перевірку ключів.",
+        "en": "1. Compare this server key with your provider through a source you trust.\n2. Accept it only if the change is expected.\n3. If you cannot verify the key, leave this channel unused and do not weaken the key checking.",
+        "de": "1. Vergleichen Sie diesen Serverschlüssel über eine vertrauenswürdige Quelle mit Ihrem Anbieter.\n2. Akzeptieren Sie ihn nur, wenn die Änderung erwartet ist.\n3. Können Sie den Schlüssel nicht prüfen, lassen Sie diesen Kanal ungenutzt und schwächen Sie die Schlüsselprüfung nicht ab."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-014",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-015",
+      "number": "005-010-015",
+      "key": "SERVER_PICK_CARRYING",
+      "aliases": [
+        "SERVER-PICK-CARRYING"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Канал передаёт трафик: сервер не меняется",
+        "uk": "Канал передає трафік: сервер не змінюється",
+        "en": "Channel carries traffic: server kept",
+        "de": "Kanal trägt Verkehr: Server wird nicht gewechselt"
+      },
+      "cause": {
+        "ru": "Обычный круг выбора лучшего сервера не меняет сервер канала, который передаёт трафик прямо сейчас, а также когда не может уверенно определить, какой канал это делает. Это не запрет на смену при отказе: если несущий канал вышел из строя, Auto по золотому правилу сначала по очереди перебирает все его живые серверы и только когда живых не осталось, переводит пару на другой протокол.",
+        "uk": "Звичайне коло вибору найкращого сервера не змінює сервер каналу, який передає трафік саме зараз, а також коли не може впевнено визначити, який канал це робить. Це не заборона на зміну при відмові: якщо несучий канал вийшов з ладу, Auto за золотим правилом спочатку по черзі перебирає всі його живі сервери і лише коли живих не лишилось, переводить пару на інший протокол.",
+        "en": "The regular best-server round never changes the server of the channel that carries the traffic right now, or when it cannot confirm which channel does. This is not a ban on changing it after a failure: when the carrying channel has failed, Auto follows the golden rule and tries every live server of that channel in turn first, and only when no live server is left moves the pair to the other protocol.",
+        "de": "Die regelmäßige Runde zur Wahl des besten Servers ändert nie den Server des Kanals, der gerade den Verkehr trägt, und auch nicht, wenn nicht sicher feststellbar ist, welcher Kanal das ist. Das ist kein Verbot bei einem Ausfall: ist der tragende Kanal ausgefallen, probiert Auto nach der goldenen Regel zuerst nacheinander alle lebenden Server dieses Kanals und wechselt erst, wenn keiner mehr lebt, auf das andere Protokoll."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-015",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-016",
+      "number": "005-010-016",
+      "key": "SERVER_PICK_DEFERRED",
+      "aliases": [
+        "SERVER-PICK-DEFERRED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Смена сервера ждёт Auto",
+        "uk": "Зміна сервера чекає на Auto",
+        "en": "Server change waits for Auto",
+        "de": "Serverwechsel wartet auf Auto"
+      },
+      "cause": {
+        "ru": "Auto сейчас не может сменить этот сервер: идёт переключение или возврат, резерв удерживается, задано ручное переключение, ждёт другое изменение или канал выбран по серверу, а не по туннелю. Запрос остаётся в силе ещё некоторое время.",
+        "uk": "Auto зараз не може змінити цей сервер: триває перемикання чи повернення, резерв утримується, задано ручне перемикання, чекає інша зміна або канал вибрано за сервером, а не за тунелем. Запит лишається чинним ще деякий час.",
+        "en": "Auto cannot change this server right now: a switch or a return is running, the reserve is held, a manual switch is set, another change is pending, or the channel is chosen by its server instead of its tunnel. The request stays valid for a while.",
+        "de": "Auto kann diesen Server gerade nicht wechseln: Ein Wechsel oder eine Rückkehr läuft, die Reserve wird gehalten, ein manueller Wechsel ist gesetzt, eine andere Änderung steht aus, oder der Kanal ist nach seinem Server statt nach seinem Tunnel gewählt. Die Anfrage bleibt eine Weile gültig."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.\n2. Если это повторяется, выберите оба канала по их туннелям в «Настройках».",
+        "uk": "1. Нічого робити не потрібно.\n2. Якщо це повторюється, виберіть обидва канали за їхніми тунелями в «Налаштуваннях» (Settings).",
+        "en": "1. Nothing to do.\n2. If it repeats, choose both channels by their tunnels in Settings.",
+        "de": "1. Sie müssen nichts tun.\n2. Wiederholt es sich, wählen Sie beide Kanäle in den „Einstellungen“ (Settings) nach ihren Tunneln aus."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-016",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-017",
+      "number": "005-010-017",
+      "key": "SERVER_PICK_FAILED",
+      "aliases": [
+        "SERVER-PICK-FAILED"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер канала не сменён",
+        "uk": "Сервер каналу не змінено",
+        "en": "Channel server not changed",
+        "de": "Server des Kanals nicht gewechselt"
+      },
+      "cause": {
+        "ru": "Смена сервера не удалась, или новый сервер не прошёл проверку канала вовремя. Auto вернул прежний сервер; в «Журнале» видно, получилось ли это.",
+        "uk": "Зміна сервера не вдалася, або новий сервер не пройшов перевірку каналу вчасно. Auto повернув попередній сервер; у «Журналі» (Journal) видно, чи це вдалося.",
+        "en": "Changing the server did not succeed, or the new server did not pass the channel check in time. Auto put the previous server back; the Journal shows whether that worked.",
+        "de": "Der Serverwechsel ist nicht gelungen, oder der neue Server hat die Kanalprüfung nicht rechtzeitig bestanden. Auto hat den vorherigen Server wieder eingesetzt; im „Journal“ (Journal) steht, ob das geklappt hat."
+      },
+      "action": {
+        "ru": "1. Проверьте этот канал в настройках VPN-клиента в панели GL.iNet.\n2. Если это повторяется, сохраните диагностический отчёт.",
+        "uk": "1. Перевірте цей канал у налаштуваннях VPN-клієнта в панелі GL.iNet.\n2. Якщо це повторюється, збережіть діагностичний звіт.",
+        "en": "1. Check this channel in the VPN client settings of the GL.iNet panel.\n2. If it repeats, save the diagnostic report.",
+        "de": "1. Prüfen Sie diesen Kanal in den VPN-Client-Einstellungen der GL.iNet-Oberfläche.\n2. Wiederholt es sich, speichern Sie den Diagnosebericht."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        },
+        {
+          "to": "developer",
+          "channel": "support-bundle",
+          "data": [
+            "code",
+            "app_version",
+            "os",
+            "log_excerpt_redacted"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-017",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-018",
+      "number": "005-010-018",
+      "key": "SERVER_PICK_LIMIT",
+      "aliases": [
+        "SERVER-PICK-LIMIT"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Достигнут предел смен сервера",
+        "uk": "Досягнуто межі змін сервера",
+        "en": "Server change limit reached",
+        "de": "Grenze für Serverwechsel erreicht"
+      },
+      "cause": {
+        "ru": "Сервер этого канала уже несколько раз менялся за последнее время. Дальнейшие смены ждут, чтобы канал, у которого проблемы на всех серверах, не перебирался по кругу.",
+        "uk": "Сервер цього каналу вже кілька разів змінювався останнім часом. Подальші зміни чекають, щоб канал, який має проблеми на всіх серверах, не перебирався по колу.",
+        "en": "The server of this channel was already changed several times recently. Further changes wait, so a channel with a problem on every server is not switched around in a loop.",
+        "de": "Der Server dieses Kanals wurde in letzter Zeit bereits mehrmals gewechselt. Weitere Wechsel warten, damit ein Kanal mit Problemen auf jedem Server nicht im Kreis gewechselt wird."
+      },
+      "action": {
+        "ru": "1. Проверьте канал в панели GL.iNet.\n2. Если не работает ни один сервер, проверьте свою учётную запись у VPN-провайдера.",
+        "uk": "1. Перевірте канал у панелі GL.iNet.\n2. Якщо не працює жоден сервер, перевірте свій обліковий запис у VPN-провайдера.",
+        "en": "1. Check the channel in the GL.iNet panel.\n2. If every server fails, check your VPN account with the provider.",
+        "de": "1. Prüfen Sie den Kanal in der GL.iNet-Oberfläche.\n2. Fällt jeder Server aus, prüfen Sie Ihr Konto beim VPN-Anbieter."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-018",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-019",
+      "number": "005-010-019",
+      "key": "SERVER_PICK_OFF",
+      "aliases": [
+        "SERVER-PICK-OFF"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Выбор сервера выключен",
+        "uk": "Вибір сервера вимкнено",
+        "en": "Server pick is off",
+        "de": "Serverauswahl ist aus"
+      },
+      "cause": {
+        "ru": "Переключатель «Выбирать лучший сервер» выключен или выключен Auto, поэтому серверы не меняются. Список серверов по-прежнему показывается.",
+        "uk": "Перемикач «Вибирати найкращий сервер» (Pick the best server) вимкнено або вимкнено Auto, тому сервери не змінюються. Список серверів і далі показується.",
+        "en": "The switch “Pick the best server” is off, or Auto is off, so no server is changed. The server list is still shown.",
+        "de": "Der Schalter „Besten Server wählen“ (Pick the best server) ist aus, oder Auto ist aus, daher wird kein Server gewechselt. Die Serverliste wird weiterhin angezeigt."
+      },
+      "action": {
+        "ru": "1. Если нужно, включите «Выбирать лучший сервер» в «Настройках», в разделе каналов.",
+        "uk": "1. Якщо потрібно, увімкніть «Вибирати найкращий сервер» у «Налаштуваннях» (Settings), у розділі каналів.",
+        "en": "1. If you want it, turn on “Pick the best server” in Settings, in the channel section.",
+        "de": "1. Wenn gewünscht, schalten Sie „Besten Server wählen“ in den „Einstellungen“ (Settings) im Abschnitt der Kanäle ein."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-019",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-020",
+      "number": "005-010-020",
+      "key": "SERVER_PICK_REQUESTED",
+      "aliases": [
+        "SERVER-PICK-REQUESTED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Смена сервера передана Auto",
+        "uk": "Зміну сервера передано Auto",
+        "en": "Server change handed to Auto",
+        "de": "Serverwechsel an Auto übergeben"
+      },
+      "cause": {
+        "ru": "Проверка серверов нашла более быстрый рабочий сервер для канала, который не работает и не передаёт трафик. Серверы меняет только Auto и только в канале без трафика.",
+        "uk": "Перевірка серверів знайшла швидший робочий сервер для каналу, який не працює й не передає трафік. Сервери змінює лише Auto й лише в каналі без трафіку.",
+        "en": "The server check found a faster working server for a channel that is down and carries no traffic. Only Auto changes servers, and only in a channel without traffic.",
+        "de": "Die Serverprüfung hat einen schnelleren funktionierenden Server für einen Kanal gefunden, der ausgefallen ist und keinen Verkehr trägt. Nur Auto wechselt Server, und nur in einem Kanal ohne Verkehr."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-020",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-021",
+      "number": "005-010-021",
+      "key": "SERVER_PICK_WAITING_VENDOR",
+      "aliases": [
+        "SERVER-PICK-WAITING-VENDOR"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера сама меняет сервер",
+        "uk": "Прошивка роутера сама змінює сервер",
+        "en": "The router firmware is switching the server itself",
+        "de": "Die Router-Firmware wechselt den Server selbst"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet прямо сейчас сама меняет сервер этого канала. Программа не вмешивается и проверит позже.",
+        "uk": "Прошивка GL.iNet саме зараз сама змінює сервер цього каналу. Програма не втручається й перевірить пізніше.",
+        "en": "The GL.iNet firmware is switching the server of this channel by itself right now. The program does not interfere and looks again later.",
+        "de": "Die GL.iNet-Firmware wechselt gerade selbst den Server dieses Kanals. Das Programm greift nicht ein und sieht später erneut nach."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.",
+        "uk": "1. Нічого робити не потрібно.",
+        "en": "1. Nothing to do.",
+        "de": "1. Sie müssen nichts tun."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-021",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-022",
+      "number": "005-010-022",
+      "key": "SERVER_PICKED",
+      "aliases": [
+        "SERVER-PICKED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер канала сменён",
+        "uk": "Сервер каналу змінено",
+        "en": "Channel server changed",
+        "de": "Server des Kanals gewechselt"
+      },
+      "cause": {
+        "ru": "Резервный канал не работал и не передавал трафик, поэтому Auto поставил в него самый быстрый рабочий сервер из своего списка. Рабочий канал не затронут, а новый сервер прошёл обычную проверку канала. В «Журнале» указаны оба сервера.",
+        "uk": "Резервний канал не працював і не передавав трафіку, тому Auto поставив у нього найшвидший робочий сервер зі свого списку. Робочого каналу не зачеплено, а новий сервер пройшов звичайну перевірку каналу. У «Журналі» (Journal) вказано обидва сервери.",
+        "en": "The reserve channel was down and carried no traffic, so Auto put the fastest working server from its server list into it. The working channel was not touched, and the new server passed the usual channel check. The Journal names both servers.",
+        "de": "Der Reservekanal war ausgefallen und trug keinen Verkehr, daher hat Auto den schnellsten funktionierenden Server aus seiner Serverliste eingesetzt. Der funktionierende Kanal wurde nicht berührt, und der neue Server hat die übliche Kanalprüfung bestanden. Das „Journal“ (Journal) nennt beide Server."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.\n2. Чтобы это прекратить, выключите «Выбирать лучший сервер» в «Настройках».",
+        "uk": "1. Нічого робити не потрібно.\n2. Щоб це припинити, вимкніть «Вибирати найкращий сервер» у «Налаштуваннях» (Settings).",
+        "en": "1. Nothing to do.\n2. To stop this, turn off “Pick the best server” in Settings.",
+        "de": "1. Sie müssen nichts tun.\n2. Um das zu beenden, schalten Sie „Besten Server wählen“ in den „Einstellungen“ (Settings) aus."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-022",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-023",
+      "number": "005-010-023",
+      "key": "VENDOR_APPLY_FAILED",
+      "aliases": [
+        "VENDOR-APPLY-FAILED"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Роутер не применил изменение",
+        "uk": "Роутер не застосував зміну",
+        "en": "The router did not apply the change",
+        "de": "Der Router hat die Änderung nicht übernommen"
+      },
+      "cause": {
+        "ru": "Прошивке GL.iNet не удалось применить изменение, поэтому оно откачено. Ничего восстанавливать не нужно.",
+        "uk": "Прошивці GL.iNet не вдалося застосувати зміну, тому її відкочено. Нічого відновлювати не потрібно.",
+        "en": "The GL.iNet firmware failed to apply the change, so it was rolled back. Nothing needs restoring.",
+        "de": "Die GL.iNet-Firmware konnte die Änderung nicht übernehmen, daher wurde sie zurückgenommen. Es muss nichts wiederhergestellt werden."
+      },
+      "action": {
+        "ru": "1. Проверьте канал в настройках VPN-клиента в панели GL.iNet.\n2. Обновите проверку готовности на странице роутера.\n3. Если это повторяется, сохраните диагностический отчёт.\n4. Если всё ещё непонятно, найдите этот код в «Помощи».",
+        "uk": "1. Перевірте канал у налаштуваннях VPN-клієнта в панелі GL.iNet.\n2. Оновіть перевірку готовності на сторінці роутера.\n3. Якщо це повторюється, збережіть діагностичний звіт.\n4. Якщо все ще незрозуміло, знайдіть цей код у «Довідці» (Help).",
+        "en": "1. Check the channel in the VPN client settings of the GL.iNet panel.\n2. Refresh the readiness check on the router page.\n3. If it repeats, save the diagnostic report.\n4. If it is still unclear, look up this code in Help.",
+        "de": "1. Prüfen Sie den Kanal in den VPN-Client-Einstellungen der GL.iNet-Oberfläche.\n2. Aktualisieren Sie die Bereitschaftsprüfung auf der Seite des Routers.\n3. Wiederholt es sich, speichern Sie den Diagnosebericht.\n4. Ist es weiter unklar, suchen Sie diesen Code in der „Hilfe“ (Help)."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        },
+        {
+          "to": "developer",
+          "channel": "support-bundle",
+          "data": [
+            "code",
+            "app_version",
+            "os",
+            "log_excerpt_redacted"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-023",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-024",
+      "number": "005-010-024",
+      "key": "VENDOR_BINDING_CHANGED",
+      "aliases": [
+        "VENDOR-BINDING-CHANGED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Настройки VPN изменились",
+        "uk": "Налаштування VPN змінилися",
+        "en": "VPN settings changed",
+        "de": "VPN-Einstellungen geändert"
+      },
+      "cause": {
+        "ru": "Роутер заметил новые настройки VPN для этого канала. Прежние хорошие результаты к новым настройкам не относятся, поэтому канал проверяется заново.",
+        "uk": "Роутер помітив нові налаштування VPN для цього каналу. Попередні добрі результати не стосуються нових налаштувань, тому канал перевіряється заново.",
+        "en": "The router noticed new VPN settings for this channel. Earlier good results do not count for the new settings, so the channel is checked again.",
+        "de": "Der Router hat neue VPN-Einstellungen für diesen Kanal bemerkt. Frühere gute Ergebnisse gelten für die neuen Einstellungen nicht, daher wird der Kanal neu geprüft."
+      },
+      "action": {
+        "ru": "1. Подождите несколько минут, пока пройдут проверки с новыми настройками.",
+        "uk": "1. Зачекайте кілька хвилин, поки пройдуть перевірки з новими налаштуваннями.",
+        "en": "1. Wait a few minutes for checks with the new settings.",
+        "de": "1. Warten Sie einige Minuten auf die Prüfungen mit den neuen Einstellungen."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-024",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-025",
+      "number": "005-010-025",
+      "key": "VENDOR_BINDING_UNKNOWN",
+      "aliases": [
+        "VENDOR-BINDING-UNKNOWN"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Профиль VPN на роутере изменён или удалён",
+        "uk": "Профіль VPN на роутері змінено або видалено",
+        "en": "VPN profile changed or removed on the router",
+        "de": "VPN-Profil auf dem Router geändert oder entfernt"
+      },
+      "cause": {
+        "ru": "Профиль VPN, который раньше использовался для этого канала, больше нельзя однозначно найти в настройках роутера.",
+        "uk": "Профіль VPN, що раніше використовувався для цього каналу, більше не вдається однозначно знайти в налаштуваннях роутера.",
+        "en": "The VPN profile used before for this channel can no longer be found clearly in the router settings.",
+        "de": "Das VPN-Profil, das bisher für diesen Kanal genutzt wurde, lässt sich in den Router-Einstellungen nicht mehr eindeutig finden."
+      },
+      "action": {
+        "ru": "1. Проверьте профили VPN в панели GL.iNet.\n2. Снова выберите каналы в «Настройках» и сохраните.",
+        "uk": "1. Перевірте профілі VPN у панелі GL.iNet.\n2. Знову виберіть канали в «Налаштуваннях» (Settings) і збережіть.",
+        "en": "1. Check the VPN profiles in the GL.iNet panel.\n2. Choose the channels again in Settings and save.",
+        "de": "1. Prüfen Sie die VPN-Profile in der GL.iNet-Oberfläche.\n2. Wählen Sie die Kanäle in den „Einstellungen“ (Settings) erneut aus und speichern Sie."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-025",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-026",
+      "number": "005-010-026",
+      "key": "VENDOR_BUSY_RTP_LOCK_DEAD",
+      "aliases": [
+        "VENDOR-BUSY-RTP-LOCK-DEAD"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера, похоже, зависла на смене VPN",
+        "uk": "Прошивка роутера, схоже, зависла на зміні VPN",
+        "en": "Router firmware seems stuck on a VPN change",
+        "de": "Router-Firmware scheint bei einer VPN-Änderung zu hängen"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet уже некоторое время занята, а программа, которая отметила себя занятой, больше не работает. Это не доказывает, что прошивка закончила: её части ещё могут работать. Auto остаётся заблокированным и не пытается переключаться.",
+        "uk": "Прошивка GL.iNet уже деякий час зайнята, а програма, яка позначила себе зайнятою, більше не працює. Це не доводить, що прошивка завершила роботу: її частини ще можуть працювати. Auto лишається заблокованим і не намагається перемикатися.",
+        "en": "The GL.iNet firmware has been busy for a while, and the program that marked itself as busy no longer runs. This does not prove the firmware has finished: parts of it may still be running. Auto stays blocked and makes no switch attempt.",
+        "de": "Die GL.iNet-Firmware ist schon eine Weile beschäftigt, und das Programm, das sich als beschäftigt markiert hat, läuft nicht mehr. Das beweist nicht, dass die Firmware fertig ist: Teile davon können noch laufen. Auto bleibt blockiert und versucht keinen Wechsel."
+      },
+      "action": {
+        "ru": "1. Подождите ещё несколько минут.\n2. Убедитесь на странице VPN в панели GL.iNet, что никакое изменение не применяется.\n3. Если блокировка остаётся, осознанно перезагрузите роутер и затем проверьте каналы.",
+        "uk": "1. Зачекайте ще кілька хвилин.\n2. Переконайтеся на сторінці VPN у панелі GL.iNet, що жодна зміна не застосовується.\n3. Якщо блокування лишається, свідомо перезавантажте роутер і потім перевірте канали.",
+        "en": "1. Wait a few more minutes.\n2. Check on the VPN page of the GL.iNet panel that no change is being applied.\n3. If the block stays, restart the router on purpose and check the channels afterwards.",
+        "de": "1. Warten Sie noch einige Minuten.\n2. Prüfen Sie auf der VPN-Seite der GL.iNet-Oberfläche, dass keine Änderung übernommen wird.\n3. Bleibt die Blockade, starten Sie den Router bewusst neu und prüfen Sie danach die Kanäle."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-026",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-027",
+      "number": "005-010-027",
+      "key": "VENDOR_BUSY_RTP_LOCK_LIVE",
+      "aliases": [
+        "VENDOR-BUSY-RTP-LOCK-LIVE"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера всё ещё применяет изменение VPN",
+        "uk": "Прошивка роутера досі застосовує зміну VPN",
+        "en": "Router firmware keeps applying a VPN change",
+        "de": "Router-Firmware übernimmt weiterhin eine VPN-Änderung"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet уже некоторое время занята, и её программа применения изменений VPN всё ещё работает. Auto остаётся заблокированным и не пытается переключаться.",
+        "uk": "Прошивка GL.iNet уже деякий час зайнята, і її програма застосування змін VPN досі працює. Auto лишається заблокованим і не намагається перемикатися.",
+        "en": "The GL.iNet firmware has been busy for a while, and its program that applies VPN changes is still running. Auto stays blocked and makes no switch attempt.",
+        "de": "Die GL.iNet-Firmware ist schon eine Weile beschäftigt, und ihr Programm zum Übernehmen von VPN-Änderungen läuft noch. Auto bleibt blockiert und versucht keinen Wechsel."
+      },
+      "action": {
+        "ru": "1. Дождитесь, пока прошивка роутера закончит.\n2. Если это затянулось, проверьте настройки VPN в панели GL.iNet.\n3. Если ничего не помогает, перезагрузите роутер.",
+        "uk": "1. Дочекайтеся, поки прошивка роутера завершить роботу.\n2. Якщо це затягнулося, перевірте налаштування VPN у панелі GL.iNet.\n3. Якщо нічого не допомагає, перезавантажте роутер.",
+        "en": "1. Wait for the router firmware to finish.\n2. If it lasts, check the VPN settings in the GL.iNet panel.\n3. If nothing helps, restart the router.",
+        "de": "1. Warten Sie, bis die Router-Firmware fertig ist.\n2. Dauert es an, prüfen Sie die VPN-Einstellungen in der GL.iNet-Oberfläche.\n3. Hilft nichts, starten Sie den Router neu."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-027",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-028",
+      "number": "005-010-028",
+      "key": "VENDOR_BUSY_TUNNEL_SWITCH",
+      "aliases": [
+        "VENDOR-BUSY-TUNNEL-SWITCH"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера всё ещё переключает туннель",
+        "uk": "Прошивка роутера досі перемикає тунель",
+        "en": "Router firmware keeps switching a tunnel",
+        "de": "Router-Firmware wechselt weiterhin einen Tunnel"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet уже некоторое время занята и всё ещё отмечает, что идёт переключение туннеля. Auto остаётся заблокированным и не пытается переключаться.",
+        "uk": "Прошивка GL.iNet уже деякий час зайнята й досі позначає, що триває перемикання тунелю. Auto лишається заблокованим і не намагається перемикатися.",
+        "en": "The GL.iNet firmware has been busy for a while and still marks a tunnel switch as running. Auto stays blocked and makes no switch attempt.",
+        "de": "Die GL.iNet-Firmware ist schon eine Weile beschäftigt und markiert weiterhin einen laufenden Tunnelwechsel. Auto bleibt blockiert und versucht keinen Wechsel."
+      },
+      "action": {
+        "ru": "1. Дождитесь, пока прошивка роутера закончит.\n2. Если это затянулось, перезагрузите роутер.",
+        "uk": "1. Дочекайтеся, поки прошивка роутера завершить роботу.\n2. Якщо це затягнулося, перезавантажте роутер.",
+        "en": "1. Wait for the router firmware to finish.\n2. If it lasts, restart the router.",
+        "de": "1. Warten Sie, bis die Router-Firmware fertig ist.\n2. Dauert es an, starten Sie den Router neu."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-028",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-029",
+      "number": "005-010-029",
+      "key": "VENDOR_BUSY_UNIDENTIFIED",
+      "aliases": [
+        "VENDOR-BUSY-UNIDENTIFIED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера занята, причина не видна",
+        "uk": "Прошивка роутера зайнята, причина не видна",
+        "en": "Router firmware busy, cause not visible",
+        "de": "Router-Firmware beschäftigt, Ursache nicht sichtbar"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet уже некоторое время занята, и причину увидеть не удалось. Отсутствие отметки не доказывает, что прошивка свободна. Auto остаётся заблокированным и не пытается переключаться.",
+        "uk": "Прошивка GL.iNet уже деякий час зайнята, і причину побачити не вдалося. Відсутність позначки не доводить, що прошивка вільна. Auto лишається заблокованим і не намагається перемикатися.",
+        "en": "The GL.iNet firmware has been busy for a while, and no cause could be seen. A missing mark does not prove the firmware is idle. Auto stays blocked and makes no switch attempt.",
+        "de": "Die GL.iNet-Firmware ist schon eine Weile beschäftigt, und es ist keine Ursache erkennbar. Eine fehlende Markierung beweist nicht, dass die Firmware frei ist. Auto bleibt blockiert und versucht keinen Wechsel."
+      },
+      "action": {
+        "ru": "1. Если это затянулось, по возможности сохраните диагностический отчёт.\n2. Перезагрузите роутер.",
+        "uk": "1. Якщо це затягнулося, за можливості збережіть діагностичний звіт.\n2. Перезавантажте роутер.",
+        "en": "1. If it lasts, save the diagnostic report if you can.\n2. Restart the router.",
+        "de": "1. Dauert es an, speichern Sie nach Möglichkeit den Diagnosebericht.\n2. Starten Sie den Router neu."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-029",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-030",
+      "number": "005-010-030",
+      "key": "VENDOR_BUSY_WORKERS",
+      "aliases": [
+        "VENDOR-BUSY-WORKERS"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Задачи прошивки роутера всё ещё выполняются",
+        "uk": "Завдання прошивки роутера досі виконуються",
+        "en": "Router firmware tasks keep running",
+        "de": "Aufgaben der Router-Firmware laufen weiter"
+      },
+      "cause": {
+        "ru": "Прошивка GL.iNet уже некоторое время занята: отметки занятости не видно, но её фоновые задачи всё ещё выполняются. Auto остаётся заблокированным и не пытается переключаться.",
+        "uk": "Прошивка GL.iNet уже деякий час зайнята: позначки зайнятості не видно, але її фонові завдання досі виконуються. Auto лишається заблокованим і не намагається перемикатися.",
+        "en": "The GL.iNet firmware has been busy for a while: no busy mark is visible, but its background tasks are still running. Auto stays blocked and makes no switch attempt.",
+        "de": "Die GL.iNet-Firmware ist schon eine Weile beschäftigt: Es ist keine Belegt-Markierung sichtbar, aber ihre Hintergrundaufgaben laufen noch. Auto bleibt blockiert und versucht keinen Wechsel."
+      },
+      "action": {
+        "ru": "1. Дождитесь, пока прошивка роутера закончит.\n2. Если это затянулось, перезагрузите роутер.",
+        "uk": "1. Дочекайтеся, поки прошивка роутера завершить роботу.\n2. Якщо це затягнулося, перезавантажте роутер.",
+        "en": "1. Wait for the router firmware to finish.\n2. If it lasts, restart the router.",
+        "de": "1. Warten Sie, bis die Router-Firmware fertig ist.\n2. Dauert es an, starten Sie den Router neu."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-030",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-031",
+      "number": "005-010-031",
+      "key": "VENDOR_CODE_CHANGED",
+      "aliases": [
+        "VENDOR-CODE-CHANGED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Скрипты прошивки отличаются от проверенных",
+        "uk": "Скрипти прошивки відрізняються від перевірених",
+        "en": "Router firmware scripts differ from the tested ones",
+        "de": "Firmware-Skripte weichen von den geprüften ab"
+      },
+      "cause": {
+        "ru": "Некоторые системные скрипты GL.iNet в этой прошивке отличаются от версии, с которой программу проверяли. Пакет устанавливается и наблюдение работает, но Auto отклоняется, пока скрипты прошивки не совпадут с проверенной версией.",
+        "uk": "Деякі системні скрипти GL.iNet у цій прошивці відрізняються від версії, з якою програму перевіряли. Пакет встановлюється й спостереження працює, але Auto відхиляється, доки скрипти прошивки не збіжаться з перевіреною версією.",
+        "en": "Some GL.iNet system scripts of this firmware differ from the version the program was checked with. The package installs and monitoring works, but Auto is refused until the firmware scripts match the checked version.",
+        "de": "Einige GL.iNet-Systemskripte dieser Firmware weichen von der Version ab, mit der das Programm geprüft wurde. Das Paket wird installiert und die Überwachung funktioniert, aber Auto wird abgelehnt, bis die Firmware-Skripte der geprüften Version entsprechen."
+      },
+      "action": {
+        "ru": "1. Если вам нужен Auto, установите версию прошивки, указанную в инструкции по установке.\n2. Иначе пользуйтесь только наблюдением.\n3. Никогда не правьте скрипты прошивки и не обходите эту проверку.",
+        "uk": "1. Якщо вам потрібен Auto, встановіть версію прошивки, указану в інструкції зі встановлення.\n2. Інакше користуйтеся лише спостереженням.\n3. Ніколи не редагуйте скрипти прошивки й не обходьте цю перевірку.",
+        "en": "1. If you need Auto, install the firmware version named in the installation guide.\n2. Otherwise use monitoring only.\n3. Never edit the firmware scripts and never bypass this check.",
+        "de": "1. Brauchen Sie Auto, installieren Sie die in der Installationsanleitung genannte Firmware-Version.\n2. Andernfalls nutzen Sie nur die Überwachung.\n3. Bearbeiten Sie nie die Firmware-Skripte und umgehen Sie diese Prüfung nie."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-031",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-032",
+      "number": "005-010-032",
+      "key": "VENDOR_CODE_UNVERIFIED",
+      "aliases": [
+        "VENDOR-CODE-UNVERIFIED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Скрипты прошивки не удалось проверить",
+        "uk": "Скрипти прошивки не вдалося перевірити",
+        "en": "Router firmware scripts could not be checked",
+        "de": "Firmware-Skripte konnten nicht geprüft werden"
+      },
+      "cause": {
+        "ru": "Системные скрипты GL.iNet в этой прошивке не удалось проверить, поэтому роутер не может подтвердить, что Auto сможет безопасно переключать каналы. Auto может быть отклонён.",
+        "uk": "Системні скрипти GL.iNet у цій прошивці не вдалося перевірити, тому роутер не може підтвердити, що Auto зможе безпечно перемикати канали. Auto може бути відхилено.",
+        "en": "The GL.iNet system scripts of this firmware could not be checked, so the router cannot confirm that Auto can switch channels safely. Auto may be refused.",
+        "de": "Die GL.iNet-Systemskripte dieser Firmware konnten nicht geprüft werden, daher kann der Router nicht bestätigen, dass Auto Kanäle sicher wechseln kann. Auto kann abgelehnt werden."
+      },
+      "action": {
+        "ru": "1. Перезагрузите роутер.\n2. Обновите проверку готовности на странице роутера.\n3. Если код остаётся, найдите его в «Помощи».",
+        "uk": "1. Перезавантажте роутер.\n2. Оновіть перевірку готовності на сторінці роутера.\n3. Якщо код лишається, знайдіть його в «Довідці» (Help).",
+        "en": "1. Restart the router.\n2. Refresh the readiness check on the router page.\n3. If the code stays, look it up in Help.",
+        "de": "1. Starten Sie den Router neu.\n2. Aktualisieren Sie die Bereitschaftsprüfung auf der Seite des Routers.\n3. Bleibt der Code, suchen Sie ihn in der „Hilfe“ (Help)."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-032",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-033",
+      "number": "005-010-033",
+      "key": "VENDOR_FIRST_OBSERVATION",
+      "aliases": [
+        "VENDOR-FIRST-OBSERVATION"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "VPN замечен впервые",
+        "uk": "VPN помічено вперше",
+        "en": "VPN seen for the first time",
+        "de": "VPN erstmals erkannt"
+      },
+      "cause": {
+        "ru": "Роутер впервые увидел этот профиль VPN. Само по себе это ничего не говорит о переключении.",
+        "uk": "Роутер уперше побачив цей профіль VPN. Саме по собі це нічого не каже про перемикання.",
+        "en": "The router saw this VPN profile for the first time. This alone says nothing about a switch.",
+        "de": "Der Router hat dieses VPN-Profil zum ersten Mal erkannt. Das allein sagt nichts über einen Wechsel aus."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.\n2. Дождитесь следующих проверок.",
+        "uk": "1. Нічого робити не потрібно.\n2. Дочекайтеся наступних перевірок.",
+        "en": "1. Nothing to do.\n2. Wait for the next checks.",
+        "de": "1. Sie müssen nichts tun.\n2. Warten Sie auf die nächsten Prüfungen."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-033",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-034",
+      "number": "005-010-034",
+      "key": "VENDOR_IDENTITY_CHANGED",
+      "aliases": [
+        "VENDOR-IDENTITY-CHANGED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "VPN изменился во время проверки",
+        "uk": "VPN змінився під час перевірки",
+        "en": "VPN changed during a check",
+        "de": "VPN hat sich während einer Prüfung geändert"
+      },
+      "cause": {
+        "ru": "Настройка VPN этого канала изменилась во время измерений, поэтому их результаты отброшены.",
+        "uk": "Налаштування VPN цього каналу змінилося під час вимірювань, тому їхні результати відкинуто.",
+        "en": "The VPN setup of this channel changed while measurements were running, so their results were discarded.",
+        "de": "Die VPN-Einstellungen dieses Kanals haben sich während der Messungen geändert, daher wurden ihre Ergebnisse verworfen."
+      },
+      "action": {
+        "ru": "1. Дождитесь новых проверок этого VPN.",
+        "uk": "1. Дочекайтеся нових перевірок цього VPN.",
+        "en": "1. Wait for new checks of this VPN.",
+        "de": "1. Warten Sie auf neue Prüfungen dieses VPN."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-034",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-035",
+      "number": "005-010-035",
+      "key": "VENDOR_IDENTITY_UNKNOWN",
+      "aliases": [
+        "VENDOR-IDENTITY-UNKNOWN"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Этот VPN не найден на роутере",
+        "uk": "Цей VPN не знайдено на роутері",
+        "en": "This VPN cannot be found on the router",
+        "de": "Dieses VPN wird auf dem Router nicht gefunden"
+      },
+      "cause": {
+        "ru": "Выбранный профиль VPN не удаётся однозначно сопоставить с текущим туннелем роутера.",
+        "uk": "Вибраний профіль VPN не вдається однозначно зіставити з поточним тунелем роутера.",
+        "en": "The chosen VPN profile cannot be matched clearly to a current tunnel of the router.",
+        "de": "Das gewählte VPN-Profil lässt sich keinem aktuellen Tunnel des Routers eindeutig zuordnen."
+      },
+      "action": {
+        "ru": "1. Подождите несколько минут новых проверок.\n2. Если пара каналов не привязана, выберите активные профили в «Настройках» и сохраните пару.",
+        "uk": "1. Зачекайте кілька хвилин на нові перевірки.\n2. Якщо пару каналів не прив'язано, виберіть активні профілі в «Налаштуваннях» (Settings) і збережіть пару.",
+        "en": "1. Wait a few minutes for new checks.\n2. If the channel pair is not linked, choose active profiles in Settings and save the pair.",
+        "de": "1. Warten Sie einige Minuten auf neue Prüfungen.\n2. Ist das Kanalpaar nicht verknüpft, wählen Sie aktive Profile in den „Einstellungen“ (Settings) und speichern Sie das Paar."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-035",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-036",
+      "number": "005-010-036",
+      "key": "VENDOR_OBSERVATION_PENDING",
+      "aliases": [
+        "VENDOR-OBSERVATION-PENDING"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Канал ещё не проверен",
+        "uk": "Канал ще не перевірено",
+        "en": "Channel not checked yet",
+        "de": "Kanal noch nicht geprüft"
+      },
+      "cause": {
+        "ru": "Наблюдение собирает первые результаты по этому каналу после запуска или изменения настроек.",
+        "uk": "Спостереження збирає перші результати для цього каналу після запуску або зміни налаштувань.",
+        "en": "Monitoring is collecting the first results for this channel after a start or a settings change.",
+        "de": "Die Überwachung sammelt nach einem Start oder einer Einstellungsänderung die ersten Ergebnisse für diesen Kanal."
+      },
+      "action": {
+        "ru": "1. Подождите около минуты: результат появится сам.",
+        "uk": "1. Зачекайте близько хвилини: результат з'явиться сам.",
+        "en": "1. Wait about a minute: the result appears by itself.",
+        "de": "1. Warten Sie etwa eine Minute: Das Ergebnis erscheint von selbst."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-036",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-037",
+      "number": "005-010-037",
+      "key": "VENDOR_OBSERVATION_TIME",
+      "aliases": [
+        "VENDOR-OBSERVATION-TIME"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Часы роутера непригодны для проверок",
+        "uk": "Годинник роутера непридатний для перевірок",
+        "en": "Router clock not valid for checks",
+        "de": "Router-Uhr für Prüfungen unbrauchbar"
+      },
+      "cause": {
+        "ru": "Время проверки неверное, поэтому роутер не может определить, какой VPN используется.",
+        "uk": "Час перевірки неправильний, тому роутер не може визначити, який VPN використовується.",
+        "en": "The time of the check is not valid, so the router cannot tell which VPN is in use.",
+        "de": "Die Zeit der Prüfung stimmt nicht, daher kann der Router nicht feststellen, welches VPN genutzt wird."
+      },
+      "action": {
+        "ru": "1. Проверьте дату и время роутера в панели GL.iNet.\n2. Дождитесь следующей проверки.",
+        "uk": "1. Перевірте дату й час роутера в панелі GL.iNet.\n2. Дочекайтеся наступної перевірки.",
+        "en": "1. Check the date and time of the router in the GL.iNet panel.\n2. Wait for the next check.",
+        "de": "1. Prüfen Sie Datum und Uhrzeit des Routers in der GL.iNet-Oberfläche.\n2. Warten Sie auf die nächste Prüfung."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-037",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-038",
+      "number": "005-010-038",
+      "key": "VENDOR_PROFILE_CHANGED",
+      "aliases": [
+        "VENDOR-PROFILE-CHANGED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Другой профиль VPN на том же туннеле",
+        "uk": "Інший профіль VPN на тому самому тунелі",
+        "en": "Another VPN profile on the same tunnel",
+        "de": "Anderes VPN-Profil im selben Tunnel"
+      },
+      "cause": {
+        "ru": "Роутер увидел другой профиль VPN на том же туннеле. Почему он сменился и как это влияет на домашнюю сеть, пока неизвестно.",
+        "uk": "Роутер побачив інший профіль VPN на тому самому тунелі. Чому він змінився і як це впливає на домашню мережу, поки невідомо.",
+        "en": "The router saw a different VPN profile on the same tunnel. Why it changed and how it affects your home network is not known yet.",
+        "de": "Der Router hat auf demselben Tunnel ein anderes VPN-Profil gesehen. Warum es sich geändert hat und wie sich das auf Ihr Heimnetz auswirkt, ist noch nicht bekannt."
+      },
+      "action": {
+        "ru": "1. Проверьте, какой профиль VPN активен в панели GL.iNet.\n2. Дождитесь следующих проверок этого канала.",
+        "uk": "1. Перевірте, який профіль VPN активний у панелі GL.iNet.\n2. Дочекайтеся наступних перевірок цього каналу.",
+        "en": "1. Check which VPN profile is active in the GL.iNet panel.\n2. Wait for the next checks of this channel.",
+        "de": "1. Prüfen Sie in der GL.iNet-Oberfläche, welches VPN-Profil aktiv ist.\n2. Warten Sie auf die nächsten Prüfungen dieses Kanals."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-038",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "data"
+      ]
+    },
+    {
+      "code": "VPN-SRV-039",
+      "number": "005-010-039",
+      "key": "VENDOR_REASON_UNOBSERVED",
+      "aliases": [
+        "VENDOR-REASON-UNOBSERVED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Выбор сервера прошивкой не виден",
+        "uk": "Вибір сервера прошивкою не видно",
+        "en": "Firmware server choice is not visible",
+        "de": "Serverauswahl durch die Firmware ist nicht sichtbar"
+      },
+      "cause": {
+        "ru": "Прошивка роутера сама выбирает сервер внутри канала и не сообщает, почему и сколько раз пробовала. Программа проверяет только, работает ли канал сейчас.",
+        "uk": "Прошивка роутера сама вибирає сервер усередині каналу й не повідомляє, чому і скільки разів пробувала. Програма перевіряє лише, чи працює канал зараз.",
+        "en": "The router firmware chooses the server inside a channel by itself and does not report why or how often it tried. The program only checks whether the channel works now.",
+        "de": "Die Router-Firmware wählt den Server innerhalb eines Kanals selbst und meldet nicht, warum oder wie oft sie es versucht hat. Das Programm prüft nur, ob der Kanal jetzt funktioniert."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно.\n2. Чтобы выбрать другой сервер, воспользуйтесь списком серверов на странице роутера.",
+        "uk": "1. Нічого робити не потрібно.\n2. Щоб вибрати інший сервер, скористайтеся списком серверів на сторінці роутера.",
+        "en": "1. Nothing to do.\n2. To pick another server, use the server list on the router page.",
+        "de": "1. Sie müssen nichts tun.\n2. Um einen anderen Server zu wählen, nutzen Sie die Serverliste auf der Seite des Routers."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-039",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "monitor"
+      ]
+    },
+    {
+      "code": "VPN-SRV-040",
+      "number": "005-010-040",
+      "key": "VENDOR_SAME_TUNNEL",
+      "aliases": [
+        "VENDOR-SAME-TUNNEL"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Оба канала используют один туннель",
+        "uk": "Обидва канали використовують один тунель",
+        "en": "Both channels use the same tunnel",
+        "de": "Beide Kanäle nutzen denselben Tunnel"
+      },
+      "cause": {
+        "ru": "Оба выбранных канала ведут к одному и тому же туннелю, поэтому выбор сервера в нём остаётся за прошивкой роутера. Программа не запускает конкурирующее переключение.",
+        "uk": "Обидва вибрані канали ведуть до одного й того самого тунелю, тому вибір сервера в ньому лишається за прошивкою роутера. Програма не запускає конкурентного перемикання.",
+        "en": "Both chosen channels lead to one and the same tunnel, so server choice there belongs to the router firmware. The program does not run a competing switch.",
+        "de": "Beide gewählten Kanäle führen zu ein und demselben Tunnel, daher bleibt die Serverauswahl dort der Router-Firmware überlassen. Das Programm startet keinen konkurrierenden Wechsel."
+      },
+      "action": {
+        "ru": "1. Выберите в «Настройках» другой туннель для резервного канала.",
+        "uk": "1. Виберіть у «Налаштуваннях» (Settings) інший тунель для резервного каналу.",
+        "en": "1. Choose a different tunnel for the reserve channel in Settings.",
+        "de": "1. Wählen Sie in den „Einstellungen“ (Settings) einen anderen Tunnel für den Reservekanal."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-040",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-041",
+      "number": "005-010-041",
+      "key": "VENDOR_SETTLING",
+      "aliases": [
+        "VENDOR-SETTLING"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Роутер ещё проверяет настройки VPN",
+        "uk": "Роутер ще перевіряє налаштування VPN",
+        "en": "The router is still checking VPN settings",
+        "de": "Der Router prüft noch die VPN-Einstellungen"
+      },
+      "cause": {
+        "ru": "Роутер ещё не закончил наблюдение за тем, какой VPN используется. Это не показывает, перебрала ли прошивка все серверы.",
+        "uk": "Роутер ще не завершив спостереження за тим, який VPN використовується. Це не показує, чи перебрала прошивка всі сервери.",
+        "en": "The router has not finished observing which VPN is in use. This does not show whether the firmware has run out of servers to try.",
+        "de": "Der Router beobachtet noch, welches VPN genutzt wird. Das zeigt nicht, ob die Firmware bereits alle Server durchprobiert hat."
+      },
+      "action": {
+        "ru": "1. Немного подождите: проверки повторяются сами.",
+        "uk": "1. Трохи зачекайте: перевірки повторюються самі.",
+        "en": "1. Wait a little: the checks repeat by themselves.",
+        "de": "1. Warten Sie kurz: Die Prüfungen wiederholen sich von selbst."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-041",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-042",
+      "number": "005-010-042",
+      "key": "VENDOR_WORKER_BUSY",
+      "aliases": [
+        "VENDOR-WORKER-BUSY"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Прошивка роутера занята",
+        "uk": "Прошивка роутера зайнята",
+        "en": "Router firmware is busy",
+        "de": "Router-Firmware ist beschäftigt"
+      },
+      "cause": {
+        "ru": "Роутер прямо сейчас применяет собственное изменение VPN, поэтому Auto ждёт и не переключает.",
+        "uk": "Роутер саме зараз застосовує власну зміну VPN, тому Auto чекає й не перемикає.",
+        "en": "The router is applying its own VPN change right now, so Auto waits and makes no switch.",
+        "de": "Der Router übernimmt gerade eine eigene VPN-Änderung, daher wartet Auto und wechselt nicht."
+      },
+      "action": {
+        "ru": "1. Подождите минуту.\n2. Попробуйте ещё раз.\n3. Если всё ещё непонятно, найдите этот код в «Помощи».",
+        "uk": "1. Зачекайте хвилину.\n2. Спробуйте ще раз.\n3. Якщо все ще незрозуміло, знайдіть цей код у «Довідці» (Help).",
+        "en": "1. Wait a minute.\n2. Try again.\n3. If it is still unclear, look up this code in Help.",
+        "de": "1. Warten Sie eine Minute.\n2. Versuchen Sie es erneut.\n3. Ist es weiter unklar, suchen Sie diesen Code in der „Hilfe“ (Help)."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-042",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "switch"
+      ]
+    },
+    {
+      "code": "VPN-SRV-043",
+      "number": "005-010-043",
+      "key": "VENDOR_WORKER_QUIET_UNVERIFIED",
+      "aliases": [
+        "VENDOR-WORKER-QUIET-UNVERIFIED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Изменения VPN в роутере, возможно, ещё идут",
+        "uk": "Зміни VPN у роутері, можливо, ще тривають",
+        "en": "Router VPN changes may still be running",
+        "de": "VPN-Änderungen im Router laufen möglicherweise noch"
+      },
+      "cause": {
+        "ru": "Повторные проверки не подтвердили, что прошивка роутера закончила работу с VPN — например, туннель, который провайдер всё время отклоняет, снова и снова перезапускается. Канал, передающий трафик, продолжает работать.",
+        "uk": "Повторні перевірки не підтвердили, що прошивка роутера завершила роботу з VPN — наприклад, тунель, який провайдер увесь час відхиляє, знову й знову перезапускається. Канал, що передає трафік, продовжує працювати.",
+        "en": "Repeated checks could not confirm that the router firmware has finished its VPN work, for example because a tunnel the provider keeps refusing restarts again and again. The channel carrying the traffic stays up.",
+        "de": "Wiederholte Prüfungen konnten nicht bestätigen, dass die Router-Firmware ihre VPN-Arbeit beendet hat, zum Beispiel weil ein Tunnel, den der Anbieter ständig ablehnt, immer wieder neu startet. Der Kanal, der den Verkehr trägt, bleibt aktiv."
+      },
+      "action": {
+        "ru": "1. Дождитесь, пока роутер закончит работу с VPN.\n2. Больше ничего не нужно: после отключения питания Auto сам продолжает попытки.",
+        "uk": "1. Дочекайтеся, поки роутер завершить роботу з VPN.\n2. Більше нічого не потрібно: після вимкнення живлення Auto сам продовжує спроби.",
+        "en": "1. Wait for the router VPN work to finish.\n2. Nothing more: after a power cut Auto keeps trying by itself.",
+        "de": "1. Warten Sie, bis der Router seine VPN-Arbeit beendet hat.\n2. Mehr ist nicht nötig: Nach einem Stromausfall versucht Auto es von selbst weiter."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-043",
+      "since": "1.3.0",
+      "tags": [
+        "auto-vpn",
+        "srv",
+        "platform"
+      ]
+    },
+    {
+      "code": "VPN-SRV-044",
+      "number": "005-010-044",
+      "key": "WG_ENDPOINT_POOL_KEY_MISMATCH",
+      "aliases": [
+        "WG-ENDPOINT-POOL-KEY-MISMATCH"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес WireGuard-сервера — общий пул, ключ — одного сервера",
+        "uk": "WireGuard endpoint is a pool address with one server key",
+        "en": "WireGuard endpoint is a pool address with one server key",
+        "de": "WireGuard endpoint is a pool address with one server key"
+      },
+      "cause": {
+        "ru": "GL записывает у WireGuard-сервера NordVPN ключ одного конкретного сервера (например de1554), но общий адрес города (berlin.de.wg.nordhold.net). Адрес города указывает на случайный сервер города с другим ключом, и сервер молча игнорирует соединение: трафик уходит, ответа нет, GL каждые 8–15 с перебирает серверы.",
+        "uk": "GL writes for a NordVPN WireGuard server the key of ONE specific server (for example de1554) but a shared city address (berlin.de.wg.nordhold.net). The city address points to a random server of the city with another key, and that server silently ignores the connection: traffic is sent, nothing comes back, GL cycles servers every 8-15 s.",
+        "en": "GL writes for a NordVPN WireGuard server the key of ONE specific server (for example de1554) but a shared city address (berlin.de.wg.nordhold.net). The city address points to a random server of the city with another key, and that server silently ignores the connection: traffic is sent, nothing comes back, GL cycles servers every 8-15 s.",
+        "de": "GL writes for a NordVPN WireGuard server the key of ONE specific server (for example de1554) but a shared city address (berlin.de.wg.nordhold.net). The city address points to a random server of the city with another key, and that server silently ignores the connection: traffic is sent, nothing comes back, GL cycles servers every 8-15 s."
+      },
+      "action": {
+        "ru": "1. Включите «Автоисправление адресов серверов» в настройках: продукт проверит ключ в базе NordVPN и подставит адрес сервера.\n2. Или вручную: GL → VPN → WireGuard → сервер → «Адрес» = <имя сервера>.nordvpn.com:51820.\n3. После обновления списка серверов NordVPN в GL городские адреса появятся снова; при включённой настройке они исправятся сами.",
+        "uk": "1. Turn on \"Auto-correct server addresses\" in the settings: the product checks the key in the NordVPN database and sets the server address.\n2. Or by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820.\n3. After you refresh the NordVPN servers in GL the city addresses come back; with the setting on they are corrected again by themselves.",
+        "en": "1. Turn on \"Auto-correct server addresses\" in the settings: the product checks the key in the NordVPN database and sets the server address.\n2. Or by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820.\n3. After you refresh the NordVPN servers in GL the city addresses come back; with the setting on they are corrected again by themselves.",
+        "de": "1. Turn on \"Auto-correct server addresses\" in the settings: the product checks the key in the NordVPN database and sets the server address.\n2. Or by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820.\n3. After you refresh the NordVPN servers in GL the city addresses come back; with the setting on they are corrected again by themselves."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-044",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "wireguard",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-045",
+      "number": "005-010-045",
+      "key": "WG_ENDPOINT_CORRECTED",
+      "aliases": [
+        "WG-ENDPOINT-CORRECTED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес сервера WireGuard исправлен",
+        "uk": "WireGuard server address corrected",
+        "en": "WireGuard server address corrected",
+        "de": "WireGuard server address corrected"
+      },
+      "cause": {
+        "ru": "Продукт проверил в базе серверов NordVPN (через рабочий канал), что ключ принадлежит именно этому серверу, и заменил общий адрес города на собственный адрес сервера (например de1554.nordvpn.com). Копия прежних значений сохранена. Туннель продукт не перезапускает: GL сам перечитывает настройки при очередной попытке (каждые 8–15 с у неработающего туннеля). Если сервер так и не ответит за 120 с, значения вернутся (VPN-SRV-047).",
+        "uk": "The product checked in the NordVPN server database (through a working channel) that the key belongs to exactly this server and replaced the shared city address by the server's own address (for example de1554.nordvpn.com). A copy of the previous values is kept. The product does not restart the tunnel: GL re-reads the settings at its next attempt (every 8-15 s for a tunnel that does not work). If the server still does not answer within 120 s, the values are put back (VPN-SRV-047).",
+        "en": "The product checked in the NordVPN server database (through a working channel) that the key belongs to exactly this server and replaced the shared city address by the server's own address (for example de1554.nordvpn.com). A copy of the previous values is kept. The product does not restart the tunnel: GL re-reads the settings at its next attempt (every 8-15 s for a tunnel that does not work). If the server still does not answer within 120 s, the values are put back (VPN-SRV-047).",
+        "de": "The product checked in the NordVPN server database (through a working channel) that the key belongs to exactly this server and replaced the shared city address by the server's own address (for example de1554.nordvpn.com). A copy of the previous values is kept. The product does not restart the tunnel: GL re-reads the settings at its next attempt (every 8-15 s for a tunnel that does not work). If the server still does not answer within 120 s, the values are put back (VPN-SRV-047)."
+      },
+      "action": {
+        "ru": "Делать ничего не нужно. Прежние значения лежат в /etc/homensai-vpn/wg-endpoint-backup.json.",
+        "uk": "Nothing to do. The previous values are in /etc/homensai-vpn/wg-endpoint-backup.json.",
+        "en": "Nothing to do. The previous values are in /etc/homensai-vpn/wg-endpoint-backup.json.",
+        "de": "Nothing to do. The previous values are in /etc/homensai-vpn/wg-endpoint-backup.json."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-045",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "wireguard",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-046",
+      "number": "005-010-046",
+      "key": "WG_ENDPOINT_UNVERIFIED",
+      "aliases": [
+        "WG-ENDPOINT-UNVERIFIED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Адрес сервера WireGuard не исправлен: нет подтверждения",
+        "uk": "WireGuard server address not changed: no proof",
+        "en": "WireGuard server address not changed: no proof",
+        "de": "WireGuard server address not changed: no proof"
+      },
+      "cause": {
+        "ru": "Найден WireGuard-сервер с адресом города и ключом одного сервера, но подтверждения нет: база NordVPN недоступна через рабочий канал, ключ не совпал, DNS противоречит, или автоисправление выключено в настройках. Ничего не изменено; без исправления туннель может не подключаться.",
+        "uk": "A WireGuard server with a city address and the key of one server was found, but there is no proof: the NordVPN database is unreachable through a working channel, the key did not match, DNS contradicts, or the auto-correction is off in the settings. Nothing was changed; without the correction the tunnel may not connect.",
+        "en": "A WireGuard server with a city address and the key of one server was found, but there is no proof: the NordVPN database is unreachable through a working channel, the key did not match, DNS contradicts, or the auto-correction is off in the settings. Nothing was changed; without the correction the tunnel may not connect.",
+        "de": "A WireGuard server with a city address and the key of one server was found, but there is no proof: the NordVPN database is unreachable through a working channel, the key did not match, DNS contradicts, or the auto-correction is off in the settings. Nothing was changed; without the correction the tunnel may not connect."
+      },
+      "action": {
+        "ru": "1. Проверьте интернет роутера; проверка повторится сама с нарастающей паузой.\n2. Включите «Автоисправление адресов серверов» или поправьте адрес вручную: GL → VPN → WireGuard → сервер → «Адрес» = <имя сервера>.nordvpn.com:51820.",
+        "uk": "1. Check the router internet; the check repeats by itself with a growing pause.\n2. Turn on \"Auto-correct server addresses\" or fix the address by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820.",
+        "en": "1. Check the router internet; the check repeats by itself with a growing pause.\n2. Turn on \"Auto-correct server addresses\" or fix the address by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820.",
+        "de": "1. Check the router internet; the check repeats by itself with a growing pause.\n2. Turn on \"Auto-correct server addresses\" or fix the address by hand: GL -> VPN -> WireGuard -> the server -> Address = <server name>.nordvpn.com:51820."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-046",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "wireguard",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-047",
+      "number": "005-010-047",
+      "key": "WG_ENDPOINT_ROLLBACK",
+      "aliases": [
+        "WG-ENDPOINT-ROLLBACK"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Исправление адреса сервера WireGuard отменено",
+        "uk": "WireGuard server address correction rolled back",
+        "en": "WireGuard server address correction rolled back",
+        "de": "WireGuard server address correction rolled back"
+      },
+      "cause": {
+        "ru": "После исправления адреса активный туннель не получил рукопожатия за отведённое время (120 с), и прежние значения возвращены в настройки (GL применит их при своём следующем перезапуске туннеля; сам продукт туннели не перезапускает). Причина не в городском адресе: сервер недоступен или ключ изменился. До конца загрузки этот сервер больше не трогается.",
+        "uk": "After the address correction the active tunnel got no handshake within the allowed time (120 s), and the previous values were put back into the settings (GL applies them at its own next tunnel restart; the product itself never restarts tunnels). The cause is not the city address: the server is unreachable or its key changed. This server is not touched again until the next boot.",
+        "en": "After the address correction the active tunnel got no handshake within the allowed time (120 s), and the previous values were put back into the settings (GL applies them at its own next tunnel restart; the product itself never restarts tunnels). The cause is not the city address: the server is unreachable or its key changed. This server is not touched again until the next boot.",
+        "de": "After the address correction the active tunnel got no handshake within the allowed time (120 s), and the previous values were put back into the settings (GL applies them at its own next tunnel restart; the product itself never restarts tunnels). The cause is not the city address: the server is unreachable or its key changed. This server is not touched again until the next boot."
+      },
+      "action": {
+        "ru": "Выберите другой сервер в GL → VPN. Если повторяется на разных серверах, сохраните «Журнал» и отправьте разработчику.",
+        "uk": "Pick another server in GL -> VPN. If it repeats on different servers, save the Journal and send it to the developer.",
+        "en": "Pick another server in GL -> VPN. If it repeats on different servers, save the Journal and send it to the developer.",
+        "de": "Pick another server in GL -> VPN. If it repeats on different servers, save the Journal and send it to the developer."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-047",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "wireguard",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-048",
+      "number": "005-010-048",
+      "key": "FW3_TUNNEL_ZONE_MISSING",
+      "aliases": [
+        "FW3-TUNNEL-ZONE-MISSING"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "В настройках брандмауэра GL нет зоны для туннеля",
+        "uk": "GL firewall settings have no zone for the tunnel",
+        "en": "GL firewall settings have no zone for the tunnel",
+        "de": "GL firewall settings have no zone for the tunnel"
+      },
+      "cause": {
+        "ru": "У туннеля вашей пары (wgclientN или ovpnclientN) в настройках брандмауэра GL нет зоны. GL потерял её, чаще всего при повторном входе в VPN-провайдера или пересоздании туннеля. Без зоны Auto не использует туннель и остаётся заблокированным.",
+        "uk": "A tunnel of your pair (wgclientN or ovpnclientN) has no zone in the GL firewall settings. GL lost it, most often when you signed in to the VPN provider again or re-created the tunnel. Without the zone Auto does not use the tunnel and stays blocked.",
+        "en": "A tunnel of your pair (wgclientN or ovpnclientN) has no zone in the GL firewall settings. GL lost it, most often when you signed in to the VPN provider again or re-created the tunnel. Without the zone Auto does not use the tunnel and stays blocked.",
+        "de": "A tunnel of your pair (wgclientN or ovpnclientN) has no zone in the GL firewall settings. GL lost it, most often when you signed in to the VPN provider again or re-created the tunnel. Without the zone Auto does not use the tunnel and stays blocked."
+      },
+      "action": {
+        "ru": "1. Пересоздайте линию в GL: панель GL → VPN, удалите туннель и добавьте заново.\n2. Или включите в настройках «Восстанавливать недостающую зону брандмауэра GL»: продукт скопирует зону такого же туннеля, сохранит копию настроек и один раз перезагрузит брандмауэр.",
+        "uk": "1. Re-create the line in GL: GL panel -> VPN, delete the tunnel and add it again.\n2. Or turn on \"Restore a missing GL firewall zone\" in the settings: the product copies the zone of a tunnel of the same kind, keeps a copy of the settings and reloads the firewall once.",
+        "en": "1. Re-create the line in GL: GL panel -> VPN, delete the tunnel and add it again.\n2. Or turn on \"Restore a missing GL firewall zone\" in the settings: the product copies the zone of a tunnel of the same kind, keeps a copy of the settings and reloads the firewall once.",
+        "de": "1. Re-create the line in GL: GL panel -> VPN, delete the tunnel and add it again.\n2. Or turn on \"Restore a missing GL firewall zone\" in the settings: the product copies the zone of a tunnel of the same kind, keeps a copy of the settings and reloads the firewall once."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-048",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "platform",
+        "firewall",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-049",
+      "number": "005-010-049",
+      "key": "FW3_TUNNEL_ZONE_RESTORED",
+      "aliases": [
+        "FW3-TUNNEL-ZONE-RESTORED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Зона брандмауэра для туннеля создана заново",
+        "uk": "The firewall zone of the tunnel was recreated",
+        "en": "The firewall zone of the tunnel was recreated",
+        "de": "The firewall zone of the tunnel was recreated"
+      },
+      "cause": {
+        "ru": "У туннеля вашей пары не было зоны в настройках брандмауэра GL. По вашему разрешению продукт создал её по образцу зоны такого же туннеля GL (вместе с пересылками lan и guest), сохранив копию /etc/config/firewall, и один раз перезагрузил брандмауэр. Другие зоны не затронуты.",
+        "uk": "A tunnel of your pair had no zone in the GL firewall settings. With your permission the product created it from the zone of a tunnel of the same kind (with the lan and guest forwardings), kept a copy of /etc/config/firewall and reloaded the firewall once. No other zone was touched.",
+        "en": "A tunnel of your pair had no zone in the GL firewall settings. With your permission the product created it from the zone of a tunnel of the same kind (with the lan and guest forwardings), kept a copy of /etc/config/firewall and reloaded the firewall once. No other zone was touched.",
+        "de": "A tunnel of your pair had no zone in the GL firewall settings. With your permission the product created it from the zone of a tunnel of the same kind (with the lan and guest forwardings), kept a copy of /etc/config/firewall and reloaded the firewall once. No other zone was touched."
+      },
+      "action": {
+        "ru": "Делать ничего не нужно. Копия прежних настроек лежит в /etc/homensai-vpn/firewall-before-zone-restore-*.bak.",
+        "uk": "Nothing to do. A copy of the previous settings is in /etc/homensai-vpn/firewall-before-zone-restore-*.bak.",
+        "en": "Nothing to do. A copy of the previous settings is in /etc/homensai-vpn/firewall-before-zone-restore-*.bak.",
+        "de": "Nothing to do. A copy of the previous settings is in /etc/homensai-vpn/firewall-before-zone-restore-*.bak."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-SRV-049",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "platform",
+        "firewall",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-050",
+      "number": "005-010-050",
+      "key": "WG_SERVER_NO_HANDSHAKE",
+      "aliases": [
+        "WG-SERVER-NO-HANDSHAKE"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Новый сервер WireGuard не ответил",
+        "uk": "The new WireGuard server did not answer",
+        "en": "The new WireGuard server did not answer",
+        "de": "The new WireGuard server did not answer"
+      },
+      "cause": {
+        "ru": "После смены сервера туннеля (канал пары или полоса) за 20 с не было рукопожатия WireGuard. Прежний сервер возвращён, этот 30 мин не выбирается. Причина этой уликой не установлена: так же выглядят ключ, который сервер не знает, перегруженный сервер, блок по пути и выключенный сервер. Неудача до синхронизации часов роутера или без подключения к интернету уликой против сервера не считается.",
+        "uk": "After the server of a tunnel was changed (a pair channel or a lane) there was no WireGuard handshake within 20 s. The previous server is back and this one is not chosen for 30 min. This evidence does not establish the cause: a key the server does not know, an overloaded server, a block on the way and a server that is off all look the same. A failure before the router clock is synced or without an internet connection is no evidence against the server.",
+        "en": "After the server of a tunnel was changed (a pair channel or a lane) there was no WireGuard handshake within 20 s. The previous server is back and this one is not chosen for 30 min. This evidence does not establish the cause: a key the server does not know, an overloaded server, a block on the way and a server that is off all look the same. A failure before the router clock is synced or without an internet connection is no evidence against the server.",
+        "de": "After the server of a tunnel was changed (a pair channel or a lane) there was no WireGuard handshake within 20 s. The previous server is back and this one is not chosen for 30 min. This evidence does not establish the cause: a key the server does not know, an overloaded server, a block on the way and a server that is off all look the same. A failure before the router clock is synced or without an internet connection is no evidence against the server."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно: Auto берёт другой сервер.\n2. Если повторяется на разных серверах — проверьте ключ и подписку в панели GL.iNet → VPN → WireGuard и время роутера.\n3. Сохраните «Журнал» и отправьте разработчику.",
+        "uk": "1. Nothing to do: Auto takes another server.\n2. If it repeats on different servers, check the key and the subscription in the GL.iNet panel → VPN → WireGuard and the router time.\n3. Save the Journal and send it to the developer.",
+        "en": "1. Nothing to do: Auto takes another server.\n2. If it repeats on different servers, check the key and the subscription in the GL.iNet panel → VPN → WireGuard and the router time.\n3. Save the Journal and send it to the developer.",
+        "de": "1. Nothing to do: Auto takes another server.\n2. If it repeats on different servers, check the key and the subscription in the GL.iNet panel → VPN → WireGuard and the router time.\n3. Save the Journal and send it to the developer."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-050",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-051",
+      "number": "005-010-051",
+      "key": "SERVER_PICK_EXHAUSTED",
+      "aliases": [
+        "SERVER-PICK-EXHAUSTED"
+      ],
+      "level": "error",
+      "audience": "user",
+      "title": {
+        "ru": "Смены сервера канала исчерпаны",
+        "uk": "Channel server changes exhausted",
+        "en": "Channel server changes exhausted",
+        "de": "Channel server changes exhausted"
+      },
+      "cause": {
+        "ru": "Три разных сервера этого туннеля не прошли проверку за час. Смены сервера этого канала остановлены на 1 ч; пара продолжает работать на том, что есть.",
+        "uk": "Three different servers of this tunnel failed their check within an hour. Server changes of this channel stop for 1 h; the pair keeps working with what it has.",
+        "en": "Three different servers of this tunnel failed their check within an hour. Server changes of this channel stop for 1 h; the pair keeps working with what it has.",
+        "de": "Three different servers of this tunnel failed their check within an hour. Server changes of this channel stop for 1 h; the pair keeps working with what it has."
+      },
+      "action": {
+        "ru": "Проверьте подписку и ключ туннеля в панели GL.iNet → VPN.",
+        "uk": "Check the subscription and the key of the tunnel in the GL.iNet panel → VPN.",
+        "en": "Check the subscription and the key of the tunnel in the GL.iNet panel → VPN.",
+        "de": "Check the subscription and the key of the tunnel in the GL.iNet panel → VPN."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-051",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-052",
+      "number": "005-010-052",
+      "key": "WG_SERVER_NO_ANSWER",
+      "aliases": [
+        "WG-SERVER-NO-ANSWER"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Новый сервер WireGuard не ответил на пробное рукопожатие",
+        "uk": "The new WireGuard server did not answer a test handshake",
+        "en": "The new WireGuard server did not answer a test handshake",
+        "de": "The new WireGuard server did not answer a test handshake"
+      },
+      "cause": {
+        "ru": "Перед сменой сервера туннеля (канал пары или полоса) Auto проверил новый сервер пробным рукопожатием WireGuard с временного интерфейса: за 5 с ответа не было (или этот сервер уже занят другим туннелем с тем же ключом). Туннель не трогали, этот сервер 30 мин не выбирается, берётся другой. Обычно причина — путь до сервера (ответы не доходят) или сервер не принимает подключения.",
+        "uk": "Before changing the server of a tunnel (a pair channel or a lane) Auto checked the new server with a test WireGuard handshake from a temporary interface: no answer within 5 s (or the server is already used by another tunnel with the same key). The tunnel was not touched, this server is not chosen for 30 min and another one is taken. The usual cause is the path to the server (its replies do not arrive) or the server does not accept connections.",
+        "en": "Before changing the server of a tunnel (a pair channel or a lane) Auto checked the new server with a test WireGuard handshake from a temporary interface: no answer within 5 s (or the server is already used by another tunnel with the same key). The tunnel was not touched, this server is not chosen for 30 min and another one is taken. The usual cause is the path to the server (its replies do not arrive) or the server does not accept connections.",
+        "de": "Before changing the server of a tunnel (a pair channel or a lane) Auto checked the new server with a test WireGuard handshake from a temporary interface: no answer within 5 s (or the server is already used by another tunnel with the same key). The tunnel was not touched, this server is not chosen for 30 min and another one is taken. The usual cause is the path to the server (its replies do not arrive) or the server does not accept connections."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно: Auto берёт другой сервер.\n2. Если повторяется на всех серверах — проверьте ключ, подписку и подключение к интернету; сохраните «Журнал» и отправьте разработчику.",
+        "uk": "1. Nothing to do: Auto takes another server.\n2. If it repeats on every server, check the key, the subscription and the internet connection; save the Journal and send it to the developer.",
+        "en": "1. Nothing to do: Auto takes another server.\n2. If it repeats on every server, check the key, the subscription and the internet connection; save the Journal and send it to the developer.",
+        "de": "1. Nothing to do: Auto takes another server.\n2. If it repeats on every server, check the key, the subscription and the internet connection; save the Journal and send it to the developer."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-052",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ],
+      "deprecated": "1.8.0",
+      "replaced_by": "VPN-SRV-063",
+      "deprecated_reason": {
+        "ru": "Распознано неверно: «сервер не ответил на пробное рукопожатие за 5 с» смешивал разные случаи. Окно 5 с вмещало только одну попытку рукопожатия: повтор уходит через 5,0–5,33 с, а нагруженному серверу нужна вторая попытка с cookie, а молчание сервера WireGuard — это не обязательно сломанный сервер: это нагрузка (cookie-ответы, теперь WG-SERVER-LOADED, VPN-SRV-064) или неизвестный ключ / старая метка времени (теперь WG-SERVER-SILENT, VPN-SRV-063). С 2.1.0-alpha12-70 проба длится 12 с и различает эти случаи.",
+        "uk": "Recognized wrongly: «the server did not answer a test handshake within 5 s» mixed different cases. The 5 s window held only one handshake attempt: the retry leaves after 5.0–5.33 s, and a loaded server needs the second attempt with the cookie, and a silent WireGuard server is not necessarily a broken server: it is load (cookie replies, now WG-SERVER-LOADED, VPN-SRV-064) or an unknown key / an old timestamp (now WG-SERVER-SILENT, VPN-SRV-063). Since 2.1.0-alpha12-70 the probe lasts 12 s and tells these cases apart.",
+        "en": "Recognized wrongly: «the server did not answer a test handshake within 5 s» mixed different cases. The 5 s window held only one handshake attempt: the retry leaves after 5.0–5.33 s, and a loaded server needs the second attempt with the cookie, and a silent WireGuard server is not necessarily a broken server: it is load (cookie replies, now WG-SERVER-LOADED, VPN-SRV-064) or an unknown key / an old timestamp (now WG-SERVER-SILENT, VPN-SRV-063). Since 2.1.0-alpha12-70 the probe lasts 12 s and tells these cases apart.",
+        "de": "Recognized wrongly: «the server did not answer a test handshake within 5 s» mixed different cases. The 5 s window held only one handshake attempt: the retry leaves after 5.0–5.33 s, and a loaded server needs the second attempt with the cookie, and a silent WireGuard server is not necessarily a broken server: it is load (cookie replies, now WG-SERVER-LOADED, VPN-SRV-064) or an unknown key / an old timestamp (now WG-SERVER-SILENT, VPN-SRV-063). Since 2.1.0-alpha12-70 the probe lasts 12 s and tells these cases apart."
+      },
+      "deprecated_in_product": "2.1.0-alpha12-70"
+    },
+    {
+      "code": "VPN-SRV-053",
+      "number": "005-010-053",
+      "key": "WG_SERVER_HOST_SHARED",
+      "aliases": [
+        "WG-SERVER-HOST-SHARED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер уже занят другим каналом с тем же ключом",
+        "uk": "The server is already used by another channel with the same key",
+        "en": "The server is already used by another channel with the same key",
+        "de": "The server is already used by another channel with the same key"
+      },
+      "cause": {
+        "ru": "Пробная проверка нового сервера WireGuard показала, что этот хост уже текущий сервер другого туннеля WireGuard. У NordVPN и похожих поставщиков один ключ может держать только одно соединение с сервером: второе соединение рвёт первое. Поэтому этот сервер для канала не ставится и 30 мин не выбирается для этого туннеля. Сам сервер исправен (он занят нашим же каналом), поэтому неудачей сервера это не считается и в счёт «не прошёл проверку несколько раз подряд» (VPN-SRV-070) не идёт.",
+        "uk": "The test of a new WireGuard server showed that this host is already the current server of another WireGuard tunnel. With NordVPN and similar providers one key can hold only one connection to a server: a second connection breaks the first. So this server is not set for the channel and is not chosen for this tunnel for 30 min. The server itself is fine (our own channel uses it), so this is not a failure of the server and does not count towards «failed its check several times in a row» (VPN-SRV-070).",
+        "en": "The test of a new WireGuard server showed that this host is already the current server of another WireGuard tunnel. With NordVPN and similar providers one key can hold only one connection to a server: a second connection breaks the first. So this server is not set for the channel and is not chosen for this tunnel for 30 min. The server itself is fine (our own channel uses it), so this is not a failure of the server and does not count towards «failed its check several times in a row» (VPN-SRV-070).",
+        "de": "The test of a new WireGuard server showed that this host is already the current server of another WireGuard tunnel. With NordVPN and similar providers one key can hold only one connection to a server: a second connection breaks the first. So this server is not set for the channel and is not chosen for this tunnel for 30 min. The server itself is fine (our own channel uses it), so this is not a failure of the server and does not count towards «failed its check several times in a row» (VPN-SRV-070)."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно: Auto берёт другой сервер. Если серверов мало — добавьте в группу GL серверы на других хостах.",
+        "uk": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group.",
+        "en": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group.",
+        "de": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-053",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-054",
+      "number": "005-010-054",
+      "key": "OVPN_SERVER_AUTH_FAILED",
+      "aliases": [
+        "OVPN-SERVER-AUTH-FAILED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер OpenVPN отклонил вход (AUTH_FAILED)",
+        "uk": "The OpenVPN server refused the sign-in (AUTH_FAILED)",
+        "en": "The OpenVPN server refused the sign-in (AUTH_FAILED)",
+        "de": "The OpenVPN server refused the sign-in (AUTH_FAILED)"
+      },
+      "cause": {
+        "ru": "После смены сервера канала OpenVPN не подключился, и в системном журнале этого туннеля есть ответ сервера AUTH_FAILED (текст причины от сервера сохраняется в улике): сервер жив, но не принимает логин. Разовый AUTH_FAILED бывает (так считает и клиент NordVPN): сервер исключается на 30 мин только после порога отказов подряд (настройка, по умолчанию 3). AUTH_FAILED с двух разных хостов за 10 мин — это проблема аккаунта (ACCOUNT-SESSION-LIMIT-SUSPECTED), серверы тогда не наказываются. Прежний сервер возвращён.",
+        "uk": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has the server answer AUTH_FAILED (the server's reason text is kept in the evidence): the server is alive but does not accept the login. A single AUTH_FAILED happens (the NordVPN client counts so too): the server is excluded for 30 min only after a threshold of failures in a row (a setting, default 3). AUTH_FAILED from two different hosts within 10 min is an account problem (ACCOUNT-SESSION-LIMIT-SUSPECTED), the servers are then not punished. The previous server is back.",
+        "en": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has the server answer AUTH_FAILED (the server's reason text is kept in the evidence): the server is alive but does not accept the login. A single AUTH_FAILED happens (the NordVPN client counts so too): the server is excluded for 30 min only after a threshold of failures in a row (a setting, default 3). AUTH_FAILED from two different hosts within 10 min is an account problem (ACCOUNT-SESSION-LIMIT-SUSPECTED), the servers are then not punished. The previous server is back.",
+        "de": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has the server answer AUTH_FAILED (the server's reason text is kept in the evidence): the server is alive but does not accept the login. A single AUTH_FAILED happens (the NordVPN client counts so too): the server is excluded for 30 min only after a threshold of failures in a row (a setting, default 3). AUTH_FAILED from two different hosts within 10 min is an account problem (ACCOUNT-SESSION-LIMIT-SUSPECTED), the servers are then not punished. The previous server is back."
+      },
+      "action": {
+        "ru": "1. Если повторяется на одном сервере — замените его в панели GL.iNet → VPN.\n2. Если на всех серверах — проверьте логин и подписку у поставщика VPN.",
+        "uk": "1. If it repeats on one server, replace it in the GL.iNet panel → VPN.\n2. If on every server, check the login and the subscription at the VPN provider.",
+        "en": "1. If it repeats on one server, replace it in the GL.iNet panel → VPN.\n2. If on every server, check the login and the subscription at the VPN provider.",
+        "de": "1. If it repeats on one server, replace it in the GL.iNet panel → VPN.\n2. If on every server, check the login and the subscription at the VPN provider."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-054",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-055",
+      "number": "005-010-055",
+      "key": "OVPN_SERVER_TLS_FAILED",
+      "aliases": [
+        "OVPN-SERVER-TLS-FAILED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "TLS-рукопожатие с сервером OpenVPN не удалось",
+        "uk": "The TLS handshake with the OpenVPN server failed",
+        "en": "The TLS handshake with the OpenVPN server failed",
+        "de": "The TLS handshake with the OpenVPN server failed"
+      },
+      "cause": {
+        "ru": "После смены сервера канала OpenVPN не подключился, и в системном журнале этого туннеля есть «TLS Error» / «TLS handshake failed» / «TLS key negotiation failed» (текст сохраняется в улике): сервер не завершил защищённое соединение (перегрузка, порт закрыт по пути или устаревший сертификат профиля). Прежний сервер возвращён.",
+        "uk": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has «TLS Error» / «TLS handshake failed» / «TLS key negotiation failed» (the text is kept in the evidence): the server did not complete the secure connection (overloaded server, a port closed on the way or an outdated profile certificate). The previous server is back.",
+        "en": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has «TLS Error» / «TLS handshake failed» / «TLS key negotiation failed» (the text is kept in the evidence): the server did not complete the secure connection (overloaded server, a port closed on the way or an outdated profile certificate). The previous server is back.",
+        "de": "After the change of the channel server OpenVPN did not connect and the system log of this tunnel has «TLS Error» / «TLS handshake failed» / «TLS key negotiation failed» (the text is kept in the evidence): the server did not complete the secure connection (overloaded server, a port closed on the way or an outdated profile certificate). The previous server is back."
+      },
+      "action": {
+        "ru": "1. Ничего удалять не нужно сразу: Auto уже берёт другой сервер.\n2. Если сервер помечен «мёртвый» — замените его в панели GL.iNet → VPN (Auto серверы не удаляет).",
+        "uk": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers).",
+        "en": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers).",
+        "de": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers)."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-055",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-056",
+      "number": "005-010-056",
+      "key": "OVPN_SERVER_NO_CONNECT",
+      "aliases": [
+        "OVPN-SERVER-NO-CONNECT"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер OpenVPN не подключился вовремя",
+        "uk": "The OpenVPN server did not connect in time",
+        "en": "The OpenVPN server did not connect in time",
+        "de": "The OpenVPN server did not connect in time"
+      },
+      "cause": {
+        "ru": "После смены сервера канала OpenVPN-туннель за 60 с не поднялся, а в системном журнале нет ни AUTH_FAILED, ни ошибки TLS: сервер не ответил. Туннель, который поднялся, но не пропустил трафик, этой уликой не считается. Прежний сервер возвращён.",
+        "uk": "After the change of the channel server the OpenVPN tunnel did not come up in 60 s, and the system log has neither AUTH_FAILED nor a TLS error: the server did not answer. A tunnel that came up but passed no traffic is not this evidence. The previous server is back.",
+        "en": "After the change of the channel server the OpenVPN tunnel did not come up in 60 s, and the system log has neither AUTH_FAILED nor a TLS error: the server did not answer. A tunnel that came up but passed no traffic is not this evidence. The previous server is back.",
+        "de": "After the change of the channel server the OpenVPN tunnel did not come up in 60 s, and the system log has neither AUTH_FAILED nor a TLS error: the server did not answer. A tunnel that came up but passed no traffic is not this evidence. The previous server is back."
+      },
+      "action": {
+        "ru": "1. Ничего удалять не нужно сразу: Auto уже берёт другой сервер.\n2. Если сервер помечен «мёртвый» — замените его в панели GL.iNet → VPN (Auto серверы не удаляет).",
+        "uk": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers).",
+        "en": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers).",
+        "de": "1. Nothing has to be deleted at once: Auto already takes another server.\n2. If the server is marked «dead», replace it in the GL.iNet panel → VPN (Auto never deletes servers)."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-056",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-057",
+      "number": "005-010-057",
+      "key": "SERVER_DEAD",
+      "aliases": [
+        "SERVER-DEAD"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер признан мёртвым",
+        "uk": "The server is considered dead",
+        "en": "The server is considered dead",
+        "de": "The server is considered dead"
+      },
+      "cause": {
+        "ru": "Сервер канала не прошёл проверку несколько раз подряд (настройка «Считать сервер мёртвым после неудач подряд», по умолчанию 3): не ответил на пробное рукопожатие WireGuard, не подключился после смены, отказал во входе или оказался занят другим каналом. В «Серверы» и «Как Auto справлялся» показано, как мы это поняли (коды улик), и чем его заменить. Auto этот сервер не удаляет; один успешный ответ возвращает его в строй.",
+        "uk": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3): it did not answer a test WireGuard handshake, did not connect after a change, refused the sign-in or was busy with another channel. «Servers» and «How Auto performed» show how we know it (evidence codes) and what to replace it with. Auto never deletes the server; one successful answer brings it back.",
+        "en": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3): it did not answer a test WireGuard handshake, did not connect after a change, refused the sign-in or was busy with another channel. «Servers» and «How Auto performed» show how we know it (evidence codes) and what to replace it with. Auto never deletes the server; one successful answer brings it back.",
+        "de": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3): it did not answer a test WireGuard handshake, did not connect after a change, refused the sign-in or was busy with another channel. «Servers» and «How Auto performed» show how we know it (evidence codes) and what to replace it with. Auto never deletes the server; one successful answer brings it back."
+      },
+      "action": {
+        "ru": "1. Откройте «Серверы» → «Мёртвые серверы»: там улики и рабочие замены этого канала.\n2. Удалите или замените сервер в панели GL.iNet → VPN, если он не нужен.",
+        "uk": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. Delete or replace the server in the GL.iNet panel → VPN if you do not need it.",
+        "en": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. Delete or replace the server in the GL.iNet panel → VPN if you do not need it.",
+        "de": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. Delete or replace the server in the GL.iNet panel → VPN if you do not need it."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-057",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ],
+      "deprecated": "1.8.0",
+      "replaced_by": "VPN-SRV-070",
+      "deprecated_reason": {
+        "ru": "Распознано неверно: «сервер признан мёртвым» утверждал смерть сервера, а вывод строился из нескольких неудач подряд разных по смыслу улик: молчание на пробное рукопожатие (так же молчат неизвестный ключ и блок по пути), cookie-ответы перегруженного, но живого сервера, отказ во входе (AUTH_FAILED бывает и от лимита сессий аккаунта), «хост занят другим нашим каналом» и даже блок самого стенда (MT3000, «2074 не рукопожимается 64–118 с»). Ни одна из них не доказывает, что сервер мёртв. С 2.1.0-alpha12-70 тот же счёт выдаётся как SERVER-FAILED-REPEATEDLY (VPN-SRV-070): «не прошёл проверку несколько раз подряд, причина не установлена»; хост, занятый другим нашим каналом, AUTH_FAILED уровня аккаунта и проверки до синхронизации часов в счёт не идут.",
+        "uk": "Recognized wrongly: «the server is considered dead» claimed the server was dead, while the verdict was built from several failures in a row of evidence with different meanings: silence to a test handshake (an unknown key and a block on the way are silent the same way), cookie replies of an overloaded but live server, a refused sign-in (AUTH_FAILED also comes from an account session limit), «the host is held by another channel of ours» and even a block by the test stand itself (MT3000, «2074 gives no handshake for 64-118 s»). None of them proves the server is dead. Since 2.1.0-alpha12-70 the same count is given as SERVER-FAILED-REPEATEDLY (VPN-SRV-070): «failed its check several times in a row, cause not established»; a host held by another channel of ours, account-level AUTH_FAILED and checks before the clock sync do not count.",
+        "en": "Recognized wrongly: «the server is considered dead» claimed the server was dead, while the verdict was built from several failures in a row of evidence with different meanings: silence to a test handshake (an unknown key and a block on the way are silent the same way), cookie replies of an overloaded but live server, a refused sign-in (AUTH_FAILED also comes from an account session limit), «the host is held by another channel of ours» and even a block by the test stand itself (MT3000, «2074 gives no handshake for 64-118 s»). None of them proves the server is dead. Since 2.1.0-alpha12-70 the same count is given as SERVER-FAILED-REPEATEDLY (VPN-SRV-070): «failed its check several times in a row, cause not established»; a host held by another channel of ours, account-level AUTH_FAILED and checks before the clock sync do not count.",
+        "de": "Recognized wrongly: «the server is considered dead» claimed the server was dead, while the verdict was built from several failures in a row of evidence with different meanings: silence to a test handshake (an unknown key and a block on the way are silent the same way), cookie replies of an overloaded but live server, a refused sign-in (AUTH_FAILED also comes from an account session limit), «the host is held by another channel of ours» and even a block by the test stand itself (MT3000, «2074 gives no handshake for 64-118 s»). None of them proves the server is dead. Since 2.1.0-alpha12-70 the same count is given as SERVER-FAILED-REPEATEDLY (VPN-SRV-070): «failed its check several times in a row, cause not established»; a host held by another channel of ours, account-level AUTH_FAILED and checks before the clock sync do not count."
+      },
+      "deprecated_in_product": "2.1.0-alpha12-70"
+    },
+    {
+      "code": "VPN-SRV-058",
+      "number": "005-010-058",
+      "key": "SERVER_DEAD_REPLACE",
+      "aliases": [
+        "SERVER-DEAD-REPLACE"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Рекомендуем заменить сервер, который не проходит проверку",
+        "uk": "We recommend replacing a server that fails its check",
+        "en": "We recommend replacing a server that fails its check",
+        "de": "We recommend replacing a server that fails its check"
+      },
+      "cause": {
+        "ru": "Для сервера, который не прошёл проверку несколько раз подряд (SERVER-FAILED-REPEATEDLY, VPN-SRV-070), найдены замены того же канала, которые продукт видел работающими (рукопожатие или проверка канала прошли за последнюю неделю) или которые отвечают на ping; сначала той же страны, другие страны — только если они разрешены в настройках этого канала. Рекомендация, не действие: Auto ничего не удаляет.",
+        "uk": "For a server that failed its check several times in a row (SERVER-FAILED-REPEATEDLY, VPN-SRV-070) replacements of the same channel were found that the product has seen working (a handshake or a channel check passed within the last week) or that answer ping; the same country first, other countries only when they are allowed in the settings of this channel. A recommendation, not an action: Auto deletes nothing.",
+        "en": "For a server that failed its check several times in a row (SERVER-FAILED-REPEATEDLY, VPN-SRV-070) replacements of the same channel were found that the product has seen working (a handshake or a channel check passed within the last week) or that answer ping; the same country first, other countries only when they are allowed in the settings of this channel. A recommendation, not an action: Auto deletes nothing.",
+        "de": "For a server that failed its check several times in a row (SERVER-FAILED-REPEATEDLY, VPN-SRV-070) replacements of the same channel were found that the product has seen working (a handshake or a channel check passed within the last week) or that answer ping; the same country first, other countries only when they are allowed in the settings of this channel. A recommendation, not an action: Auto deletes nothing."
+      },
+      "action": {
+        "ru": "Замените этот сервер в панели GL.iNet → VPN на одну из названных замен.",
+        "uk": "Replace this server in the GL.iNet panel → VPN by one of the named replacements.",
+        "en": "Replace this server in the GL.iNet panel → VPN by one of the named replacements.",
+        "de": "Replace this server in the GL.iNet panel → VPN by one of the named replacements."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-058",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-059",
+      "number": "005-010-059",
+      "key": "SERVER_DEAD_NO_ALTERNATIVE",
+      "aliases": [
+        "SERVER-DEAD-NO-ALTERNATIVE"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер не проходит проверку: проверенной замены в канале нет",
+        "uk": "A server fails its check: no proven replacement in the channel",
+        "en": "A server fails its check: no proven replacement in the channel",
+        "de": "A server fails its check: no proven replacement in the channel"
+      },
+      "cause": {
+        "ru": "Для сервера, который не прошёл проверку несколько раз подряд (VPN-SRV-070), в этом канале нет другого сервера, который продукт видел работающим или который отвечает на ping (с учётом разрешённых стран).",
+        "uk": "For a server that failed its check several times in a row (VPN-SRV-070) this channel has no other server that the product has seen working or that answers ping (within the allowed countries).",
+        "en": "For a server that failed its check several times in a row (VPN-SRV-070) this channel has no other server that the product has seen working or that answers ping (within the allowed countries).",
+        "de": "For a server that failed its check several times in a row (VPN-SRV-070) this channel has no other server that the product has seen working or that answers ping (within the allowed countries)."
+      },
+      "action": {
+        "ru": "1. Добавьте другой сервер этого поставщика в панели GL.iNet → VPN.\n2. Или разрешите другие страны в настройках полосы этого канала.",
+        "uk": "1. Add another server of this provider in the GL.iNet panel → VPN.\n2. Or allow other countries in the lane settings of this channel.",
+        "en": "1. Add another server of this provider in the GL.iNet panel → VPN.\n2. Or allow other countries in the lane settings of this channel.",
+        "de": "1. Add another server of this provider in the GL.iNet panel → VPN.\n2. Or allow other countries in the lane settings of this channel."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-059",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-060",
+      "number": "005-010-060",
+      "key": "SERVER_ALIVE_AGAIN",
+      "aliases": [
+        "SERVER-ALIVE-AGAIN"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер снова работает",
+        "uk": "The server works again",
+        "en": "The server works again",
+        "de": "The server works again"
+      },
+      "cause": {
+        "ru": "Сервер, который не прошёл проверку несколько раз подряд (VPN-SRV-070), снова её прошёл: ответил на пробное рукопожатие WireGuard, прошёл проверку после смены или проверку канала. Счёт неудач обнулён, отметка снята.",
+        "uk": "A server that failed its check several times in a row (VPN-SRV-070) passed it again: it answered a test WireGuard handshake, passed the check after a change or the channel check. The failure count is reset and the mark removed.",
+        "en": "A server that failed its check several times in a row (VPN-SRV-070) passed it again: it answered a test WireGuard handshake, passed the check after a change or the channel check. The failure count is reset and the mark removed.",
+        "de": "A server that failed its check several times in a row (VPN-SRV-070) passed it again: it answered a test WireGuard handshake, passed the check after a change or the channel check. The failure count is reset and the mark removed."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно.",
+        "uk": "Nothing to do.",
+        "en": "Nothing to do.",
+        "de": "Nothing to do."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-060",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-061",
+      "number": "005-010-061",
+      "key": "OVPN_SERVER_HOST_SHARED",
+      "aliases": [
+        "OVPN-SERVER-HOST-SHARED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер OpenVPN уже занят другим каналом",
+        "uk": "The OpenVPN server is already used by another channel",
+        "en": "The OpenVPN server is already used by another channel",
+        "de": "The OpenVPN server is already used by another channel"
+      },
+      "cause": {
+        "ru": "Сервер, выбранный для смены, — это текущий сервер другого канала (тот же адрес). Смена туннеля на него не делается: отключение или блок этого хоста уронил бы оба канала сразу, а для WireGuard один ключ на одном сервере с двух туннелей ломает оба. Сервер 30 мин не выбирается для этого туннеля, берётся другой.",
+        "uk": "The server chosen for the change is the current server of another channel (the same address). The tunnel is not changed to it: an outage or a block of that host would take both channels down at once, and for WireGuard one key on one server from two tunnels breaks both. The server is not chosen for this tunnel for 30 min and another one is taken.",
+        "en": "The server chosen for the change is the current server of another channel (the same address). The tunnel is not changed to it: an outage or a block of that host would take both channels down at once, and for WireGuard one key on one server from two tunnels breaks both. The server is not chosen for this tunnel for 30 min and another one is taken.",
+        "de": "The server chosen for the change is the current server of another channel (the same address). The tunnel is not changed to it: an outage or a block of that host would take both channels down at once, and for WireGuard one key on one server from two tunnels breaks both. The server is not chosen for this tunnel for 30 min and another one is taken."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно: Auto берёт другой сервер. Если серверов мало — добавьте в группу GL серверы на других хостах.",
+        "uk": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group.",
+        "en": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group.",
+        "de": "Nothing to do: Auto takes another server. If there are few servers, add servers on other hosts to the GL group."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-061",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-062",
+      "number": "005-010-062",
+      "key": "PAIR_SAME_HOST",
+      "aliases": [
+        "PAIR-SAME-HOST"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Оба туннеля пары на одном хосте сервера",
+        "uk": "Both tunnels of the pair use one server host",
+        "en": "Both tunnels of the pair use one server host",
+        "de": "Both tunnels of the pair use one server host"
+      },
+      "cause": {
+        "ru": "Текущие серверы основного и резервного каналов отвечают на одном хосте (любой протокол). Отключение или блок этого хоста роняет оба канала сразу (MT3000 22.11.2026: WireGuard 2066 и OpenVPN 2037 на 187.13.8.112, LAN недоступен 376 с). Выбор сервера никогда не берёт хост другого туннеля пары, и следующая смена сервера его избегает.",
+        "uk": "The current servers of the primary and the reserve answer on the same host (any protocol). An outage or block of that host takes both channels down at once (MT3000 22.11.2026: WireGuard 2066 and OpenVPN 2037 on 187.13.8.112, LAN dead 376 s). The server pick never chooses the other pair tunnel's host and the next server change avoids it.",
+        "en": "The current servers of the primary and the reserve answer on the same host (any protocol). An outage or block of that host takes both channels down at once (MT3000 22.11.2026: WireGuard 2066 and OpenVPN 2037 on 187.13.8.112, LAN dead 376 s). The server pick never chooses the other pair tunnel's host and the next server change avoids it.",
+        "de": "The current servers of the primary and the reserve answer on the same host (any protocol). An outage or block of that host takes both channels down at once (MT3000 22.11.2026: WireGuard 2066 and OpenVPN 2037 on 187.13.8.112, LAN dead 376 s). The server pick never chooses the other pair tunnel's host and the next server change avoids it."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно: следующая смена сервера уйдёт на другой хост. Если серверов мало — добавьте в группу GL серверы на других хостах.",
+        "uk": "Nothing to do: the next server change moves to another host. If there are few servers, add servers on other hosts to the GL group.",
+        "en": "Nothing to do: the next server change moves to another host. If there are few servers, add servers on other hosts to the GL group.",
+        "de": "Nothing to do: the next server change moves to another host. If there are few servers, add servers on other hosts to the GL group."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-062",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-063",
+      "number": "005-010-063",
+      "key": "WG_SERVER_SILENT",
+      "aliases": [
+        "WG-SERVER-SILENT"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер WireGuard молчит на пробное рукопожатие",
+        "uk": "The WireGuard server is silent to a test handshake",
+        "en": "The WireGuard server is silent to a test handshake",
+        "de": "The WireGuard server is silent to a test handshake"
+      },
+      "cause": {
+        "ru": "Пробное рукопожатие с временного интерфейса (окно до 12 с): после двух попыток (не меньше 6 с) от сервера не пришло ни одного UDP-пакета — ни ответа, ни cookie (счётчик nft). Так молчат: неизвестный серверу ключ, метка времени не новее прежней (часы роутера), выключенный сервер или блок по пути; какая из причин — по молчанию не различить. Смена на него не делается; сервер не выбирается 30 мин.",
+        "uk": "A test handshake from a temporary interface (window up to 12 s): after two attempts (at least 6 s) not one UDP packet came from the server - neither a reply nor a cookie (nft counter). Silent means: a key the server does not know, a timestamp not newer than before (router clock), a server that is off or a block on the way; silence cannot tell which. No change to it; the server is not chosen for 30 min.",
+        "en": "A test handshake from a temporary interface (window up to 12 s): after two attempts (at least 6 s) not one UDP packet came from the server - neither a reply nor a cookie (nft counter). Silent means: a key the server does not know, a timestamp not newer than before (router clock), a server that is off or a block on the way; silence cannot tell which. No change to it; the server is not chosen for 30 min.",
+        "de": "A test handshake from a temporary interface (window up to 12 s): after two attempts (at least 6 s) not one UDP packet came from the server - neither a reply nor a cookie (nft counter). Silent means: a key the server does not know, a timestamp not newer than before (router clock), a server that is off or a block on the way; silence cannot tell which. No change to it; the server is not chosen for 30 min."
+      },
+      "action": {
+        "ru": "1. Ничего делать не нужно: Auto берёт другой сервер.\n2. Если повторяется на многих серверах — проверьте ключ WireGuard у поставщика и время роутера.",
+        "uk": "1. Nothing to do: Auto takes another server.\n2. If it repeats on many servers, check the WireGuard key at the provider and the router time.",
+        "en": "1. Nothing to do: Auto takes another server.\n2. If it repeats on many servers, check the WireGuard key at the provider and the router time.",
+        "de": "1. Nothing to do: Auto takes another server.\n2. If it repeats on many servers, check the WireGuard key at the provider and the router time."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-063",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-064",
+      "number": "005-010-064",
+      "key": "WG_SERVER_LOADED",
+      "aliases": [
+        "WG-SERVER-LOADED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер WireGuard перегружен: отвечает только cookie",
+        "uk": "The WireGuard server is under load: it answers only with a cookie",
+        "en": "The WireGuard server is under load: it answers only with a cookie",
+        "de": "The WireGuard server is under load: it answers only with a cookie"
+      },
+      "cause": {
+        "ru": "За 12 с сервер отвечал на рукопожатие только cookie-ответами (UDP 72 Б, «сервер под нагрузкой»), рукопожатия не было. Сервер жив, но сейчас не принимает новых клиентов. Смена на него не делается; сервер не выбирается 30 мин.",
+        "uk": "In 12 s the server answered the handshake only with cookie replies (UDP 72 B, «server under load»), no handshake completed. The server is alive but takes no new clients now. No change to it; not chosen for 30 min.",
+        "en": "In 12 s the server answered the handshake only with cookie replies (UDP 72 B, «server under load»), no handshake completed. The server is alive but takes no new clients now. No change to it; not chosen for 30 min.",
+        "de": "In 12 s the server answered the handshake only with cookie replies (UDP 72 B, «server under load»), no handshake completed. The server is alive but takes no new clients now. No change to it; not chosen for 30 min."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно: Auto берёт другой сервер; нагрузка обычно временная.",
+        "uk": "Nothing to do: Auto takes another server; the load is usually temporary.",
+        "en": "Nothing to do: Auto takes another server; the load is usually temporary.",
+        "de": "Nothing to do: Auto takes another server; the load is usually temporary."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-064",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-065",
+      "number": "005-010-065",
+      "key": "SERVER_CHECK_CLOCK_UNSYNCED",
+      "aliases": [
+        "SERVER-CHECK-CLOCK-UNSYNCED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Проверка сервера до синхронизации часов — не улика",
+        "uk": "A server check before the clock sync is no evidence",
+        "en": "A server check before the clock sync is no evidence",
+        "de": "A server check before the clock sync is no evidence"
+      },
+      "cause": {
+        "ru": "После загрузки часы роутера ещё не синхронизированы по NTP. Рукопожатие WireGuard и TLS OpenVPN зависят от времени, поэтому неудачная проверка или смена сервера в это время не считается уликой против сервера: сервер не исключается и не помечается мёртвым, проверка повторится после синхронизации.",
+        "uk": "After a boot the router clock is not NTP-synced yet. WireGuard handshakes and OpenVPN TLS depend on the time, so a failed check or change of a server now is no evidence against it: the server is not excluded or marked dead, the check repeats after the sync.",
+        "en": "After a boot the router clock is not NTP-synced yet. WireGuard handshakes and OpenVPN TLS depend on the time, so a failed check or change of a server now is no evidence against it: the server is not excluded or marked dead, the check repeats after the sync.",
+        "de": "After a boot the router clock is not NTP-synced yet. WireGuard handshakes and OpenVPN TLS depend on the time, so a failed check or change of a server now is no evidence against it: the server is not excluded or marked dead, the check repeats after the sync."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно. Если сообщение держится долго — проверьте доступ роутера к NTP.",
+        "uk": "Nothing to do. If it stays long, check that the router reaches NTP.",
+        "en": "Nothing to do. If it stays long, check that the router reaches NTP.",
+        "de": "Nothing to do. If it stays long, check that the router reaches NTP."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-065",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-066",
+      "number": "005-010-066",
+      "key": "ACCOUNT_SESSION_LIMIT_SUSPECTED",
+      "aliases": [
+        "ACCOUNT-SESSION-LIMIT-SUSPECTED"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Вход ограничен аккаунтом или частотой входов (лимит сессий или ограничение частоты)",
+        "uk": "Login limited by the account or the login rate (session limit or rate limit)",
+        "en": "Login limited by the account or the login rate (session limit or rate limit)",
+        "de": "Login limited by the account or the login rate (session limit or rate limit)"
+      },
+      "cause": {
+        "ru": "Серверы OpenVPN двух разных хостов за 10 мин ответили AUTH_FAILED (или AUTH_FAILED пришёл, когда занято сессий не меньше «лимит − 1»: наши + других устройств). Так бывает, когда вход ограничен аккаунтом поставщика (например NordVPN): лимитом одновременных сессий, занятых другими вашими устройствами, или ограничением частоты входов (опыт стенда X2 22.11: число сессий — не главная причина). Это проблема аккаунта, а не серверов: серверы не исключаются, Auto не открывает новых сессий OpenVPN сразу, а повторяет ступенчато: через 5, 10, 20, затем 30 мин после последнего отказа (смены сервера OpenVPN ждут). В строке — число наших сессий этого аккаунта.",
+        "uk": "OpenVPN servers on two different hosts answered AUTH_FAILED within 10 min (or AUTH_FAILED came when the busy sessions were not fewer than «limit − 1»: ours + of other devices). This happens when the login is limited by the provider account (for example NordVPN): by the limit of simultaneous sessions taken by your other devices, or by a login rate limit (stand experiment X2, 22.11: the session count is not the main cause). An account problem, not the servers: no server is excluded, Auto opens no new OpenVPN sessions at once but retries stepwise: 5, 10, 20, then 30 min after the last refusal (OpenVPN server changes wait). The line gives the number of our sessions of this account.",
+        "en": "OpenVPN servers on two different hosts answered AUTH_FAILED within 10 min (or AUTH_FAILED came when the busy sessions were not fewer than «limit − 1»: ours + of other devices). This happens when the login is limited by the provider account (for example NordVPN): by the limit of simultaneous sessions taken by your other devices, or by a login rate limit (stand experiment X2, 22.11: the session count is not the main cause). An account problem, not the servers: no server is excluded, Auto opens no new OpenVPN sessions at once but retries stepwise: 5, 10, 20, then 30 min after the last refusal (OpenVPN server changes wait). The line gives the number of our sessions of this account.",
+        "de": "OpenVPN servers on two different hosts answered AUTH_FAILED within 10 min (or AUTH_FAILED came when the busy sessions were not fewer than «limit − 1»: ours + of other devices). This happens when the login is limited by the provider account (for example NordVPN): by the limit of simultaneous sessions taken by your other devices, or by a login rate limit (stand experiment X2, 22.11: the session count is not the main cause). An account problem, not the servers: no server is excluded, Auto opens no new OpenVPN sessions at once but retries stepwise: 5, 10, 20, then 30 min after the last refusal (OpenVPN server changes wait). The line gives the number of our sessions of this account."
+      },
+      "action": {
+        "ru": "1. Отключите VPN на других устройствах этого аккаунта или проверьте лимит устройств у поставщика.\n2. Проверьте логин/подписку.",
+        "uk": "1. Disconnect the VPN on other devices of this account or check the device limit at the provider.\n2. Check the login / subscription.",
+        "en": "1. Disconnect the VPN on other devices of this account or check the device limit at the provider.\n2. Check the login / subscription.",
+        "de": "1. Disconnect the VPN on other devices of this account or check the device limit at the provider.\n2. Check the login / subscription."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-066",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-067",
+      "number": "005-010-067",
+      "key": "OVPN_AUTH_RETRY_PAUSED",
+      "aliases": [
+        "OVPN-AUTH-RETRY-PAUSED"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "AUTH_FAILED: сервер не исключён, повтор после паузы",
+        "uk": "AUTH_FAILED: server kept, retry after a pause",
+        "en": "AUTH_FAILED: server kept, retry after a pause",
+        "de": "AUTH_FAILED: server kept, retry after a pause"
+      },
+      "cause": {
+        "ru": "Сервер OpenVPN ответил AUTH_FAILED не в первый раз подряд меньше порога (настройка «Исключать сервер после AUTH_FAILED подряд», по умолчанию 3; как в клиенте NordVPN: разовый AUTH_FAILED бывает). Сервер не исключается, повтор после паузы 2 мин; после порога — исключение хоста на 30 мин. В строке — номер отказа и текст причины от сервера.",
+        "uk": "The OpenVPN server answered AUTH_FAILED fewer times in a row than the threshold (setting «Exclude a server after AUTH_FAILED in a row», default 3; like the NordVPN client: a single AUTH_FAILED happens). The server is kept, retry after a 2 min pause; at the threshold the host is excluded for 30 min. The line gives the failure number and the server's reason text.",
+        "en": "The OpenVPN server answered AUTH_FAILED fewer times in a row than the threshold (setting «Exclude a server after AUTH_FAILED in a row», default 3; like the NordVPN client: a single AUTH_FAILED happens). The server is kept, retry after a 2 min pause; at the threshold the host is excluded for 30 min. The line gives the failure number and the server's reason text.",
+        "de": "The OpenVPN server answered AUTH_FAILED fewer times in a row than the threshold (setting «Exclude a server after AUTH_FAILED in a row», default 3; like the NordVPN client: a single AUTH_FAILED happens). The server is kept, retry after a 2 min pause; at the threshold the host is excluded for 30 min. The line gives the failure number and the server's reason text."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно.",
+        "uk": "Nothing to do.",
+        "en": "Nothing to do.",
+        "de": "Nothing to do."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-067",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-068",
+      "number": "005-010-068",
+      "key": "TUNNEL_DATA_SILENT",
+      "aliases": [
+        "TUNNEL-DATA-SILENT"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Туннель отправляет, но ничего не получает",
+        "uk": "The tunnel sends but receives nothing",
+        "en": "The tunnel sends but receives nothing",
+        "de": "The tunnel sends but receives nothing"
+      },
+      "cause": {
+        "ru": "Проверка через туннель не прошла, и за ≥ 15 с счётчик переданных байт туннеля вырос, а принятых — нет (признак мёртвой сессии по WireGuard whitepaper §6.5; для OpenVPN — то же по счётчикам интерфейса). Интерфейс при этом может оставаться «up». Текущий сервер считается мёртвым, и Auto меняет сервер канала или полосы.",
+        "uk": "The check through the tunnel failed and for ≥ 15 s the tunnel's sent bytes grew while received bytes did not (the dead-session sign of the WireGuard whitepaper §6.5; for OpenVPN the same by the interface counters). The interface may still be «up». The current server is considered dead and Auto changes the server of the channel or lane.",
+        "en": "The check through the tunnel failed and for ≥ 15 s the tunnel's sent bytes grew while received bytes did not (the dead-session sign of the WireGuard whitepaper §6.5; for OpenVPN the same by the interface counters). The interface may still be «up». The current server is considered dead and Auto changes the server of the channel or lane.",
+        "de": "The check through the tunnel failed and for ≥ 15 s the tunnel's sent bytes grew while received bytes did not (the dead-session sign of the WireGuard whitepaper §6.5; for OpenVPN the same by the interface counters). The interface may still be «up». The current server is considered dead and Auto changes the server of the channel or lane."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно: Auto меняет сервер.",
+        "uk": "Nothing to do: Auto changes the server.",
+        "en": "Nothing to do: Auto changes the server.",
+        "de": "Nothing to do: Auto changes the server."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-068",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-069",
+      "number": "005-010-069",
+      "key": "ACCOUNT_SESSION_BUDGET_FULL",
+      "aliases": [
+        "ACCOUNT-SESSION-BUDGET-FULL"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "У аккаунта VPN нет свободной сессии",
+        "uk": "The VPN account has no free session",
+        "en": "The VPN account has no free session",
+        "de": "The VPN account has no free session"
+      },
+      "cause": {
+        "ru": "Сессий аккаунта занято: наши туннели + сессии других ваших устройств (настройка «Занято другими устройствами», по умолчанию 0) достигли лимита (настройка «Лимит подключений аккаунта», по умолчанию 10). Пробное рукопожатие WireGuard — лишняя сессия, поэтому оно не делается; смена сервера идёт без пробы (GL сначала закрывает старую сессию), её проверка после смены решает.",
+        "uk": "Account sessions are taken: our tunnels + the sessions of your other devices (setting «Used by other devices», default 0) reached the limit (setting «Account connection limit», default 10). A WireGuard test handshake is one session too many, so it is not made; the server change goes without a probe (GL closes the old session first), its check after the change decides.",
+        "en": "Account sessions are taken: our tunnels + the sessions of your other devices (setting «Used by other devices», default 0) reached the limit (setting «Account connection limit», default 10). A WireGuard test handshake is one session too many, so it is not made; the server change goes without a probe (GL closes the old session first), its check after the change decides.",
+        "de": "Account sessions are taken: our tunnels + the sessions of your other devices (setting «Used by other devices», default 0) reached the limit (setting «Account connection limit», default 10). A WireGuard test handshake is one session too many, so it is not made; the server change goes without a probe (GL closes the old session first), its check after the change decides."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно. Если других устройств больше или меньше — поправьте настройку; лимит устройств — у поставщика VPN.",
+        "uk": "Nothing to do. If you have more or fewer other devices, correct the setting; the device limit is set by the VPN provider.",
+        "en": "Nothing to do. If you have more or fewer other devices, correct the setting; the device limit is set by the VPN provider.",
+        "de": "Nothing to do. If you have more or fewer other devices, correct the setting; the device limit is set by the VPN provider."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-069",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "translation-draft"
+      ]
+    },
+    {
+      "code": "VPN-SRV-070",
+      "number": "005-010-070",
+      "key": "SERVER_FAILED_REPEATEDLY",
+      "aliases": [
+        "SERVER-FAILED-REPEATEDLY"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Сервер не прошёл проверку несколько раз подряд",
+        "uk": "The server failed its check several times in a row",
+        "en": "The server failed its check several times in a row",
+        "de": "The server failed its check several times in a row"
+      },
+      "cause": {
+        "ru": "Сервер канала не прошёл проверку несколько раз подряд (настройка «Считать сервер мёртвым после неудач подряд», по умолчанию 3; в строке — число неудач): молчал на пробное рукопожатие WireGuard или отвечал только cookie, не дал рукопожатия или не подключился после смены, отказал во входе (AUTH_FAILED) или не завершил TLS. Причина этими уликами не установлена: так же выглядят выключенный сервер, блок по пути и ключ, который сервер не знает. Не засчитываются: хост, занятый другим нашим каналом (VPN-SRV-053, 061), AUTH_FAILED уровня аккаунта (VPN-SRV-066), проверки до синхронизации часов (VPN-SRV-065) и без подключения к интернету. В «Серверы» и «Как Auto справлялся» показаны улики (коды) и чем его заменить. Auto сервер не удаляет; одна успешная проверка обнуляет счёт.",
+        "uk": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3; the line gives the number of failures): it was silent to a test WireGuard handshake or answered only with cookies, gave no handshake or did not connect after a change, refused the sign-in (AUTH_FAILED) or did not complete TLS. This evidence does not establish the cause: a server that is off, a block on the way and a key the server does not know all look the same. Not counted: a host held by another channel of ours (VPN-SRV-053, 061), account-level AUTH_FAILED (VPN-SRV-066), checks before the clock sync (VPN-SRV-065) and without an internet connection. «Servers» and «How Auto performed» show the evidence (codes) and what to replace it with. Auto never deletes the server; one passed check resets the count.",
+        "en": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3; the line gives the number of failures): it was silent to a test WireGuard handshake or answered only with cookies, gave no handshake or did not connect after a change, refused the sign-in (AUTH_FAILED) or did not complete TLS. This evidence does not establish the cause: a server that is off, a block on the way and a key the server does not know all look the same. Not counted: a host held by another channel of ours (VPN-SRV-053, 061), account-level AUTH_FAILED (VPN-SRV-066), checks before the clock sync (VPN-SRV-065) and without an internet connection. «Servers» and «How Auto performed» show the evidence (codes) and what to replace it with. Auto never deletes the server; one passed check resets the count.",
+        "de": "A server of the channel failed its check several times in a row (setting «Consider a server dead after failures in a row», default 3; the line gives the number of failures): it was silent to a test WireGuard handshake or answered only with cookies, gave no handshake or did not connect after a change, refused the sign-in (AUTH_FAILED) or did not complete TLS. This evidence does not establish the cause: a server that is off, a block on the way and a key the server does not know all look the same. Not counted: a host held by another channel of ours (VPN-SRV-053, 061), account-level AUTH_FAILED (VPN-SRV-066), checks before the clock sync (VPN-SRV-065) and without an internet connection. «Servers» and «How Auto performed» show the evidence (codes) and what to replace it with. Auto never deletes the server; one passed check resets the count."
+      },
+      "action": {
+        "ru": "1. Откройте «Серверы» → «Мёртвые серверы»: там улики и рабочие замены этого канала.\n2. Если сервер не нужен — удалите или замените его в панели GL.iNet → VPN.",
+        "uk": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. If you do not need the server, delete or replace it in the GL.iNet panel → VPN.",
+        "en": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. If you do not need the server, delete or replace it in the GL.iNet panel → VPN.",
+        "de": "1. Open «Servers» → «Dead servers»: the evidence and working replacements of this channel are there.\n2. If you do not need the server, delete or replace it in the GL.iNet panel → VPN."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-SRV-070",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "server",
+        "server-pick",
+        "dead-server",
+        "translation-draft"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+ "name": "supervisor_exit_keeps_the_monitor_resume",
+ "rule": "R1",
+ "status": "fixed (2.1.0-alpha12-5 candidate)",
+ "note": "Final matrix 10.11.2026 (dsx-177-2, Lua): a supervisor exit during the hour; the harness (review v072) wrongly killed the boot-resume monitor with it. The boot resume runs in the monitor process (agent.monitor_loop / monitor.lua), so it must keep pressing Start; this case guards the harness model.",
+ "case": {
+  "source": "timeline",
+  "id": "dsx-177-2"
+ },
+ "world": {
+  "id": "dsx-177-2",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "owner_start"
+   },
+   {
+    "t": 902.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1510.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1510.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1585.0,
+    "e": "modules"
+   },
+   {
+    "t": 1589.0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "t": 2004.0,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "t": 2013.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 2017.0,
+    "e": "ntp"
+   },
+   {
+    "t": 2036.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 2038.0,
+    "e": "power_on"
+   },
+   {
+    "t": 2038.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 2109.0,
+    "e": "modules"
+   },
+   {
+    "t": 2113.0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "t": 2522.0,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "t": 2529.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 2533.0,
+    "e": "ntp"
+   },
+   {
+    "t": 2540.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 2551.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   },
+   {
+    "t": 2569.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 2571.0,
+    "e": "power_on"
+   },
+   {
+    "t": 2571.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 2644.0,
+    "e": "modules"
+   },
+   {
+    "t": 2648.0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "t": 3058.0,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "t": 3066.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 3070.0,
+    "e": "ntp"
+   },
+   {
+    "t": 3077.0,
+    "e": "renumber"
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 2571.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": true,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 3,
+   "auto_at_cut": "on"
+  }
+ }
+}

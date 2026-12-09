@@ -1,0 +1,1 @@
+VPN-INST-187 AUTO-RETIRED 005-003-187: Auto is off in this release (owner decision 27.11.2026). auto_control.start / control_request.start refuse every Start while this file exists.

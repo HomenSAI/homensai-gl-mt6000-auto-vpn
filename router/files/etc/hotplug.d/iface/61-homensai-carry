@@ -1,0 +1,50 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# Early watcher of the fast boot (a12-10, owner rule 11.11.2026 09:45). netifd runs hotplug from its own start (START=20), long before
+# our service (START=99, ~74 s after power-on). On an ifup of a WAN interface (wan, wwan, wan[0-9]*, not wan6) or of a VPN client
+# interface (wgclientN, ovpnclientN) within the first 600 s of the boot, ONE detached `auto.lua carry-watch` is started: it carries the
+# LAN by the first tunnel of the pair that netifd reports up (pair.own_step; a12-21: with a settled journal our fail-closed carry is
+# placed first and probed through the tunnel right after). The watcher takes the RAM lock /var/run/homensai-vpn/carry.lock itself (one per
+# boot; a second one exits at once). a12-21: every such ifup first leaves the RAM kick file carry.kick (a temporary name, then mv), which
+# wakes the running watcher at once (pair.carry_wait, 0.25 s slices) instead of after its ~1 s pause. This script never waits, never
+# starts Auto, never writes to flash; stdout/stderr of the watcher go to /dev/null so hotplug never blocks.
+# Installed as /etc/hotplug.d/iface/61-homensai-carry (mode 0755), next to 60-homensai-view.
+# a12-48 EXPERIMENT SWITCHES (stand-only uci section homensai_vpn.lab; defaults = nothing here): H6 lab.boot_hook 'lan' -> the ifup of the
+# LAN also starts the watcher (earlier than the WAN); H2 lab.fw_repair 'fast' -> the ifup of any other interface (fw3 reloads the firewall
+# on it) only kicks a running watcher, whose passes then repair the carry at once; H6 lab.stop_seed 'early' -> the ifup of the LAN runs
+# `auto.lua lab-seed-stop` (the KEPT-STOP WG endpoint seed under Stop before GL's watcher window). Sets lab_mode start|kick|seed.
+homensai_carry_lab() {
+    [ "$1" = lan ] && [ "$(uci -q get homensai_vpn.lab.boot_hook 2>/dev/null)" = lan ] && { lab_mode=start; return 0; }
+    [ "$1" = lan ] && [ "$(uci -q get homensai_vpn.lab.stop_seed 2>/dev/null)" = early ] && { lab_mode=seed; return 0; }
+    [ "$(uci -q get homensai_vpn.lab.fw_repair 2>/dev/null)" = fast ] && { lab_mode=kick; return 0; }
+    return 1
+}
+homensai_carry_event() {
+    local prefix number up rest run auto lab_mode=
+    [ "$ACTION" = ifup ] || return 0
+    case "$INTERFACE" in
+        wan6) return 0 ;;
+        wan|wwan) ;;
+        wan[0-9]*) prefix=wan ;;
+        wgclient[0-9]*) prefix=wgclient ;;
+        ovpnclient[0-9]*) prefix=ovpnclient ;;
+        *) homensai_carry_lab "$INTERFACE" || return 0 ;;
+    esac
+    if [ -n "$prefix" ]; then
+        number=${INTERFACE#"$prefix"}
+        case "$number" in *[!0-9]*) return 0 ;; esac
+    fi
+    read up rest < /proc/uptime 2>/dev/null || return 0
+    up=${up%%.*}
+    [ "${up:-9999}" -lt 600 ] 2>/dev/null || return 0
+    run=${HOMENSAI_CARRY_RUN:-/var/run/homensai-vpn}
+    auto=${HOMENSAI_CARRY_AUTO:-/usr/lib/homensai-vpn/lua/auto.lua}
+    [ -f "$auto" ] || return 0
+    mkdir -p "$run" 2>/dev/null || return 0
+    if [ "$lab_mode" = seed ]; then ( lua "$auto" lab-seed-stop "$INTERFACE" >/dev/null 2>&1 </dev/null & ); return 0; fi
+    { echo "$up $INTERFACE" > "$run/carry.kick.$$" && mv -f "$run/carry.kick.$$" "$run/carry.kick" || rm -f "$run/carry.kick.$$"; } 2>/dev/null
+    [ "$lab_mode" != kick ] || return 0
+    ( lua "$auto" carry-watch "$INTERFACE" >/dev/null 2>&1 </dev/null & )
+    return 0
+}
+homensai_carry_event

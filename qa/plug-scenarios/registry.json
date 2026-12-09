@@ -1,0 +1,685 @@
+{
+ "format": 1,
+ "name": "HomenS.AI Auto VPN plug (power-cut) scenario registry",
+ "current_product": "2.1.0-alpha12-38",
+ "updated": "2026-11-17",
+ "about": {
+  "ru": "Единый источник версий и ветвей сценариев розетки (VPN-FLT-043…054). Стенд (plug-обёртки) и отчёты берут scen_ver отсюда. Коды и числовые коды — из базы ошибок (HomenSAI/Error-database, codes/VPN/FLT.json), без новых полей схемы (§4.4): у кода метка версии в tags (P3.2 -> plug-p3-2), у кода-ветви родитель в related и метка branch-of-<код>. Правила: private/PLUG-TEST-RULES.ru.md «Версии сценариев».",
+  "en": "Single source of plug scenario versions and branches (VPN-FLT-043...054). The stand (plug wrappers) and the reports take scen_ver from here. Codes and numeric codes come from the error database (HomenSAI/Error-database, codes/VPN/FLT.json) without new schema fields (§4.4): a version tag in tags (P3.2 -> plug-p3-2), a branch code has its parent in related and the tag branch-of-<code>."
+ },
+ "rules": {
+  "version": {
+   "ru": "изменилось поведение продукта или способ замера -> новая версия: следующий свободный номер на том же уровне (P3.2 -> P3.3), kind version, parent = прежняя версия; прежняя получает status replaced и replaced_by",
+   "en": "product behaviour or measurement changed -> new version: the next free number on the same level (P3.2 -> P3.3), kind version, parent = the previous version, which gets status replaced and replaced_by"
+  },
+  "branch": {
+   "ru": "из одного сценария получилось несколько -> новая ветвь = <родитель>.<n> (P4.2 -> P4.2.1), kind branch, parent = откуда выросла; другой смысл -> свой код VPN-FLT (следующий свободный номер)",
+   "en": "one scenario became several -> new branch = <parent>.<n> (P4.2 -> P4.2.1), kind branch, parent = where it grew from; a different meaning gets its own VPN-FLT code (next free number)"
+  },
+  "compare": {
+   "ru": "версии продукта сравнивать только внутри одного id сценария",
+   "en": "compare product versions only within one scenario id"
+  },
+  "label": "{code} ({number}) v{v} — {title_ru} ({id})",
+  "since_product_null": {
+   "ru": "с самого начала (все версии продукта)",
+   "en": "from the start (all product versions)"
+  },
+  "status": {
+   "ru": "active / replaced — относительно current_product; для старой версии продукта действующую запись выбирает resolve(key, product) по since_product",
+   "en": "active / replaced relative to current_product; for an older product resolve(key, product) picks by since_product"
+  }
+ },
+ "scenarios": [
+  {
+   "id": "P1.1",
+   "scen": "P1",
+   "code": "VPN-FLT-043",
+   "number": "005-011-043",
+   "kind": "version",
+   "v": 1,
+   "line": "P1",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "спокойная работа",
+    "en": "calm operation"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P1",
+    "variant": {
+     "off_s": [
+      10,
+      10,
+      60
+     ],
+     "offset_s": 0
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P1')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P2.1",
+   "scen": "P2",
+   "code": "VPN-FLT-044",
+   "number": "005-011-044",
+   "kind": "version",
+   "v": 1,
+   "line": "P2",
+   "parent": null,
+   "since_product": null,
+   "status": "replaced",
+   "replaced_by": "P2.2",
+   "title": {
+    "ru": "переход на резерв",
+    "en": "move to the reserve"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P2",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5,
+      "uniform(0.3,5)"
+     ],
+     "phase": "forward APPLYING/WAIT-CLIENT"
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P2')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P2.2",
+   "scen": "P2",
+   "code": "VPN-FLT-044",
+   "number": "005-011-044",
+   "kind": "version",
+   "v": 2,
+   "line": "P2",
+   "parent": "P2.1",
+   "since_product": "2.1.0-alpha12-37",
+   "status": "replaced",
+   "replaced_by": "P2.3",
+   "title": {
+    "ru": "переход на резерв",
+    "en": "move to the reserve"
+   },
+   "changes": {
+    "ru": "-37: после загрузки нет быстрого возврата на основной; восстановление = Auto работает на любом канале",
+    "en": "-37: no fast return to the primary after boot; recovery = Auto works on any channel"
+   },
+   "stand": {
+    "key": "P2",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5,
+      "uniform(0.3,5)"
+     ],
+     "phase": "forward APPLYING/WAIT-CLIENT"
+    },
+    "wrapper": "claude-a12-37-install/plug_a1237.py ready_on_reserve/reserve_recovered + plugcut _variant('P2')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P2.3",
+   "scen": "P2",
+   "code": "VPN-FLT-044",
+   "number": "005-011-044",
+   "kind": "version",
+   "v": 3,
+   "line": "P2",
+   "parent": "P2.2",
+   "since_product": "2.1.0-alpha12-38",
+   "status": "active",
+   "title": {
+    "ru": "переход на резерв",
+    "en": "move to the reserve"
+   },
+   "changes": {
+    "ru": "-38: по умолчанию «держать рабочий канал» (return_policy hold_reserve); перед циклом стенд вручную переключает на основной (precheck-manual-primary, pair_manual, request_source test)",
+    "en": "-38: default \"keep the working channel\" (return_policy hold_reserve); before the cycle the stand switches to the primary manually (precheck-manual-primary, pair_manual, request_source test)"
+   },
+   "stand": {
+    "key": "P2",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5,
+      "uniform(0.3,5)"
+     ],
+     "phase": "forward APPLYING/WAIT-CLIENT"
+    },
+    "wrapper": "claude-a12-38-install/plug_a1238.py manual_primary_precheck + plugcut _variant('P2')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P3.1",
+   "scen": "P3",
+   "code": "VPN-FLT-045",
+   "number": "005-011-045",
+   "kind": "version",
+   "v": 1,
+   "line": "P3",
+   "parent": null,
+   "since_product": null,
+   "status": "replaced",
+   "replaced_by": "P3.2",
+   "title": {
+    "ru": "возврат на основной",
+    "en": "return to the primary"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P3",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5
+     ],
+     "phase": "return RESTORING"
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P3')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P3.2",
+   "scen": "P3",
+   "code": "VPN-FLT-045",
+   "number": "005-011-045",
+   "kind": "version",
+   "v": 2,
+   "line": "P3",
+   "parent": "P3.1",
+   "since_product": "2.1.0-alpha12-37",
+   "status": "replaced",
+   "replaced_by": "P3.3",
+   "title": {
+    "ru": "возврат на основной",
+    "en": "return to the primary"
+   },
+   "changes": {
+    "ru": "-37: после загрузки нет быстрого возврата на основной; восстановление = Auto работает на любом канале; время до основного = защитная пауза (до ~11 мин)",
+    "en": "-37: no fast return to the primary after boot; recovery = Auto works on any channel; time to the primary = the protective pause (up to ~11 min)"
+   },
+   "stand": {
+    "key": "P3",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5
+     ],
+     "phase": "return RESTORING"
+    },
+    "wrapper": "claude-a12-37-install/plug_a1237.py ready_on_reserve/reserve_recovered + plugcut _variant('P3')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P3.3",
+   "scen": "P3",
+   "code": "VPN-FLT-045",
+   "number": "005-011-045",
+   "kind": "version",
+   "v": 3,
+   "line": "P3",
+   "parent": "P3.2",
+   "since_product": "2.1.0-alpha12-38",
+   "status": "active",
+   "title": {
+    "ru": "возврат на основной",
+    "en": "return to the primary"
+   },
+   "changes": {
+    "ru": "-38: по умолчанию «держать рабочий канал» (return_policy hold_reserve); перед циклом стенд вручную переключает на основной (precheck-manual-primary, pair_manual, request_source test)",
+    "en": "-38: default \"keep the working channel\" (return_policy hold_reserve); before the cycle the stand switches to the primary manually (precheck-manual-primary, pair_manual, request_source test)"
+   },
+   "stand": {
+    "key": "P3",
+    "variant": {
+     "off_s": 10,
+     "offset_s": [
+      0.5,
+      2,
+      5
+     ],
+     "phase": "return RESTORING"
+    },
+    "wrapper": "claude-a12-38-install/plug_a1238.py manual_primary_precheck + plugcut _variant('P3')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P4.1",
+   "scen": "P4",
+   "code": "VPN-FLT-046",
+   "number": "005-011-046",
+   "kind": "branch",
+   "v": 1,
+   "line": "P4-stop-interrupted",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "при «Стопе», «Стоп» прерван",
+    "en": "at Stop, Stop interrupted"
+   },
+   "changes": {
+    "ru": "ветвь P4 (15.11): «Стоп» прерван — отключение через 0,5–2 с после команды Stop; это прежний P4 без изменений",
+    "en": "branch of P4 (2026-11-15): Stop interrupted - cut 0.5-2 s after the Stop command; the former P4 unchanged"
+   },
+   "stand": {
+    "key": "P4",
+    "variant": {
+     "off_s": 10,
+     "offset_s_after_stop": [
+      0.5,
+      1,
+      2
+     ]
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P4')",
+    "journal_match": {
+     "scen": "P4",
+     "offset_s_max": 5
+    }
+   },
+   "norm": {
+    "lan_internet_max_s": 115,
+    "lan_internet_target_s": 95,
+    "note": {
+     "ru": "решение владельца 17.11.2026 (-47): приёмка на GL — интернет в LAN ≤ 115 с после включения; 95 с — цель для собственного VPN (exp/full-vpn-takeover)",
+     "en": "owner decision 2026-11-17 (-47): acceptance on GL - LAN internet <= 115 s after power-on; 95 s is the target for the own VPN (exp/full-vpn-takeover)"
+    }
+   }
+  },
+  {
+   "id": "P4.2",
+   "scen": "P4",
+   "code": "VPN-FLT-054",
+   "number": "005-011-054",
+   "kind": "branch",
+   "v": 1,
+   "line": "P4-stop-finished",
+   "parent": "P4.1",
+   "since_product": "2.1.0-alpha12-34",
+   "status": "active",
+   "title": {
+    "ru": "при «Стопе», «Стоп» завершён",
+    "en": "at Stop, Stop finished"
+   },
+   "changes": {
+    "ru": "ветвь P4 (вариант стенда с 15.11, прежнее название «P4 поздний», P4L): «Стоп» завершён — отключение через 5–30 с после Stop",
+    "en": "branch of P4 (stand variant since 2026-11-15, formerly \"P4 late\", P4L): Stop finished - cut 5-30 s after Stop"
+   },
+   "stand": {
+    "key": "P4L",
+    "variant": {
+     "off_s": 10,
+     "offset_s_after_stop": "uniform(5,30)",
+     "late": true
+    },
+    "wrapper": "claude-a12-38-install/plug_a1238.py variant_late (LATE_IDS, PLAN key P4L)",
+    "journal_match": {
+     "scen": "P4",
+     "offset_s_min": 5
+    }
+   },
+   "norm": {
+    "lan_internet_max_s": 115,
+    "lan_internet_target_s": 95,
+    "note": {
+     "ru": "решение владельца 17.11.2026 (-47): приёмка на GL — интернет в LAN ≤ 115 с после включения; 95 с — цель для собственного VPN (exp/full-vpn-takeover)",
+     "en": "owner decision 2026-11-17 (-47): acceptance on GL - LAN internet <= 115 s after power-on; 95 s is the target for the own VPN (exp/full-vpn-takeover)"
+    }
+   }
+  },
+  {
+   "id": "P5.1",
+   "scen": "P5",
+   "code": "VPN-FLT-047",
+   "number": "005-011-047",
+   "kind": "version",
+   "v": 1,
+   "line": "P5",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "во время записи Start",
+    "en": "while Start is saved"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P5",
+    "variant": {
+     "off_s": 10,
+     "offset_s_after_start": [
+      0.5,
+      1,
+      2
+     ]
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P5')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P6.1",
+   "scen": "P6",
+   "code": "VPN-FLT-048",
+   "number": "005-011-048",
+   "kind": "version",
+   "v": 1,
+   "line": "P6",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "сохранение настроек",
+    "en": "settings save"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P6",
+    "variant": {
+     "off_s": 10,
+     "offset_s": "uniform(0.2,2.0)"
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P6')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P7.1",
+   "scen": "P7",
+   "code": "VPN-FLT-049",
+   "number": "005-011-049",
+   "kind": "version",
+   "v": 1,
+   "line": "P7",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "второе отключение при загрузке",
+    "en": "second cut during boot"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись; норма LAN до 122 с (115–122 с — двойная загрузка, владелец 16.11 ~08:48)",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged; LAN norm up to 122 s (115-122 s - double boot, owner 2026-11-16 ~08:48)"
+   },
+   "stand": {
+    "key": "P7",
+    "variant": {
+     "off_s": 10,
+     "boot_cut_at_s": [
+      20,
+      60,
+      120
+     ]
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P7')"
+   },
+   "norm": {
+    "lan_internet_max_s": 122,
+    "why": {
+     "ru": "загрузка двойная: второе отключение во время первой загрузки",
+     "en": "double boot: the second cut hits the first boot"
+    }
+   }
+  },
+  {
+   "id": "P8.1",
+   "scen": "P8",
+   "code": "VPN-FLT-050",
+   "number": "005-011-050",
+   "kind": "version",
+   "v": 1,
+   "line": "P8",
+   "parent": "P4.1",
+   "since_product": "2.1.0-alpha12-36",
+   "status": "active",
+   "title": {
+    "ru": "занятая служба VPN прошивки",
+    "en": "firmware VPN service busy"
+   },
+   "changes": {
+    "ru": "впервые (16.11): выросла из P4 — в цикле P4.1 второе отключение 10 с по строке GL «tunnel-switch.sh started» (GL сама перебирает серверы)",
+    "en": "first (2026-11-16): grew from P4 - inside a P4.1 cycle a second 10 s cut on the GL line \"tunnel-switch.sh started\" (GL rotates servers itself)"
+   },
+   "stand": {
+    "key": "P8",
+    "variant": {
+     "as": "P4",
+     "off_s": 10,
+     "offset_s_after_stop": [
+      0.5,
+      1,
+      2
+     ],
+     "second_cut_s": 10,
+     "trigger": "tunnel-switch.sh started",
+     "trigger_max_uptime_s": 200
+    },
+    "wrapper": "claude-a12-36-install/plug_a1236_p8.py variant_p8/wait_p8_trigger",
+    "journal_match": {
+     "scen": "P8"
+    }
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P9.1",
+   "scen": "P9",
+   "code": "VPN-FLT-051",
+   "number": "005-011-051",
+   "kind": "version",
+   "v": 1,
+   "line": "P9",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "случайный момент",
+    "en": "random moment"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P9",
+    "variant": {
+     "off_s": 10,
+     "offset_s": "uniform(0,90)"
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P9')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P10.1",
+   "scen": "P10",
+   "code": "VPN-FLT-052",
+   "number": "005-011-052",
+   "kind": "version",
+   "v": 1,
+   "line": "P10",
+   "parent": null,
+   "since_product": null,
+   "status": "active",
+   "title": {
+    "ru": "мигание питания",
+    "en": "power flicker"
+   },
+   "changes": {
+    "ru": "с первой серии розетки (07.11.2026), поведение и замер не менялись",
+    "en": "since the first plug series (2026-11-07), behaviour and measurement unchanged"
+   },
+   "stand": {
+    "key": "P10",
+    "variant": {
+     "off_s": 3,
+     "flicker": true
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P10')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P23.1",
+   "scen": "P23",
+   "code": "VPN-FLT-053",
+   "number": "005-011-053",
+   "kind": "version",
+   "v": 1,
+   "line": "P23",
+   "parent": null,
+   "since_product": null,
+   "status": "replaced",
+   "replaced_by": "P23.2",
+   "title": {
+    "ru": "случайный момент переключения",
+    "en": "random moment of a switch"
+   },
+   "changes": {
+    "ru": "первая версия; данные есть с -34 (раньше не мерили)",
+    "en": "first version; data since -34 (not measured before)"
+   },
+   "stand": {
+    "key": "P23",
+    "variant": {
+     "off_s": 10,
+     "offset_s": "uniform(0.3,5)",
+     "as": "P2 or P3 (50/50)"
+    },
+    "wrapper": "night-run-20261107/plugcut.py _variant('P23')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P23.2",
+   "scen": "P23",
+   "code": "VPN-FLT-053",
+   "number": "005-011-053",
+   "kind": "version",
+   "v": 2,
+   "line": "P23",
+   "parent": "P23.1",
+   "since_product": "2.1.0-alpha12-37",
+   "status": "replaced",
+   "replaced_by": "P23.3",
+   "title": {
+    "ru": "случайный момент переключения",
+    "en": "random moment of a switch"
+   },
+   "changes": {
+    "ru": "-37: после загрузки нет быстрого возврата на основной; восстановление = Auto работает на любом канале",
+    "en": "-37: no fast return to the primary after boot; recovery = Auto works on any channel"
+   },
+   "stand": {
+    "key": "P23",
+    "variant": {
+     "off_s": 10,
+     "offset_s": "uniform(0.3,5)",
+     "as": "P2 or P3 (50/50)"
+    },
+    "wrapper": "claude-a12-37-install/plug_a1237.py ready_on_reserve/reserve_recovered + plugcut _variant('P23')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  },
+  {
+   "id": "P23.3",
+   "scen": "P23",
+   "code": "VPN-FLT-053",
+   "number": "005-011-053",
+   "kind": "version",
+   "v": 3,
+   "line": "P23",
+   "parent": "P23.2",
+   "since_product": "2.1.0-alpha12-38",
+   "status": "active",
+   "title": {
+    "ru": "случайный момент переключения",
+    "en": "random moment of a switch"
+   },
+   "changes": {
+    "ru": "-38: по умолчанию «держать рабочий канал» (return_policy hold_reserve); перед циклом стенд вручную переключает на основной (precheck-manual-primary, pair_manual, request_source test)",
+    "en": "-38: default \"keep the working channel\" (return_policy hold_reserve); before the cycle the stand switches to the primary manually (precheck-manual-primary, pair_manual, request_source test)"
+   },
+   "stand": {
+    "key": "P23",
+    "variant": {
+     "off_s": 10,
+     "offset_s": "uniform(0.3,5)",
+     "as": "P2 or P3 (50/50)"
+    },
+    "wrapper": "claude-a12-38-install/plug_a1238.py manual_primary_precheck + plugcut _variant('P23')"
+   },
+   "norm": {
+    "lan_internet_max_s": 95
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "part": [
+    {"text": "{\"a\":1,\"b\":[1,2]}", "part": "{\"a\":1,\"b\":[1,2],"},
+    {"text": "{}", "part": "{"},
+    {"text": "[1]", "part": null},
+    {"text": "{\"a\":1", "part": null},
+    {"text": "", "part": null}
+  ],
+  "file": [
+    {"part": "{\"a\":1,", "uptime": 12345.67, "wall": 1794073675.9, "out": "12345 1794073675\n{\"a\":1,"}
+  ],
+  "due": [
+    {"now": 100, "last": null, "want": false, "has_part": false, "published": false, "due": false, "why": "no pass published yet"},
+    {"now": 100, "last": null, "want": false, "has_part": false, "published": true, "due": true, "why": "first snapshot at once"},
+    {"now": 100, "last": 99.5, "want": false, "has_part": false, "published": true, "due": false, "why": "lost part, but not faster than 1 s"},
+    {"now": 100, "last": 50, "want": false, "has_part": true, "published": true, "due": false, "why": "nobody asked: no work"},
+    {"now": 100, "last": 99.2, "want": true, "has_part": true, "published": true, "due": false, "why": "asked, rate limit 1 s"},
+    {"now": 100, "last": 99, "want": true, "has_part": true, "published": true, "due": true, "why": "asked, 1 s passed"},
+    {"now": 100, "last": 150, "want": true, "has_part": true, "published": true, "due": true, "why": "clock went back"}
+  ],
+  "code": [
+    {"age": 0, "code": null},
+    {"age": 29, "code": null},
+    {"age": 30, "code": "STATUS-SNAPSHOT-OLD"},
+    {"age": 4000, "code": "STATUS-SNAPSHOT-OLD"}
+  ],
+  "serve": [
+    {"part": "{\"time\":1.5,", "server_time": 1794073675, "age": 2,
+     "out": "{\"time\":1.5,\"server_time\":1794073675,\"served_from\":\"snapshot\",\"served_age\":2,\"served_code\":null}"},
+    {"part": "{", "server_time": 10, "age": -3,
+     "out": "{\"server_time\":10,\"served_from\":\"snapshot\",\"served_age\":0,\"served_code\":null}"},
+    {"part": "{\"x\":null,", "server_time": 1000, "age": 31,
+     "out": "{\"x\":null,\"server_time\":1000,\"served_from\":\"snapshot\",\"served_age\":31,\"served_code\":\"STATUS-SNAPSHOT-OLD\"}"}
+  ],
+  "busy": [
+    {"published": "{\"time\":5,\"version\":\"v\"}", "server_time": 7,
+     "out": "{\"time\":5,\"version\":\"v\",\"server_time\":7,\"served_from\":\"status.json\",\"served_age\":null,\"served_code\":\"STATUS-SNAPSHOT-BUSY\"}"},
+    {"published": null, "server_time": 7,
+     "out": "{\"mode\":\"monitor\",\"error\":\"STATUS-SNAPSHOT-BUSY\",\"server_time\":7,\"served_from\":\"status.json\",\"served_age\":null,\"served_code\":\"STATUS-SNAPSHOT-BUSY\"}"},
+    {"published": "{}", "server_time": 7,
+     "out": "{\"mode\":\"monitor\",\"error\":\"STATUS-SNAPSHOT-BUSY\",\"server_time\":7,\"served_from\":\"status.json\",\"served_age\":null,\"served_code\":\"STATUS-SNAPSHOT-BUSY\"}"},
+    {"published": "{\"broken\":", "server_time": 7,
+     "out": "{\"mode\":\"monitor\",\"error\":\"STATUS-SNAPSHOT-BUSY\",\"server_time\":7,\"served_from\":\"status.json\",\"served_age\":null,\"served_code\":\"STATUS-SNAPSHOT-BUSY\"}"}
+  ],
+  "snapshot": [
+    {"reply": {"version": "2.1.0", "server_time": 123.25, "native_failover": {"state": "OBSERVING", "time": 120.5}, "a": [1, null]},
+     "cost_ms": 12.6,
+     "part": "{\"a\":[1,null],\"native_failover\":{\"state\":\"OBSERVING\",\"time\":120.5},\"snapshot_ms\":13,\"version\":\"2.1.0\","}
+  ]
+}

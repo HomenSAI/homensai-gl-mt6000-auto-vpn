@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [English](README.md)
 
-**Version 2.1.0-alpha13-111 «Own VPN» — a test build (pre-release), not a stable release.** Tag `v2.1.0-alpha13-111`, package `homensai-auto-vpn_2.1.0-alpha13-111_all.ipk`. The last stable version is 2.0.0-beta5. Version 2.1.0-alpha11 and the intermediate alpha12 builds (-1 … -110) were never published; everything from them is included here. What changed, what was verified and what was not: [release notes](releases/v2.1.0-alpha13.md).
+**Version 2.1.0-alpha13-111 «Own VPN» — a test build (pre-release), not a stable release.** Tag `v2.1.0-alpha13`, package `homensai-auto-vpn_2.1.0-alpha13-111_all.ipk`. The last stable version is 2.0.0-beta5. Version 2.1.0-alpha11 and the intermediate alpha12 builds (-1 … -110) were never published; everything from them is included here. What changed, what was verified and what was not: [release notes](releases/v2.1.0-alpha13.md).
 
 Author and copyright holder: **Serhii Khomenko / HomenS.AI** — [homensai.com](https://homensai.com).
 

@@ -1,0 +1,596 @@
+{
+ "uci": "route_policy.cfg0123ab=rule\nroute_policy.cfg0123ab.tunnel_id='5841'\nroute_policy.cfg0123ab.via_type='wireguard'\nroute_policy.cfg0123ab.via='wgclient1'\nroute_policy.cfg0123ab.group_id='10004'\nroute_policy.cfg0123ab.peer_id='2002'\nroute_policy.cfg0123ab.mark='0x1000'\nroute_policy.cfg0123ab.profiles='/etc/vpn_profiles.d/profile5841'\n",
+ "first_next": [
+  {
+   "name": "S5: two servers failed 1000 s ago in another walk: re-verified after the live one",
+   "now": 2000,
+   "since": 1980,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": true,
+        "latency_ms": 20,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2003",
+        "alive": true,
+        "latency_ms": 30,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2004",
+        "alive": true,
+        "latency_ms": 40
+       }
+      ]
+     }
+    ]
+   },
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1000,
+     "5841:10004_2003": 1000
+    }
+   },
+   "expect": {
+    "to": "10004_2004",
+    "candidates": 3,
+    "recheck": 2
+   }
+  },
+  {
+   "name": "only re-verified servers left: the walk tries them (golden rule) before the other protocol",
+   "now": 2000,
+   "since": 1980,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": true,
+        "latency_ms": 20,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2003",
+        "alive": true,
+        "latency_ms": 30,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2004",
+        "alive": true,
+        "latency_ms": 40,
+        "rejected": true
+       }
+      ]
+     }
+    ]
+   },
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1000,
+     "5841:10004_2003": 1000,
+     "5841:10004_2004": 1000
+    }
+   },
+   "expect": {
+    "to": "10004_2000",
+    "candidates": 3,
+    "recheck": 3
+   }
+  },
+  {
+   "name": "a server that failed in THIS episode is never taken again (no loop), however old",
+   "now": 2000,
+   "since": 1500,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": true,
+        "latency_ms": 20,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2003",
+        "alive": true,
+        "latency_ms": 30,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2004",
+        "alive": true,
+        "latency_ms": 40,
+        "rejected": true
+       }
+      ]
+     }
+    ]
+   },
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1600,
+     "5841:10004_2003": 1600,
+     "5841:10004_2004": 1600
+    }
+   },
+   "expect": {
+    "to": null,
+    "candidates": 0,
+    "recheck": 0
+   }
+  },
+  {
+   "name": "a failure younger than server_first_fresh still excludes",
+   "now": 2000,
+   "since": null,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": true,
+        "latency_ms": 20,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2003",
+        "alive": true,
+        "latency_ms": 30,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2004",
+        "alive": true,
+        "latency_ms": 40
+       }
+      ]
+     }
+    ]
+   },
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1900,
+     "5841:10004_2003": 1900
+    }
+   },
+   "expect": {
+    "to": "10004_2004",
+    "candidates": 1,
+    "recheck": 0
+   }
+  },
+  {
+   "name": "the dead reading of an old round is re-verified",
+   "now": 2000,
+   "since": 1980,
+   "fresh": 300,
+   "round": {
+    "time": 1600,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2003",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2004",
+        "alive": false,
+        "latency_ms": null
+       }
+      ]
+     }
+    ]
+   },
+   "state": {},
+   "expect": {
+    "to": "10004_2000",
+    "candidates": 3,
+    "recheck": 3
+   }
+  },
+  {
+   "name": "the dead reading of a fresh round excludes",
+   "now": 2000,
+   "since": 1980,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2003",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2004",
+        "alive": false,
+        "latency_ms": null
+       }
+      ]
+     }
+    ]
+   },
+   "state": {},
+   "expect": {
+    "to": null,
+    "candidates": 0,
+    "recheck": 0
+   }
+  },
+  {
+   "name": "state unreadable: the round flag still excludes",
+   "now": 2000,
+   "since": 1980,
+   "fresh": 300,
+   "round": {
+    "time": 1990,
+    "tunnels": [
+     {
+      "tunnel_id": 5841,
+      "protocol": "wireguard",
+      "interface": "wgclient1",
+      "current": "10004_2002",
+      "candidates": [
+       {
+        "profile": "10004_2002",
+        "alive": false,
+        "latency_ms": null
+       },
+       {
+        "profile": "10004_2000",
+        "alive": true,
+        "latency_ms": 20,
+        "rejected": true
+       },
+       {
+        "profile": "10004_2003",
+        "alive": true,
+        "latency_ms": 30
+       },
+       {
+        "profile": "10004_2004",
+        "alive": true,
+        "latency_ms": 40
+       }
+      ]
+     }
+    ]
+   },
+   "state": null,
+   "expect": {
+    "to": "10004_2003",
+    "candidates": 2,
+    "recheck": 0
+   }
+  }
+ ],
+ "rejected_walk": [
+  {
+   "name": "old failure of another walk: free",
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1000
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": 1900,
+   "expect": []
+  },
+  {
+   "name": "young failure: held",
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1800
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": null,
+   "expect": [
+    "10004_2000"
+   ]
+  },
+  {
+   "name": "failure in this episode: held however old",
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 1500
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": 1400,
+   "expect": [
+    "10004_2000"
+   ]
+  },
+  {
+   "name": "past REJECT_HOLD and before the episode: free",
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 100
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": 150,
+   "expect": []
+  },
+  {
+   "name": "other tunnel ignored, auth pause and clock hold held",
+   "state": {
+    "rejected": {
+     "4192:40354_1": 1999
+    },
+    "auth": {
+     "5841:10004_2003": {
+      "n": 1,
+      "t": 1950
+     }
+    },
+    "clock_hold": {
+     "5841:10004_2004": 1990
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": null,
+   "expect": [
+    "10004_2003",
+    "10004_2004"
+   ]
+  },
+  {
+   "name": "Nano a72e D2: a failure of this episode older than REJECT_HOLD still holds (a walk longer than 30 min)",
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 100
+    }
+   },
+   "now": 2000,
+   "hold": 300,
+   "since": 50,
+   "expect": [
+    "10004_2000"
+   ]
+  }
+ ],
+ "hold_of": [
+  [
+   300,
+   300
+  ],
+  [
+   "300",
+   300
+  ],
+  [
+   120,
+   120
+  ],
+  [
+   900,
+   900
+  ],
+  [
+   119,
+   null
+  ],
+  [
+   901,
+   null
+  ],
+  [
+   true,
+   null
+  ],
+  [
+   300.5,
+   null
+  ],
+  [
+   "abc",
+   null
+  ],
+  [
+   null,
+   null
+  ]
+ ],
+ "flap": [
+  {
+   "name": "old ledger (no returns): every failover counts",
+   "failovers": [
+    100,
+    400
+   ],
+   "returns": null,
+   "window": 3600,
+   "expect": [
+    100,
+    400
+   ]
+  },
+  {
+   "name": "no return: nothing is a flap",
+   "failovers": [
+    100,
+    400
+   ],
+   "returns": [],
+   "window": 3600,
+   "expect": []
+  },
+  {
+   "name": "stand -72d S3-1, S4-1 return, S3-2 13 min later: one flap (the hold stays primary_stable with flap_limit 2)",
+   "failovers": [
+    1000,
+    2600
+   ],
+   "returns": [
+    1980
+   ],
+   "window": 3600,
+   "expect": [
+    2600
+   ]
+  },
+  {
+   "name": "a return older than flap_window: no flap",
+   "failovers": [
+    5000
+   ],
+   "returns": [
+    100
+   ],
+   "window": 3600,
+   "expect": []
+  },
+  {
+   "name": "a flapping primary: every failover after a return",
+   "failovers": [
+    100,
+    400,
+    700
+   ],
+   "returns": [
+    300,
+    600
+   ],
+   "window": 3600,
+   "expect": [
+    400,
+    700
+   ]
+  },
+  {
+   "name": "two returns between two failovers: one flap",
+   "failovers": [
+    100,
+    700
+   ],
+   "returns": [
+    200,
+    300
+   ],
+   "window": 3600,
+   "expect": [
+    700
+   ]
+  },
+  {
+   "name": "a return at the very failover time is no return before it",
+   "failovers": [
+    100,
+    300
+   ],
+   "returns": [
+    300
+   ],
+   "window": 3600,
+   "expect": []
+  },
+  {
+   "name": "a return before the previous failover does not count again",
+   "failovers": [
+    100,
+    400,
+    700
+   ],
+   "returns": [
+    50
+   ],
+   "window": 3600,
+   "expect": [
+    100
+   ]
+  }
+ ]
+}

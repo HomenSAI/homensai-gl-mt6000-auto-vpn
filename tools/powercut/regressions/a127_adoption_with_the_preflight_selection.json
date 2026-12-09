@@ -1,0 +1,117 @@
+{
+ "name": "a127_adoption_with_the_preflight_selection",
+ "rule": "R2b",
+ "status": "fixed in 2.1.0-alpha12-7 (red on alpha12-6: handover, BOOT-RESERVE-UNVERIFIED, released, handed again for the whole window)",
+ "note": "MT3000 plug P3 on 2.1.0-alpha12-6 (nt10-plugp30744, 11.11.2026; logread + read-only probe adopt-probe-235326.json in private/claude-a12-6-install): after the boot rebuild the handover passed at 143 s, but the resume Start was refused BOOT-RESERVE-UNVERIFIED: adoptable() attested the preflight selection (choose() without live kernel bindings) - on the router attest_policy(that selection) = static-source-binding:None, attest_policy() = verified role target. The handover was released and handed over again at the boot resume backoff (147, 164, 196, 258, 351, 473, 596 s), Auto never came back on the reserve. World flag strict_attest: the live diagnostic selection carries kernel bindings, pair_preflight does not, and the attestation refuses a selection without them (as kernel_policy.static_bindings). Same world as a126 otherwise.",
+ "timeline": {
+  "id": "P3-ctl-no-renum",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "P3-adopt-preflight-selection",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1206.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 2000.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  },
+  "boot_kernel": "empty",
+  "strict_attest": true
+ },
+ "case": {
+  "id": "P3-adopt-preflight-selection"
+ }
+}

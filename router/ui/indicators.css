@@ -1,0 +1,76 @@
+/* a12-111 rc2 (owner 01.12 ~17:15): the card «Режимы и настройки» of «Главная» (ui/indicators.js) - one chip per mode / setting, lamp +
+   name + value. Already scoped to .hvx; theme tokens of core.css (light and dark); sizes from 5 8 13 21 34. on: the green lamp on a calm chip;
+   off: grey; warn: amber edge; bad: red edge and soft red; nd (no data): dashed edge, muted. The lamps blink by core.css (hv-blink), the
+   reduced-motion rule of core.css applies. No page-level sideways scroll: auto-fill grid with min-width 0, the texts wrap; two columns
+   below 600 px, one below 300 px. */
+.hvx .shind{min-width:0}
+/* a12-112 (owner 02.12): the status icons (stIcons): neutral ink on a calm chip - the colour stays with the lamp, the icon says HOW (мост,
+   зачёркнутый мост, резерв, переход, полосы, защита, WG / OVPN); both themes by the core.css tokens; never wider than the row */
+.hvx .stis{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center;vertical-align:middle;min-width:0}
+.hvx .sti{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-width:18px;height:18px;padding:0 3px;border:1px solid var(--line);
+  border-radius:5px;background:var(--card2);color:var(--ink);font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;vertical-align:middle;flex:none}
+.hvx .sti svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hvx .sti b{font-size:10px;font-weight:700}
+.hvx .sti-nobridge,.hvx .sti-lock{color:var(--mute)}
+.hvx .stis.lg .sti{height:28px;min-width:28px;padding:0 5px;border-radius:8px;font-size:12px}
+.hvx .stis.lg .sti svg{width:20px;height:20px}
+.hvx .stis.sm .sti{height:14px;min-width:14px;padding:0 1px;border-radius:4px}
+.hvx .stis.sm .sti svg{width:11px;height:11px}
+.hvx .indt b .stis{margin-left:2px}
+.hvx .indnote .sti{margin:0 1px}
+.hvx .indhead{display:flex;justify-content:space-between;align-items:center;gap:5px 13px;flex-wrap:wrap}
+.hvx .indhead .lbl{display:inline-flex;align-items:center;gap:5px}
+.hvx .indgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,233px),1fr));gap:8px;margin-top:8px;min-width:0}
+.hvx .indcell{min-width:0;display:flex}
+.hvx .indc{display:flex;align-items:flex-start;gap:8px;width:100%;min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:8px 8px 8px 10px;line-height:1.3}
+.hvx .indc:hover{border-color:var(--acc)}
+.hvx .indc:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hvx .indc .lamp{flex:none;margin-top:4px}
+.hvx .indt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.hvx .indt b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.hvx .indv{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.hvx .indcode{font-size:11px;overflow-wrap:anywhere}
+.hvx .ind-on .indv{color:var(--ink)}
+.hvx .ind-warn{border-color:var(--warn);background:var(--warn-soft)}
+.hvx .ind-warn .indv,.hvx .ind-warn .indcode{color:var(--ink)}
+.hvx .ind-bad{border-color:var(--bad);background:var(--bad-soft)}
+.hvx .ind-bad .indv,.hvx .ind-bad .indcode{color:var(--bad)}
+.hvx .ind-nd{border-style:dashed}
+.hvx .ind-nd .indv{font-style:italic}
+.hvx .indnote{margin:8px 0 0}
+/* the row the indicator opened on «Настройки» is marked once */
+.hvx .indhit{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+/* a phone: two compact columns (25 chips stay within about two screens), one column only below 300 px */
+@media (max-width:599px){.hvx .indgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.hvx .indc{padding:5px 5px 5px 6px;gap:5px}.hvx .indt b{font-size:12px}.hvx .indv{font-size:11px}}
+@media (max-width:299px){.hvx .indgrid{grid-template-columns:1fr}}
+/* the page «Панель состояния»: the summary, the channels, the last codes, the last loss; the menu item with its lamp */
+.hvx .shmenu button.pmenu{display:inline-flex;align-items:center;gap:5px}
+.hvx .indml{width:9px;height:9px}
+.hvx .psum-h{display:flex;align-items:center;gap:13px;min-width:0}
+.hvx .psum-h h2{margin:0;overflow-wrap:anywhere}
+.hvx .psum-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:13px}
+.hvx .psum-t{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--card2);min-width:0}
+.hvx .psum-t .big{font-size:28px;font-weight:700;line-height:1.1}
+.hvx .psum-bad .big{color:var(--bad)}.hvx .psum-warn .big{color:var(--warn)}.hvx .psum-on .big{color:var(--ok)}.hvx .psum-off .big,.hvx .psum-nd .big{color:var(--mute)}
+.hvx .ptwo{display:grid;grid-template-columns:1.618fr 1fr;gap:13px;margin-top:13px;min-width:0}
+.hvx .ptwo>*{min-width:0}
+.hvx .pcol{display:flex;flex-direction:column;gap:13px;min-width:0}
+.hvx .ptwo .card,.hvx .pcol .card{margin:0}
+.hvx .pchl,.hvx .pcodes{list-style:none;margin:8px 0 0;padding:0}
+.hvx .pch{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:5px 8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.hvx .pch:first-child{border-top:0}
+.hvx .pch .lamp{margin-top:4px}
+.hvx .pch-t,.hvx .pch-v{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.hvx .pcodes li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.hvx .pcodes li:first-child{border-top:0}
+.hvx .pcodes .lamp{margin-top:4px;flex:none}
+.hvx .ind-ndtext{font-style:italic}
+.hvx .ppanel+.ptwo+.shind{margin-top:13px}
+@media (max-width:899px){.hvx .ptwo{grid-template-columns:1fr}}
+@media (max-width:599px){.hvx .psum-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.hvx .psum-t .big{font-size:21px}.hvx .pch{grid-template-columns:auto minmax(0,1fr)}.hvx .pch-v{grid-column:2}}
+.hvx .pcodes .tm{flex:none}
+/* six menu items (+ «Панель состояния»): the Ф-5 header row keeps the brand, the menu and the tools on one line at the LuCI width */
+.hvx .hdr.f5 .shmenu{gap:2px}
+.hvx .hdr.f5 .shmenu button{padding:8px 7px}
+.hvx .hdr.f5 .shb{max-width:250px}

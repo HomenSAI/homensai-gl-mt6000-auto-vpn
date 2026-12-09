@@ -33,3 +33,5 @@ Thumbs.db
 *.local.*
 router-backup*
 *.ovpn
+# fictitious provider files of the «Добавить VPN-канал» parser tests (FAKE keys only, reviewed 08.11.2026)
+!router/tests/fixtures/vpn_import/*.ovpn

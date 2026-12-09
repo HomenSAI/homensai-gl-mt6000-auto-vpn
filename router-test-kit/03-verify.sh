@@ -10,7 +10,12 @@ ok()  { echo "PASS  $*"; }
 bad() { echo "FAIL  $*"; FAIL=1; }
 
 INST=$(opkg status homensai-auto-vpn 2>/dev/null | sed -n 's/^Version: //p')
-[ "$INST" = "${EXPECTED_VERSION}-1" ] && ok "package $INST" || bad "package '$INST' (expected ${EXPECTED_VERSION}-1)"
+# 05.12 (owner «исправь сразу»): the package is <version>-<release revision> (2.1.0-alpha13-135), not always -1 - any numeric revision of THIS version passes
+REV=${INST#${EXPECTED_VERSION}-}
+case "$INST" in
+  "${EXPECTED_VERSION}"-[0-9]*) [ -z "$(printf '%s' "$REV" | tr -d 0-9)" ] && ok "package $INST" || bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
+  *) bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
+esac
 
 WAITED=
 if [ "$1" = "wait" ]; then

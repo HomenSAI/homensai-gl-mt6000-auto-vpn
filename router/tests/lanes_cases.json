@@ -1,0 +1,7176 @@
+{
+ "check_targets": [
+  {
+   "expect": [
+    "wgclient2",
+    "ovpnclient3"
+   ],
+   "name": "lanes on: the lane interfaces without a row (the disabled rule of wgclient3 is not checked), in the published order",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "ovpnclient2",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "interface": "ovpnclient3",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "interface": "wgclient3",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": false
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {
+    "lanes": true
+   }
+  },
+  {
+   "expect": [],
+   "name": "lanes off: nothing is checked",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "ovpnclient2",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "interface": "ovpnclient3",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "interface": "wgclient3",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": false
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {}
+  },
+  {
+   "expect": [],
+   "name": "lanes false: nothing is checked",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "ovpnclient2",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "interface": "ovpnclient3",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "interface": "wgclient3",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": false
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {
+    "lanes": false
+   }
+  },
+  {
+   "expect": [],
+   "name": "lanes on, every interface has a row",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "ovpnclient2",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "interface": "ovpnclient3",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "interface": "wgclient3",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": false
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "ovpnclient2"
+    },
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "wgclient2"
+    },
+    {
+     "interface": "ovpnclient3"
+    },
+    {
+     "interface": "wgclient3"
+    }
+   ],
+   "settings": {
+    "lanes": true
+   }
+  },
+  {
+   "expect": [
+    "wgclient2",
+    "wgclient3"
+   ],
+   "name": "lanes on: an unsafe interface name and a duplicate are skipped, an enabled rule counts",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "ovpnclient2",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "interface": "bad name",
+      "protocol": "openvpn",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "interface": "wgclient3",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 7001
+     },
+     {
+      "interface": "wgclient2",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6001
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {
+    "lanes": true
+   }
+  },
+  {
+   "expect": [
+    "wgclient4",
+    "wgclient5",
+    "wgclient6",
+    "wgclient7"
+   ],
+   "name": "lanes on: at most CHECK_LIMIT interfaces",
+   "picked": {
+    "tunnels": [
+     {
+      "interface": "wgclient4",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 4
+     },
+     {
+      "interface": "wgclient5",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 5
+     },
+     {
+      "interface": "wgclient6",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 6
+     },
+     {
+      "interface": "wgclient7",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 7
+     },
+     {
+      "interface": "wgclient8",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 8
+     },
+     {
+      "interface": "wgclient9",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 9
+     },
+     {
+      "interface": "wgclient10",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 10
+     },
+     {
+      "interface": "wgclient11",
+      "protocol": "wireguard",
+      "rule": {
+       "enabled": true
+      },
+      "tunnel_id": 11
+     }
+    ]
+   },
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {
+    "lanes": true
+   }
+  },
+  {
+   "expect": [],
+   "name": "lanes on, no server block",
+   "picked": null,
+   "rows": [
+    {
+     "interface": "wgclient1"
+    },
+    {
+     "interface": "ovpnclient2"
+    }
+   ],
+   "settings": {
+    "lanes": true
+   }
+  }
+ ],
+ "djb2": [
+  {
+   "expect": "00001505",
+   "text": ""
+  },
+  {
+   "expect": "0002b606",
+   "text": "a"
+  },
+  {
+   "expect": "7ca32e75",
+   "text": "||||"
+  },
+  {
+   "expect": "2058e5ac",
+   "text": "mac|aa:bb|domain|x.example||"
+  },
+  {
+   "expect": "37a9c491",
+   "text": "\u0431\u0430\u043d\u043a.\u0440\u0444"
+  },
+  {
+   "expect": "5a43e1fd",
+   "text": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+  }
+ ],
+ "note": "Shared by tests/test_lanes.py and tests/lua/test_lanes.lua (lanes, mode 1 step 1, read only). Inputs by hand; expectations generated by lanes.py and checked by hand-written assertions in tests/test_lanes.py.",
+ "provider": [
+  {
+   "expect": "NordVPN",
+   "group": "10004",
+   "name": "wireguard group",
+   "protocol": "wireguard",
+   "uci": {
+    "wireguard": {
+     "group_10004": {
+      ".type": "groups",
+      "group_name": "NordVPN"
+     }
+    }
+   }
+  },
+  {
+   "expect": "Nord VPN (TCP)",
+   "group": "40354",
+   "name": "openvpn group",
+   "protocol": "openvpn",
+   "uci": {
+    "ovpnclient": {
+     "group_40354": {
+      ".type": "groups",
+      "group_name": "Nord VPN (TCP)"
+     }
+    }
+   }
+  },
+  {
+   "expect": null,
+   "group": "7",
+   "name": "unsafe name",
+   "protocol": "wireguard",
+   "uci": {
+    "wireguard": {
+     "group_7": {
+      "group_name": "<b>x</b>"
+     }
+    }
+   }
+  },
+  {
+   "expect": null,
+   "group": null,
+   "name": "no group id",
+   "protocol": "wireguard",
+   "uci": {}
+  },
+  {
+   "expect": null,
+   "group": "9",
+   "name": "missing group",
+   "protocol": "wireguard",
+   "uci": {
+    "wireguard": {}
+   }
+  }
+ ],
+ "rule_of": [
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "all",
+    "signature": "1108fd91",
+    "to_count": 0
+   },
+   "name": "all traffic",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "all",
+    "signature": "1108fd91",
+    "to_count": 0
+   },
+   "name": "all traffic, blank selectors",
+   "section": {
+    "enabled": "1",
+    "from_type": "",
+    "killswitch": "1",
+    "to": [],
+    "to_type": " "
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "73f62929",
+    "to_count": 2
+   },
+   "name": "targets: domains",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": [
+     "bank.example",
+     "api.bank.example"
+    ],
+    "to_type": "domain"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "73f62929",
+    "to_count": 2
+   },
+   "name": "targets: same domains in another order = same signature",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": [
+     "api.bank.example",
+     "bank.example"
+    ],
+    "to_type": "domain"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "ce0ccb77",
+    "to_count": 2
+   },
+   "name": "targets: manual addresses and an external list",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to_list_external": "list1",
+    "to_manual": [
+     "192.0.2.1"
+    ]
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 2,
+    "killswitch": true,
+    "kind": "devices",
+    "signature": "ab8cffd1",
+    "to_count": 0
+   },
+   "name": "devices by MAC",
+   "section": {
+    "enabled": "1",
+    "from": [
+     "aa:bb:cc:dd:ee:01",
+     "aa:bb:cc:dd:ee:02"
+    ],
+    "from_type": "mac",
+    "killswitch": "1"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 1,
+    "killswitch": true,
+    "kind": "vlan",
+    "signature": "7f37c343",
+    "to_count": 0
+   },
+   "name": "VLAN",
+   "section": {
+    "enabled": "1",
+    "from": "10",
+    "from_type": "vlan",
+    "killswitch": "1"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 1,
+    "killswitch": true,
+    "kind": "vlan",
+    "signature": "b06bdc70",
+    "to_count": 0
+   },
+   "name": "VLAN, mixed case",
+   "section": {
+    "enabled": "1",
+    "from": "20",
+    "from_type": "VLan_id",
+    "killswitch": "1"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 1,
+    "killswitch": true,
+    "kind": "vlan",
+    "signature": "972e612a",
+    "to_count": 0
+   },
+   "name": "interface counts as VLAN",
+   "section": {
+    "enabled": "1",
+    "from": "guest",
+    "from_type": "interface",
+    "killswitch": "1"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 1,
+    "killswitch": true,
+    "kind": "mixed",
+    "signature": "8406e3b1",
+    "to_count": 1
+   },
+   "name": "devices and targets",
+   "section": {
+    "enabled": "1",
+    "from": [
+     "192.168.8.10"
+    ],
+    "from_type": "ip",
+    "killswitch": "1",
+    "to": [
+     "video.example"
+    ],
+    "to_type": "domain"
+   }
+  },
+  {
+   "expect": {
+    "enabled": false,
+    "from_count": 0,
+    "killswitch": false,
+    "kind": "all",
+    "signature": "1108fd91",
+    "to_count": 0
+   },
+   "name": "rule switched off, no kill switch",
+   "section": {
+    "enabled": "0",
+    "killswitch": "0"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "482df115",
+    "to_count": 1
+   },
+   "name": "Cyrillic domain",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": [
+     "\u0431\u0430\u043d\u043a.\u0440\u0444"
+    ],
+    "to_type": "domain"
+   }
+  },
+  {
+   "expect": null,
+   "name": "not a section",
+   "section": null
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "from_key": "0002b621",
+    "killswitch": true,
+    "kind": "targets",
+    "list": "ok",
+    "signature": "503e7f3d",
+    "targets": "fb125f56",
+    "to_count": 3
+   },
+   "lists": {
+    "/etc/domain_mac_list/dst_net7749": "10.0.0.1\n10.0.0.2\n10.0.0.3\n"
+   },
+   "name": "GL per-tunnel list 7749 (content a)",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net7749",
+    "to_list_external": "/etc/domain_mac_list/dst_net7749",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "from_key": "0002b621",
+    "killswitch": true,
+    "kind": "targets",
+    "list": "ok",
+    "signature": "503e7f3d",
+    "targets": "fb125f56",
+    "to_count": 3
+   },
+   "lists": {
+    "/etc/domain_mac_list/dst_net9231": "  10.0.0.3 \n\n10.0.0.1\r\n10.0.0.2\n10.0.0.2\n"
+   },
+   "name": "GL per-tunnel list 9231 (same content, other order/blanks)",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net9231",
+    "to_list_external": "/etc/domain_mac_list/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "from_key": "0002b621",
+    "killswitch": true,
+    "kind": "targets",
+    "list": "ok",
+    "signature": "6d3a1aad",
+    "targets": "79e77e3f",
+    "to_count": 4
+   },
+   "lists": {
+    "/etc/domain_mac_list/dst_net9231": "10.0.0.1\n10.0.0.2\n10.0.0.3\n10.0.0.4\n"
+   },
+   "name": "GL per-tunnel list 9231 (other content)",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net9231",
+    "to_list_external": "/etc/domain_mac_list/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "list": "unreadable",
+    "signature": "fd454913",
+    "to_count": 3
+   },
+   "lists": {},
+   "name": "GL per-tunnel list 9231 not read: raw names",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net9231",
+    "to_list_external": "/etc/domain_mac_list/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "list": "unreadable",
+    "signature": "fd454913",
+    "to_count": 3
+   },
+   "lists": {
+    "/etc/domain_mac_list/dst_net9231": " \n"
+   },
+   "name": "GL per-tunnel list empty: raw names",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net9231",
+    "to_list_external": "/etc/domain_mac_list/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "ead2eb55",
+    "to_count": 3
+   },
+   "lists": {
+    "/etc/domain_mac_list/dst_net9231": "10.0.0.1\n10.0.0.2\n10.0.0.3\n"
+   },
+   "name": "GL list name differs from to: raw names",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net1",
+    "to_list_external": "/etc/domain_mac_list/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  },
+  {
+   "expect": {
+    "enabled": true,
+    "from_count": 0,
+    "killswitch": true,
+    "kind": "targets",
+    "signature": "181a5136",
+    "to_count": 3
+   },
+   "lists": {
+    "/tmp/dst_net9231": "10.0.0.1\n10.0.0.2\n10.0.0.3\n"
+   },
+   "name": "GL list outside /etc/domain_mac_list: raw names",
+   "section": {
+    "enabled": "1",
+    "killswitch": "1",
+    "to": "dst_net9231",
+    "to_list_external": "/tmp/dst_net9231",
+    "to_manual": "1",
+    "to_type": "ipset"
+   }
+  }
+ ],
+ "view": [
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "standard pair only (today: one lane, the pair order)",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 6001,
+      "last_event": {
+       "code": "SERVER-PICKED",
+       "time": 199100
+      },
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_2006",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "de1600.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 22,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2006",
+          "profile_id": "wireguard:peer_2006",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 100,
+           "failures": 1,
+           "unknown_s": 0,
+           "up_s": 500
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 100,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 500
+        },
+        "tunnel_id": 6001
+       },
+       {
+        "current": "40354_2034",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.34",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 40,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2034",
+          "profile_id": "openvpn:40354_2034",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "standard": false,
+      "stats": {
+       "availability_pm": 833,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 1
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 1,
+       "switches": null
+      },
+      "swappable": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "n",
+      "lane_id": 7001,
+      "last_event": null,
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_3101",
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": false,
+        "servers": [
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "nl1.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Amsterdam",
+          "order": 1,
+          "place": null,
+          "profile": "10004_3101",
+          "profile_id": "wireguard:peer_3101",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "idle",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 1,
+       "kind": "devices",
+       "signature": "e6adc2e3",
+       "to_count": 0
+      },
+      "standard": false,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": false
+     }
+    ],
+    "observed": 2,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "multi lanes; the pair lane first, bank lane WG+OVPN, TV lane off",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "de1600.nordvpn.com",
+        "latency_ms": 22,
+        "location": "Frankfurt",
+        "profile": "10004_2006"
+       }
+      ],
+      "code": null,
+      "current": "10004_2006",
+      "interface": "wgclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "185.1.1.34",
+        "latency_ms": 40,
+        "location": "Frankfurt",
+        "profile": "40354_2034"
+       }
+      ],
+      "code": null,
+      "current": "40354_2034",
+      "interface": "ovpnclient3",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "nl1.nordvpn.com",
+        "latency_ms": null,
+        "location": "Amsterdam",
+        "profile": "10004_3101"
+       }
+      ],
+      "code": null,
+      "current": "10004_3101",
+      "interface": "wgclient3",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": false,
+       "from_count": 1,
+       "killswitch": true,
+       "kind": "devices",
+       "signature": "e6adc2e3",
+       "to_count": 0
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 1,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       },
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 2,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 4192,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       },
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "pair reversed: OpenVPN is the source, its order is kept",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "openvpn:ovpnclient2",
+    "plan_target_tunnel": "wireguard:wgclient1"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": true,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 6001,
+      "last_event": {
+       "code": "SERVER-PICKED",
+       "time": 199100
+      },
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_2006",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "de1600.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 22,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2006",
+          "profile_id": "wireguard:peer_2006",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 100,
+           "failures": 1,
+           "unknown_s": 0,
+           "up_s": 500
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 100,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 500
+        },
+        "tunnel_id": 6001
+       },
+       {
+        "current": "40354_2034",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.34",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 40,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2034",
+          "profile_id": "openvpn:40354_2034",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "standard": false,
+      "stats": {
+       "availability_pm": 833,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 1
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 1,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 1,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": null,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "no pair chosen: the first all-traffic lane is standard; expert setting on, still no switching",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "de1600.nordvpn.com",
+        "latency_ms": 22,
+        "location": "Frankfurt",
+        "profile": "10004_2006"
+       }
+      ],
+      "code": null,
+      "current": "10004_2006",
+      "interface": "wgclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "185.1.1.34",
+        "latency_ms": 40,
+        "location": "Frankfurt",
+        "profile": "40354_2034"
+       }
+      ],
+      "code": null,
+      "current": "40354_2034",
+      "interface": "ovpnclient3",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6002
+     }
+    ]
+   },
+   "settings": {
+    "lanes": true
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 1,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       }
+      ],
+      "character": "normal",
+      "lamp": "n",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "unknown",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": false
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "n",
+      "lane_id": 8001,
+      "last_event": null,
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_4001",
+        "interface": "wgclient4",
+        "killswitch": null,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": null,
+        "role": null,
+        "rule_enabled": null,
+        "servers": [
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": null,
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": null,
+          "order": 1,
+          "place": null,
+          "profile": "10004_4001",
+          "profile_id": "wireguard:peer_4001",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "unknown",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 8001
+       }
+      ],
+      "purpose": null,
+      "rule": null,
+      "standard": false,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": false
+     }
+    ],
+    "observed": 1,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "block of an older version: no rule, one lane per tunnel, no history",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": null,
+        "latency_ms": null,
+        "location": null,
+        "profile": "10004_4001"
+       }
+      ],
+      "code": null,
+      "current": "10004_4001",
+      "interface": "wgclient4",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": null,
+      "rule": null,
+      "tunnel_id": 8001
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {}
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "n",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "unknown",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "unknown",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "stale check rows: unknown states, grey lamp",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199500
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199909
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "both channels down: red lamp",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": "DNS-001",
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": null,
+   "name": "no server block yet",
+   "now": 200000,
+   "picked": null,
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": null,
+   "name": "malformed block",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 1,
+    "tunnels": {}
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     },
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient2",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient3",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient3",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       },
+       {
+        "dead": 2,
+        "from": null,
+        "from_ms": null,
+        "level": "protocol",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "protocol-blocked",
+        "to": null,
+        "to_location": null,
+        "to_ms": null,
+        "to_position": 2,
+        "to_protocol": "openvpn",
+        "to_tunnel_id": 4192,
+        "tunnel_id": 5841
+       }
+      ],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "b.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "f.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Frankfurt",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "p.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Paris",
+          "order": 3,
+          "place": null,
+          "profile": "10004_2001",
+          "profile_id": "wireguard:peer_2001",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "advice: protocol 1 blocked (2 servers do not answer), protocol 2 works",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": false,
+        "endpoint": "b.example",
+        "latency_ms": null,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": false,
+        "endpoint": "f.example",
+        "latency_ms": null,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       },
+       {
+        "alive": null,
+        "endpoint": "p.example",
+        "latency_ms": null,
+        "location": "Paris",
+        "profile": "10004_2001"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       },
+       {
+        "dead": 0,
+        "from": null,
+        "from_ms": null,
+        "level": "protocol",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "protocol-failing",
+        "to": null,
+        "to_location": null,
+        "to_ms": null,
+        "to_position": 2,
+        "to_protocol": "openvpn",
+        "to_tunnel_id": 4192,
+        "tunnel_id": 5841
+       }
+      ],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "b.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "f.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Frankfurt",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "advice: protocol 1 failing, not measured, protocol 2 works",
+   "now": 200000,
+   "picked": {
+    "enabled": false,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "b.example",
+        "latency_ms": null,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": null,
+        "endpoint": "f.example",
+        "latency_ms": null,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": "VPN-003",
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 1,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": null,
+        "from_ms": null,
+        "level": "lane",
+        "position": null,
+        "protocol": null,
+        "reason": "all-down",
+        "to": null,
+        "to_location": null,
+        "to_ms": null,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": null
+       }
+      ],
+      "character": "normal",
+      "lamp": "r",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "b.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "f.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Frankfurt",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "p.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Paris",
+          "order": 3,
+          "place": null,
+          "profile": "10004_2001",
+          "profile_id": "wireguard:peer_2001",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "advice: everything down, nothing answers - the internet",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": false,
+        "endpoint": "b.example",
+        "latency_ms": null,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": false,
+        "endpoint": "f.example",
+        "latency_ms": null,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       },
+       {
+        "alive": null,
+        "endpoint": "p.example",
+        "latency_ms": null,
+        "location": "Paris",
+        "profile": "10004_2001"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": false,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.16",
+        "latency_ms": null,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "events": [
+     {
+      "code": "WAN-DOWN",
+      "time": 199970
+     }
+    ],
+    "profiles": [
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": "DNS-001",
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": null,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "current-dead",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 40,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": null,
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "no-current",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 50,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "f.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 40,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "b.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2099",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 50,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 60,
+          "location": "Kyiv",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "advice: current server dead, another answers; current not in the list",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": false,
+        "endpoint": "b.example",
+        "latency_ms": null,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "f.example",
+        "latency_ms": 40,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "185.1.1.20",
+        "latency_ms": 60,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 50,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       }
+      ],
+      "code": null,
+      "current": "40354_2099",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": "VPN-001",
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 0,
+    "enabled": false,
+    "internet_events": 0,
+    "lanes": [
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": null,
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "f.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 25,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "b.example",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 30,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 5841
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": false
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "advice: equal servers (less than 20 % faster) - no advice",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "b.example",
+        "latency_ms": 30,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "f.example",
+        "latency_ms": 25,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     }
+    ]
+   }
+  },
+  {
+   "expect": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "y",
+      "lane_id": 6001,
+      "last_event": {
+       "code": "SERVER-PICKED",
+       "time": 199100
+      },
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_2006",
+        "interface": "wgclient2",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "de1600.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 22,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2006",
+          "profile_id": "wireguard:peer_2006",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 100,
+           "failures": 1,
+           "unknown_s": 0,
+           "up_s": 500
+          }
+         }
+        ],
+        "state": "down",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 100,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 500
+        },
+        "tunnel_id": 6001
+       },
+       {
+        "current": "40354_2034",
+        "interface": "ovpnclient3",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.34",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 40,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2034",
+          "profile_id": "openvpn:40354_2034",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "standard": false,
+      "stats": {
+       "availability_pm": 833,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 1
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 1,
+       "switches": null
+      },
+      "swappable": true
+     },
+     {
+      "advice": [],
+      "character": "normal",
+      "lamp": "n",
+      "lane_id": 7001,
+      "last_event": null,
+      "mode": "observe",
+      "protocols": [
+       {
+        "current": "10004_3101",
+        "interface": "wgclient3",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": null,
+        "rule_enabled": false,
+        "servers": [
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "nl1.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Amsterdam",
+          "order": 1,
+          "place": null,
+          "profile": "10004_3101",
+          "profile_id": "wireguard:peer_3101",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "idle",
+        "stats": {
+         "availability_pm": null,
+         "down_s": 0,
+         "failures": 0,
+         "server_changes": 0,
+         "unknown_s": 0,
+         "up_s": 0
+        },
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 1,
+       "kind": "devices",
+       "signature": "e6adc2e3",
+       "to_count": 0
+      },
+      "standard": false,
+      "stats": {
+       "availability_pm": null,
+       "errors": {
+        "lane": null,
+        "protocol": null,
+        "server": 0
+       },
+       "minutes_on_reserve": null,
+       "minutes_without_vpn": null,
+       "server_changes": 0,
+       "switches": null
+      },
+      "swappable": false
+     }
+    ],
+    "observed": 2,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   },
+   "name": "W2: lane protocols without a pair row take their state from status.lane_checks (the pair row wins; a stale row is unknown)",
+   "now": 200000,
+   "picked": {
+    "enabled": true,
+    "time": 199940,
+    "tunnels": [
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "185.1.1.20",
+        "latency_ms": null,
+        "location": "Kyiv",
+        "profile": "40354_2020"
+       },
+       {
+        "alive": true,
+        "endpoint": "185.1.1.16",
+        "latency_ms": 48,
+        "location": "Berlin",
+        "profile": "40354_2016"
+       },
+       {
+        "alive": false,
+        "endpoint": "185.1.1.11",
+        "latency_ms": null,
+        "location": "Warsaw",
+        "profile": "40354_2011"
+       }
+      ],
+      "code": null,
+      "current": "40354_2020",
+      "interface": "ovpnclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 4192
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "berlin.de.wg.nordhold.net",
+        "latency_ms": 31,
+        "location": "Berlin",
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "endpoint": "de1550.nordvpn.com",
+        "latency_ms": 24,
+        "location": "Frankfurt",
+        "profile": "10004_2000"
+       }
+      ],
+      "code": null,
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "tunnel_id": 5841
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "de1600.nordvpn.com",
+        "latency_ms": 22,
+        "location": "Frankfurt",
+        "profile": "10004_2006"
+       }
+      ],
+      "code": null,
+      "current": "10004_2006",
+      "interface": "wgclient2",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6001
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": true,
+        "endpoint": "185.1.1.34",
+        "latency_ms": 40,
+        "location": "Frankfurt",
+        "profile": "40354_2034"
+       }
+      ],
+      "code": null,
+      "current": "40354_2034",
+      "interface": "ovpnclient3",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": true,
+       "from_count": 0,
+       "killswitch": true,
+       "kind": "targets",
+       "signature": "1ff9635f",
+       "to_count": 1
+      },
+      "tunnel_id": 6002
+     },
+     {
+      "best": null,
+      "candidates": [
+       {
+        "alive": null,
+        "endpoint": "nl1.nordvpn.com",
+        "latency_ms": null,
+        "location": "Amsterdam",
+        "profile": "10004_3101"
+       }
+      ],
+      "code": null,
+      "current": "10004_3101",
+      "interface": "wgclient3",
+      "last_change": null,
+      "ordered": false,
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "rule": {
+       "enabled": false,
+       "from_count": 1,
+       "killswitch": true,
+       "kind": "devices",
+       "signature": "e6adc2e3",
+       "to_count": 0
+      },
+      "tunnel_id": 7001
+     }
+    ]
+   },
+   "settings": {
+    "history_days": 7,
+    "plan_source_tunnel": "wireguard:wgclient1",
+    "plan_target_tunnel": "openvpn:ovpnclient2"
+   },
+   "status": {
+    "accounting": {
+     "activity": {
+      "openvpn:40354_2016": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 200,
+         "failures": 2,
+         "idle": 0,
+         "unknown": 0,
+         "up": 1000
+        }
+       }
+      },
+      "openvpn:40354_2020": {
+       "days": {
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 3600,
+         "unknown": 0,
+         "up": 0
+        }
+       }
+      },
+      "wireguard:peer_2002": {
+       "days": {
+        "2026-11-08": {
+         "connections": 2,
+         "down": 400.2,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 10,
+         "up": 80000.7
+        },
+        "2026-11-09": {
+         "connections": 0,
+         "down": 0,
+         "failures": 0,
+         "idle": 0,
+         "unknown": 0,
+         "up": 3600
+        }
+       }
+      },
+      "wireguard:peer_2006": {
+       "days": {
+        "2026-11-09": {
+         "connections": 1,
+         "down": 100.9,
+         "failures": 1,
+         "idle": 0,
+         "unknown": 0,
+         "up": 500
+        }
+       }
+      }
+     },
+     "reliability": {
+      "route_history": {
+       "dropped": 0,
+       "last": null,
+       "segments": [
+        {
+         "end": 110000,
+         "kind": "source",
+         "start": 100000
+        },
+        {
+         "end": 120999.5,
+         "kind": "target",
+         "start": 120000
+        },
+        {
+         "end": 121120,
+         "kind": "down",
+         "start": 120999.5
+        },
+        {
+         "end": 121200,
+         "kind": "blocked",
+         "start": 121120
+        },
+        {
+         "end": 199990,
+         "kind": "source",
+         "start": 121200
+        },
+        {
+         "end": 199950,
+         "kind": "bogus",
+         "start": 199940
+        }
+       ],
+       "since": null
+      }
+     }
+    },
+    "events": [
+     {
+      "code": "SERVER-PICKED",
+      "time": 196999.6,
+      "tunnel_id": 4192
+     },
+     {
+      "code": "VPN-001",
+      "profile": "wireguard:peer_2006",
+      "role": "x",
+      "time": 198000
+     },
+     {
+      "code": "WAN-DOWN",
+      "time": 199000
+     },
+     {
+      "code": "SERVER-PICKED",
+      "time": 199100,
+      "tunnel_id": 6002
+     },
+     {
+      "code": "BAD",
+      "time": "x"
+     },
+     {
+      "code": "PROFILE-IDENTITY-CHANGED",
+      "profile": "wireguard:peer_2002",
+      "time": 199200
+     }
+    ],
+    "lane_checks": [
+     {
+      "code": "VPN-003",
+      "interface": "wgclient2",
+      "time": 199990
+     },
+     {
+      "code": null,
+      "interface": "ovpnclient3",
+      "rtt_ms": 41.5,
+      "time": 199990
+     },
+     {
+      "code": null,
+      "interface": "wgclient3",
+      "time": 100
+     },
+     {
+      "code": "VPN-003",
+      "interface": "wgclient1",
+      "time": 199999
+     }
+    ],
+    "native_history": {
+     "weekly": {
+      "channel_switches": 2,
+      "committed": 6,
+      "protocol_switches": 3,
+      "server_switches": 1
+     }
+    },
+    "profiles": [
+     {
+      "code": null,
+      "id": "x",
+      "interface": "wgclient1",
+      "time": 199995
+     },
+     {
+      "code": null,
+      "id": "x",
+      "interface": "ovpnclient2",
+      "time": 199995
+     }
+    ]
+   }
+  }
+ ]
+}

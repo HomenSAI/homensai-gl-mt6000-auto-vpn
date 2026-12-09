@@ -1,0 +1,112 @@
+{
+ "name": "p3_control_committed_reserve_no_renumber",
+ "rule": "R2b",
+ "status": "control (green expected)",
+ "note": "Same as p3_committed_reserve_renumbered_at_boot without the renumbering: the handover/resume on the reserve must work while the primary is not proven. Guards R2b against false positives.",
+ "timeline": {
+  "id": "P3-ctl-no-renum",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "P3-ctl-no-renum",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1206.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 2000.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  }
+ }
+}

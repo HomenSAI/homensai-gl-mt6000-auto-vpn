@@ -1,0 +1,113 @@
+{
+  "about": "a12-37 (owner decision 16.11.2026 ~09:27, replaces the a12-21 BOOT FAST RETURN of 13.11.2026): after the power-on the planned return from a healthy reserve waits the usual damped hold, as at any other time. pair_auto.boot_return_hold / lua pair.boot_return_hold always return the hold, whatever the uptime and the old marker say. Python: tests/test_boot_fast_return.py; Lua: tests/lua/test_boot_fast_return.lua.",
+  "cases": [
+    {
+      "name": "P3 -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 212.6,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "the boot itself (uptime 0) -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 0,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "the last second of the window -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 300,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "after the window -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 300.1,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "spent in this boot -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 160,
+      "used": true,
+      "expect": 240
+    },
+    {
+      "name": "unknown uptime -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": null,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "negative uptime -> the hold 240 s",
+      "hold": 240,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": -1,
+      "used": false,
+      "expect": 240
+    },
+    {
+      "name": "no damping -> the hold 60 s",
+      "hold": 60,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 160,
+      "used": false,
+      "expect": 60
+    },
+    {
+      "name": "the cap 600 s -> the hold 600 s",
+      "hold": 600,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 100,
+      "used": false,
+      "expect": 600
+    },
+    {
+      "name": "default primary_stable 120 s, damped 480 s -> the hold 480 s",
+      "hold": 480,
+      "settings": {},
+      "uptime": 250,
+      "used": false,
+      "expect": 480
+    },
+    {
+      "name": "never longer than the hold -> the hold 30 s",
+      "hold": 30,
+      "settings": {
+        "recovery_primary_stable": "60"
+      },
+      "uptime": 100,
+      "used": false,
+      "expect": 30
+    }
+  ]
+}

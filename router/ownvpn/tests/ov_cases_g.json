@@ -1,0 +1,5165 @@
+{
+ "argv": [
+  {
+   "name": "nord-udp",
+   "out": [
+    [
+     "openvpn",
+     "--client",
+     "--dev",
+     "ovo1",
+     "--dev-type",
+     "tun",
+     "--nobind",
+     "--remote",
+     "203.0.113.10",
+     "1194",
+     "udp",
+     "--proto",
+     "udp",
+     "--resolv-retry",
+     "0",
+     "--connect-retry",
+     "1",
+     "5",
+     "--connect-retry-max",
+     "1",
+     "--server-poll-timeout",
+     "10",
+     "--hand-window",
+     "20",
+     "--management",
+     "/var/run/homensai-ov/ovo1/mgmt.sock",
+     "unix",
+     "--management-hold",
+     "--management-query-passwords",
+     "--auth-user-pass",
+     "--auth-nocache",
+     "--auth-retry",
+     "none",
+     "--persist-tun",
+     "--persist-key",
+     "--route-nopull",
+     "--route-noexec",
+     "--pull-filter",
+     "ignore",
+     "redirect-gateway",
+     "--pull-filter",
+     "ignore",
+     "route",
+     "--pull-filter",
+     "ignore",
+     "route-ipv6",
+     "--pull-filter",
+     "ignore",
+     "ifconfig-ipv6",
+     "--pull-filter",
+     "ignore",
+     "dhcp-option",
+     "--pull-filter",
+     "ignore",
+     "dns",
+     "--pull-filter",
+     "ignore",
+     "ping-restart",
+     "--pull-filter",
+     "ignore",
+     "ping",
+     "--pull-filter",
+     "ignore",
+     "block-outside-dns",
+     "--pull-filter",
+     "ignore",
+     "register-dns",
+     "--pull-filter",
+     "ignore",
+     "inactive",
+     "--pull-filter",
+     "ignore",
+     "echo",
+     "--pull-filter",
+     "ignore",
+     "tun-mtu",
+     "--pull-filter",
+     "ignore",
+     "redirect-private",
+     "--pull-filter",
+     "ignore",
+     "comp-lzo",
+     "--pull-filter",
+     "ignore",
+     "compress",
+     "--allow-compression",
+     "no",
+     "--ping",
+     "10",
+     "--ping-restart",
+     "180",
+     "--reneg-sec",
+     "0",
+     "--script-security",
+     "1",
+     "--remote-cert-tls",
+     "server",
+     "--ca",
+     "/etc/homensai-ov/nord/ca.crt",
+     "--data-ciphers",
+     "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305",
+     "--data-ciphers-fallback",
+     "AES-256-CBC",
+     "--explicit-exit-notify",
+     "2",
+     "--tls-auth",
+     "/etc/homensai-ov/nord/ta.key",
+     "1",
+     "--auth",
+     "SHA512",
+     "--comp-lzo",
+     "no",
+     "--writepid",
+     "/var/run/homensai-ov/ovo1/pid",
+     "--verb",
+     "3"
+    ],
+    null
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "nord-tcp-no-een",
+   "out": [
+    [
+     "openvpn",
+     "--client",
+     "--dev",
+     "ovo1",
+     "--dev-type",
+     "tun",
+     "--nobind",
+     "--remote",
+     "203.0.113.10",
+     "443",
+     "tcp",
+     "--proto",
+     "tcp",
+     "--resolv-retry",
+     "0",
+     "--connect-retry",
+     "1",
+     "5",
+     "--connect-retry-max",
+     "1",
+     "--server-poll-timeout",
+     "10",
+     "--hand-window",
+     "20",
+     "--management",
+     "/var/run/homensai-ov/ovo1/mgmt.sock",
+     "unix",
+     "--management-hold",
+     "--management-query-passwords",
+     "--auth-user-pass",
+     "--auth-nocache",
+     "--auth-retry",
+     "none",
+     "--persist-tun",
+     "--persist-key",
+     "--route-nopull",
+     "--route-noexec",
+     "--pull-filter",
+     "ignore",
+     "redirect-gateway",
+     "--pull-filter",
+     "ignore",
+     "route",
+     "--pull-filter",
+     "ignore",
+     "route-ipv6",
+     "--pull-filter",
+     "ignore",
+     "ifconfig-ipv6",
+     "--pull-filter",
+     "ignore",
+     "dhcp-option",
+     "--pull-filter",
+     "ignore",
+     "dns",
+     "--pull-filter",
+     "ignore",
+     "ping-restart",
+     "--pull-filter",
+     "ignore",
+     "ping",
+     "--pull-filter",
+     "ignore",
+     "block-outside-dns",
+     "--pull-filter",
+     "ignore",
+     "register-dns",
+     "--pull-filter",
+     "ignore",
+     "inactive",
+     "--pull-filter",
+     "ignore",
+     "echo",
+     "--pull-filter",
+     "ignore",
+     "tun-mtu",
+     "--pull-filter",
+     "ignore",
+     "redirect-private",
+     "--pull-filter",
+     "ignore",
+     "comp-lzo",
+     "--pull-filter",
+     "ignore",
+     "compress",
+     "--allow-compression",
+     "no",
+     "--ping",
+     "10",
+     "--ping-restart",
+     "180",
+     "--reneg-sec",
+     "0",
+     "--script-security",
+     "1",
+     "--remote-cert-tls",
+     "server",
+     "--ca",
+     "/etc/homensai-ov/nord/ca.crt",
+     "--data-ciphers",
+     "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305",
+     "--data-ciphers-fallback",
+     "AES-256-CBC",
+     "--tls-auth",
+     "/etc/homensai-ov/nord/ta.key",
+     "1",
+     "--auth",
+     "SHA512",
+     "--comp-lzo",
+     "no",
+     "--writepid",
+     "/var/run/homensai-ov/ovo1/pid",
+     "--verb",
+     "3"
+    ],
+    null
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1/",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 443,
+    "proto": "tcp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "tls-crypt-gcm-mark-mtu",
+   "out": [
+    [
+     "openvpn",
+     "--client",
+     "--dev",
+     "ovo1",
+     "--dev-type",
+     "tun",
+     "--nobind",
+     "--remote",
+     "203.0.113.10",
+     "1194",
+     "udp",
+     "--proto",
+     "udp",
+     "--resolv-retry",
+     "0",
+     "--connect-retry",
+     "1",
+     "5",
+     "--connect-retry-max",
+     "1",
+     "--server-poll-timeout",
+     "10",
+     "--hand-window",
+     "20",
+     "--management",
+     "/var/run/homensai-ov/ovo1/mgmt.sock",
+     "unix",
+     "--management-hold",
+     "--management-query-passwords",
+     "--auth-user-pass",
+     "--auth-nocache",
+     "--auth-retry",
+     "none",
+     "--persist-tun",
+     "--persist-key",
+     "--route-nopull",
+     "--route-noexec",
+     "--pull-filter",
+     "ignore",
+     "redirect-gateway",
+     "--pull-filter",
+     "ignore",
+     "route",
+     "--pull-filter",
+     "ignore",
+     "route-ipv6",
+     "--pull-filter",
+     "ignore",
+     "ifconfig-ipv6",
+     "--pull-filter",
+     "ignore",
+     "dhcp-option",
+     "--pull-filter",
+     "ignore",
+     "dns",
+     "--pull-filter",
+     "ignore",
+     "ping-restart",
+     "--pull-filter",
+     "ignore",
+     "ping",
+     "--pull-filter",
+     "ignore",
+     "block-outside-dns",
+     "--pull-filter",
+     "ignore",
+     "register-dns",
+     "--pull-filter",
+     "ignore",
+     "inactive",
+     "--pull-filter",
+     "ignore",
+     "echo",
+     "--pull-filter",
+     "ignore",
+     "tun-mtu",
+     "--pull-filter",
+     "ignore",
+     "redirect-private",
+     "--allow-compression",
+     "no",
+     "--ping",
+     "10",
+     "--ping-restart",
+     "180",
+     "--reneg-sec",
+     "0",
+     "--script-security",
+     "1",
+     "--remote-cert-tls",
+     "server",
+     "--ca",
+     "/etc/homensai-ov/nord/ca.crt",
+     "--data-ciphers",
+     "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305",
+     "--data-ciphers-fallback",
+     "AES-256-CBC",
+     "--explicit-exit-notify",
+     "2",
+     "--tls-crypt",
+     "/etc/homensai-ov/p/tc.key",
+     "--mark",
+     "65536",
+     "--tun-mtu",
+     "1420",
+     "--writepid",
+     "/var/run/homensai-ov/ovo1/pid",
+     "--verb",
+     "3"
+    ],
+    null
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "mark": 65536,
+    "mtu": 1420,
+    "port": 1194,
+    "proto": "udp",
+    "tls_crypt": "/etc/homensai-ov/p/tc.key"
+   }
+  },
+  {
+   "name": "key-direction-0-adaptive",
+   "out": [
+    [
+     "openvpn",
+     "--client",
+     "--dev",
+     "ovo1",
+     "--dev-type",
+     "tun",
+     "--nobind",
+     "--remote",
+     "203.0.113.10",
+     "1194",
+     "udp",
+     "--proto",
+     "udp",
+     "--resolv-retry",
+     "0",
+     "--connect-retry",
+     "1",
+     "5",
+     "--connect-retry-max",
+     "1",
+     "--server-poll-timeout",
+     "10",
+     "--hand-window",
+     "20",
+     "--management",
+     "/var/run/homensai-ov/ovo1/mgmt.sock",
+     "unix",
+     "--management-hold",
+     "--management-query-passwords",
+     "--auth-user-pass",
+     "--auth-nocache",
+     "--auth-retry",
+     "none",
+     "--persist-tun",
+     "--persist-key",
+     "--route-nopull",
+     "--route-noexec",
+     "--pull-filter",
+     "ignore",
+     "redirect-gateway",
+     "--pull-filter",
+     "ignore",
+     "route",
+     "--pull-filter",
+     "ignore",
+     "route-ipv6",
+     "--pull-filter",
+     "ignore",
+     "ifconfig-ipv6",
+     "--pull-filter",
+     "ignore",
+     "dhcp-option",
+     "--pull-filter",
+     "ignore",
+     "dns",
+     "--pull-filter",
+     "ignore",
+     "ping-restart",
+     "--pull-filter",
+     "ignore",
+     "ping",
+     "--pull-filter",
+     "ignore",
+     "block-outside-dns",
+     "--pull-filter",
+     "ignore",
+     "register-dns",
+     "--pull-filter",
+     "ignore",
+     "inactive",
+     "--pull-filter",
+     "ignore",
+     "echo",
+     "--pull-filter",
+     "ignore",
+     "tun-mtu",
+     "--pull-filter",
+     "ignore",
+     "redirect-private",
+     "--pull-filter",
+     "ignore",
+     "comp-lzo",
+     "--pull-filter",
+     "ignore",
+     "compress",
+     "--allow-compression",
+     "asym",
+     "--ping",
+     "10",
+     "--ping-restart",
+     "180",
+     "--reneg-sec",
+     "0",
+     "--script-security",
+     "1",
+     "--remote-cert-tls",
+     "server",
+     "--ca",
+     "/etc/homensai-ov/nord/ca.crt",
+     "--data-ciphers",
+     "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305",
+     "--data-ciphers-fallback",
+     "AES-256-CBC",
+     "--explicit-exit-notify",
+     "2",
+     "--tls-auth",
+     "/etc/homensai-ov/nord/ta.key",
+     "0",
+     "--auth",
+     "SHA512",
+     "--comp-lzo",
+     "adaptive",
+     "--writepid",
+     "/var/run/homensai-ov/ovo1/pid",
+     "--verb",
+     "3"
+    ],
+    null
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "adaptive",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 0,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "host-name-refused",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "host"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "nl123.nordvpn.com",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "host-leading-zero",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "host"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.010",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "host-octet-256",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "host"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.256",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "dev-foreign",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "dev"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "tun0",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "dev-newline",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "dev"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1\n",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "port-zero",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "port"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 0,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "port-float",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "port"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194.5,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "proto-udp6",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "proto"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp6",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "run-dir-relative",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "run_dir"
+    }
+   ],
+   "run_dir": "var/run/x",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "run-dir-dotdot",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "run_dir"
+    }
+   ],
+   "run_dir": "/var/run/../etc",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "run-dir-space",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "run_dir"
+    }
+   ],
+   "run_dir": "/var/run/a b",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "ca-missing",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "ca"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "ca-semicolon",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "ca"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/ca;rm",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "tls-both",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "tls_both"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key",
+    "tls_crypt": "/etc/homensai-ov/p/tc.key"
+   }
+  },
+  {
+   "name": "key-direction-2",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "key_direction"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 2,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "comp-lz4-refused",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "comp_lzo"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "lz4",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "cipher-bf-refused",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "cipher"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "BF-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "auth-md5-refused",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "auth"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "MD5",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "mark-zero",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "mark"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "mark": 0,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "mtu-low",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "mtu"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": {
+    "auth": "SHA512",
+    "ca": "/etc/homensai-ov/nord/ca.crt",
+    "cipher": "AES-256-CBC",
+    "comp_lzo": "no",
+    "dev": "ovo1",
+    "host": "203.0.113.10",
+    "key_direction": 1,
+    "mtu": 1000,
+    "port": 1194,
+    "proto": "udp",
+    "tls_auth": "/etc/homensai-ov/nord/ta.key"
+   }
+  },
+  {
+   "name": "not-a-spec",
+   "out": [
+    null,
+    {
+     "code": "VPN-OWN-118",
+     "reason": "spec"
+    }
+   ],
+   "run_dir": "/var/run/homensai-ov/ovo1",
+   "spec": "x"
+  }
+ ],
+ "auth": [
+  {
+   "input": [
+    "user@example.test",
+    "pa\"ss\\word"
+   ],
+   "out": [
+    [
+     "username \"Auth\" \"user@example.test\"",
+     "password \"Auth\" \"pa\\\"ss\\\\word\""
+    ],
+    null
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "p w"
+   ],
+   "out": [
+    [
+     "username \"Auth\" \"u\"",
+     "password \"Auth\" \"p w\""
+    ],
+    null
+   ]
+  },
+  {
+   "input": [
+    "",
+    "x"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u",
+    ""
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "a\nb"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u\r",
+    "x"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "tab\there"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "out": [
+    [
+     "username \"Auth\" \"u\"",
+     "password \"Auth\" \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""
+    ],
+    null
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "u",
+    "del"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    null,
+    "x"
+   ],
+   "out": [
+    null,
+    "VPN-OWN-119"
+   ]
+  },
+  {
+   "input": [
+    "пользователь",
+    "пароль"
+   ],
+   "out": [
+    [
+     "username \"Auth\" \"пользователь\"",
+     "password \"Auth\" \"пароль\""
+    ],
+    null
+   ]
+  }
+ ],
+ "boot": [
+  "state on all",
+  "bytecount 1",
+  "log on all",
+  "hold release"
+ ],
+ "bytes": [
+  {
+   "name": "alive-then-tx-no-rx",
+   "out": [
+    {
+     "h": {
+      "rx": 100,
+      "t": 0,
+      "tx": 100,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 1,
+      "tx": 150,
+      "txt": null
+     },
+     "info": {
+      "alive": true,
+      "code": null,
+      "reset": false,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 2,
+      "tx": 180,
+      "txt": 1
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 1
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 3,
+      "tx": 200,
+      "txt": 1
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 2
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 12,
+      "tx": 300,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": "VPN-OWN-093",
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 13,
+      "tx": 310,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 1
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 14,
+      "tx": 320,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 2
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 18,
+      "tx": 330,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 6
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 22,
+      "tx": 340,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 10
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 26,
+      "tx": 350,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 14
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 30,
+      "tx": 360,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 18
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 31,
+      "tx": 370,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 19
+     }
+    },
+    {
+     "h": {
+      "rx": 200,
+      "t": 32,
+      "tx": 380,
+      "txt": 12
+     },
+     "info": {
+      "alive": false,
+      "code": "VPN-OWN-121",
+      "reset": false,
+      "txnorx": 20
+     }
+    },
+    {
+     "h": {
+      "rx": 250,
+      "t": 33,
+      "tx": 390,
+      "txt": null
+     },
+     "info": {
+      "alive": true,
+      "code": null,
+      "reset": false,
+      "txnorx": null
+     }
+    }
+   ],
+   "ticks": [
+    [
+     0,
+     ">BYTECOUNT:100,100"
+    ],
+    [
+     1,
+     ">BYTECOUNT:200,150"
+    ],
+    [
+     2,
+     ">BYTECOUNT:200,180"
+    ],
+    [
+     3,
+     ">BYTECOUNT:200,200"
+    ],
+    [
+     12,
+     ">BYTECOUNT:200,300"
+    ],
+    [
+     13,
+     ">BYTECOUNT:200,310"
+    ],
+    [
+     14,
+     ">BYTECOUNT:200,320"
+    ],
+    [
+     18,
+     ">BYTECOUNT:200,330"
+    ],
+    [
+     22,
+     ">BYTECOUNT:200,340"
+    ],
+    [
+     26,
+     ">BYTECOUNT:200,350"
+    ],
+    [
+     30,
+     ">BYTECOUNT:200,360"
+    ],
+    [
+     31,
+     ">BYTECOUNT:200,370"
+    ],
+    [
+     32,
+     ">BYTECOUNT:200,380"
+    ],
+    [
+     33,
+     ">BYTECOUNT:250,390"
+    ]
+   ]
+  },
+  {
+   "name": "counter-restart-and-garbage",
+   "out": [
+    {
+     "h": {
+      "rx": 500,
+      "t": 0,
+      "tx": 500,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 10,
+      "t": 1,
+      "tx": 10,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 10,
+      "t": 2,
+      "tx": 20,
+      "txt": 1
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 1
+     }
+    },
+    {
+     "h": {
+      "rx": null,
+      "t": 3,
+      "tx": null,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 10,
+      "t": 4,
+      "tx": 30,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": true,
+      "txnorx": null
+     }
+    },
+    {
+     "h": {
+      "rx": 10,
+      "t": 5,
+      "tx": 40,
+      "txt": 4
+     },
+     "info": {
+      "alive": false,
+      "code": null,
+      "reset": false,
+      "txnorx": 1
+     }
+    },
+    {
+     "h": {
+      "rx": 10,
+      "t": 4,
+      "tx": 50,
+      "txt": null
+     },
+     "info": {
+      "alive": false,
+      "code": "VPN-OWN-093",
+      "reset": true,
+      "txnorx": null
+     }
+    }
+   ],
+   "ticks": [
+    [
+     0,
+     ">BYTECOUNT:500,500"
+    ],
+    [
+     1,
+     ">BYTECOUNT:10,10"
+    ],
+    [
+     2,
+     ">BYTECOUNT:10,20"
+    ],
+    [
+     3,
+     ">BYTECOUNT:x,1"
+    ],
+    [
+     4,
+     ">BYTECOUNT:10,30"
+    ],
+    [
+     5,
+     ">BYTECOUNT:10,40"
+    ],
+    [
+     4,
+     ">BYTECOUNT:10,50"
+    ]
+   ]
+  }
+ ],
+ "parse": [
+  {
+   "code": "VPN-OWN-109",
+   "input": ">STATE:1763800000,CONNECTED,SUCCESS,10.8.3.7,203.0.113.10,1194,,\r\n",
+   "out": {
+    "detail": "SUCCESS",
+    "ev": "state",
+    "local": "10.8.3.7",
+    "remote": "203.0.113.10",
+    "rport": 1194,
+    "state": "CONNECTED",
+    "t": 1763800000
+   }
+  },
+  {
+   "code": "VPN-OWN-114",
+   "input": ">STATE:1763800001,CONNECTED,ERROR,10.8.3.7,203.0.113.10,1194,,",
+   "out": {
+    "detail": "ERROR",
+    "ev": "state",
+    "local": "10.8.3.7",
+    "remote": "203.0.113.10",
+    "rport": 1194,
+    "state": "CONNECTED",
+    "t": 1763800001
+   }
+  },
+  {
+   "code": "VPN-OWN-110",
+   "input": ">STATE:1763800002,EXITING,auth-failure,,,,,",
+   "out": {
+    "detail": "auth-failure",
+    "ev": "state",
+    "kind": "auth",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "EXITING",
+    "t": 1763800002
+   }
+  },
+  {
+   "code": "VPN-OWN-114",
+   "input": ">STATE:1763800003,EXITING,tls-error,,,",
+   "out": {
+    "detail": "tls-error",
+    "ev": "state",
+    "kind": "tls",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "EXITING",
+    "t": 1763800003
+   }
+  },
+  {
+   "code": "VPN-OWN-114",
+   "input": ">STATE:1763800004,RECONNECTING,server_poll,,,",
+   "out": {
+    "detail": "server_poll",
+    "ev": "state",
+    "kind": "silent",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "RECONNECTING",
+    "t": 1763800004
+   }
+  },
+  {
+   "code": "VPN-OWN-116",
+   "input": ">STATE:1763800005,RECONNECTING,ping-restart,,,",
+   "out": {
+    "detail": "ping-restart",
+    "ev": "state",
+    "kind": "ping",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "RECONNECTING",
+    "t": 1763800005
+   }
+  },
+  {
+   "code": "VPN-OWN-115",
+   "input": ">STATE:1763800006,RECONNECTING,remote-exit,,,",
+   "out": {
+    "detail": "remote-exit",
+    "ev": "state",
+    "kind": "remote-exit",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "RECONNECTING",
+    "t": 1763800006
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:1763800007,EXITING,SIGTERM,,,",
+   "out": {
+    "detail": "SIGTERM",
+    "ev": "state",
+    "kind": "stopped",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "EXITING",
+    "t": 1763800007
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:1763800008,EXITING,exit-with-notification,,,",
+   "out": {
+    "detail": "exit-with-notification",
+    "ev": "state",
+    "kind": "stopped",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "EXITING",
+    "t": 1763800008
+   }
+  },
+  {
+   "code": "VPN-OWN-114",
+   "input": ">STATE:1763800009,RECONNECTING,no-push-reply,,,",
+   "out": {
+    "detail": "no-push-reply",
+    "ev": "state",
+    "kind": "push",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "RECONNECTING",
+    "t": 1763800009
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:1763800010,EXITING,something-new,,,",
+   "out": {
+    "detail": "something-new",
+    "ev": "state",
+    "kind": "other",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "EXITING",
+    "t": 1763800010
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:1763800011,WAIT,,,,",
+   "out": {
+    "detail": "",
+    "ev": "state",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "WAIT",
+    "t": 1763800011
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:1763800012,AUTH,,",
+   "out": {
+    "detail": "",
+    "ev": "state",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "AUTH",
+    "t": 1763800012
+   }
+  },
+  {
+   "code": null,
+   "input": ">STATE:x,TCP_CONNECT",
+   "out": {
+    "detail": "",
+    "ev": "state",
+    "local": null,
+    "remote": null,
+    "rport": null,
+    "state": "TCP_CONNECT",
+    "t": null
+   }
+  },
+  {
+   "code": null,
+   "input": ">BYTECOUNT:123456,7890",
+   "out": {
+    "ev": "bytes",
+    "rx": 123456,
+    "tx": 7890
+   }
+  },
+  {
+   "code": null,
+   "input": ">BYTECOUNT:12,x",
+   "out": {
+    "ev": "other"
+   }
+  },
+  {
+   "code": null,
+   "input": ">BYTECOUNT:1,2,3",
+   "out": {
+    "ev": "other"
+   }
+  },
+  {
+   "code": null,
+   "input": ">PASSWORD:Need 'Auth' username/password",
+   "out": {
+    "ev": "need_auth"
+   }
+  },
+  {
+   "code": "VPN-OWN-110",
+   "input": ">PASSWORD:Verification Failed: 'Auth'",
+   "out": {
+    "ev": "auth_failed"
+   }
+  },
+  {
+   "code": "VPN-OWN-110",
+   "input": ">PASSWORD:Verification Failed: 'Auth' ['AUTH_FAILED']",
+   "out": {
+    "ev": "auth_failed"
+   }
+  },
+  {
+   "code": null,
+   "input": ">PASSWORD:Auth-Token:SECRETTOKENVALUE",
+   "out": {
+    "ev": "auth_token"
+   }
+  },
+  {
+   "code": null,
+   "input": ">PASSWORD:Need 'Private Key' password",
+   "out": {
+    "ev": "password_other"
+   }
+  },
+  {
+   "code": null,
+   "input": ">HOLD:Waiting for hold release:0",
+   "out": {
+    "ev": "hold"
+   }
+  },
+  {
+   "code": "VPN-OWN-120",
+   "input": ">FATAL:Cannot open TUN/TAP dev /dev/net/tun",
+   "out": {
+    "ev": "fatal",
+    "text": "Cannot open TUN/TAP dev /dev/net/tun"
+   }
+  },
+  {
+   "code": "VPN-OWN-110",
+   "input": ">LOG:1763800020,W,AUTH: Received control message: AUTH_FAILED",
+   "out": {
+    "auth_failed": true,
+    "ev": "log",
+    "text": "AUTH: Received control message: AUTH_FAILED"
+   }
+  },
+  {
+   "code": null,
+   "input": ">LOG:1763800021,I,Initialization Sequence Completed",
+   "out": {
+    "auth_failed": false,
+    "ev": "log",
+    "text": "Initialization Sequence Completed"
+   }
+  },
+  {
+   "code": null,
+   "input": ">LOG:1763800022",
+   "out": {
+    "auth_failed": false,
+    "ev": "log",
+    "text": ""
+   }
+  },
+  {
+   "code": null,
+   "input": ">INFO:OpenVPN Management Interface Version 3 -- type 'help' for more info",
+   "out": {
+    "ev": "info"
+   }
+  },
+  {
+   "code": null,
+   "input": "SUCCESS: hold release succeeded",
+   "out": {
+    "ev": "reply",
+    "ok": true
+   }
+  },
+  {
+   "code": null,
+   "input": "ERROR: unknown command",
+   "out": {
+    "ev": "reply",
+    "ok": false
+   }
+  },
+  {
+   "code": null,
+   "input": "END",
+   "out": {
+    "ev": "other"
+   }
+  },
+  {
+   "code": null,
+   "input": "",
+   "out": {
+    "ev": "other"
+   }
+  },
+  {
+   "code": null,
+   "input": null,
+   "out": {
+    "ev": "other"
+   }
+  }
+ ],
+ "scen": [
+  {
+   "cfg": null,
+   "name": "same-host-stepped-pause",
+   "out": [
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {}
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 302
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2,
+       "n": 1,
+       "until": 302
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      302
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2,
+       "n": 1,
+       "until": 302
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      302
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2,
+       "n": 1,
+       "until": 302
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2,
+       "n": 1,
+       "until": 302
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2,
+       "n": 1,
+       "until": 302
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 2,
+      "penalised": false,
+      "retry_at": 904
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 304,
+       "n": 2,
+       "until": 904
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      904
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 304,
+       "n": 2,
+       "until": 904
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 304,
+       "n": 2,
+       "until": 904
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 3,
+      "penalised": false,
+      "retry_at": 2104
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 904,
+       "n": 3,
+       "until": 2104
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 4,
+      "penalised": false,
+      "retry_at": 3904
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 2104,
+       "n": 4,
+       "until": 3904
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 5,
+      "penalised": false,
+      "retry_at": 5704
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 3904,
+       "n": 5,
+       "until": 5704
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      5704
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 3904,
+       "n": 5,
+       "until": 5704
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 3904,
+       "n": 5,
+       "until": 5704
+      },
+      "att": [
+       302
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 302,
+      "logins": [
+       0,
+       302
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "may",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "start",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     2
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     60
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     60
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     302
+    ],
+    [
+     "start",
+     "203.0.113.10",
+     302
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     304
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     903
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     904
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     904
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     2104
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     3904
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     5703
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     5704
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "two-hosts-account-no-penalty",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 300
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-113",
+      "host": "203.0.113.11",
+      "n": 2,
+      "penalised": false,
+      "retry_at": 610
+     },
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11"
+       ],
+       "last": 10,
+       "n": 2,
+       "until": 610
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-113",
+      610
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11"
+       ],
+       "last": 10,
+       "n": 2,
+       "until": 610
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-113",
+      610
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11"
+       ],
+       "last": 10,
+       "n": 2,
+       "until": 610
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11"
+       ],
+       "last": 10,
+       "n": 2,
+       "until": 610
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-113",
+      "host": "203.0.113.12",
+      "n": 3,
+      "penalised": false,
+      "retry_at": 1815
+     },
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11",
+        "203.0.113.12"
+       ],
+       "last": 615,
+       "n": 3,
+       "until": 1815
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-113",
+      1815
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11",
+        "203.0.113.12"
+       ],
+       "last": 615,
+       "n": 3,
+       "until": 1815
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11",
+        "203.0.113.12"
+       ],
+       "last": 615,
+       "n": 3,
+       "until": 1815
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "fail",
+     "203.0.113.11",
+     10
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     20
+    ],
+    [
+     "may",
+     "203.0.113.12",
+     609
+    ],
+    [
+     "may",
+     "203.0.113.12",
+     610
+    ],
+    [
+     "fail",
+     "203.0.113.12",
+     615
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     1814
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     1815
+    ],
+    [
+     "ok",
+     "203.0.113.10",
+     1820
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     1821
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "account-limit-first-failure",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-113",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 300
+     },
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-113",
+      300
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0,
+     {
+      "sessions": 8
+     }
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     299
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     300
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "window-forgets-old-row",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 300
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.11",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 3900
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.11"
+       ],
+       "last": 3600,
+       "n": 1,
+       "until": 3900
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      3900
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.11"
+       ],
+       "last": 3600,
+       "n": 1,
+       "until": 3900
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      3900
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.11"
+       ],
+       "last": 3600,
+       "n": 1,
+       "until": 3900
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "fail",
+     "203.0.113.11",
+     3600
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     3650
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     3650
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "success-breaks-the-row",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 300
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 800
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 500,
+       "n": 1,
+       "until": 800
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 2,
+      "penalised": false,
+      "retry_at": 1500
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 900,
+       "n": 2,
+       "until": 1500
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      1500
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 900,
+       "n": 2,
+       "until": 1500
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "ok",
+     "203.0.113.10",
+     400
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     500
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     900
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     1499
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "stops": {
+     "rules": {
+      "ovpn_login_gap": false,
+      "ovpn_login_pace": false
+     }
+    }
+   },
+   "name": "storm-and-session-budget",
+   "out": [
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 0,
+      "logins": [
+       0
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 5,
+      "logins": [
+       0,
+       5
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 10,
+      "logins": [
+       0,
+       5,
+       10
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 15,
+      "logins": [
+       0,
+       5,
+       10,
+       15
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 20,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 25,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 25,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 25,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 25,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "last": 25,
+      "logins": [
+       0,
+       5,
+       10,
+       15,
+       20,
+       25
+      ],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "start",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "start",
+     "203.0.113.11",
+     5
+    ],
+    [
+     "start",
+     "203.0.113.12",
+     10
+    ],
+    [
+     "start",
+     "203.0.113.10",
+     15
+    ],
+    [
+     "start",
+     "203.0.113.11",
+     20
+    ],
+    [
+     "start",
+     "203.0.113.12",
+     25
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     30
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     60
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     61,
+     {
+      "sessions": 8
+     }
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     61,
+     {
+      "sessions": 7
+     }
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "auth_backoff": [
+     30,
+     90
+    ]
+   },
+   "name": "pause-floor-60-and-clear",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 60
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 60
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      60
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 60
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 60
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 2,
+      "penalised": false,
+      "retry_at": 160
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 70,
+       "n": 2,
+       "until": 160
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 3,
+      "penalised": false,
+      "retry_at": 250
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 160,
+       "n": 3,
+       "until": 250
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      250
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 160,
+       "n": 3,
+       "until": 250
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     59
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     60
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     70
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     160
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     249
+    ],
+    [
+     "clear",
+     null,
+     250
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     250
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "stop-kill-pauses-host",
+   "out": [
+    {
+     "res": null,
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": "VPN-OWN-117",
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {
+       "203.0.113.11": 70
+      },
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": "VPN-OWN-117",
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {
+       "203.0.113.11": 70,
+       "203.0.113.12": 70
+      },
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {
+       "203.0.113.11": 70,
+       "203.0.113.12": 70
+      },
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [],
+       "last": null,
+       "n": 0,
+       "until": null
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {
+       "203.0.113.11": 70,
+       "203.0.113.12": 70
+      },
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "stop",
+     "203.0.113.10",
+     10,
+     {
+      "exited": true,
+      "waited": 1
+     }
+    ],
+    [
+     "stop",
+     "203.0.113.11",
+     10,
+     {
+      "exited": true,
+      "waited": 3.5
+     }
+    ],
+    [
+     "stop",
+     "203.0.113.12",
+     10,
+     {
+      "exited": false,
+      "waited": 3
+     }
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     69
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     70
+    ]
+   ]
+  },
+  {
+   "cfg": {
+    "auth_backoff": [
+     0,
+     5
+    ],
+    "auth_pause": 30,
+    "auth_window": true,
+    "unknown": 1
+   },
+   "name": "bad-cfg-ignored",
+   "out": [
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 300
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 0,
+       "n": 1,
+       "until": 300
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-113",
+      "host": "203.0.113.11",
+      "n": 2,
+      "penalised": false,
+      "retry_at": 601
+     },
+     "st": {
+      "account": {
+       "acct": true,
+       "hosts": [
+        "203.0.113.10",
+        "203.0.113.11"
+       ],
+       "last": 1,
+       "n": 2,
+       "until": 601
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "steps": [
+    [
+     "fail",
+     "203.0.113.10",
+     0
+    ],
+    [
+     "fail",
+     "203.0.113.11",
+     1
+    ]
+   ]
+  },
+  {
+   "cfg": null,
+   "name": "old-state-excluded-forgiven",
+   "out": [
+    {
+     "res": [
+      false,
+      "VPN-OWN-113",
+      100
+     ],
+     "st": {
+      "account": {
+       "n": 1,
+       "until": 100
+      },
+      "excluded": [
+       "203.0.113.10"
+      ],
+      "fails": {
+       "203.0.113.10": 2
+      },
+      "recent": [
+       [
+        "203.0.113.10",
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "res": [
+      true,
+      null,
+      null
+     ],
+     "st": {
+      "account": {
+       "n": 1,
+       "until": 100
+      },
+      "excluded": [
+       "203.0.113.10"
+      ],
+      "fails": {
+       "203.0.113.10": 2
+      },
+      "recent": [
+       [
+        "203.0.113.10",
+        40
+       ]
+      ]
+     }
+    },
+    {
+     "res": {
+      "code": "VPN-OWN-111",
+      "host": "203.0.113.10",
+      "n": 1,
+      "penalised": false,
+      "retry_at": 410
+     },
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 110,
+       "n": 1,
+       "until": 410
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    },
+    {
+     "res": [
+      false,
+      "VPN-OWN-111",
+      410
+     ],
+     "st": {
+      "account": {
+       "acct": false,
+       "hosts": [
+        "203.0.113.10"
+       ],
+       "last": 110,
+       "n": 1,
+       "until": 410
+      },
+      "att": [],
+      "excluded": [],
+      "fails": {},
+      "held": {},
+      "logins": [],
+      "paused": {},
+      "recent": [],
+      "soft": {}
+     }
+    }
+   ],
+   "st": {
+    "account": {
+     "n": 1,
+     "until": 100
+    },
+    "excluded": [
+     "203.0.113.10"
+    ],
+    "fails": {
+     "203.0.113.10": 2
+    },
+    "recent": [
+     [
+      "203.0.113.10",
+      40
+     ]
+    ]
+   },
+   "steps": [
+    [
+     "may",
+     "203.0.113.10",
+     50
+    ],
+    [
+     "may",
+     "203.0.113.10",
+     100
+    ],
+    [
+     "fail",
+     "203.0.113.10",
+     110
+    ],
+    [
+     "may",
+     "203.0.113.11",
+     409
+    ]
+   ]
+  }
+ ],
+ "sess": [
+  {
+   "host": "192.0.2.2",
+   "name": "lab-good-then-our-stop",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": false,
+      "remote": "192.0.2.2",
+      "rport": 1194
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": true
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1194,
+      "stopping": true
+     },
+     "verdict": null
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800098,WAIT,,,,,,",
+    ">STATE:1763800098,AUTH,,,,,,",
+    ">STATE:1763800099,ASSIGN_IP,,10.8.3.7,,,,",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.2,1194,,",
+    ">BYTECOUNT:1200,900",
+    "!stop",
+    ">STATE:1763800110,EXITING,exit-with-notification,,,,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "lab-wrong-password",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": true,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "auth": true,
+      "code": "VPN-OWN-110"
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": true,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": true,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-110",
+      "decide": true
+     }
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800098,WAIT,,,,,,",
+    ">STATE:1763800098,AUTH,,,,,,",
+    ">STATE:1763800099,GET_CONFIG,,,,,,",
+    ">PASSWORD:Verification Failed: 'Auth'",
+    ">LOG:1763800100,W,AUTH: Received control message: AUTH_FAILED",
+    ">STATE:1763800101,EXITING,exit-with-notification,,,,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "lab-dead-port",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1195,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1195,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1195,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "down",
+      "port": 1195,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-114",
+      "decide": true
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 2,
+      "host": "192.0.2.2",
+      "phase": "down",
+      "port": 1195,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 2,
+      "host": "192.0.2.2",
+      "phase": "down",
+      "port": 1195,
+      "stopping": true
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 2,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1195,
+      "stopping": true
+     },
+     "verdict": null
+    }
+   ],
+   "port": 1195,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800098,WAIT,,,,,,",
+    ">STATE:1763800108,RECONNECTING,server_poll,,,,,",
+    ">HOLD:Waiting for hold release:1",
+    "!stop",
+    ">STATE:1763800110,EXITING,SIGTERM,,,,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "process-retry-is-stopped",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "stop"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 2,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": true
+     },
+     "verdict": {
+      "code": "VPN-OWN-098",
+      "decide": true
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": true,
+      "asked": 3,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": true
+     },
+     "verdict": null
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800098,WAIT,,,,,,",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">PASSWORD:Need 'Auth' username/password"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "other-server-is-stopped",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "stop"
+      }
+     ],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": true
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": true,
+      "remote": "192.0.2.99",
+      "rport": 1194
+     }
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.99,1194,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "renegotiation-after-up",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": false,
+      "remote": "192.0.2.2",
+      "rport": 1194
+     }
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 2,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 2,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": false,
+      "remote": "192.0.2.2",
+      "rport": 1194
+     }
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.2,1194,,",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.2,1194,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "exit-we-did-not-ask",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": false,
+      "remote": "192.0.2.2",
+      "rport": 1194
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-120",
+      "decide": true
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.2,1194,,",
+    ">STATE:1763800200,EXITING,SIGTERM,,,,,",
+    ">STATE:1763800201,EXITING,SIGTERM,,,,,"
+   ]
+  },
+  {
+   "host": "192.0.2.2",
+   "name": "fatal-and-ping-restart",
+   "out": [
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 0,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "boot",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [
+      {
+       "do": "auth"
+      }
+     ],
+     "s": {
+      "answered_since_up": true,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "auth",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": null
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "up",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-109",
+      "mismatch": false,
+      "remote": "192.0.2.2",
+      "rport": 1194
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "down",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-116",
+      "decide": true
+     }
+    },
+    {
+     "acts": [],
+     "s": {
+      "answered_since_up": false,
+      "asked": 1,
+      "auth_failed": false,
+      "holds": 1,
+      "host": "192.0.2.2",
+      "phase": "exited",
+      "port": 1194,
+      "stopping": false
+     },
+     "verdict": {
+      "code": "VPN-OWN-120",
+      "decide": true
+     }
+    }
+   ],
+   "port": 1194,
+   "steps": [
+    ">HOLD:Waiting for hold release:0",
+    ">PASSWORD:Need 'Auth' username/password",
+    ">STATE:1763800100,CONNECTED,SUCCESS,10.8.3.7,192.0.2.2,1194,,",
+    ">STATE:1763800300,RECONNECTING,ping-restart,,,,,",
+    ">FATAL:Cannot open TUN/TAP dev"
+   ]
+  }
+ ],
+ "stop": [
+  {
+   "input": 4242,
+   "out": [
+    {
+     "fallback": [
+      "kill",
+      "-TERM",
+      "4242"
+     ],
+     "kind": "mgmt",
+     "line": "signal SIGTERM"
+    },
+    {
+     "for": "exit",
+     "kind": "wait",
+     "seconds": 3
+    },
+    {
+     "argv": [
+      "kill",
+      "-KILL",
+      "4242"
+     ],
+     "kind": "kill",
+     "only_if": "alive"
+    }
+   ]
+  },
+  {
+   "input": 1,
+   "out": [
+    {
+     "fallback": null,
+     "kind": "mgmt",
+     "line": "signal SIGTERM"
+    },
+    {
+     "for": "exit",
+     "kind": "wait",
+     "seconds": 3
+    }
+   ]
+  },
+  {
+   "input": null,
+   "out": [
+    {
+     "fallback": null,
+     "kind": "mgmt",
+     "line": "signal SIGTERM"
+    },
+    {
+     "for": "exit",
+     "kind": "wait",
+     "seconds": 3
+    }
+   ]
+  },
+  {
+   "input": "x",
+   "out": [
+    {
+     "fallback": null,
+     "kind": "mgmt",
+     "line": "signal SIGTERM"
+    },
+    {
+     "for": "exit",
+     "kind": "wait",
+     "seconds": 3
+    }
+   ]
+  },
+  {
+   "input": 12.5,
+   "out": [
+    {
+     "fallback": null,
+     "kind": "mgmt",
+     "line": "signal SIGTERM"
+    },
+    {
+     "for": "exit",
+     "kind": "wait",
+     "seconds": 3
+    }
+   ]
+  }
+ ]
+}

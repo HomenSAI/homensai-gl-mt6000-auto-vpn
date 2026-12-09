@@ -1,0 +1,2718 @@
+{
+  "v": 1,
+  "about": "HomenS.AI Auto VPN · © 2026 Serhii Khomenko · https://homensai.com/ — on-router experiments (2.1.0-alpha11; all 20 methods since alpha12, R8): the scientific methods, their experiment design and the science curve. Read by experiment.py; design note router/tests/EXPERIMENT-PAGE-NOTE.md.",
+  "alpha": 0.05,
+  "power": 0.8,
+  "states": ["tested-worse", "tested-better", "tested-same", "not-tested"],
+  "baseline_prior": {
+    "source": "prior",
+    "note": "Planning priors of the simulation studies (not router measurements); replaced by the router's own journal (advisor netjournal) when it has at least 3 days.",
+    "outages_per_day": 2.0,
+    "transients_per_day": 6.0,
+    "departures_per_day": 1.5,
+    "unnecessary_per_day": 0.3,
+    "delay_mean_s": 9.0,
+    "delay_sd_s": 4.0,
+    "probes_per_hour": 720.0,
+    "probes_cv": 0.05,
+    "pair_correlation": 0.5,
+    "return_mean_s": 142.0,
+    "return_sd_s": 60.0
+  },
+  "metrics": {
+    "delay":      {"title": ["Задержка обнаружения", "Detection delay"], "unit": ["с", "s"], "better": "lower", "kind": "mean"},
+    "false_rate": {"title": ["Ложные срабатывания в сутки", "False alarms per day"], "unit": ["/сут", "/day"], "better": "lower", "kind": "rate"},
+    "missed":     {"title": ["Пропущенные сбои", "Missed outages"], "unit": ["%", "%"], "better": "lower", "kind": "share"},
+    "departures": {"title": ["Уходы на резерв в сутки", "Departures to the reserve per day"], "unit": ["/сут", "/day"], "better": "lower", "kind": "rate"},
+    "unnecessary":{"title": ["Лишние уходы в сутки", "Unnecessary departures per day"], "unit": ["/сут", "/day"], "better": "lower", "kind": "rate"},
+    "reserve_share": {"title": ["Время на резерве", "Time on the reserve"], "unit": ["%", "%"], "better": "lower", "kind": "share_time"},
+    "return_s":   {"title": ["Время до возврата", "Time to return"], "unit": ["с", "s"], "better": "lower", "kind": "mean"},
+    "probe_load": {"title": ["Нагрузка проб в час", "Probe load per hour"], "unit": ["/ч", "/h"], "better": "lower", "kind": "rate_h"}
+  },
+  "methods": [
+    {"id": "hmm-fast", "kind": "detector", "design": "shadow", "state": "not-tested",
+     "title": ["Быстрый детектор HMM-fast", "Fast HMM detector (HMM-fast)"],
+     "what": ["Та же модель Маркова, порог 0,7 и короткий провал 3 с: уходит раньше, но чаще на коротких провалах.", "The same Markov model with threshold 0.7 and a 3 s short blackout: leaves earlier, but more often on short blackouts."],
+     "detector": {"type": "hmm", "model": "hmm-fast"},
+     "settings": {"failure_model": "hmm-fast"}, "save": "recovery", "stop": true,
+     "primary": "delay", "secondary": ["false_rate", "missed"], "effect": 0.25},
+    {"id": "consecutive", "kind": "detector", "design": "shadow", "state": "not-tested",
+     "title": ["Классика: N неудач подряд", "Classic: N failures in a row"],
+     "what": ["Прежнее правило: столько-то неудачных проверок подряд (recovery_failures). Сравнение с нашей моделью на тех же пробах.", "The former rule: so many failed checks in a row (recovery_failures). Compared with our model on the same probes."],
+     "detector": {"type": "consecutive"},
+     "settings": {"failure_model": "consecutive"}, "save": "recovery", "stop": true,
+     "primary": "false_rate", "secondary": ["delay", "missed"], "effect": 0.3},
+    {"id": "hmm-or-2", "kind": "detector", "design": "shadow", "state": "not-tested",
+     "title": ["Модель ИЛИ 2 неудачи подряд", "Model OR 2 failures in a row"],
+     "what": ["Наша модель плюс правило «или 2 неудачи подряд» (быстрый край ползунка).", "Our model plus the rule \"or 2 failures in a row\" (the fast end of the slider)."],
+     "detector": {"type": "hmm", "or_k": 2},
+     "settings": null, "save": null, "stop": false,
+     "primary": "delay", "secondary": ["false_rate", "missed"], "effect": 0.25},
+    {"id": "reserve-probe-60", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Редкие проверки резерва (60 с)", "Rarer reserve checks (60 s)"],
+     "what": ["Пока всё спокойно, резерв проверяется раз в 60 с, при сомнении — сразу. Меньше нагрузки.", "While everything is calm the reserve is checked once in 60 s, at once on doubt. Less load."],
+     "settings": {"reserve_probe_interval": 60}, "save": "detector", "stop": false,
+     "primary": "probe_load", "secondary": ["departures", "reserve_share"], "effect": 0.2},
+    {"id": "heartbeat-quorum", "kind": "detector", "design": "crossover", "state": "not-tested",
+     "title": ["Пульс «2 из 3 целей»", "Heartbeat \"2 of 3 targets\""],
+     "what": ["Удар пульса потерян, только если ответили меньше двух целей из трёх.", "A heartbeat beat is lost only when fewer than two of three targets answer."],
+     "settings": {"heartbeat_quorum": true}, "save": "detector", "stop": false,
+     "primary": "unnecessary", "secondary": ["departures", "reserve_share"], "effect": 0.5},
+    {"id": "parallel-recheck", "kind": "timing", "design": "crossover", "state": "not-tested",
+     "title": ["Перепроверка рядом с подготовкой", "Re-check next to the preparation"],
+     "what": ["Живая проверка основного канала (не ожил ли он) перед уходом идёт одновременно с подготовкой: примерно на 1 с быстрее, но, по симулятору, +0,15 лишнего ухода в сутки.", "The live check of the primary (has it recovered?) before a departure runs during the preparation: about 1 s faster, but by the simulator +0.15 unnecessary departures a day."],
+     "settings": {"parallel_recheck": true}, "save": "detector", "stop": true,
+     "primary": "unnecessary", "secondary": ["departures", "reserve_share"], "effect": 0.5},
+    {"id": "fixed-backoff", "kind": "timing", "design": "crossover", "state": "not-tested",
+     "title": ["Пауза повтора: фиксированные 5 с", "Retry pause: fixed 5 s"],
+     "what": ["Классическая фиксированная пауза 5 с вместо паузы Фибоначчи 2…15 с.", "The classic fixed 5 s pause instead of the Fibonacci pause 2 to 15 s."],
+     "settings": {"retry_backoff": "fixed"}, "save": "detector", "stop": true,
+     "primary": "reserve_share", "secondary": ["departures", "return_s"], "effect": 0.2},
+    {"id": "flap-halflife", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Пауза возврата: полураспад (RFC 2439)", "Return pause: half-life (RFC 2439)"],
+     "what": ["Штраф за каждый уход затухает со временем вместо удвоения паузы.", "A penalty for every departure fades with time instead of doubling the pause."],
+     "settings": {"flap_model": "halflife"}, "save": "recovery", "stop": true,
+     "primary": "departures", "secondary": ["reserve_share", "return_s"], "effect": 0.3},
+    {"id": "primary-stable-30", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Возврат на основной после 30 с покоя", "Return to the primary after 30 s of calm"],
+     "what": ["Основной канал берётся обратно после 30 с стабильной работы вместо 120 с: меньше времени на резерве, но больше уходов при «дребезжащем» основном.", "The primary is taken back after 30 s of stable work instead of 120 s: less time on the reserve, but more departures when the primary flaps."],
+     "settings": {"recovery_primary_stable": 30}, "save": "recovery", "stop": true,
+     "primary": "return_s", "secondary": ["departures", "unnecessary", "reserve_share"], "effect": 0.25},
+    {"id": "return-hold-reserve", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Оставаться на резерве после аварии", "Stay on the reserve after a failover"],
+     "what": ["После ухода трафик остаётся на резерве и возвращается на основной, только если резерв сам откажет: нет второго переключения, но можно остаться на худшем канале.", "After a departure the traffic stays on the reserve and returns to the primary only when the reserve fails itself: no second switch, but it may stay on the worse channel."],
+     "settings": {"recovery_return_policy": "hold_reserve"}, "save": "recovery", "stop": true,
+     "inverse": {"recovery_return_policy": "healthy_primary"},
+     "primary": "reserve_share", "secondary": ["departures", "unnecessary"], "effect": 0.3},
+    {"id": "probe-spread-off", "kind": "timing", "design": "crossover", "state": "not-tested",
+     "title": ["Разнесение проб выключено", "Probe spread switched off"],
+     "what": ["Пробы каналов идут подряд, а не разнесёнными по времени: число проб в час то же, но на пути ухода может прибавиться до 3 с.", "Channel probes run back to back instead of spread in time: the same probes per hour, but up to 3 s more on the failover path."],
+     "settings": {"probe_spread": false}, "save": "detector", "stop": false,
+     "primary": "probe_load", "secondary": ["delay", "departures"], "effect": 0.2},
+    {"id": "slider-zero", "kind": "bundle", "design": "crossover", "state": "not-tested",
+     "title": ["Главный ползунок t = 0", "Master slider t = 0"],
+     "what": ["Положение 0 главного ползунка (θ 0,6, короткий обрыв 3 с, P(G) 0,80, rescue_stable 5 с) против ваших значений: уходит раньше, но чаще.", "Position 0 of the master slider (θ 0.6, short blackout 3 s, P(G) 0.80, rescue_stable 5 s) against your values: leaves earlier, but more often."],
+     "settings": {"slider_t": 0}, "save": "slider", "stop": false,
+     "primary": "delay", "secondary": ["unnecessary", "departures", "return_s"], "effect": 0.25},
+    {"id": "slider-reliable", "kind": "bundle", "design": "crossover", "state": "not-tested",
+     "title": ["Главный ползунок t = 1 (надёжность)", "Master slider t = 1 (reliable)"],
+     "what": ["Положение 1 главного ползунка (короткий обрыв 8 с, P(G) 0,99, primary_stable 300 с, rescue_stable 20 с): реже лишние уходы, но дольше возврат на основной.", "Position 1 of the master slider (short blackout 8 s, P(G) 0.99, primary_stable 300 s, rescue_stable 20 s): fewer needless departures, but a longer return to the primary."],
+     "settings": {"slider_t": 1}, "save": "slider", "stop": false,
+     "primary": "unnecessary", "secondary": ["delay", "return_s", "departures"], "effect": 0.3},
+    {"id": "server-pick-bayes", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Выбор лучшего сервера по Байесу", "Best-server pick by Bayes"],
+     "what": ["Выбор сервера внутри канала включён и решает по Байесу (порог 0,95, полураспад 1 ч): намного меньше лишних смен и проб, но медленнее находит лучший сервер.", "The server pick inside a channel is on and decides by Bayes (threshold 0.95, half-life 1 h): far fewer useless changes and probes, but slower to find a better server."],
+     "settings": {"server_pick": true, "server_pick_model": "bayes"}, "save": "response", "stop": false,
+     "primary": "probe_load", "secondary": ["departures", "unnecessary"], "effect": 0.2},
+    {"id": "cusum-trigger", "kind": "detector", "design": "crossover", "state": "not-tested",
+     "title": ["Триггер потерь CUSUM", "CUSUM loss trigger"],
+     "what": ["Кумулятивная сумма отношений правдоподобия замечает накопление потерь и только запускает частые проверки (сама не переключает).", "A cumulative sum of likelihood ratios notices accumulating loss and only starts dense checks (it never switches by itself)."],
+     "settings": {"cusum_trigger": true}, "save": "detector", "stop": false,
+     "primary": "delay", "secondary": ["unnecessary", "probe_load"], "effect": 0.25},
+    {"id": "rtt-watch", "kind": "detector", "design": "crossover", "state": "not-tested",
+     "title": ["Наблюдение за задержкой (фильтр Калмана)", "RTT watch (Kalman filter)"],
+     "what": ["Фильтр Калмана следит за логарифмом задержки и поднимает сигнал CHANNEL-CONGESTED при скачке (z ≥ 4); только сигнал, без переключений.", "A Kalman filter tracks the log of the round-trip time and raises CHANNEL-CONGESTED on a jump (z ≥ 4); a signal only, no switching."],
+     "settings": {"rtt_watch": true}, "save": "detector", "stop": false,
+     "inverse": {"rtt_watch": false},
+     "primary": "probe_load", "secondary": ["departures", "unnecessary"], "effect": 0.2},
+    {"id": "flow-reset", "kind": "policy", "design": "crossover", "state": "not-tested",
+     "title": ["Сброс потоков после переключения", "Flow reset after a switch"],
+     "what": ["После переключения удаляются записи conntrack, привязанные к старому туннелю, чтобы приложения быстрее переподключились.", "After a switch the conntrack entries NATed to the old tunnel are deleted so that applications reconnect sooner."],
+     "settings": null, "save": "none", "stop": false,
+     "primary": "departures", "secondary": [], "effect": 0.3,
+     "unavailable": {"code": "EXPERIMENT-NOT-SWITCHABLE", "why": ["Недоступно: у сброса потоков нет переключателя на странице (включён по умолчанию, выключает только опция UCI flow_reset 0). Эксперимент меняет только настройки, которые страница сохраняет проверенным путём, поэтому этот метод так не сравнить.", "Not available: flow reset has no page switch (on by default, only the UCI option flow_reset 0 turns it off). The experiment changes only settings the page saves through its validated path, so this method cannot be compared this way."]}},
+    {"id": "lua-fast-detect", "kind": "detector", "design": "crossover", "state": "not-tested",
+     "title": ["Быстрый детектор Lua (1 с)", "Lua 1 s fast detector"],
+     "what": ["Эхо-запрос раз в секунду по двум каналам Auto: две потери подряд запускают частые проверки (сам не переключает).", "An echo once a second over the two Auto channels: two losses in a row start dense checks (it never switches by itself)."],
+     "settings": null, "save": "none", "stop": false,
+     "primary": "delay", "secondary": [], "effect": 0.25,
+     "unavailable": {"code": "EXPERIMENT-NOT-SWITCHABLE", "why": ["Недоступно: у быстрого детектора Lua нет переключателя на странице (включён по умолчанию, выключает только опция UCI lua_fast_detect 0, монитор перечитывает её сам). Эксперимент меняет только настройки, которые страница сохраняет проверенным путём.", "Not available: the Lua fast detector has no page switch (on by default, only the UCI option lua_fast_detect 0 turns it off; the monitor re-reads it). The experiment changes only settings the page saves through its validated path."]}},
+    {"id": "turbo", "kind": "bundle", "design": "crossover", "state": "not-tested",
+     "title": ["Турбо: минимум простоя", "Turbo: minimum downtime"],
+     "what": ["Положение −0,5 главного ползунка (θ 0,5, короткий обрыв 2 с, вердикт сердцебиения): самый быстрый уход, но до ~8 лишних уходов в сутки.", "Position −0.5 of the master slider (θ 0.5, short blackout 2 s, heartbeat verdict): the fastest departure, but up to ~8 extra departures a day."],
+     "settings": {"slider_t": -0.5}, "save": "slider", "stop": false,
+     "primary": "delay", "secondary": ["unnecessary", "departures"], "effect": 0.25,
+     "requires": {"setting": "slider_turbo", "value": true, "code": "EXPERIMENT-TURBO-ACK-OWNER", "why": ["Сначала включите турбо сами: Настройки → Автоподстройка → «Разблокировать турбо», с набором согласия. Программа никогда не набирает согласие за вас; после этого эксперимент можно запустить.", "Turn turbo on yourself first: Settings → Auto-adaptation → \"Unlock turbo\", typing the consent. The program never types the consent for you; after that the experiment can start."]}}
+  ],
+  "removed": [
+    {"id": "advisor-advice", "since": "2.1.0-alpha12-65", "settings": {"advisor_mode": "advice"},
+     "why": ["Убран из экспериментов: сравнивать не с чем, пока режим «сам» (auto) закрыт; вернуть после 7-дневной проверки советника. Сам режим советника не изменён.", "Removed from the experiments: there is nothing to compare with while the mode «auto» is closed; to come back after the 7-day check of the advisor. The advisor mode itself is unchanged."]}
+  ],
+  "conflicts": [
+    {"when": {"failure_model": "hmm-fast"}, "and_setting": "hmm_or_failures", "code": "EXPERIMENT-UNSAFE-COMBINATION",
+     "why": ["Быстрый детектор поверх быстрого края ползунка: два ускорения сразу.", "The fast detector on top of the fast end of the slider: two accelerations at once."]},
+    {"when": {"failure_model": "hmm-fast"}, "and_setting": "slider_turbo", "code": "EXPERIMENT-UNSAFE-COMBINATION",
+     "why": ["Быстрый детектор поверх турбо-режима.", "The fast detector on top of turbo."]},
+    {"when_keys": ["slider_t", "recovery_primary_stable"], "and_setting": "advisor_mode", "and_value": "auto", "code": "EXPERIMENT-ADVISOR-AUTO",
+     "why": ["Советник в режиме «авто» сам двигает ползунок и меняет эти же настройки: сравнение было бы нечестным. Переключите советник в «совет» на время эксперимента.", "The advisor in auto mode moves the slider and changes these settings itself: the comparison would be unfair. Switch the advisor to advice for the experiment."]}
+  ],
+  "curve": {
+    "about": "Science curve: t in [0,1]; component i of n owns the window [(i-1)/n, i/n] and its progress u = clamp((t-(i-1)/n)*n, 0, 1). A switch or enum component takes its scientific value from u >= 0.5; a numeric component from u >= 0.5 moves linearly from 'from' (u = 0.5) to 'to' (u = 1), snapped to 'step'. t = 0: the owner's settings unchanged. Order: lowest risk first (monitor-only, then Auto-loop options, then the detector).",
+    "steps": 21,
+    "components": [
+      {"method": "reserve-probe-60", "option": "reserve_probe_interval", "type": "numeric", "from": 120, "to": 60, "step": 10},
+      {"method": "heartbeat-quorum", "option": "heartbeat_quorum", "type": "switch", "value": true},
+      {"method": "parallel-recheck", "option": "parallel_recheck", "type": "switch", "value": true},
+      {"method": "flap-halflife", "option": "flap_model", "type": "enum", "value": "halflife"},
+      {"method": "hmm-fast", "option": "failure_model", "type": "enum", "value": "hmm-fast"}
+    ]
+  },
+  "experimental_settings": {
+    "updated": "2026-11-07",
+    "title": {
+      "en": "Scientific methods: simulation vs practice",
+      "ru": "Научные методы: симуляция и практика"
+    },
+    "intro": {
+      "en": "Each method has two arms: \"ours\" (the simple engineering rule) and \"scientific\" (the method from a study). The simulator predicted a gain; the router measures it. Only a method that wins on the router moves to the normal settings; a method that loses is documented and removed from normal operation. Simulator numbers are predictions, not measurements.",
+      "ru": "У каждого метода два варианта: «наш» (простое инженерное правило) и «научный» (метод из исследования). Симулятор предсказал выигрыш, роутер его измеряет. В обычные настройки переходит только метод, который выиграл на роутере; проигравший описывается в отчёте и убирается из обычной работы. Числа симулятора — прогноз, а не измерение."
+    },
+    "sources": {
+      "principles": "docs/PRINCIPLES-SCIENCE.en.md",
+      "review": "private/claude-science-review-20261107/FINAL-DECISIONS.ru.md",
+      "methods_table": "private/claude-science-review-20261107/METHODS-TABLE.ru.md",
+      "followup": "private/claude-science-followup-20261107/",
+      "router_alpha8": "private/router-tests-20261107/RESULTS.md",
+      "night_run": "private/night-run-20261107/"
+    },
+    "runs": {
+      "mt3000-alpha8-2026-11-07": {
+        "date": "2026-11-07",
+        "router": "GL-MT3000",
+        "version": "2.1.0-alpha8-1",
+        "kind": "live",
+        "what": {
+          "en": "3 WireGuard cuts of 120 s (nft drop on wgclient1), 360 s observed each; primary_stable was 30 s on that router",
+          "ru": "3 обрыва WireGuard по 120 с (nft drop на wgclient1), наблюдение 360 с; на том роутере primary_stable был 30 с"
+        },
+        "source": "private/router-tests-20261107/RESULTS.md"
+      },
+      "trace-replay-night-2026-11-06": {
+        "date": "2026-11-07",
+        "router": "GL-MT3000",
+        "version": "2.1.0-alpha8-1",
+        "kind": "trace-replay",
+        "what": {
+          "en": "Real healthy night (9.96 h, 2 channels, 7174 probes) replayed through the product detector in Python and Lua (no outage in it)",
+          "ru": "Реальная здоровая ночь (9,96 ч, 2 канала, 7174 пробы), прогнанная через детектор продукта на Python и Lua (сбоев в ней не было)"
+        },
+        "source": "private/claude-science-followup-20261107/TRACE-REPLAY.md"
+      }
+    },
+    "methods": [
+      {
+        "id": "failure_model",
+        "group": "detector",
+        "title": {
+          "en": "Channel failure detector",
+          "ru": "Детектор сбоя канала"
+        },
+        "what": {
+          "en": "When Auto decides that the primary has failed: after N failed checks in a row, or by a hidden Markov model (HMM) that estimates the probability that the outage is not short.",
+          "ru": "Когда Auto решает, что основной канал отказал: после N неудачных проверок подряд или по скрытой марковской модели (HMM), которая оценивает вероятность того, что сбой не короткий."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "HMM is the product default but marked experimental: in the simulator it costs more only because of two assumed scenarios of sustained 20-30 % loss; the decision needs router traces.",
+          "ru": "HMM — умолчание продукта, но помечен экспериментальным: в симуляторе он дороже только из-за двух предполагаемых сценариев устойчивых потерь 20–30 %; решение — по трассам роутера."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "setup_recovery",
+          "stop": true
+        },
+        "experiment": "consecutive",
+        "experiment_arm": "ours",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Failures in a row (the previous rule)",
+              "ru": "Ошибки подряд (прежнее правило)"
+            },
+            "value": {
+              "failure_model": "consecutive"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "HMM model (standard)",
+              "ru": "Модель HMM (стандартная)"
+            },
+            "value": {
+              "failure_model": "hmm"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "on_reserve_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Traffic on the reserve after a blackout starts",
+              "ru": "Трафик на резерве после начала обрыва"
+            },
+            "simulation": {
+              "ours": {
+                "value": 20.1,
+                "n": 300,
+                "text": {
+                  "en": "median, P95 21.7",
+                  "ru": "медиана, P95 21,7"
+                }
+              },
+              "scientific": {
+                "value": 24.7,
+                "n": 300,
+                "text": {
+                  "en": "median, P95 25.8",
+                  "ru": "медиана, P95 25,8"
+                }
+              },
+              "scenario": {
+                "en": "40 s blackout, channel-level study",
+                "ru": "обрыв 40 с, исследование на уровне канала"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#2.1"
+            },
+            "router": {
+              "run": "mt3000-alpha8-2026-11-07",
+              "ours": null,
+              "scientific": {
+                "value": 24,
+                "ci": [
+                  23,
+                  33
+                ],
+                "n": 3,
+                "interval": "range",
+                "text": {
+                  "en": "median of 23, 24, 33 s (COMMITTED)",
+                  "ru": "медиана из 23, 24, 33 с (COMMITTED)"
+                }
+              }
+            },
+            "agreement": "agree"
+          },
+          {
+            "id": "unneeded_20s_pct",
+            "unit": "%",
+            "better": "lower",
+            "label": {
+              "en": "Unneeded switch on a 20 s blackout",
+              "ru": "Лишнее переключение при обрыве 20 с"
+            },
+            "simulation": {
+              "ours": {
+                "value": 100,
+                "n": 300
+              },
+              "scientific": {
+                "value": 0.3,
+                "ci": [
+                  0.0,
+                  1.9
+                ],
+                "n": 300,
+                "interval": "wilson95"
+              },
+              "scenario": {
+                "en": "20 s blackout; the rule \"3 in a row\" always leaves",
+                "ru": "обрыв 20 с; правило «3 подряд» уходит всегда"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#2.1"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "cost_j_day",
+            "unit": "J/day",
+            "better": "lower",
+            "label": {
+              "en": "Registered daily cost J (downtime + switch penalties)",
+              "ru": "Зарегистрированная суточная цена J (простой + штрафы за переключения)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 197.5,
+                "n": 60
+              },
+              "scientific": {
+                "value": 244.8,
+                "n": 60,
+                "text": {
+                  "en": "+23.9 %; without the two sustained-loss scenarios HMM is 1.5-2.5 % cheaper; break-even 0.57-0.90 such episodes a year",
+                  "ru": "+23,9 %; без двух сценариев устойчивых потерь HMM дешевле на 1,5–2,5 %; безубыточность 0,57–0,90 таких эпизодов в год"
+                }
+              },
+              "scenario": {
+                "en": "44 weighted scenarios, 60 seeds; the frequency of sustained 20-30 % loss (about 11 a year each) is an assumption",
+                "ru": "44 взвешенных сценария, 60 зёрен; частота устойчивых потерь 20–30 % (около 11 в год каждого) — допущение"
+              },
+              "source": "private/claude-science-followup-20261107/HMM-SENSITIVITY.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "false_leave_day",
+            "unit": "/channel-day",
+            "better": "lower",
+            "label": {
+              "en": "False leaves on a healthy line",
+              "ru": "Ложные уходы на здоровой линии"
+            },
+            "simulation": {
+              "ours": {
+                "value": 0
+              },
+              "scientific": {
+                "value": 0
+              },
+              "scenario": {
+                "en": "healthy day, tick simulator",
+                "ru": "здоровый день, тиковый симулятор"
+              },
+              "source": "docs/architecture/HMM-DETECTOR-2026-11-03.ru.md"
+            },
+            "router": {
+              "run": "trace-replay-night-2026-11-06",
+              "ours": {
+                "value": 0,
+                "ci": [
+                  0,
+                  3.6
+                ],
+                "n": 2,
+                "interval": "poisson95",
+                "text": {
+                  "en": "0 leaves in 20 channel-hours",
+                  "ru": "0 уходов за 20 канало-часов"
+                }
+              },
+              "scientific": {
+                "value": 0,
+                "ci": [
+                  0,
+                  3.6
+                ],
+                "n": 2,
+                "interval": "poisson95",
+                "text": {
+                  "en": "0 leaves in 20 channel-hours",
+                  "ru": "0 уходов за 20 канало-часов"
+                }
+              }
+            },
+            "agreement": "agree"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "DEFER",
+          "note": {
+            "en": "Not proven better or worse; decided only by router traces of partial loss.",
+            "ru": "Ни лучше, ни хуже не доказано; решают только трассы роутера с частичными потерями."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.ru.md#5"
+        },
+        "card": "detector-consecutive"
+      },
+      {
+        "id": "primary_stable",
+        "group": "return",
+        "title": {
+          "en": "Primary stability before the return",
+          "ru": "Стабильность основного перед возвратом"
+        },
+        "what": {
+          "en": "How many seconds the primary must stay healthy before Auto returns to it.",
+          "ru": "Сколько секунд основной канал должен быть здоров, прежде чем Auto на него вернётся."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "120 s was chosen by a genetic-algorithm / annealing study (03.11.2026); the router baseline ran with 30 s.",
+          "ru": "120 с выбраны исследованием генетическим алгоритмом и отжигом (03.11.2026); база на роутере работала с 30 с."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "setup_recovery",
+          "stop": true
+        },
+        "experiment": "primary-stable-30",
+        "experiment_arm": "ours",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "30 s (alpha7 rule)",
+              "ru": "30 с (правило alpha7)"
+            },
+            "value": {
+              "recovery_primary_stable": 30
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "120 s (GA / annealing)",
+              "ru": "120 с (ГА / отжиг)"
+            },
+            "value": {
+              "recovery_primary_stable": 120
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "flap_switches",
+            "unit": "switches",
+            "better": "lower",
+            "label": {
+              "en": "Switches in a flapping line (60 s up / 120 s down x10)",
+              "ru": "Переключения на «мигающей» линии (60 с есть / 120 с нет ×10)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 7.97,
+                "n": 10
+              },
+              "scientific": {
+                "value": 1,
+                "n": 10
+              },
+              "scenario": {
+                "en": "10 seed sets; 120 s alone (rescue 0)",
+                "ru": "10 наборов зёрен; только 120 с (rescue 0)"
+              },
+              "source": "docs/architecture/RESCUE-STABLE-2026-11-03.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "reserve_s_day",
+            "unit": "s/day",
+            "better": "lower",
+            "label": {
+              "en": "Seconds on the reserve per day",
+              "ru": "Секунд на резерве в сутки"
+            },
+            "simulation": {
+              "ours": {
+                "value": 120,
+                "n": 10
+              },
+              "scientific": {
+                "value": 209,
+                "n": 10
+              },
+              "scenario": {
+                "en": "daily mix, 10 seed sets",
+                "ru": "суточная смесь, 10 наборов зёрен"
+              },
+              "source": "docs/architecture/RESCUE-STABLE-2026-11-03.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "return_after_cut_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Return started after the cut ended",
+              "ru": "Возврат начат после снятия обрыва"
+            },
+            "simulation": {
+              "ours": {
+                "value": null,
+                "text": {
+                  "en": "not simulated with this definition",
+                  "ru": "в такой постановке не моделировалось"
+                }
+              },
+              "scientific": null,
+              "scenario": {
+                "en": "-",
+                "ru": "—"
+              },
+              "source": "docs/architecture/HMM-DETECTOR-2026-11-03.ru.md"
+            },
+            "router": {
+              "run": "mt3000-alpha8-2026-11-07",
+              "ours": {
+                "value": 51,
+                "ci": [
+                  50,
+                  51
+                ],
+                "n": 3,
+                "interval": "range"
+              },
+              "scientific": null
+            },
+            "agreement": "n/a"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "GA/SA tuning is pointless without real traces (registry).",
+            "ru": "Подбор ГА/отжигом без реальных трасс бессмыслен (реестр)."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#ga_sa"
+        },
+        "card": "primary-stable-30"
+      },
+      {
+        "id": "rescue_stable",
+        "group": "return",
+        "title": {
+          "en": "Fast return when the reserve itself fails",
+          "ru": "Быстрый возврат, если отказал сам резерв"
+        },
+        "what": {
+          "en": "When the reserve that carries the traffic fails, Auto returns to the primary after this shorter stability (0 = the full primary stability).",
+          "ru": "Если отказал резерв, который везёт трафик, Auto возвращается на основной после этой укороченной стабильности (0 — полная стабильность основного)."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "Needed together with 120 s primary stability; chosen by the same study.",
+          "ru": "Нужен вместе со стабильностью основного 120 с; выбран тем же исследованием."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "setup_recovery",
+          "stop": true
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "0 (full primary stability)",
+              "ru": "0 (полная стабильность основного)"
+            },
+            "value": {
+              "recovery_rescue_stable": 0
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "10 s (GA / annealing)",
+              "ru": "10 с (ГА / отжиг)"
+            },
+            "value": {
+              "recovery_rescue_stable": 10
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "reserve_fail_downtime_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Downtime when the reserve fails for 450 s or more",
+              "ru": "Простой, когда резерв отказал на 450 с и дольше"
+            },
+            "simulation": {
+              "ours": {
+                "value": 275.8,
+                "n": 10
+              },
+              "scientific": {
+                "value": 163.9,
+                "n": 10
+              },
+              "scenario": {
+                "en": "primary stability 120 s in both arms, 10 seed sets",
+                "ru": "стабильность основного 120 с в обоих вариантах, 10 наборов зёрен"
+              },
+              "source": "docs/architecture/RESCUE-STABLE-2026-11-03.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "fitness",
+            "unit": "",
+            "better": "lower",
+            "label": {
+              "en": "Study fitness (lower is better)",
+              "ru": "Целевая функция исследования (меньше — лучше)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 154.2,
+                "n": 10
+              },
+              "scientific": {
+                "value": 151.5,
+                "ci": [
+                  150.5,
+                  152.5
+                ],
+                "n": 10,
+                "interval": "sd",
+                "text": {
+                  "en": "better in 10 of 10 seed sets",
+                  "ru": "лучше в 10 из 10 наборов"
+                }
+              },
+              "scenario": {
+                "en": "daily mix, 10 seed sets (101-110)",
+                "ru": "суточная смесь, 10 наборов зёрен (101–110)"
+              },
+              "source": "docs/architecture/RESCUE-STABLE-2026-11-03.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "The model's \"22 of 23 router points matched\" was computed on the data it was fitted to.",
+            "ru": "«22 из 23 точек роутера совпали» посчитано на тех же данных, по которым модель настраивалась."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#ga_sa_validation"
+        },
+        "card": "rescue-stable"
+      },
+      {
+        "id": "return_policy",
+        "group": "return",
+        "title": {
+          "en": "When the primary is healthy again",
+          "ru": "Когда основной снова здоров"
+        },
+        "what": {
+          "en": "Return to the primary automatically, or stay on the working reserve until you switch back yourself.",
+          "ru": "Возвращаться на основной автоматически или оставаться на работающем резерве, пока вы не переключите сами."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "No study compared the two policies; only router measurements can show the difference.",
+          "ru": "Исследования, сравнивающего две политики, нет; разницу покажут только замеры на роутере."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_recovery",
+          "stop": true
+        },
+        "experiment": "return-hold-reserve",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Return to the primary (healthy_primary)",
+              "ru": "Возвращаться на основной (healthy_primary)"
+            },
+            "value": {
+              "recovery_return_policy": "healthy_primary"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Stay on the working reserve (hold_reserve)",
+              "ru": "Оставаться на работающем резерве (hold_reserve)"
+            },
+            "value": {
+              "recovery_return_policy": "hold_reserve"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "switches_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Switches per day",
+              "ru": "Переключений в сутки"
+            },
+            "simulation": {
+              "ours": null,
+              "scientific": null,
+              "scenario": {
+                "en": "no study",
+                "ru": "исследования нет"
+              },
+              "source": "-"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "NOT_RUN",
+          "registry": null,
+          "note": {
+            "en": "An owner choice, not a scientific method; listed so that the night run can measure both.",
+            "ru": "Выбор владельца, а не научный метод; включён, чтобы ночной прогон измерил оба варианта."
+          },
+          "source": "-"
+        },
+        "card": "return-hold-reserve"
+      },
+      {
+        "id": "flap_model",
+        "group": "return",
+        "title": {
+          "en": "Damping of a flapping primary",
+          "ru": "Гашение «мигающего» основного"
+        },
+        "what": {
+          "en": "How Auto holds back returns to a primary that keeps failing: doubling the hold after each failure, or the RFC 2439 route-flap half-life.",
+          "ru": "Как Auto сдерживает возвраты на основной, который всё время отказывает: удвоение выдержки после каждого отказа или полураспад штрафа по RFC 2439."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "The damping study ended CRITERIA_FAIL; whether the product's \"double\" is exactly the tested variant was not verified.",
+          "ru": "Исследование гашения закончилось CRITERIA_FAIL; тот ли вариант «double» стоит в продукте — не проверено."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_recovery",
+          "stop": true
+        },
+        "experiment": "flap-halflife",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Doubling, 2 per 60 min (double)",
+              "ru": "Удвоение, 2 за 60 мин (double)"
+            },
+            "value": {
+              "recovery_flap_model": "double"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "RFC 2439 half-life (halflife)",
+              "ru": "Полураспад RFC 2439 (halflife)"
+            },
+            "value": {
+              "recovery_flap_model": "halflife"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "cost",
+            "unit": "",
+            "better": "lower",
+            "label": {
+              "en": "Study cost (lower is better)",
+              "ru": "Цена исследования (меньше — лучше)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 1422,
+                "n": 3
+              },
+              "scientific": {
+                "value": 1441,
+                "n": 3,
+                "text": {
+                  "en": "no difference (noise 17-20); with the old weight 724 vs 675",
+                  "ru": "разницы нет (шум 17–20); при старом весе 724 против 675"
+                }
+              },
+              "scenario": {
+                "en": "recalibrated weight w = 0.05, older simulator, 3 seed sets",
+                "ru": "перекалиброванный вес w = 0,05, старый симулятор, 3 набора зёрен"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#3.1"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "Not proof of harm; neither variant is better.",
+            "ru": "Это не доказательство вреда; ни один вариант не лучше."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#damping"
+        },
+        "card": "flap-halflife"
+      },
+      {
+        "id": "retry_backoff",
+        "group": "switching",
+        "title": {
+          "en": "Pause after a failed supervisor pass",
+          "ru": "Пауза после неудачного прохода супервизора"
+        },
+        "what": {
+          "en": "A fixed 5 s pause, or Fibonacci pauses 2-15 s with jitter.",
+          "ru": "Постоянная пауза 5 с или паузы Фибоначчи 2–15 с со случайным сдвигом."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "The registered study never computed a context (memory failures, owner pause); the outcome is UNKNOWN, not a failure.",
+          "ru": "Зарегистрированное исследование не посчитало ни одного контекста (нехватка памяти, пауза владельца); исход UNKNOWN, не провал."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": true
+        },
+        "experiment": "fixed-backoff",
+        "experiment_arm": "ours",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Fixed 5 s",
+              "ru": "Постоянные 5 с"
+            },
+            "value": {
+              "retry_backoff": "fixed"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Fibonacci 2-15 s with jitter",
+              "ru": "Фибоначчи 2–15 с со сдвигом"
+            },
+            "value": {
+              "retry_backoff": "fibonacci"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "herd_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Herd of 30 clients: time until all are through",
+              "ru": "Стадо из 30 клиентов: время, пока пройдут все"
+            },
+            "simulation": {
+              "ours": {
+                "value": 68,
+                "n": 30000
+              },
+              "scientific": {
+                "value": 37,
+                "n": 30000,
+                "text": {
+                  "en": "fixed 5 s with jitter: 36 s, so the gain is the jitter",
+                  "ru": "постоянные 5 с со сдвигом: 36 с, то есть выигрыш даёт сдвиг"
+                }
+              },
+              "scenario": {
+                "en": "30 000 runs per cell, common random numbers; the product has one such retry",
+                "ru": "30 000 прогонов на ячейку, общие случайные числа; в продукте такой повтор один"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#5.1"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "Expected effect tiny (36 s vs 37 s with jitter).",
+            "ru": "Ожидаемый эффект крошечный (36 с против 37 с со сдвигом)."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.ru.md#4"
+        },
+        "card": "retry-fixed"
+      },
+      {
+        "id": "probe_spread",
+        "group": "probing",
+        "title": {
+          "en": "Spread of the checks in time",
+          "ru": "Разнос проверок во времени"
+        },
+        "what": {
+          "en": "All checks of a pass at once, or evenly spread on an absolute time grid.",
+          "ru": "Все проверки прохода разом или равномерно на абсолютной сетке времени."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "The product uses even spacing; golden-ratio phases were rejected (see below).",
+          "ru": "В продукте равномерный шаг; фазы «золотого сечения» отвергнуты (см. ниже)."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": false
+        },
+        "experiment": "probe-spread-off",
+        "experiment_arm": "ours",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "All at once (off)",
+              "ru": "Все разом (выкл.)"
+            },
+            "value": {
+              "probe_spread": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Even spread on a grid (on)",
+              "ru": "Равномерно по сетке (вкл.)"
+            },
+            "value": {
+              "probe_spread": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "peak_procs",
+            "unit": "processes",
+            "better": "lower",
+            "label": {
+              "en": "Peak of simultaneous check processes",
+              "ru": "Пик одновременных процессов проверки"
+            },
+            "simulation": {
+              "ours": {
+                "value": 11
+              },
+              "scientific": {
+                "value": 6,
+                "ci": [
+                  5,
+                  7
+                ],
+                "interval": "range",
+                "text": {
+                  "en": "5-7",
+                  "ru": "5–7"
+                }
+              },
+              "scenario": {
+                "en": "pass of K checks, product functions",
+                "ru": "проход из K проверок, функции продукта"
+              },
+              "source": "docs/architecture/WAVE3-PRODUCT-2026-11-04.ru.md#3"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "to_permission_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Mean time from a drop to switch permission",
+              "ru": "Среднее время от обрыва до разрешения переключиться"
+            },
+            "simulation": {
+              "ours": {
+                "value": 30.9
+              },
+              "scientific": {
+                "value": 27.9,
+                "text": {
+                  "en": "worst case +0.0 s",
+                  "ru": "худший случай +0,0 с"
+                }
+              },
+              "scenario": {
+                "en": "failover path with the real product functions",
+                "ru": "путь failover на реальных функциях продукта"
+              },
+              "source": "docs/architecture/WAVE3-PRODUCT-2026-11-04.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "The registered Phases study compared golden phases; the product's even spacing is supported only indirectly.",
+            "ru": "Зарегистрированное исследование сравнивало «золотые» фазы; равномерный шаг продукта опирается на него лишь косвенно."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#phases"
+        },
+        "card": "probe-spread-off"
+      },
+      {
+        "id": "reserve_probe",
+        "group": "probing",
+        "title": {
+          "en": "Rarer checks of the idle reserve (square-root law)",
+          "ru": "Более редкие проверки простаивающего резерва (закон квадратного корня)"
+        },
+        "what": {
+          "en": "Check the idle reserve every pass, or at its own longer interval.",
+          "ru": "Проверять простаивающий резерв каждый проход или со своим, более длинным интервалом."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "The gain depends on the unmeasured cost of a reserve failure that is noticed late.",
+          "ru": "Выигрыш зависит от неизмеренной цены поздно замеченного отказа резерва."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": false
+        },
+        "experiment": "reserve-probe-60",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Every pass (off)",
+              "ru": "Каждый проход (выкл.)"
+            },
+            "value": {
+              "reserve_probe_interval": 0
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Every 60 s (at a 10 s check interval the router caps it at 20 s)",
+              "ru": "Раз в 60 с (при проверке раз в 10 с роутер ограничивает до 20 с)"
+            },
+            "value": {
+              "reserve_probe_interval": 60
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "probes_h",
+            "unit": "/h",
+            "better": "lower",
+            "label": {
+              "en": "Check processes per hour",
+              "ru": "Процессов проверки в час"
+            },
+            "simulation": {
+              "ours": {
+                "value": 720
+              },
+              "scientific": {
+                "value": 540,
+                "text": {
+                  "en": "-25 %; worst added failover delay 0.0 s",
+                  "ru": "−25 %; худшая добавка к failover 0,0 с"
+                }
+              },
+              "scenario": {
+                "en": "check interval 10 s, reserve interval capped at 20 s",
+                "ru": "интервал проверки 10 с, интервал резерва ограничен 20 с"
+              },
+              "source": "docs/architecture/WAVE3-PRODUCT-2026-11-04.ru.md#4"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "Raw data (3600 jobs) exist, no analysis.",
+            "ru": "Сырые данные (3600 заданий) есть, анализа нет."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#sqrt"
+        },
+        "card": "reserve-sqrt"
+      },
+      {
+        "id": "heartbeat_quorum",
+        "group": "probing",
+        "title": {
+          "en": "Heartbeat \"2 of 3 targets\"",
+          "ru": "Пульс «2 из 3 целей»"
+        },
+        "what": {
+          "en": "The fast heartbeat asks one target per beat, or 3 targets and counts a beat lost when fewer than two answer.",
+          "ru": "Быстрый пульс опрашивает одну цель за удар или 3 цели и считает удар потерянным, если ответили меньше двух."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Far fewer false alarms, but slower at 30 % loss; not better on every measure.",
+          "ru": "Намного меньше ложных тревог, но медленнее при потерях 30 %; не лучше по всем мерам."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": false
+        },
+        "experiment": "heartbeat-quorum",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "One target per beat (off)",
+              "ru": "Одна цель за удар (выкл.)"
+            },
+            "value": {
+              "heartbeat_quorum": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "2 of 3 targets (on)",
+              "ru": "2 из 3 целей (вкл.)"
+            },
+            "value": {
+              "heartbeat_quorum": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "false_susp_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "False suspicions per day at 1 % loss",
+              "ru": "Ложных подозрений в сутки при потерях 1 %"
+            },
+            "simulation": {
+              "ours": {
+                "value": 6.3
+              },
+              "scientific": {
+                "value": 0
+              },
+              "scenario": {
+                "en": "quorum_sim.py, 3 days per scenario",
+                "ru": "quorum_sim.py, 3 дня на сценарий"
+              },
+              "source": "docs/architecture/GL-SENSORS-2026-11-04.ru.md#4"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "loss30_delay_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Mean detection delay at 30 % tunnel loss",
+              "ru": "Средняя задержка обнаружения при потерях 30 % в туннеле"
+            },
+            "simulation": {
+              "ours": {
+                "value": 14.5
+              },
+              "scientific": {
+                "value": 26.9
+              },
+              "scenario": {
+                "en": "quorum_sim.py, 400 outages",
+                "ru": "quorum_sim.py, 400 обрывов"
+              },
+              "source": "docs/architecture/GL-SENSORS-2026-11-04.ru.md#4"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "4 scenarios fail the detection criterion at the point; not a general finding of harm.",
+            "ru": "4 сценария не проходят критерий обнаружения по точке; это не общий вывод о вреде."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#quorum"
+        },
+        "card": "heartbeat-quorum"
+      },
+      {
+        "id": "parallel_recheck",
+        "group": "switching",
+        "title": {
+          "en": "Parallel re-check before the switch",
+          "ru": "Параллельная перепроверка перед переходом"
+        },
+        "what": {
+          "en": "Re-check the primary (has it recovered?) in parallel with the switch preparation instead of after it.",
+          "ru": "Перепроверять основной канал (не ожил ли он) одновременно с подготовкой перехода, а не после неё."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Off until measured on the router (owner 05.11.2026).",
+          "ru": "Выключено до замера на роутере (владелец, 05.11.2026)."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": true
+        },
+        "experiment": "parallel-recheck",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "After the preparation (off)",
+              "ru": "После подготовки (выкл.)"
+            },
+            "value": {
+              "parallel_recheck": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "In parallel with the preparation (on)",
+              "ru": "Одновременно с подготовкой (вкл.)"
+            },
+            "value": {
+              "parallel_recheck": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "transfer_delta_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Change of the time to transfer, 40 s drop (vs off)",
+              "ru": "Изменение времени до перехода, обрыв 40 с (против выкл.)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 0
+              },
+              "scientific": {
+                "value": -1.0,
+                "ci": [
+                  -1.0,
+                  -1.0
+                ],
+                "interval": "ci95"
+              },
+              "scenario": {
+                "en": "fast-switch simulator, paired",
+                "ru": "симулятор быстрого перехода, парно"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#5"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "extra_switch_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Extra switches per day (vs off)",
+              "ru": "Лишних переключений в сутки (против выкл.)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 0
+              },
+              "scientific": {
+                "value": 0.15,
+                "ci": [
+                  0.02,
+                  0.28
+                ],
+                "interval": "ci95"
+              },
+              "scenario": {
+                "en": "fast-switch simulator, paired",
+                "ru": "симулятор быстрого перехода, парно"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#5"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": null,
+          "note": {
+            "en": "Expected gain at most 1 s.",
+            "ru": "Ожидаемый выигрыш не больше 1 с."
+          },
+          "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#7"
+        },
+        "card": "parallel-recheck"
+      },
+      {
+        "id": "slider_fast",
+        "group": "advisor",
+        "title": {
+          "en": "Fast segment of the master slider (-0.1 ... -0.2)",
+          "ru": "Быстрый сегмент главного ползунка (−0,1 … −0,2)"
+        },
+        "what": {
+          "en": "Opens two positions faster than 0 (leave after 3 or 2 failures in a row). Turning it on does not move the slider: you choose the position yourself.",
+          "ru": "Открывает два положения быстрее 0 (уход при 3 или 2 ошибках подряд). Включение ползунок не двигает: положение выбираете вы."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Almost all of the gain comes from assumed hour-long 20-30 % loss episodes; without them -0.3 to -3.3 s a day.",
+          "ru": "Почти весь выигрыш дают предполагаемые часовые эпизоды потерь 20–30 %; без них −0,3…−3,3 с в сутки."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "advisor_settings",
+          "stop": false
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Closed (off)",
+              "ru": "Закрыт (выкл.)"
+            },
+            "value": {
+              "slider_fast": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Open (on), position -0.2",
+              "ru": "Открыт (вкл.), положение −0,2"
+            },
+            "value": {
+              "slider_fast": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "downtime_s_day",
+            "unit": "s/day",
+            "better": "lower",
+            "label": {
+              "en": "Downtime per day (t = 0 vs t = -0.2)",
+              "ru": "Простой в сутки (t = 0 против t = −0,2)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 215.0,
+                "ci": [
+                  206.4,
+                  223.6
+                ],
+                "n": 12,
+                "interval": "ci95"
+              },
+              "scientific": {
+                "value": 152.8,
+                "ci": [
+                  146.4,
+                  159.2
+                ],
+                "n": 12,
+                "interval": "ci95",
+                "text": {
+                  "en": "-29 %; at -0.1: 176.7 (-18 %)",
+                  "ru": "−29 %; при −0,1: 176,7 (−18 %)"
+                }
+              },
+              "scenario": {
+                "en": "12 fresh seed sets, assumed 20 % / 30 % loss hours 0.03 a day each",
+                "ru": "12 свежих наборов зёрен, предполагаемые часы потерь 20 % / 30 % по 0,03 в сутки"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#8"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "extra_switch_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Extra switches per day",
+              "ru": "Лишних переключений в сутки"
+            },
+            "simulation": {
+              "ours": {
+                "value": 0.54,
+                "ci": [
+                  0.3,
+                  0.78
+                ],
+                "n": 12,
+                "interval": "ci95"
+              },
+              "scientific": {
+                "value": 0.63,
+                "ci": [
+                  0.35,
+                  0.91
+                ],
+                "n": 12,
+                "interval": "ci95"
+              },
+              "scenario": {
+                "en": "12 fresh seed sets",
+                "ru": "12 свежих наборов зёрен"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#8"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "DEFER",
+          "note": {
+            "en": "Pareto composite: 3 of 18 branches pass; no new result.",
+            "ru": "Парето-композит: проходят 3 из 18 ветвей; нового результата нет."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#master_slider_fast"
+        },
+        "card": "fast-segment"
+      },
+      {
+        "id": "slider_turbo",
+        "group": "advisor",
+        "title": {
+          "en": "Turbo positions (-0.3 ... -0.7)",
+          "ru": "Положения «турбо» (−0,3 … −0,7)"
+        },
+        "what": {
+          "en": "A heartbeat verdict after 8 down to 3 lost beats: leaves even earlier, at the price of extra switches.",
+          "ru": "Решение по пульсу после 8 … 3 потерянных ударов: уходит ещё раньше, ценой лишних переключений."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Changed only in Auto-adaptation after you type the consent words; never from this list.",
+          "ru": "Меняется только в «Автоподстройке» после того, как вы наберёте слова согласия; из этого списка — никогда."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "none",
+          "stop": false,
+          "where": {
+            "en": "Settings -> Auto-adaptation -> Unlock turbo (typed consent)",
+            "ru": "Настройки → Автоподстройка → «Разблокировать турбо» (с набором согласия)"
+          }
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Locked (off)",
+              "ru": "Закрыто (выкл.)"
+            },
+            "value": {
+              "slider_turbo": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Unlocked, position -0.3",
+              "ru": "Открыто, положение −0,3"
+            },
+            "value": {
+              "slider_turbo": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "downtime_s_day",
+            "unit": "s/day",
+            "better": "lower",
+            "label": {
+              "en": "Downtime per day (t = 0 vs t = -0.3)",
+              "ru": "Простой в сутки (t = 0 против t = −0,3)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 215.0,
+                "ci": [
+                  206.4,
+                  223.6
+                ],
+                "n": 12,
+                "interval": "ci95"
+              },
+              "scientific": {
+                "value": 148.3,
+                "ci": [
+                  141.1,
+                  155.5
+                ],
+                "n": 12,
+                "interval": "ci95",
+                "text": {
+                  "en": "at -0.7: 135.1",
+                  "ru": "при −0,7: 135,1"
+                }
+              },
+              "scenario": {
+                "en": "12 fresh seed sets",
+                "ru": "12 свежих наборов зёрен"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#8"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "extra_switch_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Extra switches per day",
+              "ru": "Лишних переключений в сутки"
+            },
+            "simulation": {
+              "ours": {
+                "value": 0.54,
+                "ci": [
+                  0.3,
+                  0.78
+                ],
+                "n": 12,
+                "interval": "ci95"
+              },
+              "scientific": {
+                "value": 1.33,
+                "ci": [
+                  0.81,
+                  1.85
+                ],
+                "n": 12,
+                "interval": "ci95",
+                "text": {
+                  "en": "at -0.7: 4.65; the consent allows up to ~8",
+                  "ru": "при −0,7: 4,65; согласие допускает до ~8"
+                }
+              },
+              "scenario": {
+                "en": "12 fresh seed sets",
+                "ru": "12 свежих наборов зёрен"
+              },
+              "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#8"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "DEFER",
+          "note": {
+            "en": "Router value unmeasured.",
+            "ru": "На роутере не измерено."
+          },
+          "source": "docs/architecture/FAST-SWITCH-2026-11-04.ru.md#8"
+        },
+        "card": "turbo"
+      },
+      {
+        "id": "advisor_mode",
+        "group": "advisor",
+        "title": {
+          "en": "Network advisor mode",
+          "ru": "Режим советника сети"
+        },
+        "what": {
+          "en": "Advice: the recommendation is shown and you apply it. Auto: the advisor moves the slider itself (at most 0.1 at a time, once per 20 h, never during an outage).",
+          "ru": "«Совет»: рекомендация показывается, применяете вы. «Авто»: советник сам двигает ползунок (не больше 0,1 за раз, раз в 20 ч, никогда во время обрыва)."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Auto becomes the default only after a 7-day check of the advisor on the MT3000.",
+          "ru": "«Авто» станет умолчанием только после 7-дневной проверки советника на MT3000."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "advisor_settings",
+          "stop": false
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Advice",
+              "ru": "Совет"
+            },
+            "value": {
+              "advisor_mode": "advice"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Auto",
+              "ru": "Авто"
+            },
+            "value": {
+              "advisor_mode": "auto"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "saving_pct",
+            "unit": "%",
+            "better": "higher",
+            "label": {
+              "en": "Saving on a synthetic week with 22-28 s blackouts x12 a day",
+              "ru": "Экономия на синтетической неделе с обрывами 22–28 с ×12 в сутки"
+            },
+            "simulation": {
+              "ours": {
+                "value": null,
+                "text": {
+                  "en": "the same advice, applied by you",
+                  "ru": "тот же совет, применяете вы"
+                }
+              },
+              "scientific": {
+                "value": 20.6,
+                "text": {
+                  "en": "slider to 0.40: -55.5 s/day downtime",
+                  "ru": "ползунок на 0,40: −55,5 с/сут простоя"
+                }
+              },
+              "scenario": {
+                "en": "synthetic weeks (tests), no study compares the modes",
+                "ru": "синтетические недели (тесты), исследования, сравнивающего режимы, нет"
+              },
+              "source": "docs/architecture/NETWORK-ADVISOR-2026-11-04.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "Raw data (720) exist, no analysis.",
+            "ru": "Сырые данные (720) есть, анализа нет."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#advisor"
+        },
+        "card": "advisor-advice"
+      },
+      {
+        "id": "cusum_trigger",
+        "group": "detector",
+        "title": {
+          "en": "CUSUM trigger of the dense check episode",
+          "ru": "Триггер CUSUM для серии частых проверок"
+        },
+        "what": {
+          "en": "A cumulative-sum test on the check results starts the dense checks earlier when loss creeps up.",
+          "ru": "Тест накопленных сумм по результатам проверок раньше включает частые проверки, когда потери нарастают."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Off: the pre-registered noisy-hour rule failed (1.38 -> 1.57 decisions a day).",
+          "ru": "Выключен: не прошло заранее зарегистрированное правило шумных часов (1,38 → 1,57 решения в сутки)."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": false
+        },
+        "experiment": "cusum-trigger",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Off",
+              "ru": "Выкл."
+            },
+            "value": {
+              "cusum_trigger": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "CUSUM on",
+              "ru": "CUSUM вкл."
+            },
+            "value": {
+              "cusum_trigger": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "rmst_loss30_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Mean time to the decision at 30 % loss (RMST)",
+              "ru": "Среднее время до решения при потерях 30 % (RMST)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 629,
+                "n": 300
+              },
+              "scientific": {
+                "value": 252,
+                "n": 300,
+                "text": {
+                  "en": "-377 +/- 82 s",
+                  "ru": "−377 ± 82 с"
+                }
+              },
+              "scenario": {
+                "en": "300 seeds per scenario",
+                "ru": "300 зёрен на сценарий"
+              },
+              "source": "docs/architecture/CUSUM-TRIGGER-2026-11-04.ru.md#3"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "noisy_decisions_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Decisions per day in noisy hours",
+              "ru": "Решений в сутки в шумные часы"
+            },
+            "simulation": {
+              "ours": {
+                "value": 1.38,
+                "n": 7
+              },
+              "scientific": {
+                "value": 1.57,
+                "n": 8,
+                "text": {
+                  "en": "8 vs 7 decisions in 122 h",
+                  "ru": "8 против 7 решений за 122 ч"
+                }
+              },
+              "scenario": {
+                "en": "120 noisy hours",
+                "ru": "120 шумных часов"
+              },
+              "source": "docs/architecture/CUSUM-TRIGGER-2026-11-04.ru.md#3"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "\"At most 1 false alarm a day\" is unprovable by design (522 093 worlds needed).",
+            "ru": "«Не больше 1 ложной тревоги в сутки» недоказуемо по устройству (нужно 522 093 мира)."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#cusum"
+        },
+        "card": "cusum-trigger"
+      },
+      {
+        "id": "rtt_watch",
+        "group": "detector",
+        "title": {
+          "en": "Kalman watch of the response time (CHANNEL-CONGESTED)",
+          "ru": "Калмановское наблюдение отклика (CHANNEL-CONGESTED)"
+        },
+        "what": {
+          "en": "A soft signal when the response time of a channel rises steadily; it never switches by itself.",
+          "ru": "Мягкий сигнал, когда отклик канала устойчиво растёт; сам никогда не переключает."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "Off pending router data: the simulated RTT is an assumption.",
+          "ru": "Выключено до данных роутера: смоделированный отклик — допущение."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_detector",
+          "stop": false
+        },
+        "experiment": "rtt-watch",
+        "experiment_arm": "scientific",
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Off",
+              "ru": "Выкл."
+            },
+            "value": {
+              "rtt_watch": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Kalman watch on",
+              "ru": "Калман вкл."
+            },
+            "value": {
+              "rtt_watch": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "rtt3x_detect_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Detection of a 3x response rise over 2 minutes",
+              "ru": "Обнаружение роста отклика в 3 раза за 2 минуты"
+            },
+            "simulation": {
+              "ours": {
+                "value": null,
+                "text": {
+                  "en": "no signal",
+                  "ru": "сигнала нет"
+                }
+              },
+              "scientific": {
+                "value": 52,
+                "text": {
+                  "en": "median, detected in 100 % of runs; 0 false a day",
+                  "ru": "медиана, обнаружено в 100 % прогонов; 0 ложных в сутки"
+                }
+              },
+              "scenario": {
+                "en": "240 noisy + 96 clean hours",
+                "ru": "240 шумных + 96 чистых часов"
+              },
+              "source": "docs/architecture/CUSUM-TRIGGER-2026-11-04.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "KEEP",
+          "note": {
+            "en": "Kalman as a probe controller: 51 of 66 old point PASS confirmed; delay in slow loss not proven no worse. Only the wording is kept.",
+            "ru": "Калман как регулятор проб: из 66 старых точечных PASS подтверждены 51; что задержка при медленных потерях не хуже — не доказано. Остаётся только правка формулировок."
+          },
+          "source": "private/claude-science-followup-20261107/KALMAN-PAIRED.md"
+        },
+        "card": "rtt-watch"
+      },
+      {
+        "id": "server_pick_model",
+        "group": "servers",
+        "title": {
+          "en": "How the best server is picked",
+          "ru": "Как подбирается лучший сервер"
+        },
+        "what": {
+          "en": "The 20 % rule, or a Bayesian upper-confidence rule. Applies only when \"Pick the best server\" is on.",
+          "ru": "Правило 20 % или байесовское правило верхней границы. Действует, только когда включено «Подбирать лучший сервер»."
+        },
+        "status": "experimental",
+        "shown": "folded",
+        "status_note": {
+          "en": "Bayes makes far fewer useless changes but finds a better server much more slowly.",
+          "ru": "Байес делает намного меньше лишних смен, но находит лучший сервер гораздо медленнее."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "setup_response",
+          "stop": false
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Simple, the 20 % rule",
+              "ru": "Простой, правило 20 %"
+            },
+            "value": {
+              "server_pick_model": "simple"
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Bayesian",
+              "ru": "Байесовский"
+            },
+            "value": {
+              "server_pick_model": "bayes"
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "useless_switch_day",
+            "unit": "/day",
+            "better": "lower",
+            "label": {
+              "en": "Useless server changes per day, 2 equal servers",
+              "ru": "Лишних смен сервера в сутки, 2 равных сервера"
+            },
+            "simulation": {
+              "ours": {
+                "value": 41.94,
+                "n": 40
+              },
+              "scientific": {
+                "value": 0.59,
+                "n": 40
+              },
+              "scenario": {
+                "en": "older simulator, n = 40",
+                "ru": "старый симулятор, n = 40"
+              },
+              "source": "docs/architecture/SERVER-PICK-DESIGN-2026-11-02.ru.md"
+            },
+            "router": null,
+            "agreement": "pending"
+          },
+          {
+            "id": "find_best_min",
+            "unit": "min",
+            "better": "lower",
+            "label": {
+              "en": "Time to find a server 10 % better",
+              "ru": "Время найти сервер лучше на 10 %"
+            },
+            "simulation": {
+              "ours": {
+                "value": 13,
+                "n": 40
+              },
+              "scientific": {
+                "value": 251,
+                "n": 40
+              },
+              "scenario": {
+                "en": "older simulator, n = 40",
+                "ru": "старый симулятор, n = 40"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#2.4"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "UNKNOWN",
+          "registry": "DEFER",
+          "note": {
+            "en": "Raw data (6300) exist, no registered analysis.",
+            "ru": "Сырые данные (6300) есть, зарегистрированного анализа нет."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#bayes_ucb"
+        },
+        "card": "server-pick-bayes"
+      },
+      {
+        "id": "flow_reset",
+        "group": "switching",
+        "title": {
+          "en": "Connection reset after a switch (flow_reset)",
+          "ru": "Сброс соединений после перехода (flow_reset)"
+        },
+        "what": {
+          "en": "After a switch the router drops the old connection-tracking entries so that apps reconnect at once.",
+          "ru": "После перехода роутер удаляет старые записи отслеживания соединений, чтобы приложения сразу переподключились."
+        },
+        "status": "experimental",
+        "shown": "used",
+        "status_note": {
+          "en": "On; changed only in /etc/config/homensai_vpn (option flow_reset '0').",
+          "ru": "Включён; меняется только в /etc/config/homensai_vpn (option flow_reset '0')."
+        },
+        "default_arm": "scientific",
+        "save": {
+          "rpc": "none",
+          "stop": false,
+          "where": {
+            "en": "/etc/config/homensai_vpn: option flow_reset '0'",
+            "ru": "/etc/config/homensai_vpn: option flow_reset '0'"
+          }
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Keep old connections (off)",
+              "ru": "Не трогать соединения (выкл.)"
+            },
+            "value": {
+              "flow_reset": false
+            }
+          },
+          "scientific": {
+            "label": {
+              "en": "Reset after the switch (on)",
+              "ru": "Сбрасывать после перехода (вкл.)"
+            },
+            "value": {
+              "flow_reset": true
+            }
+          }
+        },
+        "metrics": [
+          {
+            "id": "app_downtime_s",
+            "unit": "s",
+            "better": "lower",
+            "label": {
+              "en": "Application downtime per 15 s outage",
+              "ru": "Простой приложений на один обрыв 15 с"
+            },
+            "simulation": {
+              "ours": {
+                "value": 54.8
+              },
+              "scientific": {
+                "value": 23.6,
+                "text": {
+                  "en": "estimate, range 15-25 s",
+                  "ru": "оценка, диапазон 15–25 с"
+                }
+              },
+              "scenario": {
+                "en": "availability model; the 3 s router-side delay is unmeasured",
+                "ru": "модель доступности; задержка 3 с на роутере не измерена"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#3.3"
+            },
+            "router": null,
+            "agreement": "pending"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "The 20 s scenario gives no 10 % gain; harm not proven.",
+            "ru": "Сценарий 20 с не даёт выигрыша 10 %; вред не доказан."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#conntrack"
+        },
+        "card": "flow-reset"
+      },
+      {
+        "id": "golden_phases",
+        "group": "probing",
+        "title": {
+          "en": "Golden-ratio phases of the checks",
+          "ru": "Фазы проверок по «золотому сечению»"
+        },
+        "what": {
+          "en": "Spacing the checks of a pass by the golden ratio instead of evenly.",
+          "ru": "Разносить проверки прохода по золотому сечению вместо равномерного шага."
+        },
+        "status": "rejected",
+        "shown": "folded",
+        "status_note": {
+          "en": "Rejected: worse than even spacing in 21 of 36 cells (e.g. K = 2: peak 1.44 vs 1.00). The product keeps even spacing.",
+          "ru": "Отвергнуто: хуже равномерного шага в 21 из 36 ячеек (например, K = 2: пик 1,44 против 1,00). В продукте остаётся равномерный шаг."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "none",
+          "stop": false
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Even spacing (product)",
+              "ru": "Равномерный шаг (продукт)"
+            },
+            "value": {}
+          },
+          "scientific": {
+            "label": {
+              "en": "Golden-ratio phases",
+              "ru": "Фазы золотого сечения"
+            },
+            "value": {}
+          }
+        },
+        "metrics": [
+          {
+            "id": "peak_k2",
+            "unit": "",
+            "better": "lower",
+            "label": {
+              "en": "Relative peak load, K = 2, no drift",
+              "ru": "Относительный пик нагрузки, K = 2, без дрейфа"
+            },
+            "simulation": {
+              "ours": {
+                "value": 1.0
+              },
+              "scientific": {
+                "value": 1.44
+              },
+              "scenario": {
+                "en": "Phases study, 36 cells, 79 of 132 intervals degenerate",
+                "ru": "исследование фаз, 36 ячеек, 79 из 132 интервалов вырождены"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#5.2"
+            },
+            "router": null,
+            "agreement": "n/a"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "Better than synchronous checks in 23 of 36 cells, worse than even spacing in 21 of 36.",
+            "ru": "Лучше синхронных проверок в 23 из 36 ячеек, хуже равномерного шага в 21 из 36."
+          },
+          "source": "private/claude-science-review-20261107/FINAL-DECISIONS.csv#phases"
+        },
+        "card": "golden-phases"
+      },
+      {
+        "id": "flap_fibonacci",
+        "group": "return",
+        "title": {
+          "en": "Fibonacci pauses for returns to a flapping primary",
+          "ru": "Паузы Фибоначчи для возвратов на «мигающий» основной"
+        },
+        "what": {
+          "en": "Growing the hold before a return by Fibonacci steps instead of doubling.",
+          "ru": "Наращивать выдержку перед возвратом шагами Фибоначчи вместо удвоения."
+        },
+        "status": "rejected",
+        "shown": "folded",
+        "status_note": {
+          "en": "Rejected: cost 1470 vs 1333 (+10 %), worse in 7 of 8 combinations.",
+          "ru": "Отвергнуто: цена 1470 против 1333 (+10 %), хуже в 7 из 8 сочетаний."
+        },
+        "default_arm": "ours",
+        "save": {
+          "rpc": "none",
+          "stop": false
+        },
+        "arms": {
+          "ours": {
+            "label": {
+              "en": "Doubling (product)",
+              "ru": "Удвоение (продукт)"
+            },
+            "value": {}
+          },
+          "scientific": {
+            "label": {
+              "en": "Fibonacci steps",
+              "ru": "Шаги Фибоначчи"
+            },
+            "value": {}
+          }
+        },
+        "metrics": [
+          {
+            "id": "cost",
+            "unit": "",
+            "better": "lower",
+            "label": {
+              "en": "Study cost (lower is better)",
+              "ru": "Цена исследования (меньше — лучше)"
+            },
+            "simulation": {
+              "ours": {
+                "value": 1333,
+                "n": 3
+              },
+              "scientific": {
+                "value": 1470,
+                "n": 3
+              },
+              "scenario": {
+                "en": "older simulator, 3 seed sets, w = 0.01",
+                "ru": "старый симулятор, 3 набора зёрен, w = 0,01"
+              },
+              "source": "docs/PRINCIPLES-SCIENCE.en.md#3.1"
+            },
+            "router": null,
+            "agreement": "n/a"
+          }
+        ],
+        "verdict": {
+          "simulation": "CRITERIA_FAIL",
+          "registry": "STOP",
+          "note": {
+            "en": "Kept out of the product.",
+            "ru": "В продукт не вошло."
+          },
+          "source": "docs/PRINCIPLES-SCIENCE.en.md#5.4"
+        },
+        "card": "flap-fibonacci"
+      }
+    ],
+    "cards": [
+      {
+        "id": "detector-consecutive",
+        "origin": "catalog",
+        "name": {
+          "en": "Simple rule: three failures in a row",
+          "ru": "Простое правило «три сбоя подряд»"
+        },
+        "science": {
+          "en": "Classical failure detection: a counter of consecutive failures (a plain threshold rule, no model).",
+          "ru": "Классическая теория обнаружения отказов: счётчик подряд идущих сбоев (пороговое правило без модели)."
+        },
+        "what": {
+          "en": "A channel is declared down when probes fail a fixed number of times in a row (product default 3, setting recovery_failures). No probabilistic model, just counting.",
+          "ru": "Канал считается упавшим, когда пробы подряд не проходят заданное число раз (в продукте по умолчанию 3, настройка recovery_failures). Никакой вероятностной модели, только счёт."
+        },
+        "experiments": [
+          "consecutive"
+        ]
+      },
+      {
+        "id": "detector-hmm-fast",
+        "origin": "catalog",
+        "name": {
+          "en": "Hidden Markov model, fast preset",
+          "ru": "Скрытая марковская модель, быстрый вариант"
+        },
+        "science": {
+          "en": "Probability theory: a hidden Markov model (L. Baum et al., 1960s) over a burst-loss channel model (Gilbert-Elliott channel). The product only updates the probabilities after each probe (filtering); there is no Baum-Welch training, the parameters come from the study.",
+          "ru": "Теория вероятностей: скрытая марковская модель (Л. Баум и соавт., 1960-е) поверх модели канала с пачками потерь (канал Гилберта-Эллиотта). Продукт только пересчитывает вероятности после каждой пробы (фильтр); обучения Баума-Уэлча в нём нет, параметры заданы исследованием."
+        },
+        "what": {
+          "en": "The product keeps probabilities of six channel states (healthy, light loss, heavy loss, short blackout, long outage, dead DNS) and leaves when the probability \"the failure lasts at least 20 s more\" reaches the threshold theta. The fast preset: a lower threshold and a shorter assumed short blackout.",
+          "ru": "Продукт ведёт вероятности шести состояний канала (исправен, лёгкие потери, тяжёлые потери, короткий обрыв, долгий сбой, мёртвый DNS) и уходит, когда вероятность «сбой продлится ещё не меньше 20 с» достигает порога theta. «Быстрый» вариант: порог ниже и короткий обрыв считается короче."
+        },
+        "changes": {
+          "en": "failure_model: hmm (theta 0.8, mean short-blackout duration 4 s) -> hmm-fast (theta 0.7, 3 s).",
+          "ru": "failure_model: hmm (порог theta 0.8, средняя длина короткого обрыва 4 с) -> hmm-fast (theta 0.7, 3 с)."
+        },
+        "experiments": [
+          "hmm-fast"
+        ]
+      },
+      {
+        "id": "primary-stable-30",
+        "origin": "catalog",
+        "name": {
+          "en": "Return to primary after 30 s of calm",
+          "ru": "Возврат на основной после 30 с покоя"
+        },
+        "science": {
+          "en": "Control theory: hysteresis (a dwell time that stops a system chattering between states).",
+          "ru": "Теория управления: гистерезис (выдержка, не дающая системе дребезжать между состояниями)."
+        },
+        "what": {
+          "en": "After a failure the product returns to the primary channel only when it has been stably healthy for the given time.",
+          "ru": "После аварии продукт возвращается на основной канал только когда тот стабильно здоров заданное время."
+        },
+        "experiments": [
+          "primary-stable-30"
+        ]
+      },
+      {
+        "id": "heartbeat-quorum",
+        "origin": "catalog",
+        "name": {
+          "en": "Heartbeat quorum 2 of 3",
+          "ru": "Кворум сердцебиений 2 из 3"
+        },
+        "science": {
+          "en": "Reliability theory: k-out-of-n voting (a binomial false-alarm estimate); the quorum idea itself comes from distributed systems. Caveat: all three targets share one tunnel, so there are effectively 1.2-1.9 independent witnesses, not 3.",
+          "ru": "Теория надёжности: голосование «k из n» (биномиальная оценка ложных тревог); сама идея кворума — из распределённых систем. Оговорка: все три адреса идут через один туннель, поэтому независимых «свидетелей» по сути 1,2-1,9, а не 3."
+        },
+        "what": {
+          "en": "The fast detector sends an echo once a second. With the quorum each beat goes to three targets and counts as lost only if 2 or 3 of them do not answer; a target that stays silent while the tunnel works is replaced by the next one from the pool.",
+          "ru": "Быстрый детектор шлёт эхо-запрос раз в секунду. С кворумом каждый такт идёт к трём адресам, и такт потерян, только если не ответили 2 или 3 из них; адрес, который молчит при живом туннеле, заменяется следующим из списка."
+        },
+        "experiments": [
+          "heartbeat-quorum"
+        ]
+      },
+      {
+        "id": "return-hold-reserve",
+        "origin": "catalog",
+        "name": {
+          "en": "Stay on the reserve after a failover",
+          "ru": "Оставаться на резерве после аварии"
+        },
+        "science": {
+          "en": "Protection-switching practice in telecom: non-revertive instead of revertive mode. No separate scientific model.",
+          "ru": "Практика защитного переключения в связи: режим «без возврата» (non-revertive) вместо режима «с возвратом» (revertive). Отдельной научной модели нет."
+        },
+        "what": {
+          "en": "Instead of returning to the primary when it is healthy, the product stays on the reserve and goes back only if the reserve itself fails (then the primary is taken back after 10 s of stability, rescue_stable).",
+          "ru": "Вместо возврата на основной канал, когда он здоров, продукт остаётся на резерве и возвращается, только если резерв сам откажет (тогда основной берётся обратно после 10 с стабильности, rescue_stable)."
+        },
+        "experiments": [
+          "return-hold-reserve"
+        ]
+      },
+      {
+        "id": "flap-halflife",
+        "origin": "catalog",
+        "name": {
+          "en": "Flap damping with a half-life",
+          "ru": "Гашение «мигания» с периодом полураспада"
+        },
+        "science": {
+          "en": "Network protocols: route flap damping with an exponentially decaying penalty (RFC 2439, 1998); the decay works like radioactive decay.",
+          "ru": "Сетевые протоколы: гашение «мигания» маршрутов по штрафу с экспоненциальным спадом (RFC 2439, 1998); спад устроен как радиоактивный распад."
+        },
+        "what": {
+          "en": "Each departure adds a penalty of 1000 that halves every half-life (1800 s). Once the penalty exceeds 1500, the return to the primary is postponed until it falls below 500 (at most 600 s).",
+          "ru": "Каждый уход добавляет штраф 1000, штраф вдвое тает за период полураспада (1800 с). Если штраф превысил 1500, возврат на основной откладывается, пока штраф не опустится ниже 500 (не дольше 600 с)."
+        },
+        "experiments": [
+          "flap-halflife"
+        ]
+      },
+      {
+        "id": "reserve-sqrt",
+        "origin": "catalog",
+        "name": {
+          "en": "Rarer reserve probing (square-root law)",
+          "ru": "Редкие пробы резерва (закон квадратного корня)"
+        },
+        "science": {
+          "en": "Reliability theory and optimisation: how often to check an object whose failure is not visible by itself. With a fixed total number of checks, minimising losses (Lagrange multipliers) gives a check rate proportional to the square root of (its failure rate x cost per second of its downtime) - hence the \"square-root law\". This is a result of the project study, not a named theorem; it shares only the name with the square-root staffing rule of queueing theory. The product has no formula: it only justifies probing a rarely failing reserve less often.",
+          "ru": "Теория надёжности и оптимизация: как часто проверять объект, отказ которого сам не виден. Если общее число проверок ограничено, минимум потерь (метод множителей Лагранжа) даёт частоту проверки объекта пропорционально корню из (частота его отказов x цена секунды его простоя) - отсюда «закон квадратного корня». Это вывод исследования проекта, а не именная теорема; с правилом квадратного корня теории очередей (расчёт числа операторов) совпадает только название. В продукте формулы нет: она лишь обосновывает, что редко отказывающий резерв можно проверять реже."
+        },
+        "what": {
+          "en": "While the primary carries traffic and all is clean, the idle reserve is measured every second pass instead of every pass (10 s): the requested interval is cut to valid_for - T = 30 - 10 = 20 s so the reserve evidence never goes stale. On any failure, suspicion or dense check the reserve is measured in the very next pass.",
+          "ru": "Пока основной канал несёт трафик и всё чисто, простаивающий резерв меряется не каждый проход (10 с), а через проход: заказанный интервал режется до valid_for - T = 30 - 10 = 20 с, чтобы данные о резерве не устарели. При любом сбое, подозрении или плотной проверке резерв меряется в ближайший же проход."
+        },
+        "experiments": [
+          "reserve-probe-60"
+        ]
+      },
+      {
+        "id": "parallel-recheck",
+        "origin": "catalog",
+        "name": {
+          "en": "Parallel recheck before the switch",
+          "ru": "Параллельная перепроверка перед переходом"
+        },
+        "science": {
+          "en": "No separate science: an engineering concurrency technique - an independent step starts together with others to shorten the critical path (the longest chain of steps). It is not parallel redundancy from reliability theory: there is one check, not several.",
+          "ru": "Отдельной науки нет: инженерный приём параллельного выполнения - независимый шаг запускается одновременно с другими, чтобы укоротить «критический путь» (самую длинную цепочку шагов). Это не «параллельное резервирование» теории надёжности: проверка одна, а не несколько."
+        },
+        "what": {
+          "en": "Right before the switch commits the product looks at the primary once more: it may have recovered (then the switch is cancelled). Normally this short live probe (about 1 s) runs after the switch preparation. In parallel mode it starts at the decision, runs alongside the preparation, and its answer is taken right before the commit.",
+          "ru": "Прямо перед переключением продукт последний раз смотрит на основной канал: вдруг он уже ожил (тогда переход отменяется). Обычно эта короткая живая проба (около 1 с) идёт после подготовки перехода. В параллельном режиме она стартует сразу при решении, идёт одновременно с подготовкой, а её ответ берётся перед самым переключением."
+        },
+        "experiments": [
+          "parallel-recheck"
+        ]
+      },
+      {
+        "id": "retry-fixed",
+        "origin": "catalog",
+        "name": {
+          "en": "Fixed 5 s retry delay",
+          "ru": "Повторы через фиксированные 5 с"
+        },
+        "science": {
+          "en": "Network theory: retry backoff strategies; ours is Fibonacci with full jitter against a fixed pause.",
+          "ru": "Теория сетей: стратегии отсрочки повторов (backoff); у нас числа Фибоначчи с «полным джиттером» против фиксированной паузы."
+        },
+        "what": {
+          "en": "After a failed pass the supervisor waits before retrying. By default after the n-th failure in a row the pause is random between 0 and a cap of 2, 2, 4, 6, 10, 15 s (doubled Fibonacci numbers, cap 15 s, full jitter); fixed mode always waits exactly 5 s.",
+          "ru": "После неудачного прохода супервизор ждёт перед повтором. По умолчанию после n-й неудачи подряд пауза случайна от 0 до предела 2, 2, 4, 6, 10, 15 с (удвоенные числа Фибоначчи, потолок 15 с, «полный разброс»); фиксированный режим всегда ждёт ровно 5 с."
+        },
+        "experiments": [
+          "fixed-backoff"
+        ]
+      },
+      {
+        "id": "probe-spread-off",
+        "origin": "catalog",
+        "name": {
+          "en": "Probe spread switched off",
+          "ru": "Выключить разнесение проб по фазам"
+        },
+        "science": {
+          "en": "Scheduling theory: spreading tasks over time to avoid load peaks. The product uses a uniform offset i x min(T/K, 3 s) and an absolute time grid; the golden-ratio layout was studied but not shipped.",
+          "ru": "Теория расписаний: разнесение задач по времени, чтобы не было пиков нагрузки. В продукте - равномерный сдвиг i x min(T/K, 3 с) и абсолютная сетка времени; раскладка по золотому сечению изучалась, но в продукт не вошла."
+        },
+        "what": {
+          "en": "By default, when calm, the channel measurements of one pass start with an offset (two channels, T = 10 s: 3 s), the primary is measured last, and passes follow an absolute grid so lateness does not add up. Switching it off restores the old behaviour: both at once, scheduling from the end of a pass.",
+          "ru": "По умолчанию в спокойном состоянии замеры каналов одного прохода стартуют со сдвигом (при двух каналах и T = 10 с - 3 с), основной меряется последним, а проходы идут по абсолютной сетке без накопления опозданий. Выключение возвращает старое: оба замера сразу, планирование от конца прохода."
+        },
+        "experiments": [
+          "probe-spread-off"
+        ]
+      },
+      {
+        "id": "slider-zero",
+        "origin": "catalog",
+        "name": {
+          "en": "Master slider t = 0",
+          "ru": "Главный ползунок t = 0"
+        },
+        "science": {
+          "en": "Multi-objective optimisation: a Pareto front (compromises that cannot be improved on two indicators at once) reduced to one slider; the speed vs false-alarm trade-off of detection theory.",
+          "ru": "Многокритериальная оптимизация: фронт Парето (компромиссы, которые нельзя улучшить сразу по двум показателям), сведённый к одному ползунку; компромисс «скорость реакции - ложные тревоги» из теории обнаружения."
+        },
+        "what": {
+          "en": "One slider sets the detector thresholds and return dwell times together. t = 0 is the fast end without the fast segment.",
+          "ru": "Один ползунок сразу выставляет пороги детектора и выдержки возврата. t = 0 - быстрый край без «быстрого сегмента»."
+        },
+        "changes": {
+          "en": "Owner values (theta 0.8, short blackout 4 s, return threshold P(G) 0.90, primary_stable 120, rescue_stable 10; not a slider point, by metrics nearest t about 0.8) -> t = 0: theta 0.6, 3 s, P(G) 0.80, primary_stable 120, rescue_stable 5.",
+          "ru": "Значения владельца (theta 0.8, короткий обрыв 4 с, порог возврата P(G) 0.90, primary_stable 120, rescue_stable 10; это не точка ползунка, по показателям ближе всего к t около 0.8) -> t = 0: theta 0.6, 3 с, P(G) 0.80, primary_stable 120, rescue_stable 5."
+        },
+        "experiments": [
+          "slider-zero"
+        ]
+      },
+      {
+        "id": "slider-reliable",
+        "origin": "catalog",
+        "name": {
+          "en": "Master slider t = 1 (reliable)",
+          "ru": "Главный ползунок t = 1 (надёжность)"
+        },
+        "science": {
+          "en": "Multi-objective optimisation: Pareto front, the cautious end of the slider (speed vs false-alarm trade-off).",
+          "ru": "Многокритериальная оптимизация: фронт Парето, осторожный край ползунка (компромисс «скорость - ложные тревоги»)."
+        },
+        "what": {
+          "en": "The same slider at its cautious end: rides out a failure longer and waits much longer before returning to the primary.",
+          "ru": "Тот же ползунок, осторожный край: дольше пережидает сбой и намного дольше ждёт, прежде чем вернуться на основной."
+        },
+        "changes": {
+          "en": "Owner values (theta 0.8, 4 s, P(G) 0.90, primary_stable 120, rescue_stable 10) -> t = 1: theta 0.6, short blackout 8 s, P(G) 0.99, primary_stable 300, rescue_stable 20.",
+          "ru": "Значения владельца (theta 0.8, 4 с, P(G) 0.90, primary_stable 120, rescue_stable 10) -> t = 1: theta 0.6, короткий обрыв 8 с, P(G) 0.99, primary_stable 300, rescue_stable 20."
+        },
+        "experiments": [
+          "slider-reliable"
+        ]
+      },
+      {
+        "id": "advisor-advice",
+        "origin": "catalog",
+        "name": {
+          "en": "Network advisor in advice mode",
+          "ru": "Советник сети в режиме совета"
+        },
+        "science": {
+          "en": "Decision theory: decision support (gives a recommendation, the human decides). At night the advisor replays the network journal at different slider positions and finds the best by golden-section search.",
+          "ru": "Теория принятия решений: система поддержки решений (даёт рекомендацию, решает человек). Ночью советник «проигрывает» журнал сети при разных положениях ползунка и ищет лучшее поиском золотого сечения."
+        },
+        "what": {
+          "en": "The advisor watches the network and proposes settings but applies nothing itself.",
+          "ru": "Советник наблюдает за сетью и предлагает настройки, но сам ничего не применяет."
+        },
+        "experiments": []
+      },
+      {
+        "id": "fast-segment",
+        "origin": "catalog",
+        "name": {
+          "en": "Fast segment: leave after 2 failed probes in a row",
+          "ru": "Быстрый сегмент: уход после 2 неудачных проб подряд"
+        },
+        "science": {
+          "en": "Detection theory: an \"OR\" threshold rule on top of the probabilistic model (early trigger).",
+          "ru": "Теория обнаружения: пороговое правило «ИЛИ» поверх вероятностной модели (раннее срабатывание)."
+        },
+        "what": {
+          "en": "An \"OR\" rule is added to the model: if the last 2 full probes of the channel (DNS + HTTPS) failed in a row, the product leaves without waiting for the model probability. Dense probe every 4 s. The return and the reserve verdict stay on the model.",
+          "ru": "К решению модели добавляется правило «ИЛИ»: если 2 последние полные пробы канала (DNS + HTTPS) подряд провалены, продукт уходит, не дожидаясь вероятности модели. Плотная проба раз в 4 с. Возврат и оценка резерва остаются на модели."
+        },
+        "experiments": [
+          "hmm-or-2"
+        ]
+      },
+      {
+        "id": "server-pick-bayes",
+        "origin": "catalog",
+        "name": {
+          "en": "Best-server pick by Bayes",
+          "ru": "Выбор лучшего сервера по Байесу"
+        },
+        "science": {
+          "en": "Bayesian statistics: each server keeps a distribution of its possible speed and availability, old data fade (half-life 1 h); plus the multi-armed bandit idea (UCB) - sometimes measure little-known servers.",
+          "ru": "Байесовская статистика: для каждого сервера хранится распределение возможной скорости и доступности, старые данные забываются (полураспад 1 ч); плюс идея «многорукого бандита» (UCB) - иногда мерить малоизвестные серверы."
+        },
+        "what": {
+          "en": "A channel has several servers. The Bayesian model accumulates data and changes server only when the probability \"another is faster\" is at least 0.95.",
+          "ru": "Внутри канала несколько серверов. Байесовская модель накапливает данные и меняет сервер, только когда вероятность «другой быстрее» не ниже 0,95."
+        },
+        "experiments": [
+          "server-pick-bayes"
+        ]
+      },
+      {
+        "id": "cusum-trigger",
+        "origin": "catalog",
+        "name": {
+          "en": "CUSUM loss trigger",
+          "ru": "Кумулятивные суммы (CUSUM) для потерь"
+        },
+        "science": {
+          "en": "Statistical quality control: CUSUM (E. S. Page, 1954); here the loss variant - a sum of log-likelihood ratios over each heartbeat echo.",
+          "ru": "Статистический контроль качества: CUSUM (Э. Пейдж, 1954); здесь вариант для потерь - сумма логарифмов отношения правдоподобия по каждому эхо-запросу пульса."
+        },
+        "what": {
+          "en": "Each heartbeat beat adds evidence: a lost echo adds, an answered one subtracts a little (never below 0). When the sum passes the threshold the detector only starts a dense check of the channel; it never switches. Catches moderate persistent loss (from about 15 %) that does not produce \"2 in a row\".",
+          "ru": "По каждому такту пульса складывается «улика»: потерянный эхо-запрос прибавляет, отвеченный немного убавляет (сумма не ниже 0). Когда сумма превысит порог, детектор только запускает плотную проверку канала, сам он не переключает. Ловит умеренные устойчивые потери (примерно от 15 %), которые не дают «2 подряд»."
+        },
+        "experiments": [
+          "cusum-trigger"
+        ]
+      },
+      {
+        "id": "rtt-watch",
+        "origin": "catalog",
+        "name": {
+          "en": "RTT watch (Kalman filter)",
+          "ru": "Наблюдение за задержкой (фильтр Калмана)"
+        },
+        "science": {
+          "en": "Estimation theory: the Kalman filter (R. E. Kalman, 1960), here a level + trend model of log round-trip time.",
+          "ru": "Теория оценивания: фильтр Калмана (Р. Калман, 1960), здесь модель «уровень + тренд» по логарифму времени ответа."
+        },
+        "what": {
+          "en": "The filter smooths the heartbeat round-trip time and gives a soft \"channel congested\" signal (CHANNEL-CONGESTED) when delay is clearly above normal. Not a suspicion and not a switch.",
+          "ru": "Фильтр сглаживает время ответа пульса и даёт мягкий сигнал «канал перегружен» (CHANNEL-CONGESTED), когда задержка заметно выше обычной. Это не подозрение и не переключение."
+        },
+        "experiments": [
+          "rtt-watch"
+        ]
+      },
+      {
+        "id": "flow-reset",
+        "origin": "catalog",
+        "name": {
+          "en": "Flow reset after a switch",
+          "ru": "Сброс сессий после переключения"
+        },
+        "science": {
+          "en": "Not a separate science but networking practice: Linux connection tracking (conntrack) and NAT. No scientific model is claimed.",
+          "ru": "Не отдельная наука, а сетевая практика: таблица соединений (conntrack) и NAT в Linux. Научной модели не заявляем."
+        },
+        "what": {
+          "en": "After a verified switch, connection-tracking (conntrack) entries still NATed to the former tunnel are deleted; applications get a refusal at once and reconnect. Router management, incoming connections and the new tunnel are untouched.",
+          "ru": "После подтверждённого переключения из таблицы соединений (conntrack) удаляются записи, которые ещё идут через прежний туннель (с его NAT-адресом); приложения сразу получают отказ и переподключаются. Управление роутером, входящие соединения и новый туннель не трогаются."
+        },
+        "experiments": [
+          "flow-reset"
+        ]
+      },
+      {
+        "id": "lua-fast-detect",
+        "origin": "catalog",
+        "name": {
+          "en": "Lua 1 s fast detector",
+          "ru": "Быстрый детектор на Lua (сердцебиение раз в секунду)"
+        },
+        "science": {
+          "en": "Failure detection: heartbeat with frequent polling.",
+          "ru": "Теория обнаружения отказов: сердцебиение (heartbeat) с частым опросом."
+        },
+        "what": {
+          "en": "A light process in the Lua monitor sends an echo through each Auto channel once a second. 2 lost beats in a row make the channel a suspect: dense full checks start, and Auto decides the switch by its own rules. The heartbeat itself never switches (except in turbo).",
+          "ru": "Лёгкий процесс в Lua-мониторе раз в секунду шлёт эхо-запрос через каждый канал Auto. 2 потерянных такта подряд делают канал подозрительным: запускаются плотные полные проверки, а решение о переходе Auto принимает по своим правилам. Сам пульс ничего не переключает (кроме режима турбо)."
+        },
+        "changes": {
+          "en": "lua_fast_detect: on by default (since 2.0.0-alpha24); no page switch, only the UCI option turns it off.",
+          "ru": "lua_fast_detect: по умолчанию вкл (с 2.0.0-alpha24); переключателя на странице нет, выключается только опцией UCI."
+        },
+        "experiments": [
+          "lua-fast-detect"
+        ]
+      },
+      {
+        "id": "turbo",
+        "origin": "catalog",
+        "name": {
+          "en": "Turbo: minimum downtime",
+          "ru": "Турбо: минимум простоя"
+        },
+        "science": {
+          "en": "Detection theory: the extreme end of the speed vs false-alarm trade-off.",
+          "ru": "Теория обнаружения: крайняя точка компромисса «скорость - ложные тревоги»."
+        },
+        "what": {
+          "en": "The fastest end of the slider, only with the owner consent. At t = -0.5 a heartbeat verdict is added to the model and the \"2 failed probes in a row\" rule: 5 lost echoes in a row while the reserve answers; dense probe every 3 s, theta 0.5, short blackout 2 s.",
+          "ru": "Самый быстрый край ползунка, только с согласия владельца. В t = -0.5 к модели и правилу «2 неудачные пробы подряд» добавляется вердикт по пульсу: 5 потерянных эхо-запросов подряд при отвечающем резерве; плотная проба раз в 3 с, theta 0.5, короткий обрыв 2 с."
+        },
+        "experiments": [
+          "turbo"
+        ]
+      },
+      {
+        "id": "rescue-stable",
+        "origin": "product",
+        "name": {
+          "en": "Short return hold after the reserve itself fails",
+          "ru": "Короткая выдержка возврата, если отказал сам резерв"
+        },
+        "science": {
+          "en": "Control theory: hysteresis (a hold that keeps the system from bouncing between states), as for primary_stable; the 10 s value was chosen by an offline optimisation study (genetic algorithm and simulated annealing, 03.11.2026).",
+          "ru": "Теория управления: гистерезис (выдержка, не дающая системе дребезжать между состояниями), как у primary_stable; значение 10 с подобрано офлайн-исследованием оптимизации (генетический алгоритм и имитация отжига, 03.11.2026)."
+        },
+        "what": {
+          "en": "When the reserve that carries the traffic fails itself, holding on to it makes no sense: the product takes the primary back after this shorter stability instead of the full primary_stable.",
+          "ru": "Если отказал сам резерв, который везёт трафик, держаться за него незачем: продукт забирает основной канал обратно после этой укороченной стабильности, а не после полной выдержки primary_stable."
+        },
+        "experiments": []
+      },
+      {
+        "id": "golden-phases",
+        "origin": "product",
+        "name": {
+          "en": "Check phases by the golden ratio",
+          "ru": "Фазы проверок по золотому сечению"
+        },
+        "science": {
+          "en": "Number theory and scheduling: the golden-ratio sequence (steps of 0.618 of the period) spreads points evenly for any number of tasks (a low-discrepancy sequence).",
+          "ru": "Теория чисел и теория расписаний: последовательность с шагом золотого сечения (0,618 периода) раскладывает точки равномерно при любом числе задач (последовательность с малым отклонением)."
+        },
+        "what": {
+          "en": "The checks of one pass would start at golden-ratio offsets instead of equal offsets. The study found it worse than even spacing, so the product keeps even spacing.",
+          "ru": "Проверки одного прохода стартовали бы со сдвигами по золотому сечению вместо равных сдвигов. Исследование показало, что это хуже равномерного шага, поэтому в продукте остаётся равномерный шаг."
+        },
+        "experiments": []
+      },
+      {
+        "id": "flap-fibonacci",
+        "origin": "product",
+        "name": {
+          "en": "Fibonacci pauses for returns to a flapping primary",
+          "ru": "Паузы Фибоначчи для возвратов на «мигающий» основной"
+        },
+        "science": {
+          "en": "Combinatorics: Fibonacci numbers as growth steps of a pause (each step about 1.618 times the previous one, softer than doubling).",
+          "ru": "Комбинаторика: числа Фибоначчи как шаги роста паузы (каждый шаг примерно в 1,618 раза больше предыдущего, мягче удвоения)."
+        },
+        "what": {
+          "en": "The hold before returning to a primary that keeps failing would grow by Fibonacci steps instead of doubling. The study found it more costly, so the product keeps doubling.",
+          "ru": "Выдержка перед возвратом на основной, который снова и снова отказывает, росла бы шагами Фибоначчи вместо удвоения. По исследованию это дороже, поэтому в продукте остаётся удвоение."
+        },
+        "experiments": []
+      }
+    ]
+  }
+}

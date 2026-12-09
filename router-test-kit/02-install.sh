@@ -1,6 +1,6 @@
 #!/bin/sh
 # HomenSAI Auto VPN test kit, step 2: install/upgrade the audited package. Monitor only; Auto stays OFF.
-# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-111_all.ipk [--allow-unsigned] [--allow-downgrade]
+# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-135_all.ipk [--allow-unsigned] [--allow-downgrade]
 #                       [--allow-same-version]
 # Requires step 1 and verified Auto OFF/recovery. No firmware replacement.
 # Package lifecycle may stop own services; never force past its guards.
@@ -10,9 +10,9 @@
 # code. Missing files stop too (SIGNATURE-MISSING) unless --allow-unsigned is given (packages released before signing).
 # All zeros: the package of EXPECTED_VERSION is not built yet and this kit refuses to install (KIT-UNAVAILABLE). The release
 # record fills EXPECTED_SHA and EXPECTED_SIZE from the built package together; scripts/bump-version.py zeroes them again.
-EXPECTED_SHA=63cacc114cb1b21efe946bdd979eff31e1887dccbc30b58c6e80ba3f93e193eb
-EXPECTED_SIZE=6829097
-EXPECTED_VERSION=2.1.0-alpha13-111
+EXPECTED_SHA=4177df66eb3dcadde143ec8545a6e14d7c7c62dab008194099f6c46c7b309f6b
+EXPECTED_SIZE=6984259
+EXPECTED_VERSION=2.1.0-alpha13-135
 # Release keys trusted on a FIRST install ("<key id>:<usign public key>"). An upgrade trusts only the keys of the installed
 # package plus the ones the administrator added with homensai-vpn-trust-key. Before a first install compare the full
 # fingerprints (sha256 of the base64 key, `sha256sum` of line 2 of the .pub file) with the release page.
@@ -220,18 +220,31 @@ echo "previous version: $(cat "$KIT/version.before" 2>/dev/null)"
 # VPN control back to GL and withdraws the «Свой VPN» confirmation (its boot service goes too); the owner must press «Подтвердить»
 # on the «Свой VPN» page again afterwards. Refused unless --allow-same-version is given on purpose; a new version string is an
 # upgrade (the mode keeps running, nothing is reset).
+# rc5 (critics A2 LOW-4 / B2 LOW-4): the build is compared too - the sha256 of the installed package is the head entry of the
+# release chain recorded after its verified install ($INSTALLED_CHAIN); another sha256 = «другая сборка той же версии» (an rc of the
+# same version string), no recorded chain = the installed build is unknown. Refused alike (exit 30), each with its own message.
 SAME_VERSION=0
 if [ "$(cat "$KIT/version.before" 2>/dev/null)" = "$EXPECTED_VERSION" ]; then
+  INSTALLED_SHA=$(tail -n 1 "$INSTALLED_CHAIN" 2>/dev/null | sed -n 's|.*"sha256":"\([0-9a-f]\{64\}\)".*|\1|p')
+  if [ -z "$INSTALLED_SHA" ]; then SAME_BUILD=unknown
+  elif [ "$INSTALLED_SHA" = "$SHA" ]; then SAME_BUILD=same
+  else SAME_BUILD=other; fi
+  case "$SAME_BUILD" in
+    same) SAME_WHAT="the same build (sha256 $SHA)";;
+    other) SAME_WHAT="another build of the same version (installed sha256 $INSTALLED_SHA, this package $SHA) / другая сборка той же версии";;
+    *) SAME_WHAT="the installed build is unknown (no recorded release chain; this package sha256 $SHA, maybe another build of the same version)";;
+  esac
   if [ "$ALLOW_SAME" != 1 ]; then
-    # (RU, for the owner) after a same-version reinstall the owner presses «Подтвердить» on the «Свой VPN» page again
-    echo "STOP: SAME-VERSION-REINSTALL: $EXPECTED_VERSION is installed already. A reinstall of the same version REMOVES the package first:" >&2
+    # the owner presses «Подтвердить» on the «Свой VPN» page; the output is ASCII (install-all.sh strips non-ASCII, AsciiOutputTests)
+    echo "STOP: SAME-VERSION-REINSTALL build=$SAME_BUILD: $EXPECTED_VERSION is installed already: $SAME_WHAT." >&2
+    echo "  A reinstall of the same version REMOVES the package first:" >&2
     echo "  VPN control goes back to GL, the \"Own VPN\" confirmation is RESET and its boot service is removed;" >&2
     echo "  afterwards the OWNER must press \"Confirm\" (Podtverdit) on the \"Own VPN\" page again (an agent never does it for him)." >&2
     echo "  Install a package with a NEW version string instead (an upgrade keeps the mode), or add --allow-same-version on purpose." >&2
     exit 30
   fi
   SAME_VERSION=1
-  echo "WARNING: SAME-VERSION-REINSTALL allowed by --allow-same-version: GL takes VPN back, the \"Own VPN\" confirmation is RESET; the owner must press \"Confirm\" (Podtverdit) again"
+  echo "WARNING: SAME-VERSION-REINSTALL build=$SAME_BUILD ($SAME_WHAT) allowed by --allow-same-version: GL takes VPN back, the \"Own VPN\" confirmation is RESET; the owner must press \"Confirm\" (Podtverdit) again"
 fi
 
 # Owner decision 07.11.2026: before every install a copy of the router settings (sysupgrade -b) also stays ON the router.
@@ -297,6 +310,15 @@ echo "opkg exit code: $RC"
 # Remember the verified history only once the new version is really installed (the next install must extend it).
 if [ "$RC" = 0 ] && [ "$CHAIN_OK" = 1 ] && [ "$(opkg status homensai-auto-vpn | sed -n 's/^Version: //p')" = "$EXPECTED_VERSION" ]; then
   mkdir -p "${INSTALLED_CHAIN%/*}" && cp "$CHAIN" "$INSTALLED_CHAIN" && echo "release chain recorded in $INSTALLED_CHAIN"
+fi
+# a13-127 (stand MT3000 05.12: seven earlier packages in /tmp held ~52 MB of RAM, MemAvailable 72 MB; MT6000 the same with 8): once the new
+# version is installed, the OTHER package files of this product in /tmp (RAM) are removed - never this package, never anything else
+if [ "$RC" = 0 ] && [ "$(opkg status homensai-auto-vpn | sed -n 's/^Version: //p')" = "$EXPECTED_VERSION" ]; then
+  for OLD in /tmp/homensai-auto-vpn_*_all.ipk /tmp/homensai-auto-vpn_*_all.ipk.sig; do
+    [ -f "$OLD" ] || continue
+    case "${OLD##*/}" in "${IPK##*/}"|"${IPK##*/}.sig") continue ;; esac  # this package by its name, also when given as a relative path
+    rm -f "$OLD" && echo "TMP-OLD-PACKAGE-REMOVED $OLD"
+  done
 fi
 # Plain OpenWrt (ROADMAP item 7): the package's postinst set monitor-only mode in its own conffile (no homensai_vpn-opkg).
 if [ "$RC" = 0 ] && grep -qx 'INFO  PLATFORM=plain-openwrt' "$KIT/prerequisites.txt" 2>/dev/null; then

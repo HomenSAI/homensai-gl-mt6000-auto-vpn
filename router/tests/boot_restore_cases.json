@@ -1,0 +1,236 @@
+{
+ "_comment": "a12-71 boot (C11-1): switch_nowait.diag_foreign, shared by the Python and the Lua twin (tests/test_a1271_boot_restore.py, tests/lua/test_a1271_boot_restore.lua)",
+ "_comment_rescue_busy": "Nano review 71b (MEDIUM): rollback.live_rescue / hold_fallback / identity_close attest with GL's busy worker tolerated when the direct write is plannable (direct_ready), as the first attestation of rollback since c307098d; tests/test_a1271_nano2.py and tests/lua/test_a1271_nano2.lua. ready: direct_ready; busy: GL's worker busy (the strict attest_policy stops at diag:VENDOR-WORKER-BUSY); attests: every attestation of the path is tolerant|strict",
+ "diag_foreign": [
+  {
+   "blockers": [],
+   "expect": [],
+   "tolerate_busy": false
+  },
+  {
+   "blockers": [],
+   "expect": [],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "VENDOR-WORKER-BUSY"
+   ],
+   "expect": [
+    "VENDOR-WORKER-BUSY"
+   ],
+   "tolerate_busy": false
+  },
+  {
+   "blockers": [
+    "VENDOR-WORKER-BUSY"
+   ],
+   "expect": [],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "VENDOR-WORKER-QUIET-UNVERIFIED"
+   ],
+   "expect": [],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "VENDOR-WORKER-QUIET-UNVERIFIED"
+   ],
+   "expect": [
+    "VENDOR-WORKER-QUIET-UNVERIFIED"
+   ],
+   "tolerate_busy": false
+  },
+  {
+   "blockers": [
+    "VENDOR-SETTLING",
+    "RESERVE-NOT-CONNECTED"
+   ],
+   "expect": [],
+   "tolerate_busy": false
+  },
+  {
+   "blockers": [
+    "PROFILE-IDENTITY-CHANGED",
+    "OBSERVATION-STALE",
+    "VENDOR-IDENTITY-UNKNOWN"
+   ],
+   "expect": [],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "VENDOR-WORKER-BUSY",
+    "UNSUPPORTED-FIRMWARE"
+   ],
+   "expect": [
+    "UNSUPPORTED-FIRMWARE"
+   ],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "UNSUPPORTED-FIRMWARE",
+    "VENDOR-WORKER-BUSY",
+    "UNSUPPORTED-FIRMWARE",
+    "TERMS-NOT-ACCEPTED"
+   ],
+   "expect": [
+    "TERMS-NOT-ACCEPTED",
+    "UNSUPPORTED-FIRMWARE",
+    "VENDOR-WORKER-BUSY"
+   ],
+   "tolerate_busy": false
+  },
+  {
+   "blockers": [
+    "VENDOR-CODE-CHANGED"
+   ],
+   "expect": [
+    "VENDOR-CODE-CHANGED"
+   ],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "SOFTWARE-ACCELERATOR-UNVERIFIED",
+    "VENDOR-WORKER-BUSY"
+   ],
+   "expect": [
+    "SOFTWARE-ACCELERATOR-UNVERIFIED"
+   ],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "MONITOR-ONLY-DEPLOYMENT"
+   ],
+   "expect": [
+    "MONITOR-ONLY-DEPLOYMENT"
+   ],
+   "tolerate_busy": true
+  },
+  {
+   "blockers": [
+    "vendor-worker-busy"
+   ],
+   "expect": [
+    "vendor-worker-busy"
+   ],
+   "tolerate_busy": true
+  }
+ ],
+ "rescue_busy": [
+  {
+   "busy": true,
+   "expect": {
+    "attests": "tolerant",
+    "phase": "HELD-ON-RESERVE",
+    "result": true
+   },
+   "name": "live_rescue (the dead primary, the reserve passes): the direct write is plannable, GL busy - tolerated, the proof is the kernel (Nano 71b)",
+   "path": "live_rescue",
+   "ready": true
+  },
+  {
+   "busy": true,
+   "expect": {
+    "attests": "strict",
+    "phase": "APPLYING",
+    "result": false
+   },
+   "name": "live_rescue (the dead primary, the reserve passes): the direct write is not plannable, GL busy - the strict attestation refuses as before",
+   "path": "live_rescue",
+   "ready": false
+  },
+  {
+   "busy": false,
+   "expect": {
+    "attests": "strict",
+    "phase": "HELD-ON-RESERVE",
+    "result": true
+   },
+   "name": "live_rescue (the dead primary, the reserve passes): GL quiet - works as before, strict attestation",
+   "path": "live_rescue",
+   "ready": false
+  },
+  {
+   "busy": true,
+   "expect": {
+    "attests": "tolerant",
+    "phase": "ROLLED-BACK",
+    "result": [
+     "source",
+     true
+    ]
+   },
+   "name": "hold_fallback (the held reserve, the primary passes): the direct write is plannable, GL busy - tolerated, the proof is the kernel (Nano 71b)",
+   "path": "hold_fallback",
+   "ready": true
+  },
+  {
+   "busy": true,
+   "expect": {
+    "attests": "strict",
+    "phase": "HELD-ON-RESERVE",
+    "result": [
+     null,
+     false
+    ]
+   },
+   "name": "hold_fallback (the held reserve, the primary passes): the direct write is not plannable, GL busy - the strict attestation refuses as before",
+   "path": "hold_fallback",
+   "ready": false
+  },
+  {
+   "busy": false,
+   "expect": {
+    "attests": "strict",
+    "phase": "ROLLED-BACK",
+    "result": [
+     "source",
+     true
+    ]
+   },
+   "name": "hold_fallback (the held reserve, the primary passes): GL quiet - works as before, strict attestation",
+   "path": "hold_fallback",
+   "ready": false
+  },
+  {
+   "busy": true,
+   "expect": {
+    "attests": "tolerant",
+    "phase": "ROLLED-BACK",
+    "result": true
+   },
+   "name": "identity_close (GL rebuilt the policy, the kernel carries the restore channel): the direct write is plannable, GL busy - tolerated, the proof is the kernel (Nano 71b)",
+   "path": "identity_close",
+   "ready": true
+  },
+  {
+   "busy": true,
+   "expect": {
+    "attests": "strict",
+    "phase": "APPLYING",
+    "result": false
+   },
+   "name": "identity_close (GL rebuilt the policy, the kernel carries the restore channel): the direct write is not plannable, GL busy - the strict attestation refuses as before",
+   "path": "identity_close",
+   "ready": false
+  },
+  {
+   "busy": false,
+   "expect": {
+    "attests": "strict",
+    "phase": "ROLLED-BACK",
+    "result": true
+   },
+   "name": "identity_close (GL rebuilt the policy, the kernel carries the restore channel): GL quiet - works as before, strict attestation",
+   "path": "identity_close",
+   "ready": false
+  }
+ ]
+}

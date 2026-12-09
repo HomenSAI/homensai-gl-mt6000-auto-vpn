@@ -1,0 +1,12 @@
+# a12-30 progress
+- Worktree fix/a12-30 from e8e575c8; commit 1 = package revision -30.
+- Evidence timeline: router wall clock is stepped by NTP at ~78 s uptime; post-step wall = uptime + 23:36:50 (-28 P3 30012); router wall is ~11 s ahead of PC UTC (DNS break 22:38:16 PC = SIGTERM 23:38:27 router).
+- P3 DNS: -28 30012 PC 22:38:17-22:38:52 (36 failures, +20..+55 s after first LAN internet), -29 30006 02:02:06-02:02:41 (36). Starts at GL dnsmasq SIGTERM x3 (uptime ~97 s) while own carry is on, ends at carry removal (SESSION-GL, ~133 s). Same break in 30017 (23:09:50, SIGTERM 00:10:00) and 30005 (22:04:35) beyond the 60 s window.
+- P1 -28 10034: WG-SEED HANDSHAKE 78.6 s, netifd wgclient1 up 133.6 s; OpenVPN carry died 126 s ("Network unreachable" 02:08:09 router = 02:07:58 PC, gap start), carry moved to WG at 151.5 (gap end 02:08:24 PC).
+- DONE part 3 (P1 seed): wg_seed keeps the seed until netifd reports the member up (WG_SEED_UP_HOLD 60 s). py+lua+tests.
+- TODO: P3 DNS fix (own_carry order of DNAT jump), fractional sleeps, release notes, full suites, payload size.
+- DONE P3 DNS: own_carry (py+lua) intact() requires our PREROUTING jump FIRST (OWN-DNS-ORDER), payload -D+-I 1 atomically, logs OWN-CARRY-DNS-AHEAD. Tests RED->GREEN both twins.
+- DONE fractional sleep: lua sys.sleep_arg + probe (no nixio fallback). Python: no shell sleep elsewhere.
+- DONE release notes RU+EN. Commits: ba1c4624(-30) f0b9c10e(seed) 67fa119b(dns) 05ed74c5(sleep) + notes.
+- RUNNING: full suites py311 / py39:night / lua loop (03:52).
+- FULL SUITES GREEN: py311 3868 OK (skipped 27), py39 3868 OK (skipped 29); lua 130/131 loop (131st test_experiment_plan.lua is arg-driven, run by python suite). Payload pristine 2750012 B (bound 2752512).

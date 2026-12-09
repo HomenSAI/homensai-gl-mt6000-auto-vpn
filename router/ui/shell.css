@@ -1,0 +1,347 @@
+/* a12-82 (owner 26.11.2026, decision 26): the approved views Ф-5 «Один экран» (main) and Ф-1 «Золотая сетка 2» (the view switch «Вид»),
+   private/ui-design-20261126/v5.html and v1.html. HomenS.AI Style Fibonacci (homensai-style/docs/FIBONACCI.md): sizes only from
+   5 8 13 21 34 55, radius 13, the pair 1.618fr / 1fr (the active channel 61.8 %), the Ф-1 columns 38.2fr / 61.8fr, the Ф-1 state card a
+   golden rectangle (1.618 : 1), content width 1089 (Ф-5, as the mockup) / 1597 (Ф-1); below 900 px one column, no horizontal scroll.
+   Colours, lamps (blinking) and the dark theme are the tokens of the core style (core.css). Already scoped to .hvx (like app.css). */
+.hvx{font-family:"IBM Plex Sans",var(--font)}
+.hvx .mono,.hvx code,.hvx .code{font-family:"IBM Plex Mono",var(--mono)}
+.hvx.v-f5 .wrap{max-width:1089px}
+.hvx.v-f1 .wrap{max-width:1597px}
+.hvx .fx1{flex:1 1 auto}
+.hvx .mt5{margin-top:5px}.hvx .mt8{margin-top:8px}.hvx .mt13{margin-top:13px}
+.hvx .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* header: brand + version line, menu (Ф-5: right of the header; Ф-1: its own row), tools */
+.hvx .hdr.sh{background:var(--card);border-bottom:1px solid var(--line)}
+.hvx .hdr.sh .shtop{display:flex;align-items:center;gap:13px 21px;flex-wrap:wrap;min-height:55px;padding-top:13px;padding-bottom:13px}
+.hvx .hdr.sh .brand{display:flex}
+.hvx .hdr.sh .logo{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,#1e88e5,#0d47a1)}
+.hvx .shb{min-width:0;max-width:300px}
+.hvx .shb b{font-size:15px}
+.hvx .shver{line-height:1.5;overflow-wrap:anywhere}
+.hvx .shmenu{display:flex;gap:5px;flex-wrap:wrap}
+.hvx .shmenu button{border:0;background:transparent;font:inherit;font-weight:600;color:var(--mute);padding:8px 13px;border-radius:8px;min-height:34px;cursor:pointer;white-space:nowrap}
+.hvx .shmenu button[aria-current="page"]{background:var(--acc-soft);color:var(--acc)}
+.hvx .hdr.f5 .shtop{gap:13px}
+.hvx .hdr.f5 .shmenu button{padding:8px 10px}
+.hvx .hdr.f1 .shnav{border-top:1px solid var(--line)}
+.hvx .hdr.f1 .shmenu{gap:8px}
+.hvx .hdr.f1 .shmenu button{border-radius:0;padding:13px 21px;border-bottom:3px solid transparent}
+.hvx .hdr.f1 .shmenu button[aria-current="page"]{background:transparent;border-bottom-color:var(--acc)}
+.hvx .shtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hvx .seg{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card2)}
+.hvx .seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;padding:5px 13px;min-height:34px;cursor:pointer;color:var(--ink)}
+.hvx .seg button[aria-pressed="true"]{background:#41506a;color:#fff}
+.hvx .seg .seglbl{font-size:12px;color:var(--mute);padding:0 8px}
+.hvx .shl{display:inline-flex;gap:13px;font-size:13px;flex-wrap:wrap}
+.hvx .shl .hlamp{display:inline-flex;gap:5px;align-items:center}
+/* the screen title chip of the mockups */
+.hvx .shtitle{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#41506a;display:inline-block;padding:3px 13px;border-radius:5px;margin:21px 0 13px}
+.hvx .lbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hvx .card{border-radius:13px}
+/* the state band (Ф-5) and the state card (Ф-1) */
+.hvx .shband{display:grid;grid-template-columns:1.618fr 1fr;gap:21px;align-items:center;margin-bottom:13px}
+.hvx .shmodebox{text-align:right}
+.hvx .shmodebox .ov-mode{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.hvx .shmodebox .ov-mode .btn{border:0;border-radius:0;margin:0}
+.hvx .shst{display:flex;gap:13px;align-items:center;margin:8px 0}
+.hvx .shst h1{font-size:34px;line-height:1.1;margin:0}
+.hvx .shsub{font-size:17px;font-weight:600}
+.hvx .shprot{margin:8px 0 13px}
+.hvx .shact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px}
+.hvx .shgold{aspect-ratio:1.618034/1;overflow:auto}
+/* the pair: the carrying channel 61.8 %, the reserve 38.2 % */
+.hvx .shpair{display:grid;grid-template-columns:1.618fr 1fr;gap:13px}
+.hvx .shch.act{border:2px solid var(--ok);box-shadow:0 0 0 5px var(--ok-soft);background:var(--ok-soft)}
+.hvx .shch.act.actbad{border-color:var(--bad);box-shadow:0 0 0 5px var(--bad-soft);background:var(--bad-soft)}  /* a12-118: no internet = red frame */  /* a12-114 (owner 03.12): the carrying card light green */
+.hvx .shch-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hvx .shch h2{margin:8px 0 5px;font-size:21px}
+.hvx .shch .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 13px;margin:13px 0 0}
+.hvx .shch .kv dt{font-weight:600;color:var(--mute)}
+.hvx .shch .kv dd{margin:0}
+.hvx .shtwo{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:13px}
+.hvx .shcol{display:grid;gap:13px;align-content:start}
+.hvx .shgrid{display:grid;grid-template-columns:38.2fr 61.8fr;gap:21px;align-items:start}
+.hvx .shday{display:grid;grid-template-columns:1.618fr 1fr;gap:13px;margin:8px 0}
+.hvx .shday .big{font-size:34px;font-weight:700;line-height:1.2}
+.hvx .shday .mid{font-size:21px;font-weight:700}
+.hvx .shtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.hvx .shtab th{text-align:left;font-weight:600;color:var(--mute);padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}
+.hvx .shtab td{padding:5px 8px 5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+/* events */
+.hvx .shev{list-style:none;margin:8px 0 0;padding:0}
+.hvx .shev li{display:grid;grid-template-columns:minmax(70px,max-content) 13px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:13px;align-items:start}
+.hvx .shev li:first-child{border-top:0}
+.hvx .shev .lamp{margin-top:3px}
+.hvx .cfull{white-space:normal}
+.hvx .cfull .code{font-size:12px;background:var(--card2);border-radius:5px;padding:1px 5px}
+.hvx .cfull .cnum{font-size:12px}
+/* settings: 7 sections from the data table + three folded blocks */
+.hvx .shsets h3{margin:0 0 5px}
+.hvx .shsec{border-top:1px solid var(--line);padding:13px 0}
+.hvx .shsec:first-of-type{border-top:0}
+.hvx .shset{display:flex;justify-content:space-between;align-items:center;gap:13px;font-size:13px;padding:5px 0}
+.hvx .shset-l{min-width:0;flex:1 1 auto}
+.hvx .shset-r{flex:none;text-align:right;max-width:55%}
+.hvx .shset.pend .shset-r{opacity:.55}
+.hvx .shset .shhelp{margin-top:5px;max-width:610px}
+.hvx .shset .shnum{width:89px}
+.hvx .shfold{border-top:1px solid var(--line);padding:8px 0;font-size:13px}
+.hvx .shfold>summary{cursor:pointer;padding:5px 0;color:var(--mute)}
+.hvx .shfold>summary b{color:var(--ink)}
+.hvx .shsecl{margin:8px 0 0;padding-left:21px;line-height:1.9}
+/* phone and narrow windows: one column, nothing wider than the screen (owner rule: below 900 px) */
+/* no grid or flex child wider than its track: long words (server names, codes, module fields) wrap instead of widening the page */
+.hvx .shpair>.card,.hvx .shtwo>.card,.hvx .shcol>.card,.hvx .shgrid>.card,.hvx .shgrid>.shcol{margin:0}
+.hvx .shband>*,.hvx .shpair>*,.hvx .shtwo>*,.hvx .shgrid>*,.hvx .shcol>*,.hvx .shday>*,.hvx .shset-l{min-width:0}
+.hvx .shev,.hvx .cfull,.hvx .shver,.hvx .shst h1,.hvx .shsub,.hvx .shprot,.hvx .shch .kv dd,.hvx .shch .mono{overflow-wrap:anywhere}
+.hvx .filters{display:flex;flex-wrap:wrap;gap:5px}
+@media (max-width:899px){
+  .hvx main,.hvx .hdr.sh{max-width:100vw;overflow-x:hidden}
+  .hvx .shb{max-width:100%}
+  .hvx .shmenu button{white-space:normal}
+  .hvx .shband,.hvx .shpair,.hvx .shtwo,.hvx .shgrid,.hvx .shday{grid-template-columns:1fr}
+  .hvx .shmodebox{text-align:left}
+  .hvx .shgold{aspect-ratio:auto}
+  .hvx .shst h1{font-size:21px}
+  .hvx .shset{flex-wrap:wrap}
+  .hvx .shset-r{max-width:100%;text-align:left}
+  .hvx .hdr.sh .shtop{gap:8px 13px}
+  .hvx .shmenu{width:100%;order:3}
+  .hvx .shmenu button{padding:8px 8px}
+  .hvx .hdr.f1 .shmenu button{padding:8px 13px}
+  .hvx .shtab{display:block;overflow-x:auto}
+  .hvx .shev li{grid-template-columns:minmax(55px,max-content) 13px minmax(0,1fr)}
+}
+/* a12-83 (owner 26.11 decision 30): «Настройки» as the approved mockup - the crumb, the sub-tab bar (Наш VPN | Продукт), the pages */
+.hvx .shcrumb{font-size:13px;color:var(--mute);margin:0 0 8px}
+.hvx .shcrumb b{color:var(--ink)}
+.hvx .shsubtabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 13px}
+.hvx .shsubtabs button{border:1px solid var(--line);background:var(--card2);border-radius:8px;min-height:34px;padding:5px 13px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;color:var(--mute)}
+.hvx .shsubtabs button[aria-current="page"]{background:var(--acc-soft);color:var(--acc);border-color:var(--acc)}
+.hvx .shsubtabs .sublbl{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:0 5px 0 0}
+.hvx .shsubtabs .subsep{width:1px;align-self:stretch;background:var(--line);margin:0 8px}
+.hvx .ssetbody>.card+.card,.hvx .ssetbody .card+.card{margin-top:13px}
+.hvx .shmodegrid{display:grid;grid-template-columns:61.8fr 38.2fr;gap:21px;align-items:start}
+.hvx .shmodegrid>div>.card+.card{margin-top:13px}
+.hvx .stoptab tr.fixed td{color:var(--mute)}
+/* a12-107 (owner 29.11 «таблицы особенно на ширину»): the stops table never sticks out of its card. Before: the rule column was
+   nowrap (one line of up to ~2500 px) plus min-widths on «По умолчанию» / «Код», so at 1920 px the page was 4127 px wide and the code
+   column was cut by the window. Now: fixed layout, 100 % of the card, every column wraps (codes and keys may break anywhere); the
+   «Вкл» column keeps room for the switch / the chip. Every column and text stays. */
+.hvx .stoptab{table-layout:fixed;width:100%;max-width:100%}
+.hvx .stoptab th,.hvx .stoptab td{white-space:normal;overflow-wrap:anywhere;word-break:normal;vertical-align:top}
+.hvx .stoptab th:nth-child(1){width:auto}
+.hvx .stoptab th:nth-child(2){width:15%}
+.hvx .stoptab th:nth-child(3){width:14%}
+.hvx .stoptab th:nth-child(4){width:118px}
+.hvx .stoptab th:nth-child(5){width:24%}
+.hvx .stoptab td.mono,.hvx .stoptab .cfull .code,.hvx .stoptab .tiny.mono{overflow-wrap:anywhere;word-break:break-word}
+.hvx .stoptab .chip{white-space:normal;display:inline-block;max-width:100%}
+.hvx .svhost{margin-top:0}
+.hvx.v-f5:has(.stoptab) .wrap{max-width:1440px}
+/* a95 A-19 (UI review -93): phone width - «Режим и мост» in one column, the stops table wraps instead of forcing a sideways scroll, the
+   OpenVPN table of the window scrolls inside itself */
+@media (max-width:899px){
+  .hvx .shmodegrid{grid-template-columns:1fr}
+  .hvx .ov-ovpn{display:block;overflow-x:auto}
+  /* a12-107: below 900 px a stop rule is a stacked card (the column name above each value), never a sideways scroll */
+  .hvx .shtab.stoptab{display:block;overflow:visible;table-layout:auto}
+  .hvx .stoptab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hvx .stoptab tbody,.hvx .stoptab tr,.hvx .stoptab td{display:block;width:auto}
+  .hvx .stoptab tr{border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin:0 0 8px}
+  .hvx .stoptab td{border-top:0;padding:3px 0}
+  .hvx .stoptab td[data-l]:not(:first-child)::before{content:attr(data-l)': ';color:var(--mute);font-weight:600;font-family:var(--font)}
+}
+/* a12-97 (review UI-WALK-96 U-04): every field of the page follows the theme - in the dark theme a number field / list outside the mockup's .f
+   blocks (settings rows, the module window, the server page) kept the browser's white with light-grey text and could not be read */
+.hvx input[type=number],.hvx input[type=text],.hvx input[type=password],.hvx input[type=search],.hvx input[type=url],.hvx select,.hvx textarea{background:var(--card2);color:var(--ink)}
+.hvx select option{background:var(--card);color:var(--ink)}
+/* a12-97 U-02: the raw detail of an event folded under «★ для разработчиков» */
+.hvx .evrt>summary{cursor:pointer;list-style:revert}.hvx .evrt[open]>summary{margin-bottom:2px}
+.hvx .evdev{margin-top:2px}.hvx .evdev summary{cursor:pointer;color:var(--mute)}.hvx .evdev [data-ev-raw]{display:block;overflow-wrap:anywhere}
+/* a12-98 U-06 (UI-WALK-96): phone - a time never breaks inside («09:36:4 / 2»), no automatic hyphenation inside a word («протоко-ла»),
+   the transitions table is a stack of cards instead of a squeezed table */
+.hvx{-webkit-hyphens:manual;hyphens:manual}
+.hvx .shev .tm{white-space:nowrap}
+.hvx .shev{overflow-wrap:break-word}
+@media (max-width:899px){
+  .hvx .shev li{grid-template-columns:max-content 13px minmax(0,1fr)}
+  .hvx .shtab.shcards{display:block;overflow:visible}
+  .hvx .shtab.shcards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hvx .shtab.shcards tbody,.hvx .shtab.shcards tr{display:block}
+  .hvx .shtab.shcards tr{border:1px solid var(--line);border-radius:8px;padding:5px 8px;margin:0 0 8px}
+  .hvx .shtab.shcards td{display:flex;justify-content:space-between;gap:13px;border-top:0;padding:3px 0;white-space:normal}
+  .hvx .shtab.shcards td::before{content:attr(data-l);color:var(--mute);font-weight:600;flex:none}
+  .hvx .shtab.shcards td:first-child{font-weight:600}
+}
+/* a12-107 (owner 29.11 «таблицы особенно на ширину», width walk 1920/1366/1024/768/390): no text is cut silently and nothing is wider
+   than its card - a chip (the version line of «Система» at 390 px stuck out by 75 px) wraps inside its card; the one-line summary of a
+   folded section («готовность: …», «Свои значения · …») wraps instead of ending in «…»; a wide table / code block stays in its card */
+.hvx .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hvx details.sec>summary .t span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.hvx .devline{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.hvx .card table,.hvx .card pre{max-width:100%}
+/* a12-107: the tables of the «Свой VPN» window (spare servers: 7 columns, transitions) on a phone scroll inside their own box instead
+   of sticking out of the window (390 px: the spare-server table was 392 px in a 358 px window); a soft shadow at the cut edge shows that
+   there is more to scroll (.scrollx always; a window table only below 900 px, where it is a scroll box - on a desktop the table is not
+   a scroll box and the gradients would paint over its cells) */
+@media (max-width:899px){
+  .hvx .modal table.table{display:block;max-width:100%;overflow-x:auto}
+  .hvx .modal table.table td.mono{overflow-wrap:anywhere}
+}
+.hvx .scrollx{background:linear-gradient(to right,var(--card) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,var(--card) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left center/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right center/12px 100% no-repeat scroll}
+@media (max-width:899px){.hvx .modal table.table{background:linear-gradient(to right,var(--card) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,var(--card) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left center/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right center/12px 100% no-repeat scroll}}
+/* a12-110 news (owner 30.11.2026 «Макет подходит», the internal design notes): the news line under the header (38 px, the kind pill, the
+   running text with faded edges, the action, «1 / N», ❚❚ ☰ ✕), the phone form (no run: the pill, «1 / N», ‹ › ✕, the text in 1-2 lines, the
+   action under it) and the panel «Новости и обновления». Colours = the core tokens (light / dark). No inline style (CSP): the run time is a class. */
+.hvx .hvn{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px 0 14px;background:var(--card);border-bottom:1px solid var(--line);font-size:.86rem;color:var(--ink)}
+.hvx .hvn-pill{flex:none;font-weight:700;font-size:.7rem;line-height:1;padding:5px 8px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+.hvx .hvn-pill.sm{font-size:.63rem;padding:3px 6px}
+.hvx .hvn-pill.warn{color:var(--warn);background:var(--warn-soft)}.hvx .hvn-pill.ok{color:var(--ok);background:var(--ok-soft)}
+.hvx .hvn-pill.bad{color:var(--bad);background:var(--bad-soft)}.hvx .hvn-pill.acc{color:var(--acc);background:var(--acc-soft)}
+.hvx .hvn-lane{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.hvx .hvn-lane.run{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.hvx .hvn-one{display:block;overflow:hidden;text-overflow:ellipsis}
+.hvx .hvn-run{display:inline-block;padding-left:100%;animation:hvn-run 40s linear infinite;will-change:transform}
+.hvx .hvn-d20{animation-duration:20s}.hvx .hvn-d30{animation-duration:30s}.hvx .hvn-d40{animation-duration:40s}.hvx .hvn-d50{animation-duration:50s}
+.hvx .hvn-d60{animation-duration:60s}.hvx .hvn-d70{animation-duration:70s}.hvx .hvn-d80{animation-duration:80s}.hvx .hvn-d90{animation-duration:90s}
+.hvx .hvn-d100{animation-duration:100s}.hvx .hvn-d110{animation-duration:110s}.hvx .hvn-d120{animation-duration:120s}
+.hvx .hvn:hover .hvn-run,.hvx .hvn:focus-within .hvn-run,.hvx .hvn.paused .hvn-run{animation-play-state:paused}
+@keyframes hvn-run{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.hvx .hvn-run{animation:none;padding-left:0}}
+.hvx .hvn-sep{color:var(--mute);margin:0 14px}
+.hvx .hvn-act{flex:none;font-weight:600;font-size:.8rem;color:#fff;background:var(--ok);border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
+.hvx .hvn-cnt{flex:none;font-size:.78rem;color:var(--mute);white-space:nowrap}
+.hvx .hvn-ico{flex:none;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--mute);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;padding:0;cursor:pointer}
+.hvx .hvn-ico[aria-pressed="true"],.hvx .hvn-ico[aria-expanded="true"]{color:var(--ink);border-color:var(--mute)}
+.hvx .hvn-ico:focus-visible,.hvx .hvn-act:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.hvx .hvn.phone{flex-wrap:wrap;gap:6px 8px;padding:8px 10px}
+.hvx .hvn.phone .hvn-lane{flex-basis:100%;order:3;white-space:normal}
+.hvx .hvn.phone .hvn-one{white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hvx .hvn.phone .hvn-act{order:4}
+.hvx .hvn-panel{margin:13px auto 0;max-width:1089px}
+.hvx .hvn-panel h3{margin:0 0 8px;font-size:.95rem}
+.hvx .hvn-row{display:grid;grid-template-columns:96px 84px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.86rem}
+.hvx .hvn-row:first-of-type{border-top:0}
+.hvx .hvn-more{color:var(--acc);font-size:.8rem;white-space:nowrap}
+@media (max-width:640px){.hvx .hvn-row{grid-template-columns:auto 1fr;gap:4px 8px}.hvx .hvn-row>span:nth-child(3){grid-column:1/-1}}
+/* a12-110 T1 (owner screenshots 16/17): every sticky / fixed top part of the page sits under LuCI's own fixed top bar - --hv-top is its
+   measured height (views.js luciTop(), 0 outside LuCI) */
+.hvx .hdr{top:var(--hv-top,0px)}
+.hvx .hp-tree,.hvx .hp-toc,.hvx .hp-side{top:calc(var(--hv-top,0px) + 12px);max-height:calc(100vh - var(--hv-top,0px) - 24px)}
+.hvx .hp-panel,.hvx .svp:not(.emb){top:var(--hv-top,0px)}
+/* a12-110 T8 / T12: a column header and a short cell of a page table wrap by words, never per letter (the column is at least as wide as
+   its longest word); a long code or key still breaks (its own rule above) */
+.hvx .stoptab th{overflow-wrap:normal;word-break:normal}
+.hvx .shtab td{overflow-wrap:break-word}
+/* a12-110 T10 / T11: phone - a settings row puts its field under its label (the label was squeezed to 5-13 px beside a 220 px field);
+   the slider of a row never sticks out of its card; the version chip keeps the package number in one piece */
+@media (max-width:599px){
+  .hvx .f:not(.wide){grid-template-columns:minmax(0,1fr)}
+  .hvx .f input[type=text],.hvx .f input[type=password],.hvx .f select{max-width:100%}
+  .hvx .shset .shset-r select{max-width:100%}
+}
+.hvx .f input.slider,.hvx .shset input.slider{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.hvx [data-row="version"] .chip .mono{white-space:nowrap}
+/* a12-110 T9: the wide tables of the «Свой VPN» window scroll inside their own focusable box with a hint on a narrow screen */
+.hvx .tscroll{max-width:100%;overflow-x:auto}
+.hvx .tscroll:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hvx .modal .tscroll table.table{display:table;overflow:visible;background:none}
+.hvx .tshint{display:none;margin:2px 0 8px}
+@media (max-width:899px){.hvx .tshint{display:block}
+  .hvx .tscroll{background:linear-gradient(to right,var(--card) 30%,transparent) left center/40px 100% no-repeat local,linear-gradient(to left,var(--card) 30%,transparent) right center/40px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left center/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right center/12px 100% no-repeat scroll}}
+/* a12-110 D: «Остановки» - the lock icon of «всегда действует», the plain «how / when» line, the folded unchangeable rules */
+.hvx .chip.lock{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:28px;padding:2px 6px;color:var(--mute);cursor:help}
+.hvx .chip.lock.ok{color:var(--ok)}
+.hvx .stophow{margin-top:4px;color:var(--ink);opacity:.85}
+.hvx [data-stop-fixed-all]>details>summary{cursor:pointer}
+/* a12-110 E / F: the master-slider chart (points outside the scale, leader lines) and the teaching of «Тонкая настройка» */
+.hvx .advchart .anc.out{fill:none;stroke:var(--mute);stroke-dasharray:2 2}
+.hvx .advchart .outlbl{fill:var(--mute);font-size:10px}
+.hvx .advchart .lead{stroke:var(--mute);stroke-width:.8}
+.hvx .fineteach{border:1px solid var(--line);border-radius:var(--r);background:var(--card2);padding:8px 13px;margin:8px 0}
+.hvx .fineteach p{margin:4px 0}.hvx .finetips{margin:4px 0;padding-left:18px}
+.hvx .advfine .fine .fineh,.hvx .fineh{grid-column:1/-1;margin:2px 0 0;color:var(--ink);opacity:.85}
+/* a12-110 H: the short list of the return question */
+.hvx .retlist{margin:6px 0 8px;padding-left:18px}
+/* a12-110 (table walk of the fixed tree, 390 px): the window's two-column value tables keep a number in one piece; a wide window table
+   takes its natural width inside its scroll box (never squeezed per letter); a wide settings row never lets its control out of the card;
+   the «Линии» table of «Главная» is a stack of cards on a phone (its «Держать» chip was cut per letter) */
+.hvx .modal table.ov-rule td.mono{overflow-wrap:normal;white-space:nowrap}
+.hvx .modal .tscroll table.table{width:auto;min-width:100%}
+.hvx .modal .tscroll table.table th,.hvx .modal .tscroll table.table td{overflow-wrap:normal;word-break:normal}
+.hvx .f.wide{grid-template-columns:minmax(0,1fr)}
+/* a12-110 (real router walk: LuCI's content box is 940 px even at 1920, the card 854 px): the «Страна» chip («страна не определена»)
+   wraps by words; a button of a settings card («Добавить VPN: файлы…») wraps inside the card instead of sticking out on a phone */
+.hvx .svp .srvtbl .c-cn .chip{overflow-wrap:normal;word-break:normal;white-space:normal}
+.hvx .shsets .btn,.hvx .shsets button.btn{white-space:normal;max-width:100%;height:auto;text-align:left;overflow-wrap:break-word}
+/* a12-111 UI walk (owner 01.12 «Интерфейс проверь»): «Флешка» on a phone - the passport is one column (at 360 px the values broke into one or
+   two words a line, «HomenSAI/INDE X.html»), the dates of the stick history stay in one piece in the card; the method cell of «Сравнение
+   методов» is the name over its explanation instead of three squeezed columns */
+@media (max-width:599px){.hvx [data-stick-passport] .kv{grid-template-columns:minmax(0,1fr);gap:0}.hvx [data-stick-passport] .kv dd{margin:0 0 8px}}
+.hvx [data-stick-histtab] td.mono{white-space:nowrap}
+@media (max-width:899px){.hvx .shtab.shcards[data-shadow-tab] td:first-child{display:block}.hvx .shtab.shcards[data-shadow-tab] td:first-child::before{content:none}}
+
+/* a13-123 (owner 04.12): the order of the variants as small cards */
+.hvx .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.hvx .vcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.hvx .vcard[data-v-role="carry"]{border:2px solid var(--ok);background:var(--ok-soft)}
+.hvx .vcard .vh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hvx .vcard .vn{width:22px;height:22px;border-radius:50%;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.hvx .vcard .vp{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.hvx .vcard .vproto{font-size:11px;font-weight:700;letter-spacing:.04em;border:1px solid var(--line);background:var(--card2);border-radius:6px;padding:1px 6px}
+.hvx .vcard .vst{font-size:12px;color:var(--mute)}
+.hvx .vcard .vact{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hvx .vcard .vsrv>summary{cursor:pointer;font-size:12px;color:var(--mute)}
+.hvx .vcard .vsrv .shpick{margin-top:6px}
+.hvx .vcard .vsrv select{max-width:100%}
+/* a13-124/125 (owner 05.12 «Вариант C», «в свою рамку, карточки одинаковые»): the order of the variants, a framed table provider x protocol */
+.hvx .vframe{margin-top:14px}
+.hvx .vframe h2{margin:0 0 4px}
+.hvx .vmatrix{display:grid;grid-template-columns:minmax(120px,.7fr) repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px;align-items:stretch;margin-top:10px}
+.hvx .vmh{font-size:12px;font-weight:700;color:var(--mute);padding:0 4px;align-self:end}
+.hvx .vmatrix .vmh{grid-row:auto}
+.hvx .vprov{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.hvx .vlogo{width:32px;height:32px;border-radius:9px;background:var(--accent,#1765d8);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.hvx .vcell{background:var(--card);border:1.5px solid var(--line);border-radius:12px;display:flex;min-width:0;min-height:66px}
+.hvx .vcell.on{border-color:var(--accent,#1765d8);background:color-mix(in srgb,var(--accent,#1765d8) 7%,var(--card))}
+.hvx .vcell[data-v-role="carry"].on{box-shadow:inset 0 0 0 1px var(--accent,#1765d8)}
+.hvx .vcell[data-v-off]{border-style:dashed;opacity:.5}
+.hvx .vpick{appearance:none;font:inherit;color:inherit;background:none;border:0;padding:10px 12px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;width:100%}
+.hvx .vpick[aria-disabled]{cursor:default}
+.hvx .vbig{width:36px;height:36px;border-radius:50%;border:1.5px dashed var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:var(--mute);flex:none}
+.hvx .vcell.on .vbig{background:var(--accent,#1765d8);border:0;color:#fff}
+.hvx .vpick:hover .vbig{border-color:var(--accent,#1765d8)}
+.hvx .vtx{display:flex;flex-direction:column;min-width:0}
+.hvx .vtx b{font-weight:600}
+.hvx .vtx small{font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.hvx .vdot{display:inline-block;width:8px;height:8px;border-radius:4px;background:var(--mute);margin-right:4px;vertical-align:0}
+.hvx .vdot.ok{background:var(--ok)}
+.hvx .vfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.hvx .vacts{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
+.hvx .vrow{display:flex;flex-direction:column;gap:6px}
+.hvx .vrn{font-weight:600;font-size:14px}
+.hvx .vrow .vact{display:flex;flex-wrap:wrap;gap:6px}
+.hvx .vrow .vsrv>summary{cursor:pointer;font-size:12px;color:var(--mute)}
+.hvx .vrow .vsrv select{max-width:100%}
+@media(max-width:600px){.hvx .vmatrix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:auto}.hvx .vmatrix .vmh:first-child{display:none}.hvx .vprov{grid-column:1/-1}}
+
+/* a13-125 (owner 05.12 «тут не влазит в выбор строка — уменьши шрифт»): the server list of a card fits its card: full width of the card, smaller font, the checkbox beside its label */
+.hvx .shpick select{display:block;width:100%;max-width:100%;box-sizing:border-box;font-size:13px;padding:6px 8px;margin:4px 0 8px;text-overflow:ellipsis}
+.hvx .shpick .shauto{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.hvx .shpick .shauto input{margin:0;flex:none;position:static}
+.hvx .shpick br{display:none}
+/* a13-125 (owner 05.12 «слева время налезло на текст»): the journal of 24 h shows the date too (05.12 18:19:37) - the time column takes its own width; the lines of a folded run have no lamp column */
+.hvx .shev.evsub li{grid-template-columns:max-content minmax(0,1fr)}
+/* a13-125: the live log card of the journal page is taller than the expert box */
+.hvx [data-live-card] .log{max-height:480px}
+/* a13-126 (owner 05.12): an unavailable variant of the order - red card with its code; the struck order */
+.hvx .vcell.bad{border-color:var(--bad,#c62828);background:color-mix(in srgb,var(--bad,#c62828) 8%,var(--card));opacity:1;border-style:solid}
+.hvx .vcell.bad .vbig{background:var(--bad,#c62828);border:0;color:#fff}
+.hvx .vcell.bad small{color:var(--bad,#c62828)}
+.hvx .vcode{font:700 11px/1.4 var(--mono,monospace);border:1px solid color-mix(in srgb,var(--bad,#c62828) 45%,transparent);border-radius:5px;padding:0 4px;margin-right:3px;background:var(--card)}
+.hvx [data-v-struck]{color:var(--bad,#c62828)}
+/* a13-126 (owner 05.12 «чекбокс «автоматически лучший сервер» не видно и не нажимается»): the LuCI theme hides native checkboxes; this one is
+   drawn by the browser, larger, in the product colour, with a framed clickable label */
+.hvx .shpick .shauto{display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:6px 10px;border:1.5px solid var(--accent,#1765d8);border-radius:8px;background:color-mix(in srgb,var(--accent,#1765d8) 8%,var(--card));font-weight:600;user-select:none}
+.hvx .shpick .shauto input[type=checkbox]{appearance:auto!important;-webkit-appearance:checkbox!important;display:inline-block!important;opacity:1!important;visibility:visible!important;position:static!important;width:18px!important;height:18px!important;margin:0!important;accent-color:var(--accent,#1765d8);cursor:pointer;pointer-events:auto!important;clip:auto!important}

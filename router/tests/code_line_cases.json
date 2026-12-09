@@ -1,0 +1,47 @@
+[
+ {
+  "code": "PAIR-OUTSIDE-CHANGE-HELD",
+  "lang": "ru",
+  "line": "VPN-PAIR-147 (005-001-147) PAIR-OUTSIDE-CHANGE-HELD — Настройки изменены вне приложения: нужно ваше решение"
+ },
+ {
+  "code": "PAIR-OUTSIDE-CHANGE-HELD",
+  "lang": "en",
+  "line": "VPN-PAIR-147 (005-001-147) PAIR-OUTSIDE-CHANGE-HELD — Settings changed outside the app: your decision is needed"
+ },
+ {
+  "code": "PAIR-OUTSIDE-CHANGE-HELD",
+  "lang": "-",
+  "line": "VPN-PAIR-147 (005-001-147) PAIR-OUTSIDE-CHANGE-HELD — Settings changed outside the app: your decision is needed"
+ },
+ {
+  "code": "PAIR-OUTSIDE-CHANGE-RELEASED",
+  "lang": "ru",
+  "line": "VPN-PAIR-364 (005-001-364) PAIR-OUTSIDE-CHANGE-RELEASED — Удержание изменения вне приложения завершено"
+ },
+ {
+  "code": "PAIR-OUTSIDE-CHANGE-RELEASED",
+  "lang": "en",
+  "line": "VPN-PAIR-364 (005-001-364) PAIR-OUTSIDE-CHANGE-RELEASED — The hold of a change made outside the app has ended"
+ },
+ {
+  "code": "TELEGRAM-TEST-DELIVERED",
+  "lang": "en",
+  "line": "VPN-TG-021 (005-008-021) TELEGRAM-TEST-DELIVERED — Test message delivered"
+ },
+ {
+  "code": "WAN-001",
+  "lang": "ru",
+  "line": "VPN-MON-051 (005-002-051) WAN-001 — У роутера нет интернета"
+ },
+ {
+  "code": "NOT-A-CODE",
+  "lang": "ru",
+  "line": "NOT-A-CODE"
+ },
+ {
+  "code": "NOT-A-CODE",
+  "lang": "en",
+  "line": "NOT-A-CODE"
+ }
+]

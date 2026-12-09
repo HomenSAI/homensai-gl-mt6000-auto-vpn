@@ -1,0 +1,130 @@
+{
+ "name": "a125_reserve_renumbered_after_the_grace_handover",
+ "rule": "R7",
+ "status": "fixed in a12-5 (red before)",
+ "note": "a12-5 simulator finding (10.11.2026): healthy_primary, the primary back 120 s after the boot, the reserve handed over after PRIMARY_GRACE and adopted; GL renumbers the reserve profile 200 s after the boot while the session runs on it. Before the fix: HELD PAIR-EXTERNAL-POLICY-CHANGE on the reserve for good (R7: a healthy primary, route reserve at the hour). Fix: the running session rebinds the renumbered reserve by the identity rules of the boot cleanup.",
+ "case": {
+  "auto_at_cut": "reserve_renumbered",
+  "boot_phase_at_recut": "na",
+  "burst_gap_s": 2,
+  "burst_n": 1,
+  "clock": "ntp_late_10min",
+  "id": "PCX-RN-0068",
+  "off_s": 5,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "pattern": "single",
+  "peer_renumbered": false,
+  "primary_back_s": 120,
+  "primary_unverified_s": 0,
+  "renumber_reserve_s": 200,
+  "reserve_auth_fail_s": 0,
+  "return_policy": "healthy_primary",
+  "source": "extra-pairwise",
+  "wan_late_s": 120
+ },
+ "world": {
+  "id": "PCX-RN-0068",
+  "kind": "matrix",
+  "clock": "ntp_late_10min",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 300,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 1200,
+    "cond": {
+     "field": "any_write"
+    },
+    "then": "tear",
+    "tmax": 1202.0,
+    "off": 5.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 120,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 200,
+    "e": "renumber_reserve",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 120,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   },
+   {
+    "dt": 600,
+    "e": "ntp",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": true,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": true,
+   "renumber": false,
+   "reserve_renumber": true,
+   "auth": 0,
+   "wan_late": 120,
+   "policy": "healthy_primary",
+   "clock": "ntp_late_10min",
+   "burst_n": 1,
+   "auto_at_cut": "reserve_renumbered"
+  }
+ }
+}

@@ -1,0 +1,13 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# a12-70 (server_pick.clock_ok, PROTOCOL-CODE-LESSONS T4): busybox ntpd (-S /usr/sbin/ntpd-hotplug -> ubus hotplug.ntp) reports
+# a sync: ACTION=step (the clock was stepped) or ACTION=stratum/periodic with a stratum below 16. The marker in RAM says «the wall
+# clock is synced in this boot»; before it (or CLOCK_GRACE s of uptime) a failed server check is no evidence against the server.
+case "$ACTION" in
+  step) ;;
+  stratum|periodic) s="${stratum:-16}"; case "$s" in ''|*[!0-9]*) exit 0;; esac; [ "$s" -lt 16 ] || exit 0;;
+  *) exit 0;;
+esac
+mkdir -p /var/run/homensai-vpn 2>/dev/null
+date +%s > /var/run/homensai-vpn/ntp-synced 2>/dev/null
+exit 0

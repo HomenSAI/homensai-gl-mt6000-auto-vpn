@@ -1,0 +1,120 @@
+{
+ "name": "p3_committed_reserve_renumbered_at_boot",
+ "rule": "R2b",
+ "status": "open (product rebind of the journal reserve id by its stable identity pending)",
+ "note": "MT3000 P3 10.11.2026 (2.1.0-alpha12-3): Auto on the reserve (COMMITTED), primary dead. Power cut; after the boot the GL firmware renumbered the reserve profile id (same interface/protocol/vendor tunnel id/rule). The journal's reserve id vanished: the recovery cleanup held SOURCE-NOT-VERIFIED, the boot handover was refused on every pass, the resume Start got TRANSACTION-IN-PROGRESS until the primary was proven (~13 min here) although a healthy reserve existed. R2b: no Auto session for more than 300 s with a healthy reserve and an unproven primary.",
+ "timeline": {
+  "id": "P3-res-renum-boot",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 0,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 306,
+    "e": "tunnel_down(primary)"
+   },
+   {
+    "t": 315,
+    "e": "reserve_renumbered"
+   },
+   {
+    "t": 1100,
+    "e": "tunnel_up(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "P3-res-renum-boot",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 900.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1206.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1215.0,
+    "e": "renumber_reserve"
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 2000.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  }
+ }
+}

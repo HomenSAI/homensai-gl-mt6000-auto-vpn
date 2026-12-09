@@ -1,0 +1,9 @@
+{
+  "database": "HomenSAI/Error-database",
+  "version": "1.7.0",
+  "commit": "5f20b8b517f59eece3eee347b146c9233cd6d263",
+  "files": {
+    "errors.COMMON.json": "14e31f15bdcd43f13ff584e6f935a2687c8544ac999da79f08e6fb78c25006bc",
+    "errors.VPN.json": "d6498c175a203b20af86297d43d7cadf94c83ed963ab5eb65a2a5f5ef3eb9589"
+  }
+}

@@ -1,0 +1,2658 @@
+{
+ "detect": [
+  {
+   "auth_recent": [
+    {
+     "host": "ua71",
+     "t": 1799999880
+    },
+    {
+     "host": "de1556",
+     "t": 1799999887
+    }
+   ],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account.",
+      "ru": "Что делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+     },
+     "code": "PROVIDER-LOGIN-RATE-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-001",
+     "evidence": {
+      "accepted_again": 1,
+      "gap_s": 7,
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 5
+     },
+     "explain": {
+      "en": "The VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.",
+      "ru": "Сервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда."
+     },
+     "group": "A",
+     "numeric": "005-016-001",
+     "pattern": "PROVIDER-LOGIN-RATE-LIMIT",
+     "servers": [
+      "de1556",
+      "ua71"
+     ],
+     "since": 1799999880,
+     "subject": "nordvpn"
+    }
+   ],
+   "health": {
+    "servers": {
+     "2:40354_1556": {
+      "evidence": {
+       "OVPN-SERVER-AUTH-FAILED": {
+        "count": 1,
+        "first": 1799999887,
+        "last": 1799999887
+       }
+      },
+      "last_fail": 1799999887,
+      "last_ok": 1799999990,
+      "profile": "40354_1556",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     }
+    }
+   },
+   "name": "A1 login-rate: two hosts 7 s apart below the limit, one accepted again",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [
+    {
+     "host": "ua71",
+     "t": 1799999940
+    }
+   ],
+   "findings": [],
+   "health": null,
+   "name": "negative: a single refusal is not A1",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [
+    {
+     "host": "ua71",
+     "t": 1799999600
+    },
+    {
+     "host": "es342",
+     "t": 1799999900
+    }
+   ],
+   "findings": [],
+   "health": null,
+   "name": "negative: two hosts but 300 s apart (no cluster) is not A1",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [
+    {
+     "host": "ua71",
+     "t": 1799999900
+    },
+    {
+     "host": "ro65",
+     "t": 1799999905
+    }
+   ],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "high",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 10
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ro65",
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    }
+   ],
+   "health": null,
+   "name": "A2 not A1: refusals on two hosts at the limit",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 10,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [
+    {
+     "host": "ua71",
+     "t": 1799999900
+    },
+    {
+     "host": "ua71",
+     "t": 1799999950
+    }
+   ],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 1,
+      "limit": 10,
+      "refusals": 2,
+      "used": 9
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    }
+   ],
+   "health": null,
+   "name": "A2: refusals one below the limit (near)",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 9,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+     },
+     "code": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "confidence": "medium",
+     "db": "VPN-EXT-003",
+     "evidence": {
+      "answering": 1,
+      "probes": 4,
+      "servers": 2
+     },
+     "explain": {
+      "en": "A WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.",
+      "ru": "Сервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно."
+     },
+     "group": "A",
+     "numeric": "005-016-003",
+     "pattern": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "servers": [
+      "1_684",
+      "1_688"
+     ],
+     "since": 1799999700,
+     "subject": "NordVPN"
+    }
+   ],
+   "health": {
+    "servers": {
+     "1:1_1554": {
+      "evidence": {},
+      "last_fail": null,
+      "last_ok": 1799999970,
+      "profile": "1_1554",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     },
+     "1:1_684": {
+      "evidence": {
+       "WG-SERVER-SILENT": {
+        "count": 2,
+        "first": 1799999700,
+        "last": 1799999940
+       }
+      },
+      "last_fail": 1799999940,
+      "last_ok": null,
+      "profile": "1_684",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     },
+     "1:1_688": {
+      "evidence": {
+       "WG-SERVER-SILENT": {
+        "count": 2,
+        "first": 1799999710,
+        "last": 1799999950
+       }
+      },
+      "last_fail": 1799999950,
+      "last_ok": null,
+      "profile": "1_688",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     }
+    }
+   },
+   "name": "A3 silent to our key: de684/de688 silent twice, de1554 answers",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [],
+   "health": {
+    "servers": {
+     "1:1_684": {
+      "evidence": {
+       "WG-SERVER-SILENT": {
+        "count": 2,
+        "first": 1799999700,
+        "last": 1799999940
+       }
+      },
+      "last_fail": 1799999940,
+      "last_ok": null,
+      "profile": "1_684",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     }
+    }
+   },
+   "name": "negative: silent servers but no server of the provider answers is not A3",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [],
+   "health": {
+    "servers": {
+     "1:1_1554": {
+      "evidence": {},
+      "last_fail": null,
+      "last_ok": 1799999970,
+      "profile": "1_1554",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     },
+     "1:1_684": {
+      "evidence": {
+       "WG-SERVER-SILENT": {
+        "count": 1,
+        "first": 1799999940,
+        "last": 1799999940
+       }
+      },
+      "last_fail": 1799999940,
+      "last_ok": null,
+      "profile": "1_684",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     }
+    }
+   },
+   "name": "negative: one silent probe is not A3",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+     },
+     "code": "PROVIDER-SERVER-OVERLOADED",
+     "confidence": "medium",
+     "db": "VPN-EXT-004",
+     "evidence": {
+      "probes": 3,
+      "servers": 1
+     },
+     "explain": {
+      "en": "A WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.",
+      "ru": "Сервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой."
+     },
+     "group": "A",
+     "numeric": "005-016-004",
+     "pattern": "PROVIDER-SERVER-OVERLOADED",
+     "servers": [
+      "1_700"
+     ],
+     "since": 1799999500,
+     "subject": "NordVPN"
+    }
+   ],
+   "health": {
+    "servers": {
+     "1:1_700": {
+      "evidence": {
+       "WG-SERVER-LOADED": {
+        "count": 3,
+        "first": 1799999500,
+        "last": 1799999960
+       }
+      },
+      "last_fail": 1799999960,
+      "last_ok": null,
+      "profile": "1_700",
+      "protocol": "wireguard",
+      "tunnel_id": 1
+     }
+    }
+   },
+   "name": "A4 overloaded: cookie only twice",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [
+    {
+     "advice": {
+      "en": "What Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider.",
+      "ru": "Что делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+     },
+     "code": "PROVIDER-WIDE-OUTAGE",
+     "confidence": "medium",
+     "db": "VPN-EXT-005",
+     "evidence": {
+      "failed": 4,
+      "seen": 4
+     },
+     "explain": {
+      "en": "Most servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).",
+      "ru": "Большинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети)."
+     },
+     "group": "A",
+     "numeric": "005-016-005",
+     "pattern": "PROVIDER-WIDE-OUTAGE",
+     "servers": [
+      "40354_0",
+      "40354_1",
+      "40354_2",
+      "40354_3"
+     ],
+     "since": 1799999897,
+     "subject": "NordVPN"
+    }
+   ],
+   "health": {
+    "servers": {
+     "2:40354_0": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999900,
+        "last": 1799999900
+       }
+      },
+      "last_fail": 1799999900,
+      "last_ok": null,
+      "profile": "40354_0",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_1": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999899,
+        "last": 1799999899
+       }
+      },
+      "last_fail": 1799999899,
+      "last_ok": null,
+      "profile": "40354_1",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_2": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999898,
+        "last": 1799999898
+       }
+      },
+      "last_fail": 1799999898,
+      "last_ok": null,
+      "profile": "40354_2",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_3": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999897,
+        "last": 1799999897
+       }
+      },
+      "last_fail": 1799999897,
+      "last_ok": null,
+      "profile": "40354_3",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     }
+    }
+   },
+   "name": "A5 outage: 4 of 4 servers failed within 10 min, WAN up",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  },
+  {
+   "auth_recent": [],
+   "findings": [],
+   "health": {
+    "servers": {
+     "2:40354_0": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999900,
+        "last": 1799999900
+       }
+      },
+      "last_fail": 1799999900,
+      "last_ok": null,
+      "profile": "40354_0",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_1": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999899,
+        "last": 1799999899
+       }
+      },
+      "last_fail": 1799999899,
+      "last_ok": null,
+      "profile": "40354_1",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_2": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999898,
+        "last": 1799999898
+       }
+      },
+      "last_fail": 1799999898,
+      "last_ok": null,
+      "profile": "40354_2",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_3": {
+      "evidence": {
+       "OVPN-SERVER-NO-CONNECT": {
+        "count": 1,
+        "first": 1799999897,
+        "last": 1799999897
+       }
+      },
+      "last_fail": 1799999897,
+      "last_ok": null,
+      "profile": "40354_3",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     }
+    }
+   },
+   "name": "negative: a WAN outage is not A5",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": false
+  },
+  {
+   "auth_recent": [],
+   "findings": [],
+   "health": {
+    "servers": {
+     "2:40354_0": {
+      "evidence": {},
+      "last_fail": 1799999900,
+      "last_ok": null,
+      "profile": "40354_0",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_1": {
+      "evidence": {},
+      "last_fail": 1799999899,
+      "last_ok": null,
+      "profile": "40354_1",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_2": {
+      "evidence": {},
+      "last_fail": 1799999898,
+      "last_ok": null,
+      "profile": "40354_2",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     },
+     "2:40354_9": {
+      "evidence": {},
+      "last_fail": null,
+      "last_ok": 1799999980,
+      "profile": "40354_9",
+      "protocol": "openvpn",
+      "tunnel_id": 2
+     }
+    }
+   },
+   "name": "negative: 3 failed but one worked in the window is not A5",
+   "now": 1800000000,
+   "picked": {
+    "accounts": [
+     {
+      "account": "nordvpn",
+      "limit": 10,
+      "openvpn": 1,
+      "other": 3,
+      "sessions": 2,
+      "used": 5,
+      "wireguard": 1
+     }
+    ],
+    "tunnels": [
+     {
+      "protocol": "wireguard",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "wan_ok": true
+  }
+ ],
+ "framework": {
+  "check_plan": [
+   {
+    "budget": {
+     "limit": 10,
+     "used": 5
+    },
+    "health": null,
+    "now": 1800000000,
+    "picked": {
+     "accounts": [
+      {
+       "account": "nordvpn",
+       "limit": 10,
+       "openvpn": 1,
+       "used": 5
+      }
+     ],
+     "tunnels": [
+      {
+       "candidates": [
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_0"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_1"
+        },
+        {
+         "endpoint": "10.0.0.2",
+         "profile": "1_2"
+        },
+        {
+         "endpoint": "10.0.0.3",
+         "profile": "1_3"
+        },
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_4"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_5"
+        }
+       ],
+       "protocol": "wireguard",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "candidates": [
+        {
+         "endpoint": "10.1.0.0",
+         "profile": "40354_0"
+        },
+        {
+         "endpoint": "10.1.0.1",
+         "profile": "40354_1"
+        },
+        {
+         "endpoint": "10.1.0.2",
+         "profile": "40354_2"
+        },
+        {
+         "endpoint": "10.1.0.3",
+         "profile": "40354_3"
+        },
+        {
+         "endpoint": "10.1.0.4",
+         "profile": "40354_4"
+        },
+        {
+         "endpoint": "10.1.0.5",
+         "profile": "40354_5"
+        },
+        {
+         "profile": "bad profile"
+        }
+       ],
+       "protocol": "openvpn",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      }
+     ]
+    },
+    "plan": {
+     "code": "EXT-CHECK-STARTED",
+     "skipped": null,
+     "started": 1800000000,
+     "steps": [
+      {
+       "at": 0,
+       "host": "10.0.0.0",
+       "kind": "wireguard",
+       "n": 1,
+       "profile": "1_0",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 5,
+       "host": "10.0.0.1",
+       "kind": "wireguard",
+       "n": 2,
+       "profile": "1_1",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 10,
+       "host": "10.0.0.2",
+       "kind": "wireguard",
+       "n": 3,
+       "profile": "1_2",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 40,
+       "host": "10.1.0.0",
+       "kind": "openvpn",
+       "n": 4,
+       "profile": "40354_0",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      },
+      {
+       "at": 70,
+       "host": "10.1.0.1",
+       "kind": "openvpn",
+       "n": 5,
+       "profile": "40354_1",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      },
+      {
+       "at": 100,
+       "host": "10.1.0.2",
+       "kind": "openvpn",
+       "n": 6,
+       "profile": "40354_2",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      }
+     ]
+    }
+   },
+   {
+    "budget": null,
+    "health": {
+     "servers": {
+      "2:40354_4": {
+       "evidence": {
+        "OVPN-SERVER-AUTH-FAILED": {
+         "count": 1,
+         "first": 1799999940,
+         "last": 1799999940
+        }
+       },
+       "last_fail": 1799999940,
+       "last_ok": null,
+       "profile": "40354_4",
+       "protocol": "openvpn",
+       "tunnel_id": 2
+      }
+     }
+    },
+    "now": 1800000000,
+    "picked": {
+     "accounts": [
+      {
+       "account": "nordvpn",
+       "limit": 10,
+       "openvpn": 1,
+       "used": 5
+      }
+     ],
+     "tunnels": [
+      {
+       "candidates": [
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_0"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_1"
+        },
+        {
+         "endpoint": "10.0.0.2",
+         "profile": "1_2"
+        },
+        {
+         "endpoint": "10.0.0.3",
+         "profile": "1_3"
+        },
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_4"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_5"
+        }
+       ],
+       "protocol": "wireguard",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "candidates": [
+        {
+         "endpoint": "10.1.0.0",
+         "profile": "40354_0"
+        },
+        {
+         "endpoint": "10.1.0.1",
+         "profile": "40354_1"
+        },
+        {
+         "endpoint": "10.1.0.2",
+         "profile": "40354_2"
+        },
+        {
+         "endpoint": "10.1.0.3",
+         "profile": "40354_3"
+        },
+        {
+         "endpoint": "10.1.0.4",
+         "profile": "40354_4"
+        },
+        {
+         "endpoint": "10.1.0.5",
+         "profile": "40354_5"
+        },
+        {
+         "profile": "bad profile"
+        }
+       ],
+       "protocol": "openvpn",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      }
+     ]
+    },
+    "plan": {
+     "code": "EXT-CHECK-STARTED",
+     "skipped": null,
+     "started": 1800000000,
+     "steps": [
+      {
+       "at": 0,
+       "host": "10.0.0.0",
+       "kind": "wireguard",
+       "n": 1,
+       "profile": "1_0",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 5,
+       "host": "10.0.0.1",
+       "kind": "wireguard",
+       "n": 2,
+       "profile": "1_1",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 10,
+       "host": "10.0.0.2",
+       "kind": "wireguard",
+       "n": 3,
+       "profile": "1_2",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "at": 40,
+       "host": "10.1.0.4",
+       "kind": "openvpn",
+       "n": 4,
+       "profile": "40354_4",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      },
+      {
+       "at": 70,
+       "host": "10.1.0.0",
+       "kind": "openvpn",
+       "n": 5,
+       "profile": "40354_0",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      },
+      {
+       "at": 100,
+       "host": "10.1.0.1",
+       "kind": "openvpn",
+       "n": 6,
+       "profile": "40354_1",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      }
+     ]
+    }
+   },
+   {
+    "budget": {
+     "limit": 10,
+     "used": 10
+    },
+    "health": null,
+    "now": 1800000000,
+    "picked": {
+     "accounts": [
+      {
+       "account": "nordvpn",
+       "limit": 10,
+       "openvpn": 1,
+       "used": 5
+      }
+     ],
+     "tunnels": [
+      {
+       "candidates": [
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_0"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_1"
+        },
+        {
+         "endpoint": "10.0.0.2",
+         "profile": "1_2"
+        },
+        {
+         "endpoint": "10.0.0.3",
+         "profile": "1_3"
+        },
+        {
+         "endpoint": "10.0.0.0",
+         "profile": "1_4"
+        },
+        {
+         "endpoint": "10.0.0.1",
+         "profile": "1_5"
+        }
+       ],
+       "protocol": "wireguard",
+       "provider": "NordVPN",
+       "tunnel_id": 1
+      },
+      {
+       "candidates": [
+        {
+         "endpoint": "10.1.0.0",
+         "profile": "40354_0"
+        },
+        {
+         "endpoint": "10.1.0.1",
+         "profile": "40354_1"
+        },
+        {
+         "endpoint": "10.1.0.2",
+         "profile": "40354_2"
+        },
+        {
+         "endpoint": "10.1.0.3",
+         "profile": "40354_3"
+        },
+        {
+         "endpoint": "10.1.0.4",
+         "profile": "40354_4"
+        },
+        {
+         "endpoint": "10.1.0.5",
+         "profile": "40354_5"
+        },
+        {
+         "profile": "bad profile"
+        }
+       ],
+       "protocol": "openvpn",
+       "provider": "NordVPN",
+       "tunnel_id": 2
+      }
+     ]
+    },
+    "plan": {
+     "code": "EXT-CHECK-STARTED",
+     "skipped": "ACCOUNT-SESSION-BUDGET-FULL",
+     "started": 1800000000,
+     "steps": []
+    }
+   }
+  ],
+  "device_of": [
+   {
+    "device": "wgclient2",
+    "name": "via present",
+    "protocol": "wireguard",
+    "tunnel_id": 1,
+    "uci": {
+     "network": {},
+     "route_policy": {
+      "r1": {
+       "tunnel_id": "1",
+       "via": "wgclient2",
+       "via_type": "wireguard"
+      }
+     }
+    }
+   },
+   {
+    "device": "ovpnclient2",
+    "name": "no via: network config of the current server",
+    "protocol": "openvpn",
+    "tunnel_id": 2,
+    "uci": {
+     "network": {
+      "ovpnclient1": {
+       "config": "40354_3"
+      },
+      "ovpnclient2": {
+       "config": "40354_7"
+      },
+      "wgclient1": {
+       "config": "peer_1"
+      }
+     },
+     "route_policy": {
+      "r2": {
+       "client_id": "7",
+       "group_id": "40354",
+       "tunnel_id": "2",
+       "via_type": "openvpn"
+      }
+     }
+    }
+   },
+   {
+    "device": "wgclient1",
+    "name": "no via, no match: the only section of that kind",
+    "protocol": "wireguard",
+    "tunnel_id": 1,
+    "uci": {
+     "network": {
+      "ovpnclient1": {},
+      "wgclient1": {
+       "config": "peer_1"
+      }
+     },
+     "route_policy": {
+      "r1": {
+       "peer_id": "9",
+       "tunnel_id": "1",
+       "via_type": "wireguard"
+      }
+     }
+    }
+   },
+   {
+    "device": null,
+    "name": "two sections, no match: none",
+    "protocol": "wireguard",
+    "tunnel_id": 1,
+    "uci": {
+     "network": {
+      "wgclient1": {},
+      "wgclient2": {}
+     },
+     "route_policy": {}
+    }
+   },
+   {
+    "device": null,
+    "name": "bad protocol",
+    "protocol": "pptp",
+    "tunnel_id": 1,
+    "uci": {
+     "network": {
+      "wgclient1": {}
+     },
+     "route_policy": {}
+    }
+   }
+  ],
+  "quiet": [
+   {
+    "hour": 4,
+    "hourly": null
+   },
+   {
+    "hour": 4,
+    "hourly": [
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9,
+     9
+    ]
+   },
+   {
+    "hour": 3,
+    "hourly": [
+     5,
+     5,
+     5,
+     0,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5,
+     5
+    ]
+   },
+   {
+    "hour": 4,
+    "hourly": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "hour": 4,
+    "hourly": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   }
+  ],
+  "report": {
+   "now": 1800000060,
+   "plan": {
+    "budget": {
+     "limit": 10,
+     "used": 5
+    },
+    "code": "EXT-CHECK-STARTED",
+    "skipped": null,
+    "started": 1800000000,
+    "steps": [
+     {
+      "at": 0,
+      "host": "10.0.0.0",
+      "kind": "wireguard",
+      "n": 1,
+      "profile": "1_0",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "at": 5,
+      "host": "10.0.0.1",
+      "kind": "wireguard",
+      "n": 2,
+      "profile": "1_1",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "at": 10,
+      "host": "10.0.0.2",
+      "kind": "wireguard",
+      "n": 3,
+      "profile": "1_2",
+      "provider": "NordVPN",
+      "tunnel_id": 1
+     },
+     {
+      "at": 40,
+      "host": "10.1.0.0",
+      "kind": "openvpn",
+      "n": 4,
+      "profile": "40354_0",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     },
+     {
+      "at": 70,
+      "host": "10.1.0.1",
+      "kind": "openvpn",
+      "n": 5,
+      "profile": "40354_1",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     },
+     {
+      "at": 100,
+      "host": "10.1.0.2",
+      "kind": "openvpn",
+      "n": 6,
+      "profile": "40354_2",
+      "provider": "NordVPN",
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "report": {
+    "active": [
+     {
+      "confidence": "low",
+      "db": "VPN-EXT-001",
+      "evidence": {
+       "accepted_again": 0,
+       "gap_s": 30,
+       "hosts": 2,
+       "limit": 10,
+       "refusals": 2,
+       "used": 5
+      },
+      "numeric": "005-016-001",
+      "pattern": "PROVIDER-LOGIN-RATE-LIMIT",
+      "provider": "NordVPN",
+      "servers": [
+       "10.1.0.0",
+       "10.1.0.1"
+      ]
+     },
+     {
+      "confidence": "medium",
+      "db": "VPN-EXT-003",
+      "evidence": {
+       "answering": 1,
+       "probes": 2,
+       "servers": 1
+      },
+      "numeric": "005-016-003",
+      "pattern": "PROVIDER-SERVER-SILENT-TO-KEY",
+      "provider": "NordVPN",
+      "servers": [
+       "1_0"
+      ]
+     }
+    ],
+    "attempts": 4,
+    "code": "EXT-CHECK-FINISHED",
+    "finished": 1800000060,
+    "results": [
+     {
+      "host": "10.0.0.0",
+      "kind": "wireguard",
+      "n": 1,
+      "profile": "1_0",
+      "verdict": "silent"
+     },
+     {
+      "host": "10.0.0.1",
+      "kind": "wireguard",
+      "n": 2,
+      "profile": "1_1",
+      "verdict": "ok"
+     },
+     {
+      "host": "10.1.0.0",
+      "kind": "openvpn",
+      "n": 4,
+      "profile": "40354_0",
+      "verdict": "auth_failed"
+     },
+     {
+      "host": "10.1.0.1",
+      "kind": "openvpn",
+      "n": 5,
+      "profile": "40354_1",
+      "verdict": "auth_failed"
+     }
+    ],
+    "skipped": null,
+    "started": 1800000000
+   },
+   "results": [
+    {
+     "n": 1,
+     "t": 1800000001,
+     "verdict": "silent"
+    },
+    {
+     "n": 2,
+     "t": 1800000006,
+     "verdict": "ok"
+    },
+    {
+     "n": 4,
+     "t": 1800000020,
+     "verdict": "auth_failed"
+    },
+    {
+     "n": 5,
+     "t": 1800000050,
+     "verdict": "auth_failed"
+    },
+    {
+     "n": 9,
+     "t": 1800000000,
+     "verdict": "ok"
+    }
+   ]
+  },
+  "schedule": [
+   {
+    "due": false,
+    "hour": 4,
+    "last": null,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": null,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "manual",
+    "next": null,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": null,
+    "mode": "week",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": null,
+    "mode": "week",
+    "next": 1800054000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "week",
+    "next": 1800604800,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "week",
+    "next": 1800658800,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "week",
+    "next": 1800518400,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "week",
+    "next": 1800572400,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": null,
+    "mode": "day",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": null,
+    "mode": "day",
+    "next": 1800054000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "day",
+    "next": 1800086400,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "day",
+    "next": 1800140400,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "day",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "day",
+    "next": 1800054000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": null,
+    "mode": "6h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 13,
+    "last": null,
+    "mode": "6h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "6h",
+    "next": 1800018000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "6h",
+    "next": 1800018000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "6h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "6h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": null,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 13,
+    "last": null,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "1h",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": null,
+    "mode": "inf",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": null,
+    "mode": "inf",
+    "next": 1800054000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799996400,
+    "mode": "inf",
+    "next": 1800086400,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799996400,
+    "mode": "inf",
+    "next": 1800140400,
+    "now": 1800000000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799910000,
+    "mode": "inf",
+    "next": 1800000000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 13,
+    "last": 1799910000,
+    "mode": "inf",
+    "next": 1800054000,
+    "now": 1800000000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1800003000,
+    "mode": "day",
+    "next": 1800086400,
+    "now": 1800003000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799916600,
+    "mode": "day",
+    "next": 1800003000,
+    "now": 1800003000
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": 1799920000,
+    "mode": "day",
+    "next": 1800018000,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": null,
+    "mode": "day",
+    "next": 1800018000,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 3,
+    "last": 1799481600,
+    "mode": "day",
+    "next": 1800003600,
+    "now": 1800000600
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1800003000,
+    "mode": "week",
+    "next": 1800604800,
+    "now": 1800003000
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1799916600,
+    "mode": "week",
+    "next": 1800518400,
+    "now": 1800003000
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": 1799920000,
+    "mode": "week",
+    "next": 1800536400,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": null,
+    "mode": "week",
+    "next": 1800018000,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 3,
+    "last": 1799481600,
+    "mode": "week",
+    "next": 1800090000,
+    "now": 1800000600
+   },
+   {
+    "due": false,
+    "hour": 4,
+    "last": 1800003000,
+    "mode": "inf",
+    "next": 1800086400,
+    "now": 1800003000
+   },
+   {
+    "due": true,
+    "hour": 4,
+    "last": 1799916600,
+    "mode": "inf",
+    "next": 1800003000,
+    "now": 1800003000
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": 1799920000,
+    "mode": "inf",
+    "next": 1800018000,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 23,
+    "last": null,
+    "mode": "inf",
+    "next": 1800018000,
+    "now": 1800001800
+   },
+   {
+    "due": false,
+    "hour": 3,
+    "last": 1799481600,
+    "mode": "inf",
+    "next": 1800003600,
+    "now": 1800000600
+   }
+  ],
+  "telegram": [
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account.",
+      "ru": "Что делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+     },
+     "code": "PROVIDER-LOGIN-RATE-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-001",
+     "evidence": {
+      "accepted_again": 1,
+      "gap_s": 7,
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 5
+     },
+     "explain": {
+      "en": "The VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.",
+      "ru": "Сервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда."
+     },
+     "group": "A",
+     "numeric": "005-016-001",
+     "pattern": "PROVIDER-LOGIN-RATE-LIMIT",
+     "servers": [
+      "de1556",
+      "ua71"
+     ],
+     "since": 1799999880,
+     "subject": "nordvpn"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — The VPN provider likely limits the login rate; subject nordvpn; since 1799999880; Evidence: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; confidence medium",
+    "text": "VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — Вероятно, VPN-провайдер ограничивает частоту входов\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nСервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда.\nУлики: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; уверенность средняя\nСерверы: de1556, ua71\nЧто делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account.",
+      "ru": "Что делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+     },
+     "code": "PROVIDER-LOGIN-RATE-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-001",
+     "evidence": {
+      "accepted_again": 1,
+      "gap_s": 7,
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 5
+     },
+     "explain": {
+      "en": "The VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.",
+      "ru": "Сервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда."
+     },
+     "group": "A",
+     "numeric": "005-016-001",
+     "pattern": "PROVIDER-LOGIN-RATE-LIMIT",
+     "servers": [
+      "de1556",
+      "ua71"
+     ],
+     "since": 1799999880,
+     "subject": "nordvpn"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — The VPN provider likely limits the login rate; subject nordvpn; since 1799999880; Evidence: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; confidence medium",
+    "text": "VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — The VPN provider likely limits the login rate\nYour VPN provider (nordvpn) likely has a problem:\nThe VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.\nEvidence: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; confidence medium\nServers: de1556, ua71\nWhat Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account.",
+      "ru": "Что делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+     },
+     "code": "PROVIDER-LOGIN-RATE-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-001",
+     "evidence": {
+      "accepted_again": 1,
+      "gap_s": 7,
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 5
+     },
+     "explain": {
+      "en": "The VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.",
+      "ru": "Сервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда."
+     },
+     "group": "A",
+     "numeric": "005-016-001",
+     "pattern": "PROVIDER-LOGIN-RATE-LIMIT",
+     "servers": [
+      "de1556",
+      "ua71"
+     ],
+     "since": 1799999880,
+     "subject": "nordvpn"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — The VPN provider likely limits the login rate; subject nordvpn; since 1799999880; Evidence: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; confidence medium",
+    "text": "VPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — The VPN provider likely limits the login rate\nYour VPN provider (nordvpn) likely has a problem:\nThe VPN refused the login (AUTH_FAILED) on several different servers within a short time although the account has fewer connections than its limit. The refusals come in clusters and the same server accepts again a few minutes later. Most likely the VPN provider limits the login rate or burst (per account, server or IP - the router cannot see which). The password is right: otherwise every server would refuse every time.\nEvidence: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; confidence medium\nServers: de1556, ua71\nWhat Auto does: Auto pauses 2 min after a refusal, penalises no server when different hosts refuse, never cycles servers in a row and holds the lane client so that the firmware stops retrying every 7 s. What you can do: Prefer WireGuard (it has no such problem); keep OpenVPN servers that refuse less often; avoid many simultaneous devices on one account.\n\nVPN-EXT-001 (005-016-001) PROVIDER-LOGIN-RATE-LIMIT — Вероятно, VPN-провайдер ограничивает частоту входов\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nСервер VPN отказал во входе (AUTH_FAILED) на нескольких разных серверах за короткое время, хотя подключений аккаунта меньше лимита. Отказы идут кучками, а тот же сервер через несколько минут снова пускает. Вероятно, VPN-провайдер ограничивает частоту или серию входов (по аккаунту, серверу или IP — со стороны роутера не видно). Пароль верный: иначе отказывали бы все серверы всегда.\nУлики: accepted_again 1, gap_s 7, hosts 2, limit 10, refusals 2, used 5; уверенность средняя\nСерверы: de1556, ua71\nЧто делает Auto: Auto делает паузу 2 мин после отказа, не наказывает серверы при отказах на разных хостах, не перебирает серверы подряд и останавливает клиент полосы на паузу, чтобы прошивка не повторяла вход каждые 7 с. Что можете сделать вы: Предпочитайте WireGuard (у него этой проблемы нет); держите в пулах OpenVPN серверы, которые реже отказывают; не подключайте один аккаунт на много устройств одновременно."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "high",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 10
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ro65",
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 2, limit 10, refusals 2, used 10; confidence high",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — Вероятно, исчерпан лимит подключений аккаунта VPN\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nОтказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер).\nУлики: hosts 2, limit 10, refusals 2, used 10; уверенность высокая\nСерверы: ro65, ua71\nЧто делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "high",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 10
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ro65",
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 2, limit 10, refusals 2, used 10; confidence high",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached\nYour VPN provider (nordvpn) likely has a problem:\nLogin refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).\nEvidence: hosts 2, limit 10, refusals 2, used 10; confidence high\nServers: ro65, ua71\nWhat Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "high",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 2,
+      "limit": 10,
+      "refusals": 2,
+      "used": 10
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ro65",
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 2, limit 10, refusals 2, used 10; confidence high",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached\nYour VPN provider (nordvpn) likely has a problem:\nLogin refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).\nEvidence: hosts 2, limit 10, refusals 2, used 10; confidence high\nServers: ro65, ua71\nWhat Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».\n\nVPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — Вероятно, исчерпан лимит подключений аккаунта VPN\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nОтказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер).\nУлики: hosts 2, limit 10, refusals 2, used 10; уверенность высокая\nСерверы: ro65, ua71\nЧто делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 1,
+      "limit": 10,
+      "refusals": 2,
+      "used": 9
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 1, limit 10, refusals 2, used 9; confidence medium",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — Вероятно, исчерпан лимит подключений аккаунта VPN\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nОтказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер).\nУлики: hosts 1, limit 10, refusals 2, used 9; уверенность средняя\nСерверы: ua71\nЧто делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 1,
+      "limit": 10,
+      "refusals": 2,
+      "used": 9
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 1, limit 10, refusals 2, used 9; confidence medium",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached\nYour VPN provider (nordvpn) likely has a problem:\nLogin refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).\nEvidence: hosts 1, limit 10, refusals 2, used 9; confidence medium\nServers: ua71\nWhat Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».",
+      "ru": "Что делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+     },
+     "code": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "confidence": "medium",
+     "db": "VPN-EXT-002",
+     "evidence": {
+      "hosts": 1,
+      "limit": 10,
+      "refusals": 2,
+      "used": 9
+     },
+     "explain": {
+      "en": "Login refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).",
+      "ru": "Отказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер)."
+     },
+     "group": "A",
+     "numeric": "005-016-002",
+     "pattern": "PROVIDER-ACCOUNT-SESSION-LIMIT",
+     "servers": [
+      "ua71"
+     ],
+     "since": 1799999900,
+     "subject": "nordvpn"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached; subject nordvpn; since 1799999900; Evidence: hosts 1, limit 10, refusals 2, used 9; confidence medium",
+    "text": "VPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — The VPN account connection limit is likely reached\nYour VPN provider (nordvpn) likely has a problem:\nLogin refusals (AUTH_FAILED) come only while the account has as many connections as its limit allows, or one fewer. Most likely every connection of the VPN account is taken: our tunnels plus your other devices (a phone, another router).\nEvidence: hosts 1, limit 10, refusals 2, used 9; confidence medium\nServers: ua71\nWhat Auto does: Auto opens no test connection beyond the limit and no new OpenVPN session for 30 min; no server is penalised. What you can do: Disconnect the VPN on other devices of this account or correct «Account connection limit» and «Used by other devices».\n\nVPN-EXT-002 (005-016-002) PROVIDER-ACCOUNT-SESSION-LIMIT — Вероятно, исчерпан лимит подключений аккаунта VPN\nУ вашего VPN-провайдера (nordvpn), вероятно, проблема:\nОтказы во входе (AUTH_FAILED) приходят только тогда, когда подключений аккаунта столько же, сколько разрешает лимит, или на одно меньше. Вероятно, у аккаунта VPN заняты все подключения: наши туннели и ваши другие устройства (телефон, другой роутер).\nУлики: hosts 1, limit 10, refusals 2, used 9; уверенность средняя\nСерверы: ua71\nЧто делает Auto: Auto не открывает пробных подключений сверх лимита и 30 мин не открывает новых сессий OpenVPN; серверы не наказываются. Что можете сделать вы: Отключите VPN на других устройствах этого аккаунта или поправьте «Лимит подключений аккаунта» и «Занято другими устройствами»."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+     },
+     "code": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "confidence": "medium",
+     "db": "VPN-EXT-003",
+     "evidence": {
+      "answering": 1,
+      "probes": 4,
+      "servers": 2
+     },
+     "explain": {
+      "en": "A WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.",
+      "ru": "Сервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно."
+     },
+     "group": "A",
+     "numeric": "005-016-003",
+     "pattern": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "servers": [
+      "1_684",
+      "1_688"
+     ],
+     "since": 1799999700,
+     "subject": "NordVPN"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — A provider server likely ignores our key; subject NordVPN; since 1799999700; Evidence: answering 1, probes 4, servers 2; confidence medium",
+    "text": "VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — Вероятно, сервер провайдера не отвечает на наш ключ\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nСервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно.\nУлики: answering 1, probes 4, servers 2; уверенность средняя\nСерверы: 1_684, 1_688\nЧто делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+     },
+     "code": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "confidence": "medium",
+     "db": "VPN-EXT-003",
+     "evidence": {
+      "answering": 1,
+      "probes": 4,
+      "servers": 2
+     },
+     "explain": {
+      "en": "A WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.",
+      "ru": "Сервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно."
+     },
+     "group": "A",
+     "numeric": "005-016-003",
+     "pattern": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "servers": [
+      "1_684",
+      "1_688"
+     ],
+     "since": 1799999700,
+     "subject": "NordVPN"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — A provider server likely ignores our key; subject NordVPN; since 1799999700; Evidence: answering 1, probes 4, servers 2; confidence medium",
+    "text": "VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — A provider server likely ignores our key\nYour VPN provider (NordVPN) likely has a problem:\nA WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.\nEvidence: answering 1, probes 4, servers 2; confidence medium\nServers: 1_684, 1_688\nWhat Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+     },
+     "code": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "confidence": "medium",
+     "db": "VPN-EXT-003",
+     "evidence": {
+      "answering": 1,
+      "probes": 4,
+      "servers": 2
+     },
+     "explain": {
+      "en": "A WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.",
+      "ru": "Сервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно."
+     },
+     "group": "A",
+     "numeric": "005-016-003",
+     "pattern": "PROVIDER-SERVER-SILENT-TO-KEY",
+     "servers": [
+      "1_684",
+      "1_688"
+     ],
+     "since": 1799999700,
+     "subject": "NordVPN"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — A provider server likely ignores our key; subject NordVPN; since 1799999700; Evidence: answering 1, probes 4, servers 2; confidence medium",
+    "text": "VPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — A provider server likely ignores our key\nYour VPN provider (NordVPN) likely has a problem:\nA WireGuard server sent not a single packet to several test handshakes while other servers of the same provider answer the same key. Most likely this provider server does not accept our key (the key is not on that server, the server is in maintenance or drops the traffic). The router cannot see the cause.\nEvidence: answering 1, probes 4, servers 2; confidence medium\nServers: 1_684, 1_688\nWhat Auto does: Auto does not pick this server while it is silent and lists it under «Servers failing their checks». What you can do: Replace the server in the GL.iNet panel → VPN with another one of this provider; if many are silent, renew the WireGuard configuration at the provider.\n\nVPN-EXT-003 (005-016-003) PROVIDER-SERVER-SILENT-TO-KEY — Вероятно, сервер провайдера не отвечает на наш ключ\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nСервер WireGuard не прислал ни одного пакета на несколько пробных рукопожатий, а другие серверы того же провайдера с тем же ключом отвечают. Вероятно, этот сервер провайдера не принимает наш ключ (ключ не разослан на сервер, сервер в обслуживании или отбрасывает трафик). Со стороны роутера причину не видно.\nУлики: answering 1, probes 4, servers 2; уверенность средняя\nСерверы: 1_684, 1_688\nЧто делает Auto: Auto не выбирает этот сервер, пока он молчит, и показывает его в «Серверы, которые не проходят проверку». Что можете сделать вы: Замените сервер в панели GL.iNet → VPN на другой этого провайдера; если молчат многие — обновите конфигурацию WireGuard у провайдера."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+     },
+     "code": "PROVIDER-SERVER-OVERLOADED",
+     "confidence": "medium",
+     "db": "VPN-EXT-004",
+     "evidence": {
+      "probes": 3,
+      "servers": 1
+     },
+     "explain": {
+      "en": "A WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.",
+      "ru": "Сервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой."
+     },
+     "group": "A",
+     "numeric": "005-016-004",
+     "pattern": "PROVIDER-SERVER-OVERLOADED",
+     "servers": [
+      "1_700"
+     ],
+     "since": 1799999500,
+     "subject": "NordVPN"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — A provider server is likely overloaded; subject NordVPN; since 1799999500; Evidence: probes 3, servers 1; confidence medium",
+    "text": "VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — Вероятно, сервер провайдера перегружен\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nСервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой.\nУлики: probes 3, servers 1; уверенность средняя\nСерверы: 1_700\nЧто делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+     },
+     "code": "PROVIDER-SERVER-OVERLOADED",
+     "confidence": "medium",
+     "db": "VPN-EXT-004",
+     "evidence": {
+      "probes": 3,
+      "servers": 1
+     },
+     "explain": {
+      "en": "A WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.",
+      "ru": "Сервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой."
+     },
+     "group": "A",
+     "numeric": "005-016-004",
+     "pattern": "PROVIDER-SERVER-OVERLOADED",
+     "servers": [
+      "1_700"
+     ],
+     "since": 1799999500,
+     "subject": "NordVPN"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — A provider server is likely overloaded; subject NordVPN; since 1799999500; Evidence: probes 3, servers 1; confidence medium",
+    "text": "VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — A provider server is likely overloaded\nYour VPN provider (NordVPN) likely has a problem:\nA WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.\nEvidence: probes 3, servers 1; confidence medium\nServers: 1_700\nWhat Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN.",
+      "ru": "Что делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+     },
+     "code": "PROVIDER-SERVER-OVERLOADED",
+     "confidence": "medium",
+     "db": "VPN-EXT-004",
+     "evidence": {
+      "probes": 3,
+      "servers": 1
+     },
+     "explain": {
+      "en": "A WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.",
+      "ru": "Сервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой."
+     },
+     "group": "A",
+     "numeric": "005-016-004",
+     "pattern": "PROVIDER-SERVER-OVERLOADED",
+     "servers": [
+      "1_700"
+     ],
+     "since": 1799999500,
+     "subject": "NordVPN"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — A provider server is likely overloaded; subject NordVPN; since 1799999500; Evidence: probes 3, servers 1; confidence medium",
+    "text": "VPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — A provider server is likely overloaded\nYour VPN provider (NordVPN) likely has a problem:\nA WireGuard server answers test handshakes only with a cookie (a request to retry later) and never completes the handshake. Most likely the provider server is overloaded: WireGuard answers with a cookie when the server is under load.\nEvidence: probes 3, servers 1; confidence medium\nServers: 1_700\nWhat Auto does: Auto does not pick this server while it answers only with a cookie; it may work again later. What you can do: Usually nothing to do. If it repeats for days, replace the server in the GL.iNet panel → VPN.\n\nVPN-EXT-004 (005-016-004) PROVIDER-SERVER-OVERLOADED — Вероятно, сервер провайдера перегружен\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nСервер WireGuard на пробные рукопожатия отвечает только cookie (просьбой повторить позже) и не завершает рукопожатие. Вероятно, сервер провайдера перегружен: WireGuard отвечает cookie, когда сервер под нагрузкой.\nУлики: probes 3, servers 1; уверенность средняя\nСерверы: 1_700\nЧто делает Auto: Auto не выбирает этот сервер, пока он отвечает только cookie; через время он может снова работать. Что можете сделать вы: Обычно ничего делать не нужно. Если это повторяется днями — замените сервер в панели GL.iNet → VPN."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider.",
+      "ru": "Что делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+     },
+     "code": "PROVIDER-WIDE-OUTAGE",
+     "confidence": "medium",
+     "db": "VPN-EXT-005",
+     "evidence": {
+      "failed": 4,
+      "seen": 4
+     },
+     "explain": {
+      "en": "Most servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).",
+      "ru": "Большинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети)."
+     },
+     "group": "A",
+     "numeric": "005-016-005",
+     "pattern": "PROVIDER-WIDE-OUTAGE",
+     "servers": [
+      "40354_0",
+      "40354_1",
+      "40354_2",
+      "40354_3"
+     ],
+     "since": 1799999897,
+     "subject": "NordVPN"
+    },
+    "lang": "ru",
+    "log": "ext-causes: VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Likely a VPN provider outage: many servers fail; subject NordVPN; since 1799999897; Evidence: failed 4, seen 4; confidence medium",
+    "text": "VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Вероятно, сбой у VPN-провайдера: не отвечают многие серверы\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nБольшинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети).\nУлики: failed 4, seen 4; уверенность средняя\nСерверы: 40354_0, 40354_1, 40354_2, 40354_3\nЧто делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider.",
+      "ru": "Что делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+     },
+     "code": "PROVIDER-WIDE-OUTAGE",
+     "confidence": "medium",
+     "db": "VPN-EXT-005",
+     "evidence": {
+      "failed": 4,
+      "seen": 4
+     },
+     "explain": {
+      "en": "Most servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).",
+      "ru": "Большинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети)."
+     },
+     "group": "A",
+     "numeric": "005-016-005",
+     "pattern": "PROVIDER-WIDE-OUTAGE",
+     "servers": [
+      "40354_0",
+      "40354_1",
+      "40354_2",
+      "40354_3"
+     ],
+     "since": 1799999897,
+     "subject": "NordVPN"
+    },
+    "lang": "en",
+    "log": "ext-causes: VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Likely a VPN provider outage: many servers fail; subject NordVPN; since 1799999897; Evidence: failed 4, seen 4; confidence medium",
+    "text": "VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Likely a VPN provider outage: many servers fail\nYour VPN provider (NordVPN) likely has a problem:\nMost servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).\nEvidence: failed 4, seen 4; confidence medium\nServers: 40354_0, 40354_1, 40354_2, 40354_3\nWhat Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider."
+   },
+   {
+    "finding": {
+     "advice": {
+      "en": "What Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider.",
+      "ru": "Что делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+     },
+     "code": "PROVIDER-WIDE-OUTAGE",
+     "confidence": "medium",
+     "db": "VPN-EXT-005",
+     "evidence": {
+      "failed": 4,
+      "seen": 4
+     },
+     "explain": {
+      "en": "Most servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).",
+      "ru": "Большинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети)."
+     },
+     "group": "A",
+     "numeric": "005-016-005",
+     "pattern": "PROVIDER-WIDE-OUTAGE",
+     "servers": [
+      "40354_0",
+      "40354_1",
+      "40354_2",
+      "40354_3"
+     ],
+     "since": 1799999897,
+     "subject": "NordVPN"
+    },
+    "lang": null,
+    "log": "ext-causes: VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Likely a VPN provider outage: many servers fail; subject NordVPN; since 1799999897; Evidence: failed 4, seen 4; confidence medium",
+    "text": "VPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Likely a VPN provider outage: many servers fail\nYour VPN provider (NordVPN) likely has a problem:\nMost servers of one provider failed their checks in the same minutes while this router's Internet connection (WAN) is up. Most likely an outage on the VPN provider side (an incident, maintenance or a block of its network).\nEvidence: failed 4, seen 4; confidence medium\nServers: 40354_0, 40354_1, 40354_2, 40354_3\nWhat Auto does: Auto holds a working channel if there is one and penalises no server for a common outage beyond the usual rules. What you can do: Check the provider's status page; if the outage lasts, add a channel of another provider.\n\nVPN-EXT-005 (005-016-005) PROVIDER-WIDE-OUTAGE — Вероятно, сбой у VPN-провайдера: не отвечают многие серверы\nУ вашего VPN-провайдера (NordVPN), вероятно, проблема:\nБольшинство серверов одного провайдера не прошли проверку в одни и те же минуты, а подключение роутера к интернету (WAN) при этом есть. Вероятно, сбой на стороне VPN-провайдера (авария, обслуживание или блокировка его сети).\nУлики: failed 4, seen 4; уверенность средняя\nСерверы: 40354_0, 40354_1, 40354_2, 40354_3\nЧто делает Auto: Auto держит рабочий канал, если он есть, и не наказывает серверы за общий сбой сверх обычных правил. Что можете сделать вы: Проверьте страницу состояния провайдера; если сбой долгий — добавьте канал другого провайдера."
+   }
+  ]
+ }
+}

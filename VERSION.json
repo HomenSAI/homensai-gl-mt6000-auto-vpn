@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "application": {
+    "version": "2.1.0-alpha13",
+    "package_revision": 135,
+    "package_version": "2.1.0-alpha13-135",
+    "release_tag": "v2.1.0-alpha13",
+    "ui_module": "dashboard346",
+    "ui_stylesheet": "ui312.css",
+    "artifact": "homensai-auto-vpn_2.1.0-alpha13-135_all.ipk",
+    "sha256": "4177df66eb3dcadde143ec8545a6e14d7c7c62dab008194099f6c46c7b309f6b",
+    "source_fingerprint": "f66970603875a2fdc905c930c5551f23297717e5238dfdc5689ba3736faedbd6",
+    "ui_lazy_modules": [
+      "homensai-vpn/exp346.js",
+      "homensai-vpn/help346.js",
+      "homensai-vpn/lanes346.js",
+      "homensai-vpn/restore346.js",
+      "homensai-vpn/srv346.js",
+      "homensai-vpn/vpnadd346.js"
+    ],
+    "data_tar_sha256": "bf4b1b252c2cacc450c6323da8d601402be49073a0084641eb8e878084ad7281",
+    "control_tar_sha256": "84642867f8bfa96db69d57f8f6b6bd05de1db8e33546fcf89fa3b7214b45fa1b"
+  },
+  "handoff": {
+    "version": "1.0.0",
+    "release_tag": "handoff-v1.0.0",
+    "kind": "documentation-review-checkpoint",
+    "application_changed": false,
+    "tests_state": "STOPPED",
+    "source_checkpoint": "22896342721ea78d7c0c3970d56b3443c8080fc0",
+    "public_checkpoint": "9557a9af54dd67c3225465c73f76ad6d505db455"
+  }
+}

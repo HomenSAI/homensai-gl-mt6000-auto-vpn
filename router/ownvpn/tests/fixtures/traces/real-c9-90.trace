@@ -1,0 +1,283 @@
+# a12-110 trace fixture (test_ov_trace110): event lines of a REAL stand journal, sanitised - only the codes the trace checker
+# reads, no keys / logins / tokens / owner data (fields dir,host,addresses,error dropped; the OpenVPN host addresses are public provider IPs).
+# source: stand MT3000, module -90, lanes83 c9 (historical: the lane walk paused by the account check, fixed in -91)
+12032.490 VPN-OWN-012 tunnel=t1 server=s14 all_dead=true phase=COMMITTED
+12309.400 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-114 n=1 ok=false server=h1 tunnel=v1 why=silent
+12347.710 VPN-OWN-012 tunnel=t1 server=s3 all_dead=true phase=COMMITTED
+12360.400 product-settings {"bridge":"off"}
+12367.000 product-settings {"bridge":"on"}
+12395.720 VPN-OWN-034 channel=c1 to=t1 from=v1 phase=COMMITTED
+12395.720 VPN-OWN-203 kind=protocol-change channel=c1 from=v1 from_server=h1 to=t1 to_server=s3 proto=ovpn/wg seconds=1898.0 tried=53 bridge=0 wan=0 leave=0 again=0
+12413.680 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true early=true
+12416.380 product-settings {"bridge":"on"}
+12417.880 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true
+12419.760 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=1 ok=true server=h1 tunnel=v1
+12452.070 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true early=true
+12452.410 product-settings {"bridge":"on"}
+12452.910 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true
+12580.040 product-settings {"bridge":"on"}
+12580.780 product-settings {"bridge":"on"}
+12582.700 product-settings {"bridge":"on"}
+12583.430 product-settings {"bridge":"on"}
+12584.270 product-settings {"bridge":"on"}
+12584.700 product-settings {"bridge":"on"}
+12585.140 product-settings {"bridge":"on"}
+12585.540 product-settings {"bridge":"on"}
+12586.850 product-settings {"bridge":"on"}
+12607.260 product-settings {"bridge":"on"}
+12608.710 product-settings {"bridge":"on"}
+12609.090 product-settings {"bridge":"on"}
+12696.410 VPN-OWN-075 channel=c2 to=t2 from=v2 lane=true phase=COMMITTED
+12696.410 VPN-OWN-203 kind=return-primary channel=c2 from=v2 from_server=h41 to=t2 to_server=s18 proto=ovpn/wg seconds=0.6 tried=0 bridge=0 wan=0 leave=0 again=0
+12761.990 product-settings {"bridge":"on"}
+12766.560 product-settings {"bridge":"on"}
+12767.700 product-settings {"bridge":"on"}
+12778.120 product-settings {"bridge":"on"}
+12783.330 VPN-OWN-062 tunnel=t2 loss=20 rtt=57 hs_age=58.7
+12784.690 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+12788.590 product-settings {"bridge":"on"}
+12794.450 VPN-OWN-077 tunnel=t2 do=server server=s15
+12794.820 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+12799.500 product-settings {"bridge":"on"}
+12805.480 VPN-OWN-077 tunnel=t2 do=server server=s16
+12809.970 product-settings {"bridge":"on"}
+12820.430 product-settings {"bridge":"on"}
+12832.640 product-settings {"bridge":"on"}
+12843.110 product-settings {"bridge":"on"}
+12854.620 product-settings {"bridge":"on"}
+12866.040 product-settings {"bridge":"on"}
+12878.580 product-settings {"bridge":"on"}
+12889.600 product-settings {"bridge":"on"}
+12901.060 product-settings {"bridge":"on"}
+12912.530 product-settings {"bridge":"on"}
+12922.960 product-settings {"bridge":"on"}
+12924.510 VPN-OWN-054 tunnel=v3 loss=15 rtt=- hs_age=-
+12925.950 VPN-OWN-012 tunnel=v3 live=false ovpn=true code=VPN-OWN-126
+12927.920 VPN-OWN-065 tunnel=v3 live=false ovpn=true code=VPN-OWN-127
+12930.920 VPN-OWN-073 lane=c3 tunnel=v3 retry_at=-
+12934.390 product-settings {"bridge":"on"}
+12945.720 product-settings {"bridge":"on"}
+12957.170 product-settings {"bridge":"on"}
+12967.620 product-settings {"bridge":"on"}
+12978.050 product-settings {"bridge":"on"}
+12988.560 product-settings {"bridge":"on"}
+12998.990 product-settings {"bridge":"on"}
+13010.700 product-settings {"bridge":"on"}
+13022.260 product-settings {"bridge":"on"}
+13032.720 product-settings {"bridge":"on"}
+13043.170 product-settings {"bridge":"on"}
+13047.910 VPN-OWN-290 addr=187.13.0.157:1231/udp code=VPN-OWN-109 n=1 ok=true server=h85 tunnel=v3
+13047.980 VPN-OWN-203 kind=server-change channel=c3 from=v3 from_server=h81 to=v3 to_server=h85 proto=ovpn/ovpn seconds=124.5 tried=1 bridge=0 wan=0 leave=0 again=0
+13053.600 product-settings {"bridge":"on"}
+13064.780 product-settings {"bridge":"on"}
+13075.210 product-settings {"bridge":"on"}
+13080.040 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+13085.740 product-settings {"bridge":"on"}
+13091.060 VPN-OWN-077 tunnel=t2 do=server server=s15
+13096.930 product-settings {"bridge":"on"}
+13108.410 product-settings {"bridge":"on"}
+13118.840 product-settings {"bridge":"on"}
+13129.760 product-settings {"bridge":"on"}
+13141.250 product-settings {"bridge":"on"}
+13152.690 product-settings {"bridge":"on"}
+13164.120 product-settings {"bridge":"on"}
+13174.720 product-settings {"bridge":"on"}
+13185.150 product-settings {"bridge":"on"}
+13195.590 product-settings {"bridge":"on"}
+13206.770 product-settings {"bridge":"on"}
+13217.240 product-settings {"bridge":"on"}
+13227.690 product-settings {"bridge":"on"}
+13238.150 product-settings {"bridge":"on"}
+13248.610 product-settings {"bridge":"on"}
+13261.850 product-settings {"bridge":"on"}
+13272.330 product-settings {"bridge":"on"}
+13282.780 product-settings {"bridge":"on"}
+13293.230 product-settings {"bridge":"on"}
+13303.680 product-settings {"bridge":"on"}
+13314.110 product-settings {"bridge":"on"}
+13324.880 product-settings {"bridge":"on"}
+13335.360 product-settings {"bridge":"on"}
+13346.840 product-settings {"bridge":"on"}
+13357.280 product-settings {"bridge":"on"}
+13367.780 product-settings {"bridge":"on"}
+13379.220 product-settings {"bridge":"on"}
+13389.660 product-settings {"bridge":"on"}
+13401.180 product-settings {"bridge":"on"}
+13413.470 product-settings {"bridge":"on"}
+13422.640 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+13424.910 product-settings {"bridge":"on"}
+13434.680 VPN-OWN-077 tunnel=t2 do=server server=s16
+13436.350 product-settings {"bridge":"on"}
+13446.860 product-settings {"bridge":"on"}
+13457.300 product-settings {"bridge":"on"}
+13467.750 product-settings {"bridge":"on"}
+13478.210 product-settings {"bridge":"on"}
+13489.640 product-settings {"bridge":"on"}
+13500.830 product-settings {"bridge":"on"}
+13511.380 product-settings {"bridge":"on"}
+13522.080 product-settings {"bridge":"on"}
+13533.560 product-settings {"bridge":"on"}
+13544.010 product-settings {"bridge":"on"}
+13554.460 product-settings {"bridge":"on"}
+13564.920 product-settings {"bridge":"on"}
+13575.350 product-settings {"bridge":"on"}
+13589.850 product-settings {"bridge":"on"}
+13600.310 product-settings {"bridge":"on"}
+13610.740 product-settings {"bridge":"on"}
+13622.150 product-settings {"bridge":"on"}
+13632.590 product-settings {"bridge":"on"}
+13645.040 product-settings {"bridge":"on"}
+13655.480 product-settings {"bridge":"on"}
+13665.920 product-settings {"bridge":"on"}
+13676.360 product-settings {"bridge":"on"}
+13687.000 product-settings {"bridge":"on"}
+13697.430 product-settings {"bridge":"on"}
+13707.900 product-settings {"bridge":"on"}
+13718.340 product-settings {"bridge":"on"}
+13729.810 product-settings {"bridge":"on"}
+13742.070 product-settings {"bridge":"on"}
+13743.300 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+13752.510 product-settings {"bridge":"on"}
+13754.870 VPN-OWN-077 tunnel=t2 do=server server=s15
+13763.010 product-settings {"bridge":"on"}
+13773.450 product-settings {"bridge":"on"}
+13784.900 product-settings {"bridge":"on"}
+13795.340 product-settings {"bridge":"on"}
+13805.780 product-settings {"bridge":"on"}
+13817.220 product-settings {"bridge":"on"}
+13827.670 product-settings {"bridge":"on"}
+13838.160 product-settings {"bridge":"on"}
+13848.650 product-settings {"bridge":"on"}
+13860.110 product-settings {"bridge":"on"}
+13870.560 product-settings {"bridge":"on"}
+13881.040 product-settings {"bridge":"on"}
+13892.400 product-settings {"bridge":"on"}
+13902.950 product-settings {"bridge":"on"}
+13913.480 product-settings {"bridge":"on"}
+13923.930 product-settings {"bridge":"on"}
+13934.420 product-settings {"bridge":"on"}
+13945.890 product-settings {"bridge":"on"}
+13957.120 product-settings {"bridge":"on"}
+13968.560 product-settings {"bridge":"on"}
+13978.990 product-settings {"bridge":"on"}
+13989.430 product-settings {"bridge":"on"}
+14000.170 product-settings {"bridge":"on"}
+14010.640 product-settings {"bridge":"on"}
+14024.110 product-settings {"bridge":"on"}
+14034.610 product-settings {"bridge":"on"}
+14042.510 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+14047.250 product-settings {"bridge":"on"}
+14052.230 VPN-OWN-077 tunnel=t2 do=server server=s16
+14058.470 product-settings {"bridge":"on"}
+14068.910 product-settings {"bridge":"on"}
+14079.350 product-settings {"bridge":"on"}
+14090.520 product-settings {"bridge":"on"}
+14102.010 product-settings {"bridge":"on"}
+14112.460 product-settings {"bridge":"on"}
+14123.980 product-settings {"bridge":"on"}
+14134.440 product-settings {"bridge":"on"}
+14146.650 product-settings {"bridge":"on"}
+14158.080 product-settings {"bridge":"on"}
+14168.520 product-settings {"bridge":"on"}
+14179.950 product-settings {"bridge":"on"}
+14193.240 product-settings {"bridge":"on"}
+14203.670 product-settings {"bridge":"on"}
+14214.080 product-settings {"bridge":"on"}
+14224.510 product-settings {"bridge":"on"}
+14235.720 product-settings {"bridge":"on"}
+14246.160 product-settings {"bridge":"on"}
+14257.300 product-settings {"bridge":"on"}
+14268.770 product-settings {"bridge":"on"}
+14281.280 product-settings {"bridge":"on"}
+14292.740 product-settings {"bridge":"on"}
+14303.180 product-settings {"bridge":"on"}
+14313.640 product-settings {"bridge":"on"}
+14324.080 product-settings {"bridge":"on"}
+14334.520 product-settings {"bridge":"on"}
+14346.340 product-settings {"bridge":"on"}
+14358.620 product-settings {"bridge":"on"}
+14368.790 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+14369.090 product-settings {"bridge":"on"}
+14379.600 VPN-OWN-077 tunnel=t2 do=server server=s15
+14380.520 product-settings {"bridge":"on"}
+14392.030 product-settings {"bridge":"on"}
+14403.180 product-settings {"bridge":"on"}
+14413.600 product-settings {"bridge":"on"}
+14424.040 product-settings {"bridge":"on"}
+14434.550 product-settings {"bridge":"on"}
+14445.780 product-settings {"bridge":"on"}
+14456.200 product-settings {"bridge":"on"}
+14469.670 product-settings {"bridge":"on"}
+14481.380 product-settings {"bridge":"on"}
+14492.580 product-settings {"bridge":"on"}
+14503.040 product-settings {"bridge":"on"}
+14513.530 product-settings {"bridge":"on"}
+14524.960 product-settings {"bridge":"on"}
+14536.190 product-settings {"bridge":"on"}
+14547.640 product-settings {"bridge":"on"}
+14558.110 product-settings {"bridge":"on"}
+14568.530 product-settings {"bridge":"on"}
+14578.950 product-settings {"bridge":"on"}
+14583.870 VPN-OWN-012 tunnel=t2 lane=c2 server=s17 all_dead=false phase=COMMITTED async=true
+14589.380 product-settings {"bridge":"on"}
+14595.210 VPN-OWN-077 tunnel=t2 do=server server=s17
+14595.550 VPN-OWN-012 tunnel=t2 lane=c2 server=s18 all_dead=false phase=COMMITTED async=true
+14600.460 product-settings {"bridge":"on"}
+14607.190 VPN-OWN-077 tunnel=t2 do=server server=s18
+14611.970 product-settings {"bridge":"on"}
+14622.420 product-settings {"bridge":"on"}
+14632.830 product-settings {"bridge":"on"}
+14643.270 product-settings {"bridge":"on"}
+14655.750 product-settings {"bridge":"on"}
+14667.230 product-settings {"bridge":"on"}
+14677.660 product-settings {"bridge":"on"}
+14688.110 product-settings {"bridge":"on"}
+14698.590 product-settings {"bridge":"on"}
+14709.020 product-settings {"bridge":"on"}
+14719.510 product-settings {"bridge":"on"}
+14731.100 product-settings {"bridge":"on"}
+14741.600 product-settings {"bridge":"on"}
+14752.380 product-settings {"bridge":"on"}
+14763.850 product-settings {"bridge":"on"}
+14774.270 product-settings {"bridge":"on"}
+14785.710 product-settings {"bridge":"on"}
+14796.210 product-settings {"bridge":"on"}
+14807.650 product-settings {"bridge":"on"}
+14810.460 VPN-OWN-012 tunnel=t2 lane=c2 server=s17 all_dead=false phase=COMMITTED async=true
+14819.080 product-settings {"bridge":"on"}
+14820.190 VPN-OWN-077 tunnel=t2 do=server server=s17
+14821.580 VPN-OWN-012 tunnel=t2 lane=c2 server=s18 all_dead=false phase=COMMITTED async=true
+14829.520 product-settings {"bridge":"on"}
+14832.450 VPN-OWN-077 tunnel=t2 do=server server=s18
+14832.810 VPN-OWN-012 tunnel=t2 lane=c2 server=s19 all_dead=false phase=COMMITTED async=true
+14841.630 product-settings {"bridge":"on"}
+14844.000 VPN-OWN-077 tunnel=t2 do=server server=s19
+14844.420 VPN-OWN-012 tunnel=t2 lane=c2 server=s20 all_dead=false phase=COMMITTED async=true
+14852.910 product-settings {"bridge":"on"}
+14855.930 VPN-OWN-077 tunnel=t2 do=server server=s20
+14856.310 VPN-OWN-012 tunnel=t2 lane=c2 server=s21 all_dead=false phase=COMMITTED async=true
+14863.350 product-settings {"bridge":"on"}
+14866.930 VPN-OWN-077 tunnel=t2 do=server server=s21
+14867.290 VPN-OWN-012 tunnel=t2 lane=c2 server=s22 all_dead=false phase=COMMITTED async=true
+14873.780 product-settings {"bridge":"on"}
+14878.080 VPN-OWN-077 tunnel=t2 do=server server=s22
+14878.450 VPN-OWN-012 tunnel=t2 lane=c2 server=s23 all_dead=false phase=COMMITTED async=true
+14884.210 product-settings {"bridge":"on"}
+14891.100 VPN-OWN-077 tunnel=t2 do=server server=s23
+14891.560 VPN-OWN-012 tunnel=t2 lane=c2 server=s16 all_dead=false phase=COMMITTED async=true
+14894.670 product-settings {"bridge":"on"}
+14902.520 VPN-OWN-077 tunnel=t2 do=server server=s16
+14902.890 VPN-OWN-012 tunnel=t2 lane=c2 server=s15 all_dead=false phase=COMMITTED async=true
+14905.100 product-settings {"bridge":"on"}
+14914.520 VPN-OWN-077 tunnel=t2 do=server server=s15
+14915.610 product-settings {"bridge":"on"}
+14916.730 VPN-OWN-034 channel=c2 to=v2 from=t2 lane=true phase=COMMITTED
+14916.730 VPN-OWN-203 kind=protocol-change channel=c2 from=t2 from_server=s18 to=v2 to_server=h41 proto=wg/ovpn seconds=2134.6 tried=18 bridge=0 wan=0 leave=0 again=0
+14927.090 product-settings {"bridge":"on"}
+14928.940 product-settings {"bridge":"on"}
+14930.400 product-settings {"bridge":"on"}
+14943.510 product-settings {"bridge":"on"}
+14943.920 product-settings {"bridge":"on"}
+14957.710 product-settings {"bridge":"on"}
+14958.340 product-settings {"bridge":"on"}
+14986.480 product-settings {"bridge":"on"}

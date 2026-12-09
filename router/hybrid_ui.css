@@ -1,0 +1,145 @@
+/* Legacy expanded layout; the Minimum keeps its current separate card. */
+/* The hybrid keeps all twelve destinations; Calm's old prototype menu does not apply. */
+.hv-app.hv-hybrid-release[data-hv-design="b"] .hv-sidebar>nav [data-hv-tab="statistics"],.hv-app.hv-hybrid-release[data-hv-design="b"] .hv-sidebar>nav [data-hv-tab="learn"]{display:flex}
+/* Advanced rows retain their full hit boxes inside the sidebar scrollport. */
+@media(min-width:761px){
+ .hv-workspace .hv-sidebar>nav>.hv-advanced-links,.hv-workspace .hv-sidebar>nav>.hv-advanced-toggle{flex-shrink:0}
+}
+.hv-app.hv-workspace .hv-sidebar>nav [data-hv-tab]:hover,.hv-app.hv-workspace .hv-sidebar>nav [data-hv-tab]:focus-visible{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--text);outline:2px solid var(--accent);outline-offset:-2px;cursor:pointer}
+/* Native summary owns the complete row, including its padding and marker. */
+.hv-app .hv-simple-details>summary,.hv-app [data-live-explanation="scope"]>summary{box-sizing:border-box;display:list-item;list-style-position:inside;width:100%;min-height:48px;padding:12px 16px;border:1px solid var(--line,#d9dfe5);border-radius:10px;cursor:pointer;touch-action:manipulation;line-height:1.5}
+.hv-app .hv-simple-details>summary:hover,.hv-app .hv-simple-details>summary:focus-visible,.hv-app [data-live-explanation="scope"]>summary:hover,.hv-app [data-live-explanation="scope"]>summary:focus-visible{background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-color:var(--accent)}
+.hv-app .hv-channel-ping{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.4;margin:4px 0}
+.hv-app .hv-server-top>.hv-channel-ping{flex-basis:100%;text-align:left}
+/* Role and protocol keep whole words; the status has its own wrapping column. */
+.hv-app .hv-server-top{display:grid;grid-template-columns:minmax(min-content,1fr) minmax(0,1.2fr);align-items:start;gap:10px 14px}
+.hv-app .hv-channel-heading{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.hv-app .hv-channel-heading>.hv-check-lamp{flex:none;margin-top:5px}
+.hv-app .hv-channel-heading-text{min-width:0}
+.hv-app .hv-channel-heading .hv-protocol,.hv-app .hv-channel-protocol{display:block;margin:0;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;line-height:1.35}
+.hv-app .hv-channel-protocol{font-size:14px;margin-top:3px}
+.hv-app .hv-server-top>.hv-route-badge{min-width:0;max-width:100%;width:100%;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;line-height:1.4;text-align:left}
+.hv-app .hv-server-top>.hv-channel-ping,.hv-app .hv-server-top>.hv-profile-detail{grid-column:1/-1}
+@media(max-width:760px){.hv-app .hv-server-top{grid-template-columns:minmax(0,1fr)}.hv-app .hv-server-top>.hv-route-badge{width:fit-content;max-width:100%}}
+.hv-preparation-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;min-width:0;max-width:100%}
+.hv-app .hv-preparation-actions .cbi-button{max-width:100%;min-width:0;height:auto!important;white-space:normal!important;overflow-wrap:anywhere;box-sizing:border-box}
+.hv-app[data-hv-active="home"] .hv-sidebar,.hv-app[data-hv-active="home"] .hv-page-header,.hv-app[data-hv-active="home"] .hv-settings{display:none!important}
+/* Reference text is wrapped inside the available column, including open fixes. */
+.hv-app table.hv-errors{display:table!important;table-layout:fixed;width:100%;max-width:100%;min-width:0!important;border-collapse:collapse}
+.hv-app table.hv-errors th,.hv-app table.hv-errors td{box-sizing:border-box;min-width:0;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;vertical-align:top;padding:12px}
+.hv-app table.hv-errors tr:not(.hv-errfix)>:nth-child(1){width:19%}
+.hv-app table.hv-errors tr:not(.hv-errfix)>:nth-child(2){width:16%}
+.hv-app table.hv-errors tr:not(.hv-errfix)>:nth-child(3){width:49%}
+.hv-app table.hv-errors tr:not(.hv-errfix)>:nth-child(4){width:16%}
+.hv-app table.hv-errors code{white-space:normal!important;overflow-wrap:anywhere;font-size:12px}
+.hv-app table.hv-errors .cbi-button{min-width:0;max-width:100%;height:auto!important;white-space:normal!important;overflow-wrap:anywhere;padding:9px 12px!important;box-sizing:border-box}
+.hv-app table.hv-errors .hv-errfix td{width:auto;max-width:100%}
+.hv-app table.hv-errors .hv-errfix p{white-space:normal!important;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){
+ .hv-app table.hv-errors{display:block!important}
+ .hv-app table.hv-errors .hv-error-head{display:none}
+ .hv-app table.hv-errors tr:not(.hv-error-head):not(.hv-errfix){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;border-top:1px solid var(--line,#ddd)}
+ .hv-app table.hv-errors tr:not(.hv-errfix)>td{display:block;width:auto!important;padding:9px}
+ .hv-app table.hv-errors tr:not(.hv-errfix)>td:nth-child(3),.hv-app table.hv-errors tr:not(.hv-errfix)>td:nth-child(4){grid-column:1/-1}
+ .hv-app table.hv-errors .hv-errfix:not([hidden]),.hv-app table.hv-errors .hv-errfix td{display:block;width:100%}
+}
+
+/* Instrument panel: a readable, keyboard-labelled control in the icon rail. */
+.hv-app .hv-advanced-toggle .hv-advanced-icon{display:none}
+@media(min-width:761px){
+ .hv-app.hv-workspace[data-hv-design="c"]{grid-template-columns:84px minmax(0,1fr)}
+ .hv-workspace[data-hv-design="c"] .hv-sidebar>nav{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+ .hv-workspace[data-hv-design="c"] .hv-sidebar>nav::-webkit-scrollbar{width:6px}
+ .hv-workspace[data-hv-design="c"] .hv-sidebar>nav::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px}
+ .hv-workspace[data-hv-design="c"] .hv-sidebar>nav a,.hv-workspace[data-hv-design="c"] .hv-advanced-toggle{box-sizing:border-box;width:48px;min-width:48px;min-height:44px;margin:0 auto;justify-content:center;padding:8px!important;position:relative}
+ .hv-workspace[data-hv-design="c"] .hv-advanced-toggle .hv-advanced-icon{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:20px;line-height:1;color:var(--teal)}
+ .hv-workspace[data-hv-design="c"] .hv-advanced-toggle .hv-advanced-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+ .hv-workspace[data-hv-design="c"] .hv-advanced-toggle:after{position:absolute;right:3px;bottom:3px;margin:0;font-size:10px;line-height:1}
+}
+
+/* Readable, responsive schematic; colors never indicate live channel status. */
+.hv-auto-schematic{margin:1.25rem 0;padding:1.25rem;border:1px solid var(--line,#d9dfe7);border-radius:18px;background:var(--surface,#fff);color:var(--text,#262421);}
+.hv-auto-schematic h3{margin:0 0 .5rem}.hv-schematic-intro,.hv-schematic-note{line-height:1.5;margin:.7rem 0}.hv-schematic-flow{display:grid;grid-template-columns:minmax(0,1fr);max-width:760px;margin:1rem auto;gap:0}.hv-schematic-box{display:flex;flex-direction:column;gap:.3rem;padding:.85rem 1rem;border:1px solid #a6bddd;border-left:5px solid #2c6bc2;border-radius:12px;overflow-wrap:anywhere;background:var(--pv-surface2,var(--surface,#f4f7fc));color:var(--text,#262421)}.hv-schematic-box span{line-height:1.45}.hv-schematic-decision,.hv-schematic-limits{border-left-color:#cb8827}.hv-schematic-reserve,.hv-schematic-return{border-left-color:#14866e}.hv-schematic-arrow{text-align:center;color:#557699;line-height:1.2;font-size:1.25rem;font-weight:bold}.hv-schematic-note{font-size:.94em}.hv-auto-schematic *{box-sizing:border-box}@media(max-width:480px){.hv-auto-schematic{padding:.8rem}.hv-schematic-box{padding:.7rem}}
+.hv-app .hv-server{min-width:0}.hv-app .hv-server-top{flex-wrap:wrap;min-width:0}.hv-app .hv-route-badge-long{flex:1 1 100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.hv-app .hv-profile-detail,.hv-app .hv-cascade-item p,.hv-app .hv-latency-values p{overflow-wrap:anywhere}
+.hv-app .hv-auto-controls .hv-auto-power-unit{padding-top:0;gap:14px}.hv-app .hv-auto-power-unit>:nth-child(1){order:2}.hv-app .hv-auto-power-unit>:nth-child(2){order:1}.hv-app .hv-auto-power-unit>:nth-child(3){order:3}.hv-app .hv-auto-failure{margin:12px 0;overflow-wrap:anywhere}
+/* LuCI's poll badge ("REFRESHING") flashes on every 10 s update; only real errors are shown. */
+#indicators [data-indicator="poll-status"]{display:none!important}
+.hv-probe-scale{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hv-probe-scale span{font-size:.85em;opacity:.8;flex:0 1 auto}
+.hv-probe-slider{flex:1 1 220px;min-width:160px;accent-color:var(--hv-accent,#2f7d5b)}
+.hv-probe-boost-label{display:flex;align-items:center;gap:6px;margin-top:8px}
+.hv-probe-active{font-weight:600}
+.hv-probe-log td,.hv-probe-log th{padding:4px 8px;vertical-align:top}
+.hv-app .hv-lamp-yellow:not(.hv-lamp-lit){background:radial-gradient(circle at 34% 28%,#5a5130,#30290f 70%);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.hv-app .hv-light-three{gap:8px}
+.hv-app .hv-errlink,.hv-app .hv-probe-code{white-space:nowrap}
+.hv-app .hv-light-column{display:flex;flex-direction:column;align-items:center;gap:6px}
+.hv-app .hv-probe-countdown{font-size:.78em;opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hv-app .hv-response-choices{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.hv-app .hv-response-choice{display:flex;align-items:center;gap:6px}
+/* Countdown and text column keep their size so nothing next to the button moves on refresh. */
+.hv-app .hv-probe-countdown{display:inline-block;min-width:9em;text-align:center}
+.hv-app .hv-light-column{flex:0 0 auto;width:9em}
+.hv-app .hv-light-block .hv-light-text{flex:1 1 0;min-width:0}
+.hv-app .hv-auto-controls>.hv-auto-switch{min-width:0}
+.hv-app .hv-auto-controls>.hv-auto-switch>.hv-light-block{min-width:0}
+.hv-app .hv-light-help-wide{margin-top:12px}
+.hv-app .hv-light-help-wide .hv-light-legend{display:grid;gap:8px;max-width:none}
+.hv-app .hv-light-help-wide .hv-light-legend li{display:flex;gap:10px;align-items:flex-start}
+.hv-app .hv-probe-slider-box{flex:1 1 220px;min-width:160px;display:flex;flex-direction:column;gap:2px}
+.hv-app .hv-probe-slider-box .hv-probe-slider{width:100%;min-width:0;flex:none}
+.hv-app .hv-probe-ticks{display:flex;justify-content:space-between;padding:0 6px;font-size:.8em;opacity:.7}
+.hv-app .hv-probe-ticks .hv-probe-tick-current{opacity:1;font-weight:700;color:var(--hv-accent,#2f7d5b)}
+.hv-app .hv-probe-text-row .hv-probe-text{display:inline}
+.hv-app .hv-probe-level-label{white-space:nowrap}
+.hv-app .hv-auto-pill-knob.hv-lamp-dark{background:radial-gradient(circle at 34% 28%,#4a4f57,#262a30 70%);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+/* Static Auto card: the controls row never shares its width with Step 1, which sits below it. */
+.hv-app .hv-auto-step-row{margin-top:16px}
+.hv-app .hv-auto-step-row>*{max-width:none}
+.hv-app .hv-auto-action{display:block;max-width:16em;min-height:2.8em}
+.hv-app .hv-light-block .hv-light-title{overflow-wrap:break-word;hyphens:auto}
+.hv-app .hv-probe-refused{color:#9a3412;font-weight:600}
+/* Manual cards: same layout in every state; words never break in the middle; the button stays at the bottom. */
+.hv-app .hv-manual-channel{word-break:normal;overflow-wrap:break-word;hyphens:manual}
+.hv-app .hv-manual-channel .hv-manual-enable{margin-top:auto}
+.hv-app .hv-manual-channel .hv-manual-health{min-height:2.7em}
+/* Monitoring sits right of the Auto controls with a lamp as large as the Auto button (the card stays balanced). */
+.hv-app .hv-auto-controls{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.hv-app .hv-auto-controls>.hv-monitor-block{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;margin:0;padding:0;border:0;box-shadow:none;background:none}
+.hv-app .hv-auto-controls>.hv-monitor-block .hv-monitor-lamp{width:48px;height:48px;min-width:48px;flex:0 0 48px;border-radius:50%;margin:0}
+.hv-app .hv-auto-controls>.hv-monitor-block .hv-check-text{display:flex;flex-direction:column;align-items:center;gap:4px;overflow-wrap:normal}
+.hv-app .hv-auto-controls>.hv-monitor-block .hv-check-text strong{font-size:15px;padding:4px 14px;border-radius:999px;border:2px solid currentColor}
+.hv-app .hv-auto-controls>.hv-monitor-block .hv-check-text small{font-size:12px;max-width:240px}
+/* The Auto title never breaks inside a word ("Авторежим" stays whole). */
+.hv-app .hv-light-block .hv-light-text{flex:1 1 15em;min-width:15em}
+.hv-app .hv-light-block .hv-light-title{word-break:keep-all;overflow-wrap:normal;hyphens:none}
+@media(max-width:1100px){.hv-app .hv-auto-controls{grid-template-columns:1fr}.hv-app .hv-auto-controls>.hv-monitor-block{justify-self:center}}
+/* Manual cards: equal height in every state; the reason line under each card has a fixed slot. */
+.hv-app .hv-manual-channel-grid{align-items:stretch}
+.hv-app .hv-manual-choice{display:grid;grid-template-rows:1fr auto;min-width:0}
+.hv-app .hv-manual-choice>.hv-manual-channel{height:100%}
+.hv-app .hv-manual-choice>.hv-manual-diagnostic{min-height:2.9em;margin:8px 0 0}
+/* Switch in progress: the destination card blinks green like the lamps. */
+@keyframes hv-manual-try{0%,100%{background:#24dc4b;box-shadow:0 0 18px #08c73655}50%{background:#b9f5c6;box-shadow:none}}
+.hv-app .hv-manual-channel.hv-manual-switching{border-color:#008c20;color:#003d0b;background:#24dc4b;animation:hv-manual-try 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.hv-app .hv-manual-channel.hv-manual-switching{animation:none;background:#7fe896}}
+/* Chart legend: server name on the first line, its mean delay below it. */
+.hv-app .hv-legend-item{display:inline-grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;text-align:left}
+.hv-app .hv-legend-item>i{grid-row:1 / span 2}
+.hv-app .hv-legend-item>small{grid-column:2}
+/* Help: measured Auto results. */
+.hv-app .hv-measure-legend{display:flex;flex-wrap:wrap;gap:6px 16px}
+.hv-app .hv-measure-legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px}
+.hv-app .hv-measure-table td,.hv-app .hv-measure-table th{white-space:nowrap}
+.hv-app .hv-measure-mean{font-weight:700}
+.hv-app .hv-probe-forced{margin:4px 0 0;font-size:13px;opacity:.85}
+/* Advanced > Switch statistics */
+.hv-app .hv-switch-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 16px}
+.hv-app .hv-switch-card{border:1px solid rgba(127,127,127,.35);border-radius:8px;padding:10px 12px}
+.hv-app .hv-switch-card span,.hv-app .hv-switch-card small{display:block;opacity:.8}
+.hv-app .hv-switch-card strong{display:block;font-size:1.3em;margin:2px 0}
+/* Monitoring page: a small lamp beside the state, the numbers in a table. */
+.hv-app .hv-monitor-page-head{display:flex;align-items:center;gap:12px}
+.hv-app .hv-monitor-page-head .hv-monitor-lamp{width:32px;height:32px;min-width:32px;flex:0 0 32px;border-radius:50%}
+.hv-app .hv-monitor-table td,.hv-app .hv-monitor-table th{white-space:nowrap}
+.hv-app .hv-ts{display:flex;gap:.6em;flex-wrap:wrap;margin:.3em 0}.hv-app .hv-tn{display:inline-flex;align-items:center;gap:.35em;padding:.15em .55em;border:1px solid transparent;border-radius:1em;opacity:.75}.hv-app .hv-tc{border-color:currentColor;font-weight:700;opacity:1}

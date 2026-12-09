@@ -1,0 +1,15 @@
+{
+  "comment": "a12-71 pairret (stand -71 test71e T3, 23.11.2026): committed_recovery_decision when the identity of the carrying reserve is UNKNOWN (the vendor rebuilt it / its server was changed) and the reserve is dead. Python: test_a1271_pairret.py, Lua: lua/test_a1271_pairret.lua (the same decisions). Written by hand. policy: hold_reserve is the stand's and the default; failed = the detector's verdict on the reserve's samples; dead = the live data-plane verdict (reserve_dead); health = backend.health of the reserve (true/false/null); primary_ready = backend.recovery_ready of the primary; pinned = the primary has an unaccepted key.",
+  "defaults": {"policy": "hold_reserve", "failed": true, "dead": false, "health": false, "primary_ready": true, "pinned": false, "coordination": "SETTLING", "hold": null},
+  "decisions": [
+    {"name": "T3: unknown identity, reserve failed + negative probe, primary verified, hold_reserve: the rescue returns", "expect": {"action": "RESTORE-PRIMARY", "reason": "RESERVE-FAILED-PRIMARY-VERIFIED"}, "health_asked": true},
+    {"name": "the same under healthy_primary", "policy": "healthy_primary", "expect": {"action": "RESTORE-PRIMARY", "reason": "RESERVE-FAILED-PRIMARY-VERIFIED"}, "health_asked": true},
+    {"name": "primary not verified yet: HOLD with a failed reserve (the walk of the reserve's channel goes first)", "primary_ready": false, "expect": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": false}, "health_asked": true},
+    {"name": "the probe is unknown: still HOLD, nothing is claimed", "health": null, "expect": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "health_asked": true},
+    {"name": "the probe says the reserve is alive: never leave a working reserve", "health": true, "expect": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "health_asked": true},
+    {"name": "the detector does not call it failed: no probe, no rescue (an unknown identity alone is no failure)", "failed": false, "expect": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "health_asked": false},
+    {"name": "the live data-plane verdict alone (no failed samples yet) + negative probe: the rescue", "failed": false, "dead": true, "expect": {"action": "RESTORE-PRIMARY", "reason": "RESERVE-FAILED-PRIMARY-VERIFIED"}, "health_asked": true},
+    {"name": "the detector itself raises: no verdict, nothing is claimed (Nano pairret D1; Lua pcall)", "failed": "raise", "expect": {"action": "HOLD", "reason": "RESERVE-IDENTITY-UNKNOWN", "reserve_healthy": null}, "health_asked": false},
+    {"name": "an unaccepted key of the primary: no return, the reserve still counts as failed", "pinned": true, "expect": {"action": "HOLD", "reason": "SERVER-KEY-UNACCEPTED", "reserve_healthy": false}, "health_asked": true}
+  ]
+}

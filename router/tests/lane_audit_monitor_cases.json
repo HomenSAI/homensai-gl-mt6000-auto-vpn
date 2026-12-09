@@ -1,0 +1,2389 @@
+{
+ "findings": [
+  {
+   "code": "LANE-COUNTRY-ONE-PROTOCOL",
+   "country": "UA",
+   "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+   "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+   "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 6001,
+   "protocol": "openvpn",
+   "purpose": "Банк",
+   "severity": "red"
+  },
+  {
+   "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+   "country": "UA",
+   "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+   "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+   "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 6001,
+   "protocol": "openvpn",
+   "purpose": "Банк",
+   "severity": "red"
+  },
+  {
+   "code": "LANE-SECOND-PROTOCOL-MISSING",
+   "country": "DE",
+   "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+   "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+   "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 7001,
+   "protocol": "openvpn",
+   "purpose": "",
+   "severity": "red"
+  },
+  {
+   "code": "LANE-NO-SPARE-SERVER",
+   "country": "DE",
+   "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+   "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+   "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 5841,
+   "protocol": "openvpn",
+   "purpose": "",
+   "severity": "yellow"
+  },
+  {
+   "code": "LANE-SECOND-PROTOCOL-MISSING",
+   "country": "NL",
+   "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+   "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+   "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+   "lane": 7001,
+   "protocol": "wireguard",
+   "purpose": "Video",
+   "severity": "red"
+  },
+  {
+   "code": "LANE-NO-SPARE-SERVER",
+   "country": "NL",
+   "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+   "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+   "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 7001,
+   "protocol": "openvpn",
+   "purpose": "Video",
+   "severity": "yellow"
+  },
+  {
+   "code": "LANE-COUNTRY-ONE-PROTOCOL",
+   "country": "UA",
+   "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+   "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+   "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 6001,
+   "protocol": "openvpn",
+   "purpose": "Банк",
+   "severity": "red"
+  },
+  {
+   "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+   "country": "UA",
+   "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+   "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+   "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "lane": 6001,
+   "protocol": "openvpn",
+   "purpose": "Банк",
+   "severity": "red"
+  }
+ ],
+ "news": [
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": null
+  },
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": []
+  },
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": "x"
+  },
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "country": "UA",
+     "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "DE",
+     "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": [
+    5,
+    "a"
+   ]
+  },
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "DE",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 5841,
+     "protocol": "openvpn",
+     "purpose": "",
+     "severity": "yellow"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": [
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn"
+   ]
+  },
+  {
+   "keys": [
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard"
+   ],
+   "new": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "country": "UA",
+     "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+     "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+     "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 6001,
+     "protocol": "openvpn",
+     "purpose": "Банк",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "country": "NL",
+     "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+     "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "wireguard",
+     "purpose": "Video",
+     "severity": "red"
+    },
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "country": "NL",
+     "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+     "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+     "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+     "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+     "lane": 7001,
+     "protocol": "openvpn",
+     "purpose": "Video",
+     "severity": "yellow"
+    }
+   ],
+   "seen": [
+    "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+    "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+    "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+    "gone"
+   ]
+  }
+ ],
+ "note": "Shared cases of the lane_audit monitor side (generated by gen_lane_audit_monitor_cases.py).",
+ "rows": [
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "UA",
+    "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "openvpn",
+    "purpose": "Банк",
+    "severity": "red"
+   },
+   "key": "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 6001 \"Банк\" red, country UA, protocol OpenVPN: Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+    "country": "UA",
+    "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "openvpn",
+    "purpose": "Банк",
+    "severity": "red"
+   },
+   "key": "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+   "log": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES: lane 6001 \"Банк\" red, country UA, protocol OpenVPN: The protocols share no country (WireGuard: UA; OpenVPN: DE): if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: UA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7001 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7001 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "DE",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7001,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7001:LANE-SECOND-PROTOCOL-MISSING:DE:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7001 red, country DE, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7001 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "DE",
+    "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "5841:LANE-NO-SPARE-SERVER:DE:openvpn",
+   "log": "LANE-NO-SPARE-SERVER: lane 5841 yellow, country DE, protocol OpenVPN: OpenVPN has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001 \"Video\" — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7001 \"Video\" — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7001 \"Video\" — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "NL",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 7001,
+    "protocol": "wireguard",
+    "purpose": "Video",
+    "severity": "red"
+   },
+   "key": "7001:LANE-SECOND-PROTOCOL-MISSING:NL:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7001 \"Video\" red, country NL, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Netherlands servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7001 \"Video\" — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Нидерландов на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001 \"Video\" — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7001 \"Video\" — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7001 \"Video\" — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 7001,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "NL",
+    "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7001,
+    "protocol": "openvpn",
+    "purpose": "Video",
+    "severity": "yellow"
+   },
+   "key": "7001:LANE-NO-SPARE-SERVER:NL:openvpn",
+   "log": "LANE-NO-SPARE-SERVER: lane 7001 \"Video\" yellow, country NL, protocol OpenVPN: OpenVPN has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7001 \"Video\" — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "DE",
+    "detail_en": "Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.",
+    "detail_ru": "Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "6001:LANE-COUNTRY-ONE-PROTOCOL:DE:wireguard",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 6001 red, country DE, protocol WireGuard: Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country. Fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. WireGuard has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На WireGuard только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. WireGuard has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "",
+    "detail_en": "WireGuard has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На WireGuard только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "5841:LANE-NO-SPARE-SERVER::wireguard",
+   "log": "LANE-NO-SPARE-SERVER: lane 5841 yellow, country ?, protocol WireGuard: WireGuard has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На WireGuard только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "DE",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "5841:LANE-SECOND-PROTOCOL-MISSING:DE:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 5841 red, country DE, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: UA; OpenVPN: NL): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: UA; OpenVPN: NL): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: UA; OpenVPN: NL): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+    "country": "UA",
+    "detail_en": "The protocols share no country (WireGuard: UA; OpenVPN: NL): if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "У протоколов нет общей страны (WireGuard: UA; OpenVPN: NL): при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "openvpn",
+    "purpose": "Банк",
+    "severity": "red"
+   },
+   "key": "6001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:UA:openvpn",
+   "log": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES: lane 6001 \"Банк\" red, country UA, protocol OpenVPN: The protocols share no country (WireGuard: UA; OpenVPN: NL): if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: UA; OpenVPN: NL): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7001 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7001 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7001 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 7001,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "DE",
+    "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7001,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "7001:LANE-NO-SPARE-SERVER:DE:openvpn",
+   "log": "LANE-NO-SPARE-SERVER: lane 7001 yellow, country DE, protocol OpenVPN: OpenVPN has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add Germany servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7001 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Netherlands servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Нидерландов есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Netherlands servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "NL",
+    "detail_en": "Netherlands servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "Серверы Нидерландов есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "openvpn",
+    "purpose": "Банк",
+    "severity": "red"
+   },
+   "key": "6001:LANE-COUNTRY-ONE-PROTOCOL:NL:openvpn",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 6001 \"Банк\" red, country NL, protocol OpenVPN: Netherlands servers exist only on WireGuard: if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Netherlands servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Нидерландов есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Нидерландов на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 6001 \"Банк\" — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 6001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "UA",
+    "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 6001,
+    "protocol": "openvpn",
+    "purpose": "Банк",
+    "severity": "red"
+   },
+   "key": "6001:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 6001 \"Банк\" red, country UA, protocol OpenVPN: Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 6001 \"Банк\" — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "DE",
+    "detail_en": "Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country.",
+    "detail_ru": "Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "5841:LANE-COUNTRY-ONE-PROTOCOL:DE:wireguard",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 5841 red, country DE, protocol WireGuard: Germany servers exist only on OpenVPN: if OpenVPN fails, the exit moves to another country. Fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Германии есть только на OpenVPN: при отказе OpenVPN выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-COUNTRY-ONE-PROTOCOL. Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-COUNTRY-ONE-PROTOCOL",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-COUNTRY-ONE-PROTOCOL",
+    "country": "UA",
+    "detail_en": "Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "5841:LANE-COUNTRY-ONE-PROTOCOL:UA:openvpn",
+   "log": "LANE-COUNTRY-ONE-PROTOCOL: lane 5841 red, country UA, protocol OpenVPN: Ukraine servers exist only on WireGuard: if WireGuard fails, the exit moves to another country. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-COUNTRY-ONE-PROTOCOL. Серверы Украины есть только на WireGuard: при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9001 \"Video\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: ZA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add ZA servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9001 \"Video\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: ZA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы страны ZA на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9001 \"Video\" — red: the country changes on a failure\nCode LANE-PROTOCOLS-DIFFERENT-COUNTRIES. The protocols share no country (WireGuard: ZA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.\nHow to fix: In the GL panel add ZA servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+     "lane_id": 9001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES",
+    "country": "ZA",
+    "detail_en": "The protocols share no country (WireGuard: ZA; OpenVPN: DE): if WireGuard fails, the exit moves to another country.",
+    "detail_ru": "У протоколов нет общей страны (WireGuard: ZA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.",
+    "fix_en": "In the GL panel add ZA servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы страны ZA на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 9001,
+    "protocol": "openvpn",
+    "purpose": "Video",
+    "severity": "red"
+   },
+   "key": "9001:LANE-PROTOCOLS-DIFFERENT-COUNTRIES:ZA:openvpn",
+   "log": "LANE-PROTOCOLS-DIFFERENT-COUNTRIES: lane 9001 \"Video\" red, country ZA, protocol OpenVPN: The protocols share no country (WireGuard: ZA; OpenVPN: DE): if WireGuard fails, the exit moves to another country. Fix: In the GL panel add ZA servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9001 \"Video\" — красный: смена страны при отказе\nКод LANE-PROTOCOLS-DIFFERENT-COUNTRIES. У протоколов нет общей страны (WireGuard: ZA; OpenVPN: DE): при отказе WireGuard выход уйдёт в другую страну.\nКак устранить: В панели GL добавьте серверы страны ZA на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "DE",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "5841:LANE-SECOND-PROTOCOL-MISSING:DE:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 5841 red, country DE, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 8001 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 8001 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 8001 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 8001,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "DE",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 8001,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "8001:LANE-SECOND-PROTOCOL-MISSING:DE:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 8001 red, country DE, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Germany servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 8001 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Германии на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. WireGuard has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На WireGuard только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. WireGuard has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "",
+    "detail_en": "WireGuard has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На WireGuard только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "5841:LANE-NO-SPARE-SERVER::wireguard",
+   "log": "LANE-NO-SPARE-SERVER: lane 5841 yellow, country ?, protocol WireGuard: WireGuard has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add same-country servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На WireGuard только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 5841 — yellow: no spare\nCode LANE-NO-SPARE-SERVER. OpenVPN has only one server: if it fails there is no spare inside the protocol.\nHow to fix: In the GL panel add same-country servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-NO-SPARE-SERVER",
+     "lane_id": 5841,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-NO-SPARE-SERVER",
+    "country": "",
+    "detail_en": "OpenVPN has only one server: if it fails there is no spare inside the protocol.",
+    "detail_ru": "На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.",
+    "fix_en": "In the GL panel add same-country servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы той же страны на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 5841,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "5841:LANE-NO-SPARE-SERVER::openvpn",
+   "log": "LANE-NO-SPARE-SERVER: lane 5841 yellow, country ?, protocol OpenVPN: OpenVPN has only one server: if it fails there is no spare inside the protocol. Fix: In the GL panel add same-country servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 5841 — жёлтый: нет запаса\nКод LANE-NO-SPARE-SERVER. На OpenVPN только один сервер: при его отказе запаса внутри протокола нет.\nКак устранить: В панели GL добавьте серверы той же страны на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7749:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7749 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "9231:LANE-SECOND-PROTOCOL-MISSING:UA:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 9231 red, country UA, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — yellow: no spare\nCode LANE-PROTOCOLS-DIFFERENT-TARGETS. Lanes 7749 and 9231 (WireGuard and OpenVPN) stand next to each other but their target lists differ: they are two lanes, there is no protocol switch between them.\nHow to fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — жёлтый: нет запаса\nКод LANE-PROTOCOLS-DIFFERENT-TARGETS. Полосы 7749 и 9231 (WireGuard и OpenVPN) стоят рядом, но списки целей отличаются: это две полосы, переключения протокола между ними нет.\nКак устранить: В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — yellow: no spare\nCode LANE-PROTOCOLS-DIFFERENT-TARGETS. Lanes 7749 and 9231 (WireGuard and OpenVPN) stand next to each other but their target lists differ: they are two lanes, there is no protocol switch between them.\nHow to fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-PROTOCOLS-DIFFERENT-TARGETS",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-PROTOCOLS-DIFFERENT-TARGETS",
+    "country": "",
+    "detail_en": "Lanes 7749 and 9231 (WireGuard and OpenVPN) stand next to each other but their target lists differ: they are two lanes, there is no protocol switch between them.",
+    "detail_ru": "Полосы 7749 и 9231 (WireGuard и OpenVPN) стоят рядом, но списки целей отличаются: это две полосы, переключения протокола между ними нет.",
+    "fix_en": "In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+    "fix_ru": "В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "7749:LANE-PROTOCOLS-DIFFERENT-TARGETS::openvpn",
+   "log": "LANE-PROTOCOLS-DIFFERENT-TARGETS: lane 7749 yellow, country ?, protocol OpenVPN: Lanes 7749 and 9231 (WireGuard and OpenVPN) stand next to each other but their target lists differ: they are two lanes, there is no protocol switch between them. Fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — жёлтый: нет запаса\nКод LANE-PROTOCOLS-DIFFERENT-TARGETS. Полосы 7749 и 9231 (WireGuard и OpenVPN) стоят рядом, но списки целей отличаются: это две полосы, переключения протокола между ними нет.\nКак устранить: В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7749:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7749 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "9231:LANE-SECOND-PROTOCOL-MISSING:UA:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 9231 red, country UA, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7749:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7749 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "9231:LANE-SECOND-PROTOCOL-MISSING:UA:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 9231 red, country UA, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7749:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7749 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "9231:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 9231 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (WireGuard): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (WireGuard): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "7749:LANE-SECOND-PROTOCOL-MISSING:UA:openvpn",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 7749 red, country UA, protocol OpenVPN: The lane has only one protocol (WireGuard): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on OpenVPN, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (WireGuard): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на OpenVPN, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — red: the country changes on a failure\nCode LANE-SECOND-PROTOCOL-MISSING. The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.\nHow to fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-SECOND-PROTOCOL-MISSING",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-ERROR",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-SECOND-PROTOCOL-MISSING",
+    "country": "UA",
+    "detail_en": "The lane has only one protocol (OpenVPN): if it fails there is no spare protocol.",
+    "detail_ru": "У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.",
+    "fix_en": "In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+    "fix_ru": "В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "red"
+   },
+   "key": "9231:LANE-SECOND-PROTOCOL-MISSING:UA:wireguard",
+   "log": "LANE-SECOND-PROTOCOL-MISSING: lane 9231 red, country UA, protocol WireGuard: The lane has only one protocol (OpenVPN): if it fails there is no spare protocol. Fix: In the GL panel add Ukraine servers on WireGuard, preferably several, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — красный: смена страны при отказе\nКод LANE-SECOND-PROTOCOL-MISSING. У полосы только один протокол (OpenVPN): при его отказе запасного протокола нет.\nКак устранить: В панели GL добавьте серверы Украины на WireGuard, лучше несколько, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 7749 — yellow: no spare\nCode LANE-TARGETS-UNREADABLE. GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.\nHow to fix: In the GL panel give the tunnel on WireGuard the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 7749 — жёлтый: нет запаса\nКод LANE-TARGETS-UNREADABLE. Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.\nКак устранить: В панели GL сделайте цели туннеля на WireGuard такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 7749 — yellow: no spare\nCode LANE-TARGETS-UNREADABLE. GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.\nHow to fix: In the GL panel give the tunnel on WireGuard the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-TARGETS-UNREADABLE",
+     "lane_id": 7749,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-TARGETS-UNREADABLE",
+    "country": "",
+    "detail_en": "GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.",
+    "detail_ru": "Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.",
+    "fix_en": "In the GL panel give the tunnel on WireGuard the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+    "fix_ru": "В панели GL сделайте цели туннеля на WireGuard такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+    "lane": 7749,
+    "protocol": "wireguard",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "7749:LANE-TARGETS-UNREADABLE::wireguard",
+   "log": "LANE-TARGETS-UNREADABLE: lane 7749 yellow, country ?, protocol WireGuard: GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes. Fix: In the GL panel give the tunnel on WireGuard the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 7749 — жёлтый: нет запаса\nКод LANE-TARGETS-UNREADABLE. Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.\nКак устранить: В панели GL сделайте цели туннеля на WireGuard такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова»."
+  },
+  {
+   "both": "HomenSAI Auto VPN: lane 9231 — yellow: no spare\nCode LANE-TARGETS-UNREADABLE. GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.\nHow to fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.\n\nHomenSAI Auto VPN: полоса 9231 — жёлтый: нет запаса\nКод LANE-TARGETS-UNREADABLE. Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.\nКак устранить: В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+   "en": "HomenSAI Auto VPN: lane 9231 — yellow: no spare\nCode LANE-TARGETS-UNREADABLE. GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.\nHow to fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "events": [
+    {
+     "code": "LANE-TARGETS-UNREADABLE",
+     "lane_id": 9231,
+     "state": "LANE-AUDIT-UNAVAILABLE",
+     "time": 1762700000.5
+    }
+   ],
+   "finding": {
+    "code": "LANE-TARGETS-UNREADABLE",
+    "country": "",
+    "detail_en": "GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes.",
+    "detail_ru": "Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.",
+    "fix_en": "In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+    "fix_ru": "В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова».",
+    "lane": 9231,
+    "protocol": "openvpn",
+    "purpose": "",
+    "severity": "yellow"
+   },
+   "key": "9231:LANE-TARGETS-UNREADABLE::openvpn",
+   "log": "LANE-TARGETS-UNREADABLE: lane 9231 yellow, country ?, protocol OpenVPN: GL's target list of the rule cannot be read: the targets are compared by name and the tunnels count as separate lanes. Fix: In the GL panel give the tunnel on OpenVPN the same targets as the other tunnel of the lane (the same address list), make sure the list is readable, then press 'Check again'.",
+   "ru": "HomenSAI Auto VPN: полоса 9231 — жёлтый: нет запаса\nКод LANE-TARGETS-UNREADABLE. Список целей правила GL не читается: цели сравниваются по именам, туннели считаются разными полосами.\nКак устранить: В панели GL сделайте цели туннеля на OpenVPN такими же, как у другого туннеля полосы (один и тот же список адресов), убедитесь, что список читается, затем «Проверить снова»."
+  }
+ ],
+ "views": [
+  {
+   "invite": null,
+   "name": "lanes_cases view, no place fields",
+   "places": {},
+   "view": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": null,
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": null,
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": null,
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": null,
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": null,
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": null,
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": null,
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   }
+  },
+  {
+   "invite": null,
+   "name": "lanes_cases view with place fields of every source",
+   "places": {
+    "185.1.1.11": "DE",
+    "185.1.1.16": "NL",
+    "berlin.de.wg.nordhold.net": "PL",
+    "de1550.nordvpn.com": "DE"
+   },
+   "view": {
+    "advice": 2,
+    "enabled": false,
+    "internet_events": 1,
+    "lanes": [
+     {
+      "advice": [
+       {
+        "dead": null,
+        "from": "10004_2002",
+        "from_ms": 31,
+        "level": "server",
+        "position": 1,
+        "protocol": "wireguard",
+        "reason": "faster",
+        "to": "10004_2000",
+        "to_location": "Frankfurt",
+        "to_ms": 24,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 5841
+       },
+       {
+        "dead": null,
+        "from": "40354_2020",
+        "from_ms": null,
+        "level": "server",
+        "position": 2,
+        "protocol": "openvpn",
+        "reason": "current-unmeasured",
+        "to": "40354_2016",
+        "to_location": "Berlin",
+        "to_ms": 48,
+        "to_position": null,
+        "to_protocol": null,
+        "to_tunnel_id": null,
+        "tunnel_id": 4192
+       }
+      ],
+      "character": "normal",
+      "lamp": "g",
+      "lane_id": 5841,
+      "last_event": {
+       "code": "PROFILE-IDENTITY-CHANGED",
+       "time": 199200
+      },
+      "mode": "pair",
+      "protocols": [
+       {
+        "current": "10004_2002",
+        "interface": "wgclient1",
+        "killswitch": true,
+        "position": 1,
+        "protocol": "wireguard",
+        "provider": "NordVPN",
+        "role": "source",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": "de",
+          "current": false,
+          "endpoint": "de1550.nordvpn.com",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 24,
+          "location": "Frankfurt",
+          "order": 1,
+          "place": "host",
+          "profile": "10004_2000",
+          "profile_id": "wireguard:peer_2000",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": true,
+          "city": null,
+          "country": "pl",
+          "current": true,
+          "endpoint": "berlin.de.wg.nordhold.net",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 31,
+          "location": "Berlin",
+          "order": 2,
+          "place": "rdap",
+          "profile": "10004_2002",
+          "profile_id": "wireguard:peer_2002",
+          "stats": {
+           "availability_pm": 995,
+           "connections": 2,
+           "down_s": 400,
+           "failures": 1,
+           "unknown_s": 10,
+           "up_s": 83600
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 995,
+         "down_s": 400,
+         "failures": 1,
+         "server_changes": 0,
+         "unknown_s": 10,
+         "up_s": 83600
+        },
+        "tunnel_id": 5841
+       },
+       {
+        "current": "40354_2020",
+        "interface": "ovpnclient2",
+        "killswitch": true,
+        "position": 2,
+        "protocol": "openvpn",
+        "provider": "NordVPN",
+        "role": "target",
+        "rule_enabled": true,
+        "servers": [
+         {
+          "alive": true,
+          "city": null,
+          "country": "nl",
+          "current": false,
+          "endpoint": "185.1.1.16",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": 48,
+          "location": "Berlin",
+          "order": 1,
+          "place": "provider",
+          "profile": "40354_2016",
+          "profile_id": "openvpn:40354_2016",
+          "stats": {
+           "availability_pm": 833,
+           "connections": 1,
+           "down_s": 200,
+           "failures": 2,
+           "unknown_s": 0,
+           "up_s": 1000
+          }
+         },
+         {
+          "alive": false,
+          "city": null,
+          "country": "DE",
+          "current": false,
+          "endpoint": "185.1.1.11",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Warsaw",
+          "order": 2,
+          "place": "host",
+          "profile": "40354_2011",
+          "profile_id": "openvpn:40354_2011",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         },
+         {
+          "alive": null,
+          "city": null,
+          "country": "ua",
+          "current": true,
+          "endpoint": "185.1.1.20",
+          "endpoint_ip": null,
+          "endpoint_live": null,
+          "endpoint_more": null,
+          "latency_ms": null,
+          "location": "Kyiv",
+          "order": 3,
+          "place": "guess",
+          "profile": "40354_2020",
+          "profile_id": "openvpn:40354_2020",
+          "stats": {
+           "availability_pm": null,
+           "connections": 0,
+           "down_s": 0,
+           "failures": 0,
+           "unknown_s": 0,
+           "up_s": 0
+          }
+         }
+        ],
+        "state": "up",
+        "stats": {
+         "availability_pm": 833,
+         "down_s": 200,
+         "failures": 2,
+         "server_changes": 1,
+         "unknown_s": 0,
+         "up_s": 1000
+        },
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null,
+      "rule": {
+       "from_count": 0,
+       "kind": "all",
+       "signature": "1108fd91",
+       "to_count": 0
+      },
+      "standard": true,
+      "stats": {
+       "availability_pm": 993,
+       "errors": {
+        "lane": 1,
+        "protocol": 3,
+        "server": 3
+       },
+       "minutes_on_reserve": 16,
+       "minutes_without_vpn": 3,
+       "server_changes": 1,
+       "switches": {
+        "days": 7,
+        "protocol": 3,
+        "server": 3
+       }
+      },
+      "swappable": true
+     }
+    ],
+    "observed": 0,
+    "schema": 1,
+    "step": 2,
+    "switching": false,
+    "time": 200000,
+    "windows": {
+     "activity_days": 7,
+     "route_hours": 24,
+     "switch_days": 7
+    }
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: complete lane: Germany on both protocols, spare servers",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: owner's bank example: Ukraine only on WireGuard",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         },
+         {
+          "current": false,
+          "endpoint": "pl1.nordvpn.com",
+          "profile": "10004_3003"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.3.3.1",
+          "profile": "40354_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "185.3.3.2",
+          "profile": "40354_3002"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: different countries: Ukraine on WireGuard, Germany on OpenVPN",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.1.1.17",
+          "profile": "40354_2017"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": "Банк"
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: one protocol only (WireGuard)",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: one server in a protocol",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: one protocol with one server: red before yellow",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 7001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.2.2.1",
+          "profile": "40354_4001"
+         }
+        ],
+        "tunnel_id": 7001
+       }
+      ],
+      "purpose": "Video"
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: unknown countries are never a finding",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 5841,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "de1.nordvpn.com",
+          "profile": "10004_2000"
+         },
+         {
+          "current": false,
+          "endpoint": "de2.nordvpn.com",
+          "profile": "10004_2002"
+         }
+        ],
+        "tunnel_id": 5841
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.9.9.8",
+          "profile": "40354_9008"
+         },
+         {
+          "current": false,
+          "endpoint": "185.9.9.9",
+          "profile": "40354_9009"
+         }
+        ],
+        "tunnel_id": 4192
+       }
+      ],
+      "purpose": null
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "audit case: partly located protocol: only the fully located side is compared",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 6001,
+      "protocols": [
+       {
+        "position": 1,
+        "protocol": "wireguard",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "ua1.nordvpn.com",
+          "profile": "10004_3001"
+         },
+         {
+          "current": false,
+          "endpoint": "ua2.nordvpn.com",
+          "profile": "10004_3002"
+         }
+        ],
+        "tunnel_id": 6001
+       },
+       {
+        "position": 2,
+        "protocol": "openvpn",
+        "servers": [
+         {
+          "current": true,
+          "endpoint": "185.1.1.16",
+          "profile": "40354_2016"
+         },
+         {
+          "current": false,
+          "endpoint": "185.9.9.9",
+          "profile": "40354_9009"
+         }
+        ],
+        "tunnel_id": 6002
+       }
+      ],
+      "purpose": ""
+     }
+    ]
+   }
+  },
+  {
+   "invite": null,
+   "name": "junk",
+   "places": {},
+   "view": 5
+  },
+  {
+   "invite": null,
+   "name": "no lanes",
+   "places": {},
+   "view": {
+    "lanes": []
+   }
+  },
+  {
+   "invite": null,
+   "name": "one lane",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 1,
+      "protocols": [
+       {
+        "tunnel_id": 7
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "invite": {
+    "lanes": 2,
+    "signature": "3,9"
+   },
+   "name": "two lanes, shared and junk tunnel ids",
+   "places": {},
+   "view": {
+    "lanes": [
+     {
+      "lane_id": 2,
+      "protocols": [
+       {
+        "tunnel_id": 9
+       },
+       {
+        "tunnel_id": 3
+       }
+      ]
+     },
+     {
+      "lane_id": 1,
+      "protocols": [
+       {
+        "tunnel_id": 3
+       },
+       {
+        "tunnel_id": "x"
+       },
+       {}
+      ]
+     },
+     {
+      "lane_id": "y"
+     }
+    ]
+   }
+  }
+ ]
+}

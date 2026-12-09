@@ -1,0 +1,272 @@
+{
+  "about": "a12-70 «Внешние причины» G2 (ext_gl D1-D6, ext_router E1-E4, ext_uplink C1-C2, ext_provider2 A6-A10, ext_inputs parsers). Each case: a fresh state, the events through observe(), then detect(now); expect = the findings in order (pattern, confidence, since, evidence, servers when given). Negatives expect []. Run by router/tests/test_a1270_ext2.py and router/tests/lua/test_a1270_ext2.lua.",
+  "modules": {
+    "ext_gl": [
+      {"name": "D1 GL scripts busy 11 min", "now": 1660, "events": [
+        {"kind": "pass", "t": 1000, "status": {"code": "VENDOR-WORKER-BUSY"}},
+        {"kind": "pass", "t": 1660, "status": {"code": "VENDOR-WORKER-BUSY"}}],
+       "expect": [{"pattern": "GL-WORKER-BUSY-LONG", "confidence": "medium", "since": 1000, "evidence": {"busy_min": 11, "episodes": 1}}]},
+      {"name": "D1 GL scripts busy 31 min (native_failover.code)", "now": 2900, "events": [
+        {"kind": "pass", "t": 1000, "status": {"native_failover": {"code": "VENDOR-WORKER-BUSY"}}},
+        {"kind": "pass", "t": 2900, "status": {"native_failover": {"code": "VENDOR-WORKER-BUSY"}}}],
+       "expect": [{"pattern": "GL-WORKER-BUSY-LONG", "confidence": "high", "since": 1000, "evidence": {"busy_min": 31, "episodes": 1}}]},
+      {"name": "D1 negative: the busy spell is OUR transaction", "now": 1700, "events": [
+        {"kind": "pass", "t": 1000, "status": {"code": "VENDOR-WORKER-BUSY", "ext_inputs": {"ours_busy": true}}},
+        {"kind": "pass", "t": 1700, "status": {"code": "VENDOR-WORKER-BUSY", "ext_inputs": {"ours_busy": true}}}],
+       "expect": []},
+      {"name": "D1 negative: a short busy spell", "now": 1300, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"vendor_busy": true}}},
+        {"kind": "pass", "t": 1300, "status": {"ext_inputs": {"vendor_busy": false}}}],
+       "expect": []},
+      {"name": "D2 GL OpenVPN client login storm", "now": 1200, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_auth_total": 5}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"gl_auth_total": 20}}},
+        {"kind": "pass", "t": 1200, "status": {"ext_inputs": {"gl_auth_total": 30}}}],
+       "expect": [{"pattern": "GL-OVPN-LOGIN-STORM", "confidence": "medium", "since": 1100, "evidence": {"fails": 25, "window_min": 5, "gap_s": 12, "held": 0}}]},
+      {"name": "D2 storm with the product's lane hold OVPN-AUTH-CLIENT-HELD", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_auth_total": 0}}},
+        {"kind": "pass", "t": 1100, "status": {"events": [{"time": 1090, "code": "OVPN-AUTH-CLIENT-HELD"}], "ext_inputs": {"gl_auth_total": 6}}}],
+       "expect": [{"pattern": "GL-OVPN-LOGIN-STORM", "confidence": "medium", "since": 1100, "evidence": {"fails": 6, "window_min": 5, "gap_s": 50, "held": 1}}]},
+      {"name": "D2 negative: the refusals right after OUR change are ours", "now": 1060, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_auth_total": 0, "our_write_t": 1000}}},
+        {"kind": "pass", "t": 1030, "status": {"ext_inputs": {"gl_auth_total": 2, "our_write_t": 1000}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"gl_auth_total": 3, "our_write_t": 1000}}}],
+       "expect": []},
+      {"name": "D2 negative: a counter restart is not a storm", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_auth_total": 50}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"gl_auth_total": 3}}}],
+       "expect": []},
+      {"name": "D3 foreign firewall reloads", "now": 1300, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"fw_reload_total": 1}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"fw_reload_total": 2}}},
+        {"kind": "pass", "t": 1300, "status": {"ext_inputs": {"fw_reload_total": 3, "policy_foreign": true}}}],
+       "expect": [{"pattern": "GL-RULES-REWRITTEN", "confidence": "medium", "since": 1100, "evidence": {"rewrites": 3, "window_min": 60}}]},
+      {"name": "D3 negative: a GL reload caused by OUR change", "now": 1300, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"fw_reload_total": 1, "our_write_t": 990}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"fw_reload_total": 2, "our_write_t": 1090}}},
+        {"kind": "pass", "t": 1300, "status": {"ext_inputs": {"fw_reload_total": 3, "our_write_t": 1290}}}],
+       "expect": []},
+      {"name": "D4 firmware update changed the GL scripts", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_hash": "a1", "firmware": "4.5.0"}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"gl_hash": "b2", "firmware": "4.6.0"}}}],
+       "expect": [{"pattern": "GL-SCRIPTS-CHANGED", "confidence": "high", "since": 2000, "evidence": {"firmware_changed": 1}}]},
+      {"name": "D4 scripts changed, same firmware: medium; gone after HASH_SHOW", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_hash": "a1", "firmware": "4.5.0"}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"gl_hash": "b2", "firmware": "4.5.0"}}}],
+       "expect": [{"pattern": "GL-SCRIPTS-CHANGED", "confidence": "medium", "since": 2000, "evidence": {"firmware_changed": 0}}]},
+      {"name": "D4 negative: the same hash", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"gl_hash": "a1", "firmware": "4.5.0"}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"gl_hash": "a1", "firmware": "4.5.0"}}}],
+       "expect": []},
+      {"name": "D5 VPN settings changed outside twice", "now": 1500, "events": [
+        {"kind": "pass", "t": 1000, "status": {"events": [{"time": 1000, "code": "PAIR-EXTERNAL-CONFIG-CHANGE"}]}},
+        {"kind": "pass", "t": 1500, "status": {"events": [{"time": 1000, "code": "PAIR-EXTERNAL-CONFIG-CHANGE"}, {"time": 1400, "code": "PAIR-OUTSIDE-CHANGE-ADOPTED"}]}}],
+       "expect": [{"pattern": "GL-SETTINGS-CHANGED-OUTSIDE", "confidence": "medium", "since": 1000, "evidence": {"changes": 2}}]},
+      {"name": "D5 one GL profile change (vendor observation): low", "now": 1500, "events": [
+        {"kind": "pass", "t": 1500, "status": {"vendor_observation": {"events": [{"time": 1450, "tunnel": "wireguard:1", "previous_profile": "p1"}]}}}],
+       "expect": [{"pattern": "GL-SETTINGS-CHANGED-OUTSIDE", "confidence": "low", "since": 1450, "evidence": {"changes": 1}}]},
+      {"name": "D5 negative: the change is OUR write", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"config_change_t": 1000, "our_write_t": 980}}}],
+       "expect": []},
+      {"name": "D6 rpcd/ubus timeouts", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"rpc_total": 10, "rpc_timeout_total": 0}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"rpc_total": 16, "rpc_timeout_total": 4}}}],
+       "expect": [{"pattern": "GL-RPC-OVERLOADED", "confidence": "medium", "since": 1100, "evidence": {"timeouts": 4, "calls": 6}}]},
+      {"name": "D6 negative: a few timeouts among many calls", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"rpc_total": 10, "rpc_timeout_total": 0}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"rpc_total": 60, "rpc_timeout_total": 4}}}],
+       "expect": []},
+      {"name": "unknown kinds and broken events are ignored", "now": 1000, "events": [
+        {"kind": "check_result", "t": 900, "verdict": "silent"}, {"kind": "weird"}, {"kind": "pass", "t": "x"}, "junk"],
+       "expect": []}
+    ],
+    "ext_router": [
+      {"name": "E1 two unexplained reboots in a week", "now": 5000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"boot": {"id": "b1", "t": 900, "kind": "crash"}}}},
+        {"kind": "pass", "t": 5000, "status": {"ext_inputs": {"boot": {"id": "b2", "t": 4900, "kind": "unknown"}}}}],
+       "expect": [{"pattern": "ROUTER-UNEXPLAINED-REBOOTS", "confidence": "medium", "since": 900, "evidence": {"reboots": 2, "hangs": 0, "days": 7}}]},
+      {"name": "E1 hang canary (VPN-SYS-076) plus a hang boot: high", "now": 3000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"events": [{"time": 950, "code": "NET-FREEZE-CANARY-REBOOTED"}], "ext_inputs": {"boot": {"id": "b1", "t": 900, "kind": "crash"}}}},
+        {"kind": "pass", "t": 3000, "status": {"ext_inputs": {"boot": {"id": "b2", "t": 2900, "kind": "hang"}}}}],
+       "expect": [{"pattern": "ROUTER-UNEXPLAINED-REBOOTS", "confidence": "high", "since": 900, "evidence": {"reboots": 2, "hangs": 2, "days": 7}}]},
+      {"name": "E1 negative: a power cut and an owner reboot; the same boot seen twice", "now": 5000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"boot": {"id": "b1", "t": 900, "kind": "power-cut"}}}},
+        {"kind": "pass", "t": 3000, "status": {"ext_inputs": {"boot": {"id": "b2", "t": 2900, "kind": "reboot"}}}},
+        {"kind": "pass", "t": 4000, "status": {"ext_inputs": {"boot": {"id": "b3", "t": 3900, "kind": "crash"}}}},
+        {"kind": "pass", "t": 5000, "status": {"ext_inputs": {"boot": {"id": "b3", "t": 3900, "kind": "crash"}}}}],
+       "expect": []},
+      {"name": "E2 memory taken by other programs", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 20000, "foreign_top": "AdGuardHome", "foreign_top_kb": 200000}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 20000, "foreign_top": "AdGuardHome", "foreign_top_kb": 200000}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 20000, "foreign_top": "AdGuardHome", "foreign_top_kb": 200000}}}],
+       "expect": [{"pattern": "ROUTER-MEMORY-FOREIGN", "confidence": "medium", "since": 1000, "subject": "AdGuardHome", "evidence": {"avail_mb": 29, "total_mb": 488, "ours_mb": 19, "foreign_mb": 439, "top": "AdGuardHome", "top_mb": 195}}]},
+      {"name": "E2 negative: OUR own leak (monitor.lua) is never E2", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 150000}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 150000}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 30000, "ours_rss_kb": 150000}}}],
+       "expect": []},
+      {"name": "E2 negative: our share unknown, nothing is blamed", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 10000}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 10000}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"mem_total_kb": 500000, "mem_avail_kb": 10000}}}],
+       "expect": []},
+      {"name": "E3 overlay nearly full", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"overlay_free_kb": 800, "overlay_total_kb": 50000}}}],
+       "expect": [{"pattern": "ROUTER-FLASH-FULL", "confidence": "high", "since": 1000, "evidence": {"free_kb": 800, "total_kb": 50000, "pct": 1}}]},
+      {"name": "E3 from status.stats_mode.capacity (no total): medium", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"stats_mode": {"capacity": {"flash_free": 3145728}}}}],
+       "expect": [{"pattern": "ROUTER-FLASH-FULL", "confidence": "medium", "since": 1000, "evidence": {"free_kb": 3072, "total_kb": null, "pct": null}}]},
+      {"name": "E3 negative: OUR files take the flash", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"overlay_free_kb": 3000, "overlay_total_kb": 50000, "ours_flash_kb": 30000}}}],
+       "expect": []},
+      {"name": "E4 router overheats", "now": 1200, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"thermal_mc": 96000}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"thermal_mc": 96500}}},
+        {"kind": "pass", "t": 1200, "status": {"ext_inputs": {"thermal_mc": 96000}}}],
+       "expect": [{"pattern": "ROUTER-OVERHEAT", "confidence": "medium", "since": 1000, "evidence": {"max_c": 96, "hot_samples": 3}}]},
+      {"name": "E4 negative: one hot sample; no sensor", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"thermal_mc": 99000}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {}}}],
+       "expect": []}
+    ],
+    "ext_uplink": [
+      {"name": "C1 weak upstream signal", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -80, "channel": 6}}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -79, "channel": 6}}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -81, "channel": 6}}}}],
+       "expect": [{"pattern": "UPLINK-WIFI-WEAK", "confidence": "medium", "since": 1000, "evidence": {"signal": -80, "drops": 0}}]},
+      {"name": "C1 frequent disconnects with a good signal", "now": 1500, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -60, "channel": 6}}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"apcli": {"up": false}}}},
+        {"kind": "pass", "t": 1200, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -60, "channel": 6}}}},
+        {"kind": "pass", "t": 1300, "status": {"ext_inputs": {"apcli": {"up": false}}}},
+        {"kind": "pass", "t": 1400, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -60, "channel": 6}}}},
+        {"kind": "pass", "t": 1500, "status": {"ext_inputs": {"apcli": {"up": false}}}}],
+       "expect": [{"pattern": "UPLINK-WIFI-WEAK", "confidence": "medium", "since": 1100, "evidence": {"signal": -60, "drops": 3}}]},
+      {"name": "C1 negative: not a repeater; a good signal", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -55, "channel": 6}}}},
+        {"kind": "pass", "t": 1090, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -54, "channel": 6}}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"apcli": {"up": true, "signal": -56, "channel": 6}}}}],
+       "expect": []},
+      {"name": "C2 upstream refuses the password", "now": 1200, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"apcli": {"up": true, "channel": 6, "auth_fail_total": 0}}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"apcli": {"up": false, "auth_fail_total": 3}}}},
+        {"kind": "pass", "t": 1200, "status": {"ext_inputs": {"apcli": {"up": false, "auth_fail_total": 5}}}}],
+       "expect": [{"pattern": "UPLINK-WIFI-CHANGED", "confidence": "high", "since": 1100, "evidence": {"auth_fails": 5, "old_channel": null, "new_channel": null}}]},
+      {"name": "C2 channel moved right around a disconnect", "now": 1150, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"apcli": {"up": true, "channel": 6}}}},
+        {"kind": "pass", "t": 1100, "status": {"ext_inputs": {"apcli": {"up": false}}}},
+        {"kind": "pass", "t": 1150, "status": {"ext_inputs": {"apcli": {"up": true, "channel": 11}}}}],
+       "expect": [{"pattern": "UPLINK-WIFI-CHANGED", "confidence": "medium", "since": 1150, "evidence": {"auth_fails": 0, "old_channel": 6, "new_channel": 11}}]},
+      {"name": "C2 a channel change alone: low", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"apcli": {"up": true, "channel": 6}}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"apcli": {"up": true, "channel": 11}}}}],
+       "expect": [{"pattern": "UPLINK-WIFI-CHANGED", "confidence": "low", "since": 2000, "evidence": {"auth_fails": 0, "old_channel": 6, "new_channel": 11}}]}
+    ],
+    "ext_provider2": [
+      {"name": "A6 server-list API fails 3 times over 33 min", "now": 3000, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 1000, "ok": false, "why": "http"}}}},
+        {"kind": "pass", "t": 2000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 2000, "ok": false, "why": "timeout"}}}},
+        {"kind": "pass", "t": 2500, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 2000, "ok": false, "why": "timeout"}}}},
+        {"kind": "pass", "t": 3000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 3000, "ok": false, "why": "http"}}}}],
+       "expect": [{"pattern": "PROVIDER-API-BAD", "confidence": "medium", "since": 1000, "evidence": {"fails": 3, "garbage": 0, "hours": 0}}]},
+      {"name": "A6 API answers garbage twice", "now": 1100, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 1000, "ok": false, "why": "garbage"}}}},
+        {"kind": "pass", "t": 1100, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 1100, "ok": false, "why": "rejected"}}}}],
+       "expect": [{"pattern": "PROVIDER-API-BAD", "confidence": "medium", "since": 1000, "evidence": {"fails": 2, "garbage": 2, "hours": 0}}]},
+      {"name": "A6 negative: WAN down; a good answer resets", "now": 5000, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": false, "status": {"ext_inputs": {"api": {"t": 1000, "ok": false}}}},
+        {"kind": "pass", "t": 2000, "wan_ok": false, "status": {"ext_inputs": {"api": {"t": 2000, "ok": false}}}},
+        {"kind": "pass", "t": 3000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 3000, "ok": false, "why": "garbage"}}}},
+        {"kind": "pass", "t": 4000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 4000, "ok": true}}}},
+        {"kind": "pass", "t": 5000, "wan_ok": true, "status": {"ext_inputs": {"api": {"t": 5000, "ok": false, "why": "garbage"}}}}],
+       "expect": []},
+      {"name": "A7 a configured server left the provider list (two lists)", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"api": {"t": 1000, "ok": true}, "servers": [{"host": "de684", "listed": false}, {"host": "de1554", "listed": true, "tech": true, "online": true}]}}},
+        {"kind": "pass", "t": 1500, "status": {"ext_inputs": {"api": {"t": 1000, "ok": true}, "servers": [{"host": "de684", "listed": false}]}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"api": {"t": 2000, "ok": true}, "servers": [{"host": "de684", "listed": false}]}}}],
+       "expect": [{"pattern": "PROVIDER-SERVER-RETIRED", "confidence": "high", "since": 1000, "servers": ["de684"], "evidence": {"count": 1, "missing": 1, "tech_off": 0, "offline": 0}}]},
+      {"name": "A7 technology switched off: medium", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"api": {"t": 1000, "ok": true}, "servers": [{"host": "nl1", "listed": true, "tech": false, "online": true}]}}}],
+       "expect": [{"pattern": "PROVIDER-SERVER-RETIRED", "confidence": "medium", "since": 1000, "servers": ["nl1"], "evidence": {"count": 1, "missing": 0, "tech_off": 1, "offline": 0}}]},
+      {"name": "A7 negative: the server is back in the list", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"api": {"t": 1000, "ok": true}, "servers": [{"host": "de684", "listed": false}]}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"api": {"t": 2000, "ok": true}, "servers": [{"host": "de684", "listed": true, "tech": true, "online": true}]}}}],
+       "expect": []},
+      {"name": "A8 every WireGuard server silent to our key, internet up", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": true, "health": {"servers": {
+          "1:de1": {"tunnel_id": 1, "profile": "de1", "last_ok": null, "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 900}}},
+          "1:de2": {"tunnel_id": 1, "profile": "de2", "last_ok": null, "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 910}}},
+          "1:de3": {"tunnel_id": 1, "profile": "de3", "last_ok": null, "evidence": {"WG-SERVER-SILENT": {"count": 3, "last": 920}}},
+          "1:de4": {"tunnel_id": 1, "profile": "de4", "last_ok": null, "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 930}}}}}, "status": {}}],
+       "expect": [{"pattern": "PROVIDER-KEY-REJECTED", "confidence": "medium", "since": 900, "servers": ["de1", "de2", "de3", "de4"], "evidence": {"silent": 4, "answered": 0}}]},
+      {"name": "A8 negative: one WireGuard server answered (that is A3, not A8)", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": true, "health": {"servers": {
+          "1:de1": {"profile": "de1", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 900}}},
+          "1:de2": {"profile": "de2", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 910}}},
+          "1:de3": {"profile": "de3", "evidence": {"WG-SERVER-SILENT": {"count": 3, "last": 920}}},
+          "1:de4": {"profile": "de4", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 930}}},
+          "1:de5": {"profile": "de5", "last_ok": 950, "evidence": {}}}}, "status": {}}],
+       "expect": []},
+      {"name": "A8 negative: the WAN is down", "now": 1000, "events": [
+        {"kind": "pass", "t": 1000, "wan_ok": false, "health": {"servers": {
+          "1:de1": {"profile": "de1", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 900}}},
+          "1:de2": {"profile": "de2", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 910}}},
+          "1:de3": {"profile": "de3", "evidence": {"WG-SERVER-SILENT": {"count": 3, "last": 920}}},
+          "1:de4": {"profile": "de4", "evidence": {"WG-SERVER-SILENT": {"count": 2, "last": 930}}}}}, "status": {}}],
+       "expect": []},
+      {"name": "A8 in the one-shot check: three WireGuard steps silent", "now": 200, "events": [
+        {"kind": "check_result", "t": 100, "step": {"kind": "wireguard", "host": "h1"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 110, "step": {"kind": "wireguard", "host": "h2"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 120, "step": {"kind": "openvpn", "host": "o1"}, "verdict": "auth_failed"},
+        {"kind": "check_result", "t": 130, "step": {"kind": "wireguard", "host": "h3"}, "verdict": "silent"}],
+       "expect": [{"pattern": "PROVIDER-KEY-REJECTED", "confidence": "medium", "since": 100, "servers": ["h1", "h2", "h3"], "evidence": {"silent": 3, "answered": 0}}]},
+      {"name": "A8 negative in the check (Nano X1): every step silent, nothing proves the internet (WAN may be down)", "now": 200, "events": [
+        {"kind": "check_result", "t": 100, "step": {"kind": "wireguard", "host": "h1"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 110, "step": {"kind": "wireguard", "host": "h2"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 130, "step": {"kind": "wireguard", "host": "h3"}, "verdict": "silent"}],
+       "expect": []},
+      {"name": "A8 negative (Nano X2): silent check steps older than KEY_FRESH do not stay", "now": 5000, "events": [
+        {"kind": "check_result", "t": 100, "step": {"kind": "wireguard", "host": "h1"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 110, "step": {"kind": "wireguard", "host": "h2"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 120, "step": {"kind": "openvpn", "host": "o1"}, "verdict": "auth_failed"},
+        {"kind": "check_result", "t": 130, "step": {"kind": "wireguard", "host": "h3"}, "verdict": "silent"}],
+       "expect": []},
+      {"name": "A8 negative in the check: one WireGuard step ok", "now": 200, "events": [
+        {"kind": "check_result", "t": 100, "step": {"kind": "wireguard", "host": "h1"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 110, "step": {"kind": "wireguard", "host": "h2"}, "verdict": "silent"},
+        {"kind": "check_result", "t": 130, "step": {"kind": "wireguard", "host": "h3"}, "verdict": "ok"}],
+       "expect": []},
+      {"name": "A9 provider DNS in a working tunnel fails 3 times", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"tunnel_dns": {"t": 1000, "ok": false, "tunnel_ok": true}}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"tunnel_dns": {"t": 1060, "ok": false, "tunnel_ok": true}}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"tunnel_dns": {"t": 1120, "ok": false, "tunnel_ok": true}}}}],
+       "expect": [{"pattern": "PROVIDER-TUNNEL-DNS", "confidence": "medium", "since": 1000, "evidence": {"fails": 3}}]},
+      {"name": "A9 negative: the tunnel itself is down", "now": 1120, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"tunnel_dns": {"t": 1000, "ok": false, "tunnel_ok": false}}}},
+        {"kind": "pass", "t": 1060, "status": {"ext_inputs": {"tunnel_dns": {"t": 1060, "ok": false, "tunnel_ok": false}}}},
+        {"kind": "pass", "t": 1120, "status": {"ext_inputs": {"tunnel_dns": {"t": 1120, "ok": false, "tunnel_ok": false}}}}],
+       "expect": []},
+      {"name": "A10 a server answers from another address (two stamps)", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"endpoints_t": 1000, "endpoints": [{"host": "de1", "expected": "192.0.2.1", "seen": "198.51.100.7"}]}}},
+        {"kind": "pass", "t": 1500, "status": {"ext_inputs": {"endpoints_t": 1000, "endpoints": [{"host": "de1", "expected": "192.0.2.1", "seen": "198.51.100.7"}]}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"endpoints_t": 2000, "endpoints": [{"host": "de1", "expected": "192.0.2.1", "seen": "198.51.100.7"}]}}}],
+       "expect": [{"pattern": "PROVIDER-ENDPOINT-MOVED", "confidence": "medium", "since": 1000, "servers": ["de1"], "evidence": {"count": 1}}]},
+      {"name": "A10 negative: the address matches again", "now": 2000, "events": [
+        {"kind": "pass", "t": 1000, "status": {"ext_inputs": {"endpoints_t": 1000, "endpoints": [{"host": "de1", "expected": "192.0.2.1", "seen": "198.51.100.7"}]}}},
+        {"kind": "pass", "t": 2000, "status": {"ext_inputs": {"endpoints_t": 2000, "endpoints": [{"host": "de1", "expected": "192.0.2.1", "seen": "192.0.2.1"}]}}}],
+       "expect": []}
+    ]
+  },
+  "inputs": {
+    "meminfo": [["MemTotal:     500000 kB\nMemFree:  1000 kB\nMemAvailable:   30000 kB\n", [500000, 30000]], ["", [null, null]]],
+    "rss": [["Name:\tmonitor\nState:\tS\nVmRSS:\t    1234 kB\n", ["monitor", 1234]], ["Name:\tkthreadd\n", ["kthreadd", null]]],
+    "df": [["Filesystem 1K-blocks Used Available Use% Mounted on\noverlayfs:/overlay 50000 49200 800 98% /\n", [800, 50000]], ["", [null, null]]],
+    "thermal": [[["45000\n", "61000\n", "x"], 61000], [[], null]],
+    "iwinfo": [
+      ["apcli0    ESSID: \"Home\"\n          Access Point: AA:BB:CC:DD:EE:FF\n          Mode: Client  Channel: 6 (2.437 GHz)\n          Signal: -71 dBm  Link Quality: 39/70\n", {"up": true, "signal": -71, "channel": 6}],
+      ["apcli0    ESSID: unknown\n          Access Point: 00:00:00:00:00:00\n          Mode: Client  Channel: unknown\n          Signal: unknown  Link Quality: unknown/70\n", {"up": false, "signal": null, "channel": null}],
+      ["", null]]
+  }
+}

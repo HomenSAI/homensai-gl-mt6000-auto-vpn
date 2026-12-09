@@ -1,0 +1,291 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "missing": [
+     "wgclient2"
+    ],
+    "no_template": [],
+    "plans": {
+     "wgclient2": {
+      "ops": [
+       [
+        "set",
+        "firewall.wgclient2",
+        "zone"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.name",
+        "wgclient2"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.enabled",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.forward",
+        "ACCEPT"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.gl_wan_like",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.input",
+        "DROP"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.masq",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.masq6",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.mtu_fix",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.wgclient2.output",
+        "ACCEPT"
+       ],
+       [
+        "add_list",
+        "firewall.wgclient2.network",
+        "wgclient2"
+       ],
+       [
+        "set",
+        "firewall.lan2wgclient2",
+        "forwarding"
+       ],
+       [
+        "set",
+        "firewall.lan2wgclient2.dest",
+        "wgclient2"
+       ],
+       [
+        "set",
+        "firewall.lan2wgclient2.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.lan2wgclient2.src",
+        "lan"
+       ],
+       [
+        "set",
+        "firewall.guest2wgclient2",
+        "forwarding"
+       ],
+       [
+        "set",
+        "firewall.guest2wgclient2.dest",
+        "wgclient2"
+       ],
+       [
+        "set",
+        "firewall.guest2wgclient2.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.guest2wgclient2.src",
+        "guest"
+       ]
+      ],
+      "template": "wgclient1"
+     }
+    }
+   },
+   "name": "wgclient2 lost: zone copied from wgclient1",
+   "text": "config defaults\n\toption input 'ACCEPT'\n\toption output 'ACCEPT'\n\toption forward 'REJECT'\n\nconfig zone 'lan'\n\toption name 'lan'\n\tlist network 'lan'\n\nconfig zone\n\toption name 'wan'\n\tlist network 'wan'\n\tlist network 'wan6'\n\nconfig zone 'wgclient1'\n\toption name 'wgclient1'\n\tlist network 'wgclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2wgclient1'\n\toption src 'lan'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2wgclient1'\n\toption src 'guest'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient1'\n\toption name 'ovpnclient1'\n\tlist network 'ovpnclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient1'\n\toption src 'lan'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient1'\n\toption src 'guest'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient2'\n\toption name 'ovpnclient2'\n\tlist network 'ovpnclient2'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient2'\n\toption src 'lan'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient2'\n\toption src 'guest'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient3'\n\toption name 'ovpnclient3'\n\tlist network 'ovpnclient3'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient3'\n\toption src 'lan'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient3'\n\toption src 'guest'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\n",
+   "tunnels": [
+    "wgclient1",
+    "wgclient2",
+    "ovpnclient3"
+   ]
+  },
+  {
+   "expect": {
+    "missing": [],
+    "no_template": [],
+    "plans": {}
+   },
+   "name": "nothing missing",
+   "text": "config defaults\n\toption input 'ACCEPT'\n\toption output 'ACCEPT'\n\toption forward 'REJECT'\n\nconfig zone 'lan'\n\toption name 'lan'\n\tlist network 'lan'\n\nconfig zone\n\toption name 'wan'\n\tlist network 'wan'\n\tlist network 'wan6'\n\nconfig zone 'wgclient1'\n\toption name 'wgclient1'\n\tlist network 'wgclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2wgclient1'\n\toption src 'lan'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2wgclient1'\n\toption src 'guest'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient1'\n\toption name 'ovpnclient1'\n\tlist network 'ovpnclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient1'\n\toption src 'lan'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient1'\n\toption src 'guest'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient2'\n\toption name 'ovpnclient2'\n\tlist network 'ovpnclient2'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient2'\n\toption src 'lan'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient2'\n\toption src 'guest'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient3'\n\toption name 'ovpnclient3'\n\tlist network 'ovpnclient3'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient3'\n\toption src 'lan'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient3'\n\toption src 'guest'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\n",
+   "tunnels": [
+    "wgclient1",
+    "ovpnclient3"
+   ]
+  },
+  {
+   "expect": {
+    "missing": [
+     "ovpnclient4"
+    ],
+    "no_template": [],
+    "plans": {
+     "ovpnclient4": {
+      "ops": [
+       [
+        "set",
+        "firewall.ovpnclient4",
+        "zone"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.name",
+        "ovpnclient4"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.enabled",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.forward",
+        "ACCEPT"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.gl_wan_like",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.input",
+        "DROP"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.masq",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.masq6",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.mtu_fix",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.ovpnclient4.output",
+        "ACCEPT"
+       ],
+       [
+        "add_list",
+        "firewall.ovpnclient4.network",
+        "ovpnclient4"
+       ],
+       [
+        "set",
+        "firewall.lan2ovpnclient4",
+        "forwarding"
+       ],
+       [
+        "set",
+        "firewall.lan2ovpnclient4.dest",
+        "ovpnclient4"
+       ],
+       [
+        "set",
+        "firewall.lan2ovpnclient4.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.lan2ovpnclient4.src",
+        "lan"
+       ],
+       [
+        "set",
+        "firewall.guest2ovpnclient4",
+        "forwarding"
+       ],
+       [
+        "set",
+        "firewall.guest2ovpnclient4.dest",
+        "ovpnclient4"
+       ],
+       [
+        "set",
+        "firewall.guest2ovpnclient4.gl_vpn_rules",
+        "1"
+       ],
+       [
+        "set",
+        "firewall.guest2ovpnclient4.src",
+        "guest"
+       ]
+      ],
+      "template": "ovpnclient1"
+     }
+    }
+   },
+   "name": "ovpnclient4 lost: template is the lowest ovpnclient",
+   "text": "config defaults\n\toption input 'ACCEPT'\n\toption output 'ACCEPT'\n\toption forward 'REJECT'\n\nconfig zone 'lan'\n\toption name 'lan'\n\tlist network 'lan'\n\nconfig zone\n\toption name 'wan'\n\tlist network 'wan'\n\tlist network 'wan6'\n\nconfig zone 'wgclient1'\n\toption name 'wgclient1'\n\tlist network 'wgclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2wgclient1'\n\toption src 'lan'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2wgclient1'\n\toption src 'guest'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient1'\n\toption name 'ovpnclient1'\n\tlist network 'ovpnclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient1'\n\toption src 'lan'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient1'\n\toption src 'guest'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient2'\n\toption name 'ovpnclient2'\n\tlist network 'ovpnclient2'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient2'\n\toption src 'lan'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient2'\n\toption src 'guest'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient3'\n\toption name 'ovpnclient3'\n\tlist network 'ovpnclient3'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient3'\n\toption src 'lan'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient3'\n\toption src 'guest'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\n",
+   "tunnels": [
+    "ovpnclient4"
+   ]
+  },
+  {
+   "expect": {
+    "missing": [
+     "wgclient2"
+    ],
+    "no_template": [
+     "wgclient2"
+    ],
+    "plans": {}
+   },
+   "name": "no template of the same kind",
+   "text": "config defaults\n\toption input 'ACCEPT'\n\toption output 'ACCEPT'\n\toption forward 'REJECT'\n\nconfig zone 'lan'\n\toption name 'lan'\n\tlist network 'lan'\n\nconfig zone\n\toption name 'wan'\n\tlist network 'wan'\n\tlist network 'wan6'\n\nconfig zone 'ovpnclient1'\n\toption name 'ovpnclient1'\n\tlist network 'ovpnclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient1'\n\toption src 'lan'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient1'\n\toption src 'guest'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\n",
+   "tunnels": [
+    "wgclient2"
+   ]
+  },
+  {
+   "expect": {
+    "missing": [
+     "wgclient2"
+    ],
+    "no_template": [
+     "wgclient2"
+    ],
+    "plans": {}
+   },
+   "name": "a section id of ours is taken by another section",
+   "text": "config defaults\n\toption input 'ACCEPT'\n\toption output 'ACCEPT'\n\toption forward 'REJECT'\n\nconfig zone 'lan'\n\toption name 'lan'\n\tlist network 'lan'\n\nconfig zone\n\toption name 'wan'\n\tlist network 'wan'\n\tlist network 'wan6'\n\nconfig zone 'wgclient1'\n\toption name 'wgclient1'\n\tlist network 'wgclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2wgclient1'\n\toption src 'lan'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2wgclient1'\n\toption src 'guest'\n\toption dest 'wgclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient1'\n\toption name 'ovpnclient1'\n\tlist network 'ovpnclient1'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient1'\n\toption src 'lan'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient1'\n\toption src 'guest'\n\toption dest 'ovpnclient1'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient2'\n\toption name 'ovpnclient2'\n\tlist network 'ovpnclient2'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient2'\n\toption src 'lan'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient2'\n\toption src 'guest'\n\toption dest 'ovpnclient2'\n\toption gl_vpn_rules '1'\n\nconfig zone 'ovpnclient3'\n\toption name 'ovpnclient3'\n\tlist network 'ovpnclient3'\n\toption input 'DROP'\n\toption output 'ACCEPT'\n\toption forward 'ACCEPT'\n\toption masq '1'\n\toption masq6 '1'\n\toption mtu_fix '1'\n\toption enabled '1'\n\toption gl_vpn_rules '1'\n\toption gl_wan_like '1'\n\nconfig forwarding 'lan2ovpnclient3'\n\toption src 'lan'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\nconfig forwarding 'guest2ovpnclient3'\n\toption src 'guest'\n\toption dest 'ovpnclient3'\n\toption gl_vpn_rules '1'\n\nconfig rule 'wgclient2'\n\toption name 'x'\n",
+   "tunnels": [
+    "wgclient2"
+   ]
+  }
+ ]
+}

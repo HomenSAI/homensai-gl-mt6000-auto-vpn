@@ -1,0 +1,7813 @@
+{
+ "about": "a12-70 A70-HANG A: the events-workqueue canary (net_canary.lua / net_canary.py). Times: uptime seconds; wall seconds for the loop guard. a12-70 NETWD: guard = the shared boot-loop guard (Codex M7: boot ID + uptime), tx = the MediaTek TX-hang decision, kmsg/routes/arp = the parsers. a12-71: tx cases carry confirm (kernel line repeat, OPA-2a), frozen_s + mv_n (activity before the freeze, Nano X1), tx_supported (OPA-2b); boards = tx_supported(board_name text); settings = confirm_s / frozen_s. a12-71 KMEM: kmem = decide_kmem cases, kmem_replay = the real heartbeat of the hangs of 22.11 15:50 and 20:37 (must fire) and of normal hours (must not), kmem_parse, kmem_options.",
+ "constants": {
+  "EVERY": 30,
+  "STUCK": 90,
+  "BOOT_GRACE": 300,
+  "LOOP_GUARD": 1800
+ },
+ "cases": [
+  {
+   "name": "option off",
+   "in": {
+    "enabled": false,
+    "supported": true,
+    "uptime": 1000
+   },
+   "action": "off"
+  },
+  {
+   "name": "no stat_refresh in this kernel",
+   "in": {
+    "enabled": true,
+    "supported": false,
+    "uptime": 1000
+   },
+   "action": "unsupported"
+  },
+  {
+   "name": "first canary",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 400
+   },
+   "action": "spawn"
+  },
+  {
+   "name": "the last one came back, too early for the next",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 420,
+    "started": 400,
+    "done": 400.02
+   },
+   "action": "wait"
+  },
+  {
+   "name": "the last one came back, the next is due",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 430,
+    "started": 400,
+    "done": 400.02
+   },
+   "action": "spawn"
+  },
+  {
+   "name": "running for 60 s: wait",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 460,
+    "started": 400
+   },
+   "action": "wait",
+   "stuck": 60
+  },
+  {
+   "name": "stuck 90 s: reboot (the events queue of a CPU does not run)",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 490,
+    "started": 400,
+    "done": 370
+   },
+   "action": "reboot",
+   "stuck": 90,
+   "code": "NET-FREEZE-CANARY-REBOOT"
+  },
+  {
+   "name": "stuck inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 250,
+    "started": 100
+   },
+   "action": "wait",
+   "stuck": 150
+  },
+  {
+   "name": "stuck, but the canary rebooted 20 min ago: held (no boot loop)",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 600,
+    "started": 400,
+    "last_reboot": 1795340000,
+    "wall": 1795341200
+   },
+   "action": "held",
+   "stuck": 200,
+   "code": "NET-FREEZE-CANARY-HELD"
+  },
+  {
+   "name": "stuck, the last canary reboot 31 min ago: reboot",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 600,
+    "started": 400,
+    "last_reboot": 1795340000,
+    "wall": 1795341860
+   },
+   "action": "reboot",
+   "stuck": 200,
+   "code": "NET-FREEZE-CANARY-REBOOT"
+  },
+  {
+   "name": "a start stamp from the future (an earlier boot) is ignored",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 400,
+    "started": 5000
+   },
+   "action": "spawn"
+  },
+  {
+   "name": "no uptime: wait",
+   "in": {
+    "enabled": true,
+    "supported": true
+   },
+   "action": "wait"
+  },
+  {
+   "name": "NANO-A: the child was killed (its pid is gone): lost, spawned again, never a reboot",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 600,
+    "started": 400,
+    "alive": false
+   },
+   "action": "spawn"
+  },
+  {
+   "name": "NANO-A: the child is still in the write (D state, pid alive): reboot",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 600,
+    "started": 400,
+    "alive": true
+   },
+   "action": "reboot",
+   "stuck": 200,
+   "code": "NET-FREEZE-CANARY-REBOOT"
+  },
+  {
+   "name": "NANO-A: a killed child inside STUCK is spawned again at once",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 420,
+    "started": 400,
+    "alive": false
+   },
+   "action": "spawn"
+  },
+  {
+   "name": "NANO-A: no RTC, the clock is behind the last canary reboot (unsynced after sysrq): held, not a boot loop",
+   "in": {
+    "enabled": true,
+    "supported": true,
+    "uptime": 600,
+    "started": 400,
+    "last_reboot": 1795340000,
+    "wall": 1700000000
+   },
+   "action": "held",
+   "stuck": 200,
+   "code": "NET-FREEZE-CANARY-HELD"
+  }
+ ],
+ "pids": [
+  [
+   "1234\n",
+   1234
+  ],
+  [
+   " 7 ",
+   7
+  ],
+  [
+   "0",
+   null
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "12a",
+   null
+  ],
+  [
+   "-3",
+   null
+  ],
+  [
+   "12345678901",
+   null
+  ]
+ ],
+ "stamps": [
+  [
+   "123.45\n",
+   123.45
+  ],
+  [
+   " 7 ",
+   7
+  ],
+  [
+   "",
+   null
+  ],
+  [
+   "abc",
+   null
+  ],
+  [
+   "1e9",
+   null
+  ]
+ ],
+ "netwd": {
+  "FROZEN": 60,
+  "MAX_PER_HOUR": 2,
+  "HOUR": 3600,
+  "REBOOT_WAIT": 10,
+  "TXHANG": "NET-FREEZE-TXHANG-REBOOT",
+  "CONFIRM_S": 15,
+  "CONFIRM_MAX": 120,
+  "CONFIRM_WINDOW": 60,
+  "FROZEN_MAX": 600,
+  "ACTIVE_MIN": 3,
+  "ACTIVE_WINDOW": 300,
+  "RECORD_FAILED": "NET-FREEZE-RECORD-FAILED",
+  "NOT_FOR_DEVICE": "NET-FREEZE-TXHANG-NOT-FOR-THIS-DEVICE",
+  "KMEM": "NET-FREEZE-KMEM-REBOOT",
+  "KMEM_GAP": 45,
+  "KMEM_RING": 120,
+  "KMEM_SU_WINDOW": 60,
+  "KMEM_DEFAULTS": {
+   "ma_mb": 40,
+   "load": 8,
+   "su_grow_mb": 20,
+   "su_mb": 90,
+   "hold_s": 60
+  },
+  "KMEM_RANGES": {
+   "ma_mb": [
+    10,
+    200
+   ],
+   "load": [
+    2,
+    200
+   ],
+   "su_grow_mb": [
+    5,
+    200
+   ],
+   "su_mb": [
+    50,
+    400
+   ],
+   "hold_s": [
+    30,
+    600
+   ]
+  },
+  "KMEM_SU_FLOOR_MB": 65,
+  "KMEM_HOLD_SU_S": 30,
+  "KMEM_EPISODE_STALE": 120,
+  "KMEM_EPISODE_FILE": "/tmp/hv-kmem-episode",
+  "OOM_SCORE_ADJ": -900,
+  "KMEM_ASH": "NET-FREEZE-KMEM-ASH-REBOOT",
+  "KMEM_ASH_RECORD": "net-kmem-ash-record",
+  "KMEM_HOLD_GROW_S": 20,
+  "KMEM_HOLD_LOW_S": 30,
+  "KMEM_HOLD_MID_S": 60,
+  "KMEM_MARK_FLOOR": 25,
+  "KMEM_MARK_MID": 5,
+  "KMEM_LOOP_GUARD": 600,
+  "KMEM_MAX_PER_HOUR": 4
+ },
+ "guard": [
+  {
+   "name": "M7: previous boot, clock behind the record (no RTC, NTP not yet), 2 h of uptime: the guard opens",
+   "in": {
+    "history": [
+     {
+      "wall": 1795340000,
+      "uptime": 500,
+      "boot": "aaa"
+     }
+    ],
+    "uptime": 7200,
+    "wall": 1700000000,
+    "boot": "bbb"
+   },
+   "held": false
+  },
+  {
+   "name": "M7: previous boot, clock behind the record, 600 s of uptime: held",
+   "in": {
+    "history": [
+     {
+      "wall": 1795340000,
+      "uptime": 500,
+      "boot": "aaa"
+     }
+    ],
+    "uptime": 600,
+    "wall": 1700000000,
+    "boot": "bbb"
+   },
+   "held": true
+  },
+  {
+   "name": "same boot (the reboot did not happen), 100 s later, clock jumped ahead: held by the monotonic mark",
+   "in": {
+    "history": [
+     {
+      "wall": 1795340000,
+      "uptime": 1000,
+      "boot": "bbb"
+     }
+    ],
+    "uptime": 1100,
+    "wall": 1795430000,
+    "boot": "bbb"
+   },
+   "held": true
+  },
+  {
+   "name": "same boot, 2000 s later, clock jumped back: open by the monotonic mark",
+   "in": {
+    "history": [
+     {
+      "wall": 1795340000,
+      "uptime": 1000,
+      "boot": "bbb"
+     }
+    ],
+    "uptime": 3000,
+    "wall": 1700000000,
+    "boot": "bbb"
+   },
+   "held": false
+  },
+  {
+   "name": "two reboots within the hour, the last 31 min ago: held (MAX_PER_HOUR)",
+   "in": {
+    "history": [
+     {
+      "wall": 1795336500,
+      "uptime": 400,
+      "boot": "a1"
+     },
+     {
+      "wall": 1795338140,
+      "uptime": 400,
+      "boot": "a2"
+     }
+    ],
+    "uptime": 1850,
+    "wall": 1795340000,
+    "boot": "a3"
+   },
+   "held": true
+  },
+  {
+   "name": "one reboot 31 min ago: open",
+   "in": {
+    "history": [
+     {
+      "wall": 1795338140,
+      "uptime": 400,
+      "boot": "a2"
+     }
+    ],
+    "uptime": 1850,
+    "wall": 1795340000,
+    "boot": "a3"
+   },
+   "held": false
+  },
+  {
+   "name": "the old record (no boot ID): wall difference, 20 min: held",
+   "in": {
+    "last_reboot": 1795340000,
+    "wall": 1795341200,
+    "uptime": 600
+   },
+   "held": true
+  },
+  {
+   "name": "no reboot yet: open",
+   "in": {
+    "history": [],
+    "uptime": 400,
+    "wall": 1795340000
+   },
+   "held": false
+  },
+  {
+   "name": "no uptime: held (never a reboot on a guess)",
+   "in": {
+    "history": [
+     {
+      "wall": 1795340000,
+      "uptime": 500,
+      "boot": "aaa"
+     }
+    ],
+    "wall": 1795439999
+   },
+   "held": true
+  },
+  {
+   "name": "a12-72d KMEM limits (600 s, 4 per hour): the last reboot 540 s ago: held",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 600,
+    "max_per_hour": 4,
+    "history": [
+     {
+      "wall": 1795341320,
+      "uptime": 4460,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "a12-72d KMEM limits: the last reboot 601 s ago: open (the canary guard would hold it 30 min)",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 600,
+    "max_per_hour": 4,
+    "history": [
+     {
+      "wall": 1795341259,
+      "uptime": 4399,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": false
+  },
+  {
+   "name": "a12-72d KMEM limits: the same 601 s with the canary limits: held",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "history": [
+     {
+      "wall": 1795341259,
+      "uptime": 4399,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "a12-72d KMEM limits: 3 reboots within the hour, the last 700 s ago: open",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 600,
+    "max_per_hour": 4,
+    "history": [
+     {
+      "wall": 1795338860,
+      "uptime": 2000,
+      "boot": "b"
+     },
+     {
+      "wall": 1795340360,
+      "uptime": 3500,
+      "boot": "b"
+     },
+     {
+      "wall": 1795341160,
+      "uptime": 4300,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": false
+  },
+  {
+   "name": "a12-72d KMEM limits: 4 reboots within the hour, the last 700 s ago: held",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 600,
+    "max_per_hour": 4,
+    "history": [
+     {
+      "wall": 1795338560,
+      "uptime": 1700,
+      "boot": "b"
+     },
+     {
+      "wall": 1795339360,
+      "uptime": 2500,
+      "boot": "b"
+     },
+     {
+      "wall": 1795340360,
+      "uptime": 3500,
+      "boot": "b"
+     },
+     {
+      "wall": 1795341160,
+      "uptime": 4300,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": true
+  },
+  {
+   "name": "a12-72d KMEM limits: 3 within the hour and one older: open",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 600,
+    "max_per_hour": 4,
+    "history": [
+     {
+      "wall": 1795338160,
+      "uptime": 1300,
+      "boot": "b"
+     },
+     {
+      "wall": 1795339360,
+      "uptime": 2500,
+      "boot": "b"
+     },
+     {
+      "wall": 1795340360,
+      "uptime": 3500,
+      "boot": "b"
+     },
+     {
+      "wall": 1795341160,
+      "uptime": 4300,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": false
+  },
+  {
+   "name": "a12-72d limits of no sense (0, text): the canary limits apply",
+   "in": {
+    "uptime": 5000,
+    "wall": 1795341860,
+    "boot": "b",
+    "loop_guard": 0,
+    "max_per_hour": "x",
+    "history": [
+     {
+      "wall": 1795341259,
+      "uptime": 4399,
+      "boot": "b"
+     }
+    ]
+   },
+   "held": true
+  }
+ ],
+ "tx": [
+  {
+   "name": "option off",
+   "in": {
+    "enabled": false,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "confirm": 0
+   },
+   "mem": null,
+   "action": "off",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "WAN carrier down: never fires, even with a kernel line",
+   "in": {
+    "enabled": true,
+    "carrier": false,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "confirm": 0
+   },
+   "mem": null,
+   "action": "down",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "no default route (WAN simply down): never fires",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": false,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "confirm": 0
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 900
+   },
+   "action": "down",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a new TX timeout kernel line: reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "confirm": 0
+   },
+   "mem": null,
+   "action": "reboot",
+   "reason": "kmsg",
+   "code": "NET-FREEZE-TXHANG-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a TX timeout inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 200,
+    "kmsg": "eth1",
+    "confirm": 0
+   },
+   "mem": null,
+   "action": "wait",
+   "reason": "kmsg",
+   "code": null
+  },
+  {
+   "name": "a TX timeout, the guard holds: held",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "held": true,
+    "confirm": 0
+   },
+   "mem": null,
+   "action": "held",
+   "reason": "kmsg",
+   "code": "NET-FREEZE-CANARY-HELD"
+  },
+  {
+   "name": "TX and conntrack frozen 60 s with clients after a live path: reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 940,
+    "mv_n": 3,
+    "mv_t0": 900
+   },
+   "action": "reboot",
+   "reason": "frozen",
+   "code": "NET-FREEZE-TXHANG-REBOOT",
+   "since": 940
+  },
+  {
+   "name": "frozen 59 s: watch",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 999
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 940,
+    "mv_n": 3,
+    "mv_t0": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 940
+  },
+  {
+   "name": "frozen but no LAN client: watch, the memory is reset",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 0,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "TX moved: watch, the frozen time restarts",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 6,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "conntrack moved: watch, the frozen time restarts",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 10,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "Nano X1: frozen 60 s but the TX counter never moved before (idle router): watch",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 940
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 940,
+   "mv_n": 0
+  },
+  {
+   "name": "Nano X1: frozen 60 s, only 2 moves before: watch",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 940,
+    "mv_n": 2,
+    "mv_t0": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "Nano X1: option net_freeze_frozen_s = 30: frozen 30 s after a live path reboots",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "frozen_s": 30
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 970,
+    "mv_n": 3,
+    "mv_t0": 900
+   },
+   "action": "reboot",
+   "reason": "frozen",
+   "code": "NET-FREEZE-TXHANG-REBOOT"
+  },
+  {
+   "name": "Nano X1: option net_freeze_frozen_s out of range (10): the default 60",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "frozen_s": 10
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 970,
+    "mv_n": 3,
+    "mv_t0": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "Nano X1: a TX move counts as activity (mv_n 2 -> 3)",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 6,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 990,
+    "mv_n": 2,
+    "mv_t0": 900
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 1000,
+   "mv_n": 3
+  },
+  {
+   "name": "Nano X1: moves older than the activity window restart the count (mv_n -> 1)",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 6,
+    "ct": 9,
+    "uptime": 1000
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 990,
+    "mv_n": 2,
+    "mv_t0": 600
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "since": 1000,
+   "mv_n": 1
+  },
+  {
+   "name": "OPA-2a: the first kernel line is only a candidate: watch, pending",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0"
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": true
+  },
+  {
+   "name": "OPA-2a: a repeat 10 s later is still inside the confirm time: pending",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1010,
+    "kmsg": "eth0"
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1000,
+    "k_tx": 5,
+    "k_n": 1
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": true
+  },
+  {
+   "name": "OPA-2a: the line repeats 20 s after the first one and eth0 sent nothing: reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1020,
+    "kmsg": "eth0"
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "reboot",
+   "reason": "kmsg",
+   "code": "NET-FREEZE-TXHANG-REBOOT"
+  },
+  {
+   "name": "OPA-2a: the line repeats but eth0 TX packets grew (the queue lives): no reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 9,
+    "ct": 9,
+    "uptime": 1020,
+    "kmsg": "eth0"
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": true
+  },
+  {
+   "name": "OPA-2a: no new line in this pass (the timeouts stopped): no reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1020
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": false
+  },
+  {
+   "name": "OPA-2a: a candidate older than the window (60 s without a line) starts again",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1100,
+    "kmsg": "eth0"
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": true
+  },
+  {
+   "name": "OPA-2a: confirm 30 s: a repeat at +20 s is not enough",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1020,
+    "kmsg": "eth0",
+    "confirm": 30
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null,
+   "pending": true
+  },
+  {
+   "name": "OPA-2a: confirmed inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 250,
+    "kmsg": "eth0"
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 200,
+    "k_since": 220,
+    "k_last": 230,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "wait",
+   "reason": "kmsg",
+   "code": null
+  },
+  {
+   "name": "OPA-2a: confirmed but the guard holds: held",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1020,
+    "kmsg": "eth0",
+    "held": true
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 1000,
+    "k_since": 1000,
+    "k_last": 1010,
+    "k_tx": 5,
+    "k_n": 2
+   },
+   "action": "held",
+   "reason": "kmsg",
+   "code": "NET-FREEZE-CANARY-HELD"
+  },
+  {
+   "name": "OPA-2b: a board where eth0 is not the WAN path (MT6000 DSA master): unsupported, never a reboot",
+   "in": {
+    "enabled": true,
+    "carrier": true,
+    "route": true,
+    "clients": 2,
+    "tx": 5,
+    "ct": 9,
+    "uptime": 1000,
+    "kmsg": "eth0",
+    "confirm": 0,
+    "tx_supported": false
+   },
+   "mem": {
+    "tx": 5,
+    "ct": 9,
+    "since": 900,
+    "mv_n": 3,
+    "mv_t0": 800
+   },
+   "action": "unsupported",
+   "reason": null,
+   "code": "NET-FREEZE-TXHANG-NOT-FOR-THIS-DEVICE"
+  }
+ ],
+ "kmsg": [
+  [
+   "[   10.500000] mtk_soc_eth 15100000.ethernet eth0: transmit timed out\n",
+   null,
+   null,
+   10.5
+  ],
+  [
+   "[   10.500000] mtk_soc_eth 15100000.ethernet eth0: transmit timed out\n",
+   5.0,
+   "eth0",
+   10.5
+  ],
+  [
+   "[   10.500000] mtk_soc_eth 15100000.ethernet eth0: transmit timed out\n",
+   10.5,
+   null,
+   10.5
+  ],
+  [
+   "[   10.500000] mtk_soc_eth 15100000.ethernet eth0: transmit timed out\n[   20.100000] mtk_soc_eth 15100000.ethernet eth1: transmit timed out\n",
+   10.5,
+   "eth1",
+   20.1
+  ],
+  [
+   "[   30.000000] veth0: transmit timed out\n",
+   3.0,
+   null,
+   3.0
+  ],
+  [
+   "",
+   null,
+   null,
+   0
+  ],
+  [
+   "eth0: transmit timed out\n",
+   null,
+   null,
+   0
+  ]
+ ],
+ "routes": [
+  [
+   "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\neth0\t00000000\t0108A8C0\t0003\t0\t0\t0\t00000000\t0\t0\t0\n",
+   true
+  ],
+  [
+   "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\nbr-lan\t0008A8C0\t00000000\t0001\t0\t0\t0\t00FFFFFF\t0\t0\t0\n",
+   false
+  ],
+  [
+   "",
+   false
+  ]
+ ],
+ "arp": [
+  [
+   "IP address       HW type     Flags       HW address            Mask     Device\n192.168.8.10     0x1         0x2         aa:bb:cc:dd:ee:01     *        br-lan\n192.168.8.11     0x1         0x0         00:00:00:00:00:00     *        br-lan\n10.0.0.1         0x1         0x2         aa:bb:cc:dd:ee:02     *        eth0\n",
+   1
+  ],
+  [
+   "",
+   0
+  ]
+ ],
+ "boards": [
+  [
+   "glinet,mt3000-snand\n",
+   true
+  ],
+  [
+   "glinet,mt3000-snand",
+   true
+  ],
+  [
+   "  glinet,mt3000-snand  \n",
+   true
+  ],
+  [
+   "glinet,gl-mt6000\n",
+   false
+  ],
+  [
+   "glinet,gl-mt6000",
+   false
+  ],
+  [
+   "glinet,mt3000-snand glinet,gl-mt6000",
+   false
+  ],
+  [
+   "",
+   false
+  ],
+  [
+   "unknown",
+   false
+  ],
+  [
+   null,
+   false
+  ]
+ ],
+ "settings": [
+  [
+   "confirm",
+   "15",
+   15
+  ],
+  [
+   "confirm",
+   "0",
+   0
+  ],
+  [
+   "confirm",
+   "120",
+   120
+  ],
+  [
+   "confirm",
+   "121",
+   15
+  ],
+  [
+   "confirm",
+   "-1",
+   15
+  ],
+  [
+   "confirm",
+   "x",
+   15
+  ],
+  [
+   "confirm",
+   null,
+   15
+  ],
+  [
+   "confirm",
+   30,
+   30
+  ],
+  [
+   "confirm",
+   1.5,
+   15
+  ],
+  [
+   "frozen",
+   "60",
+   60
+  ],
+  [
+   "frozen",
+   "20",
+   20
+  ],
+  [
+   "frozen",
+   "600",
+   600
+  ],
+  [
+   "frozen",
+   "19",
+   60
+  ],
+  [
+   "frozen",
+   "601",
+   60
+  ],
+  [
+   "frozen",
+   "x",
+   60
+  ],
+  [
+   "frozen",
+   null,
+   60
+  ],
+  [
+   "frozen",
+   45,
+   45
+  ]
+ ],
+ "kmem_replay": [
+  {
+   "name": "15:50 hang, 10 s passes (no SUnreclaim in that heartbeat)",
+   "note": "MemAvailable 76 -> 25 MB, load 1 -> 47; the monitor killed at 15:51:09 gives memory back for a minute",
+   "step": 10,
+   "expect": "reboot",
+   "fire_index": 27,
+   "series": [
+    [
+     17037,
+     83788,
+     0.54,
+     null
+    ],
+    [
+     17047,
+     79572,
+     0.61,
+     null
+    ],
+    [
+     17057,
+     79980,
+     0.9,
+     null
+    ],
+    [
+     17067,
+     78580,
+     0.99,
+     null
+    ],
+    [
+     17077,
+     76072,
+     0.91,
+     null
+    ],
+    [
+     17085,
+     68952,
+     3.4,
+     null
+    ],
+    [
+     17096,
+     60280,
+     5.63,
+     null
+    ],
+    [
+     17106,
+     57096,
+     7.22,
+     null
+    ],
+    [
+     17117,
+     48084,
+     8.73,
+     null
+    ],
+    [
+     17127,
+     43876,
+     9.77,
+     null
+    ],
+    [
+     17137,
+     33660,
+     10.73,
+     null
+    ],
+    [
+     17147,
+     37140,
+     11.85,
+     null
+    ],
+    [
+     17157,
+     29752,
+     12.71,
+     null
+    ],
+    [
+     17167,
+     123016,
+     13.85,
+     null
+    ],
+    [
+     17176,
+     110848,
+     14.34,
+     null
+    ],
+    [
+     17186,
+     104004,
+     14.75,
+     null
+    ],
+    [
+     17196,
+     85796,
+     15.09,
+     null
+    ],
+    [
+     17207,
+     77284,
+     15.39,
+     null
+    ],
+    [
+     17217,
+     66252,
+     15.8,
+     null
+    ],
+    [
+     17227,
+     58228,
+     15.98,
+     null
+    ],
+    [
+     17237,
+     48764,
+     16.14,
+     null
+    ],
+    [
+     17247,
+     40496,
+     16.27,
+     null
+    ],
+    [
+     17257,
+     31860,
+     16.54,
+     null
+    ],
+    [
+     17267,
+     31148,
+     17.07,
+     null
+    ],
+    [
+     17276,
+     30232,
+     17.91,
+     null
+    ],
+    [
+     17286,
+     30668,
+     18.53,
+     null
+    ],
+    [
+     17297,
+     43768,
+     22.39,
+     null
+    ],
+    [
+     17307,
+     36660,
+     22.17,
+     null
+    ],
+    [
+     17317,
+     29976,
+     21.99,
+     null
+    ],
+    [
+     17321,
+     29028,
+     23.35,
+     null
+    ],
+    [
+     17337,
+     31608,
+     24.93,
+     null
+    ],
+    [
+     17347,
+     32648,
+     29.34,
+     null
+    ],
+    [
+     17356,
+     38972,
+     28.13,
+     null
+    ],
+    [
+     17367,
+     35756,
+     27.03,
+     null
+    ],
+    [
+     17371,
+     32600,
+     26.55,
+     null
+    ],
+    [
+     17371,
+     32600,
+     26.55,
+     null
+    ],
+    [
+     17396,
+     32860,
+     30.64,
+     null
+    ],
+    [
+     17404,
+     39460,
+     30.9,
+     null
+    ],
+    [
+     17412,
+     33636,
+     30.42,
+     null
+    ],
+    [
+     17426,
+     39492,
+     31.22,
+     null
+    ],
+    [
+     17437,
+     43992,
+     31.89,
+     null
+    ],
+    [
+     17447,
+     46168,
+     33.29,
+     null
+    ],
+    [
+     17456,
+     43004,
+     33.77,
+     null
+    ],
+    [
+     17466,
+     39136,
+     33.59,
+     null
+    ],
+    [
+     17477,
+     39244,
+     32.63,
+     null
+    ],
+    [
+     17477,
+     39244,
+     32.63,
+     null
+    ],
+    [
+     17494,
+     41568,
+     32.58,
+     null
+    ],
+    [
+     17506,
+     43732,
+     34.38,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "15:50 hang, 30 s passes",
+   "note": "the same hang at a slow pass cadence",
+   "step": 30,
+   "expect": "reboot",
+   "fire_index": 9,
+   "series": [
+    [
+     17037,
+     83788,
+     0.54,
+     null
+    ],
+    [
+     17067,
+     78580,
+     0.99,
+     null
+    ],
+    [
+     17096,
+     60280,
+     5.63,
+     null
+    ],
+    [
+     17127,
+     43876,
+     9.77,
+     null
+    ],
+    [
+     17157,
+     29752,
+     12.71,
+     null
+    ],
+    [
+     17186,
+     104004,
+     14.75,
+     null
+    ],
+    [
+     17217,
+     66252,
+     15.8,
+     null
+    ],
+    [
+     17247,
+     40496,
+     16.27,
+     null
+    ],
+    [
+     17276,
+     30232,
+     17.91,
+     null
+    ],
+    [
+     17307,
+     36660,
+     22.17,
+     null
+    ],
+    [
+     17337,
+     31608,
+     24.93,
+     null
+    ],
+    [
+     17367,
+     35756,
+     27.03,
+     null
+    ],
+    [
+     17396,
+     32860,
+     30.64,
+     null
+    ],
+    [
+     17426,
+     39492,
+     31.22,
+     null
+    ],
+    [
+     17456,
+     43004,
+     33.77,
+     null
+    ],
+    [
+     17477,
+     39244,
+     32.63,
+     null
+    ],
+    [
+     17515,
+     40964,
+     35.21,
+     null
+    ],
+    [
+     17518,
+     40452,
+     35.21,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "20:37 hang, 10 s passes",
+   "note": "WiFi MCU assert, SUnreclaim 49 -> 102 MB, MemAvailable 20-40 MB, load 8 -> 44; conntrack alive",
+   "step": 10,
+   "expect": "reboot",
+   "fire_index": 18,
+   "series": [
+    [
+     16405,
+     72732,
+     1.67,
+     null
+    ],
+    [
+     16415,
+     97288,
+     1.64,
+     49264
+    ],
+    [
+     16425,
+     92700,
+     1.54,
+     49280
+    ],
+    [
+     16435,
+     88460,
+     1.38,
+     49256
+    ],
+    [
+     16446,
+     76892,
+     1.55,
+     49372
+    ],
+    [
+     16456,
+     69000,
+     2.02,
+     49400
+    ],
+    [
+     16465,
+     76372,
+     2.73,
+     49504
+    ],
+    [
+     16475,
+     72544,
+     2.99,
+     49596
+    ],
+    [
+     16486,
+     64724,
+     3.24,
+     49616
+    ],
+    [
+     16495,
+     77760,
+     3.52,
+     49480
+    ],
+    [
+     16505,
+     41168,
+     3.86,
+     51112
+    ],
+    [
+     16509,
+     36432,
+     5.79,
+     62700
+    ],
+    [
+     16525,
+     27680,
+     8.2,
+     65308
+    ],
+    [
+     16535,
+     22988,
+     10.16,
+     67356
+    ],
+    [
+     16545,
+     20576,
+     11.28,
+     68624
+    ],
+    [
+     16556,
+     104988,
+     12.23,
+     69536
+    ],
+    [
+     16565,
+     67804,
+     14.08,
+     73776
+    ],
+    [
+     16575,
+     47220,
+     15.29,
+     74976
+    ],
+    [
+     16585,
+     38644,
+     16.17,
+     76248
+    ],
+    [
+     16595,
+     39412,
+     16.91,
+     77540
+    ],
+    [
+     16605,
+     27988,
+     17.54,
+     78748
+    ],
+    [
+     16615,
+     27928,
+     18.07,
+     79904
+    ],
+    [
+     16626,
+     44732,
+     19.52,
+     80164
+    ],
+    [
+     16636,
+     27932,
+     19.75,
+     82528
+    ],
+    [
+     16645,
+     32572,
+     19.94,
+     83648
+    ],
+    [
+     16656,
+     36544,
+     20.49,
+     85544
+    ],
+    [
+     16665,
+     30188,
+     20.57,
+     86728
+    ],
+    [
+     16674,
+     34036,
+     20.64,
+     87940
+    ],
+    [
+     16685,
+     29684,
+     21.88,
+     88328
+    ],
+    [
+     16695,
+     29496,
+     22.69,
+     89776
+    ],
+    [
+     16705,
+     43208,
+     25.03,
+     93876
+    ],
+    [
+     16715,
+     29780,
+     28.64,
+     97456
+    ],
+    [
+     16725,
+     33396,
+     30.37,
+     98040
+    ],
+    [
+     16734,
+     32276,
+     30.47,
+     99340
+    ],
+    [
+     16746,
+     38888,
+     36.87,
+     99340
+    ],
+    [
+     16755,
+     37992,
+     42.31,
+     102464
+    ],
+    [
+     16766,
+     35120,
+     41.03,
+     104564
+    ],
+    [
+     16774,
+     30032,
+     43.77,
+     105984
+    ],
+    [
+     16785,
+     34908,
+     41.78,
+     108168
+    ]
+   ]
+  },
+  {
+   "name": "20:37 hang, 30 s passes",
+   "note": "the same hang at a slow pass cadence",
+   "step": 30,
+   "expect": "reboot",
+   "fire_index": 7,
+   "series": [
+    [
+     16405,
+     72732,
+     1.67,
+     null
+    ],
+    [
+     16435,
+     88460,
+     1.38,
+     49256
+    ],
+    [
+     16465,
+     76372,
+     2.73,
+     49504
+    ],
+    [
+     16495,
+     77760,
+     3.52,
+     49480
+    ],
+    [
+     16525,
+     27680,
+     8.2,
+     65308
+    ],
+    [
+     16556,
+     104988,
+     12.23,
+     69536
+    ],
+    [
+     16585,
+     38644,
+     16.17,
+     76248
+    ],
+    [
+     16615,
+     27928,
+     18.07,
+     79904
+    ],
+    [
+     16645,
+     32572,
+     19.94,
+     83648
+    ],
+    [
+     16674,
+     34036,
+     20.64,
+     87940
+    ],
+    [
+     16705,
+     43208,
+     25.03,
+     93876
+    ],
+    [
+     16734,
+     32276,
+     30.47,
+     99340
+    ],
+    [
+     16766,
+     35120,
+     41.03,
+     104564
+    ]
+   ]
+  },
+  {
+   "name": "normal 20:10-20:34 (science runs, load up to 7.8, MemAvailable down to 47 MB, SUnreclaim 47-49 MB)",
+   "note": "the worst normal quarter of an hour of the stand",
+   "step": 10,
+   "expect": "none",
+   "fire_index": null,
+   "series": [
+    [
+     14845,
+     70308,
+     5.86,
+     null
+    ],
+    [
+     14855,
+     87684,
+     5.64,
+     49516
+    ],
+    [
+     14865,
+     67676,
+     6.23,
+     49568
+    ],
+    [
+     14875,
+     70684,
+     6.12,
+     49560
+    ],
+    [
+     14886,
+     87992,
+     7.04,
+     49548
+    ],
+    [
+     14895,
+     85576,
+     7.42,
+     49580
+    ],
+    [
+     14906,
+     84800,
+     6.96,
+     49552
+    ],
+    [
+     14915,
+     68444,
+     6.04,
+     49564
+    ],
+    [
+     14925,
+     88652,
+     5.64,
+     49640
+    ],
+    [
+     14935,
+     84564,
+     5.08,
+     49752
+    ],
+    [
+     14946,
+     76236,
+     4.99,
+     49904
+    ],
+    [
+     14955,
+     74244,
+     4.31,
+     49952
+    ],
+    [
+     14965,
+     76728,
+     3.88,
+     49992
+    ],
+    [
+     14975,
+     88268,
+     3.43,
+     50116
+    ],
+    [
+     14986,
+     77524,
+     3.66,
+     50112
+    ],
+    [
+     14995,
+     75632,
+     3.72,
+     50156
+    ],
+    [
+     15005,
+     67888,
+     3.54,
+     50152
+    ],
+    [
+     15015,
+     84492,
+     3.37,
+     50152
+    ],
+    [
+     15025,
+     83536,
+     3.31,
+     50152
+    ],
+    [
+     15035,
+     69996,
+     3.1,
+     50140
+    ],
+    [
+     15045,
+     68260,
+     3.16,
+     50132
+    ],
+    [
+     15055,
+     94116,
+     2.9,
+     50224
+    ],
+    [
+     15066,
+     93840,
+     2.53,
+     50156
+    ],
+    [
+     15076,
+     88732,
+     2.62,
+     50152
+    ],
+    [
+     15086,
+     80668,
+     2.59,
+     50140
+    ],
+    [
+     15095,
+     57160,
+     2.49,
+     50008
+    ],
+    [
+     15105,
+     94392,
+     2.72,
+     50000
+    ],
+    [
+     15115,
+     83100,
+     2.53,
+     49952
+    ],
+    [
+     15125,
+     76016,
+     3.07,
+     49900
+    ],
+    [
+     15135,
+     67956,
+     2.75,
+     49876
+    ],
+    [
+     15145,
+     97180,
+     3.6,
+     49960
+    ],
+    [
+     15156,
+     63848,
+     3.19,
+     49072
+    ],
+    [
+     15166,
+     75644,
+     3.16,
+     49116
+    ],
+    [
+     15175,
+     66088,
+     2.82,
+     49088
+    ],
+    [
+     15185,
+     100608,
+     2.69,
+     49084
+    ],
+    [
+     15195,
+     94988,
+     2.35,
+     49060
+    ],
+    [
+     15205,
+     90812,
+     1.99,
+     49048
+    ],
+    [
+     15215,
+     84988,
+     1.83,
+     49044
+    ],
+    [
+     15225,
+     82020,
+     1.55,
+     49100
+    ],
+    [
+     15236,
+     90448,
+     1.61,
+     49140
+    ],
+    [
+     15246,
+     82140,
+     1.81,
+     49140
+    ],
+    [
+     15255,
+     86400,
+     2.3,
+     49248
+    ],
+    [
+     15265,
+     74596,
+     3.16,
+     49424
+    ],
+    [
+     15275,
+     65968,
+     3.05,
+     49564
+    ],
+    [
+     15285,
+     74044,
+     3.34,
+     49612
+    ],
+    [
+     15296,
+     75044,
+     3.83,
+     49472
+    ],
+    [
+     15305,
+     63260,
+     4.26,
+     49268
+    ],
+    [
+     15316,
+     54208,
+     4.38,
+     49056
+    ],
+    [
+     15326,
+     91796,
+     5.39,
+     49236
+    ],
+    [
+     15336,
+     78248,
+     5.87,
+     49188
+    ],
+    [
+     15345,
+     76076,
+     5.94,
+     49384
+    ],
+    [
+     15355,
+     73604,
+     6.25,
+     49260
+    ],
+    [
+     15366,
+     80464,
+     6.81,
+     49484
+    ],
+    [
+     15375,
+     80600,
+     7.0,
+     49488
+    ],
+    [
+     15385,
+     57404,
+     7.22,
+     49484
+    ],
+    [
+     15396,
+     83744,
+     7.25,
+     49496
+    ],
+    [
+     15406,
+     70500,
+     7.45,
+     49580
+    ],
+    [
+     15415,
+     69500,
+     7.79,
+     49576
+    ],
+    [
+     15426,
+     63924,
+     7.36,
+     49612
+    ],
+    [
+     15435,
+     87128,
+     6.78,
+     49604
+    ],
+    [
+     15445,
+     86208,
+     6.2,
+     49716
+    ],
+    [
+     15456,
+     65796,
+     5.8,
+     49804
+    ],
+    [
+     15465,
+     87932,
+     5.21,
+     49880
+    ],
+    [
+     15475,
+     78676,
+     4.79,
+     49896
+    ],
+    [
+     15485,
+     76460,
+     4.27,
+     50032
+    ],
+    [
+     15495,
+     66012,
+     3.85,
+     49984
+    ],
+    [
+     15506,
+     91840,
+     3.42,
+     50036
+    ],
+    [
+     15516,
+     79024,
+     2.97,
+     50152
+    ],
+    [
+     15525,
+     77620,
+     2.83,
+     50172
+    ],
+    [
+     15535,
+     67544,
+     2.77,
+     50276
+    ],
+    [
+     15546,
+     84504,
+     2.67,
+     50260
+    ],
+    [
+     15555,
+     86516,
+     2.5,
+     50252
+    ],
+    [
+     15565,
+     75088,
+     2.67,
+     50280
+    ],
+    [
+     15575,
+     71396,
+     2.56,
+     50304
+    ],
+    [
+     15585,
+     97352,
+     2.78,
+     50356
+    ],
+    [
+     15596,
+     101696,
+     2.65,
+     50264
+    ],
+    [
+     15606,
+     89140,
+     2.55,
+     50268
+    ],
+    [
+     15615,
+     82464,
+     2.47,
+     50268
+    ],
+    [
+     15625,
+     72784,
+     2.48,
+     49948
+    ],
+    [
+     15635,
+     89052,
+     2.86,
+     50104
+    ],
+    [
+     15645,
+     81820,
+     3.22,
+     50056
+    ],
+    [
+     15656,
+     74432,
+     3.36,
+     49984
+    ],
+    [
+     15666,
+     72916,
+     3.07,
+     49972
+    ],
+    [
+     15675,
+     92536,
+     3.56,
+     49168
+    ],
+    [
+     15686,
+     73452,
+     3.25,
+     49144
+    ],
+    [
+     15695,
+     66024,
+     2.91,
+     49148
+    ],
+    [
+     15705,
+     101260,
+     2.62,
+     49132
+    ],
+    [
+     15715,
+     96184,
+     2.68,
+     49124
+    ],
+    [
+     15725,
+     89952,
+     2.64,
+     49140
+    ],
+    [
+     15736,
+     86184,
+     2.46,
+     49140
+    ],
+    [
+     15746,
+     80656,
+     2.32,
+     49168
+    ],
+    [
+     15756,
+     91856,
+     2.57,
+     49204
+    ],
+    [
+     15765,
+     81772,
+     3.02,
+     49312
+    ],
+    [
+     15774,
+     75784,
+     2.87,
+     49488
+    ],
+    [
+     15785,
+     69128,
+     3.13,
+     49572
+    ],
+    [
+     15796,
+     90584,
+     3.42,
+     49672
+    ],
+    [
+     15805,
+     76196,
+     4.29,
+     49684
+    ],
+    [
+     15815,
+     67516,
+     4.65,
+     49692
+    ],
+    [
+     15825,
+     59928,
+     4.73,
+     49540
+    ],
+    [
+     15835,
+     74348,
+     5.64,
+     49228
+    ],
+    [
+     15845,
+     66880,
+     6.28,
+     49324
+    ],
+    [
+     15855,
+     64084,
+     6.62,
+     49224
+    ],
+    [
+     15865,
+     85648,
+     6.38,
+     49252
+    ],
+    [
+     15875,
+     76212,
+     6.17,
+     49328
+    ],
+    [
+     15885,
+     67648,
+     6.67,
+     49500
+    ],
+    [
+     15894,
+     60712,
+     7.19,
+     49544
+    ],
+    [
+     15905,
+     87240,
+     7.01,
+     49436
+    ],
+    [
+     15916,
+     72160,
+     6.93,
+     49556
+    ],
+    [
+     15925,
+     73668,
+     6.24,
+     49576
+    ],
+    [
+     15936,
+     65468,
+     6.21,
+     49776
+    ],
+    [
+     15945,
+     81556,
+     6.47,
+     49940
+    ],
+    [
+     15955,
+     69264,
+     6.31,
+     49960
+    ],
+    [
+     15966,
+     67444,
+     5.96,
+     50092
+    ],
+    [
+     15975,
+     76184,
+     5.66,
+     50060
+    ],
+    [
+     15985,
+     89812,
+     5.19,
+     50084
+    ],
+    [
+     15995,
+     71608,
+     5.32,
+     50112
+    ],
+    [
+     16005,
+     67624,
+     4.66,
+     50084
+    ],
+    [
+     16015,
+     87932,
+     4.34,
+     50128
+    ],
+    [
+     16026,
+     82620,
+     3.91,
+     50176
+    ],
+    [
+     16035,
+     70072,
+     3.79,
+     50148
+    ],
+    [
+     16045,
+     65972,
+     3.98,
+     50268
+    ],
+    [
+     16055,
+     86032,
+     3.76,
+     50260
+    ],
+    [
+     16065,
+     81180,
+     3.87,
+     50316
+    ],
+    [
+     16075,
+     75984,
+     3.99,
+     50260
+    ],
+    [
+     16085,
+     66368,
+     4.25,
+     50344
+    ],
+    [
+     16095,
+     94344,
+     4.3,
+     50336
+    ],
+    [
+     16106,
+     87608,
+     3.96,
+     50272
+    ],
+    [
+     16116,
+     86756,
+     3.9,
+     50288
+    ],
+    [
+     16126,
+     83872,
+     3.91,
+     50268
+    ],
+    [
+     16135,
+     72704,
+     3.79,
+     50272
+    ],
+    [
+     16145,
+     97212,
+     3.45,
+     50268
+    ],
+    [
+     16155,
+     89808,
+     3.32,
+     50340
+    ],
+    [
+     16165,
+     80608,
+     3.36,
+     50304
+    ],
+    [
+     16175,
+     69136,
+     3.48,
+     50312
+    ],
+    [
+     16185,
+     94848,
+     3.42,
+     49920
+    ],
+    [
+     16195,
+     82576,
+     3.45,
+     49904
+    ],
+    [
+     16206,
+     79708,
+     3.75,
+     49748
+    ],
+    [
+     16216,
+     67200,
+     3.73,
+     49632
+    ],
+    [
+     16225,
+     92692,
+     3.86,
+     49524
+    ],
+    [
+     16235,
+     94096,
+     3.34,
+     49188
+    ],
+    [
+     16245,
+     52856,
+     2.99,
+     49172
+    ],
+    [
+     16256,
+     67332,
+     2.77,
+     49164
+    ],
+    [
+     16266,
+     101248,
+     2.9,
+     49116
+    ],
+    [
+     16275,
+     97248,
+     2.54,
+     49164
+    ],
+    [
+     16285,
+     81948,
+     2.61,
+     49108
+    ]
+   ]
+  },
+  {
+   "name": "normal 18:00-19:00 (monitor saw tooth 70-110 MB)",
+   "note": "the bounded shelf of the monitor, passes of 30 s",
+   "step": 30,
+   "expect": "none",
+   "fire_index": null,
+   "series": [
+    [
+     7046,
+     101460,
+     2.04,
+     null
+    ],
+    [
+     7075,
+     95924,
+     1.82,
+     48264
+    ],
+    [
+     7105,
+     108960,
+     1.76,
+     48232
+    ],
+    [
+     7135,
+     100748,
+     1.5,
+     48260
+    ],
+    [
+     7166,
+     90076,
+     1.11,
+     48216
+    ],
+    [
+     7196,
+     103228,
+     1.06,
+     48216
+    ],
+    [
+     7225,
+     99324,
+     0.83,
+     48224
+    ],
+    [
+     7255,
+     107480,
+     0.89,
+     48320
+    ],
+    [
+     7285,
+     97508,
+     0.92,
+     48220
+    ],
+    [
+     7315,
+     109840,
+     0.98,
+     48192
+    ],
+    [
+     7346,
+     103024,
+     1.17,
+     48196
+    ],
+    [
+     7376,
+     95520,
+     1.19,
+     48252
+    ],
+    [
+     7405,
+     109400,
+     1.17,
+     48268
+    ],
+    [
+     7435,
+     75996,
+     1.63,
+     48168
+    ],
+    [
+     7465,
+     82404,
+     1.92,
+     48300
+    ],
+    [
+     7496,
+     88348,
+     2.12,
+     48184
+    ],
+    [
+     7525,
+     83132,
+     1.69,
+     48160
+    ],
+    [
+     7555,
+     87588,
+     1.51,
+     48240
+    ],
+    [
+     7586,
+     91552,
+     2.23,
+     48548
+    ],
+    [
+     7615,
+     60292,
+     3.59,
+     48328
+    ],
+    [
+     7645,
+     91940,
+     4.38,
+     48412
+    ],
+    [
+     7675,
+     91252,
+     4.1,
+     48732
+    ],
+    [
+     7705,
+     78420,
+     5.38,
+     48832
+    ],
+    [
+     7735,
+     84604,
+     5.8,
+     48852
+    ],
+    [
+     7766,
+     89960,
+     5.39,
+     48884
+    ],
+    [
+     7796,
+     90340,
+     4.76,
+     49296
+    ],
+    [
+     7826,
+     86460,
+     4.24,
+     49400
+    ],
+    [
+     7856,
+     91080,
+     3.24,
+     49388
+    ],
+    [
+     7886,
+     80084,
+     3.07,
+     49384
+    ],
+    [
+     7916,
+     95212,
+     2.97,
+     49348
+    ],
+    [
+     7946,
+     99760,
+     2.27,
+     49428
+    ],
+    [
+     7975,
+     79860,
+     1.98,
+     49176
+    ],
+    [
+     8006,
+     88480,
+     3.05,
+     49188
+    ],
+    [
+     8036,
+     92588,
+     2.73,
+     48576
+    ],
+    [
+     8065,
+     89704,
+     2.14,
+     48544
+    ],
+    [
+     8095,
+     103352,
+     1.89,
+     48528
+    ],
+    [
+     8126,
+     74392,
+     2.18,
+     48860
+    ],
+    [
+     8155,
+     79256,
+     3.87,
+     49020
+    ],
+    [
+     8185,
+     91420,
+     5.26,
+     48620
+    ],
+    [
+     8216,
+     99664,
+     5.51,
+     48744
+    ],
+    [
+     8245,
+     76316,
+     5.37,
+     48964
+    ],
+    [
+     8275,
+     89416,
+     5.76,
+     49024
+    ],
+    [
+     8305,
+     96072,
+     5.16,
+     49404
+    ],
+    [
+     8335,
+     79016,
+     5.18,
+     49568
+    ],
+    [
+     8365,
+     84840,
+     4.72,
+     49648
+    ],
+    [
+     8395,
+     95672,
+     4.75,
+     49624
+    ],
+    [
+     8425,
+     101284,
+     4.42,
+     49648
+    ],
+    [
+     8456,
+     78916,
+     4.56,
+     49636
+    ],
+    [
+     8485,
+     106428,
+     4.02,
+     49636
+    ],
+    [
+     8516,
+     90056,
+     3.43,
+     49640
+    ],
+    [
+     8545,
+     88660,
+     2.68,
+     49156
+    ],
+    [
+     8575,
+     97584,
+     2.58,
+     48896
+    ],
+    [
+     8606,
+     84984,
+     2.61,
+     48516
+    ],
+    [
+     8636,
+     104600,
+     2.04,
+     48496
+    ],
+    [
+     8665,
+     86708,
+     1.53,
+     48584
+    ],
+    [
+     8695,
+     85716,
+     2.89,
+     48904
+    ],
+    [
+     8725,
+     95372,
+     3.78,
+     48932
+    ],
+    [
+     8755,
+     68892,
+     5.07,
+     48780
+    ],
+    [
+     8785,
+     70748,
+     4.79,
+     48812
+    ],
+    [
+     8816,
+     93728,
+     4.44,
+     48992
+    ],
+    [
+     8845,
+     72096,
+     3.65,
+     49404
+    ],
+    [
+     8876,
+     79912,
+     3.22,
+     49556
+    ],
+    [
+     8905,
+     86348,
+     3.02,
+     49656
+    ],
+    [
+     8935,
+     72916,
+     2.47,
+     49664
+    ],
+    [
+     8965,
+     80360,
+     2.66,
+     49664
+    ],
+    [
+     8994,
+     89136,
+     3.09,
+     49732
+    ],
+    [
+     9025,
+     88180,
+     2.69,
+     49772
+    ],
+    [
+     9056,
+     86168,
+     2.43,
+     49500
+    ],
+    [
+     9085,
+     92672,
+     2.31,
+     49616
+    ],
+    [
+     9116,
+     78420,
+     2.1,
+     48772
+    ],
+    [
+     9145,
+     90396,
+     2.08,
+     48724
+    ],
+    [
+     9175,
+     106360,
+     2.19,
+     48680
+    ],
+    [
+     9205,
+     79964,
+     2.27,
+     48664
+    ],
+    [
+     9235,
+     85944,
+     3.33,
+     49164
+    ],
+    [
+     9265,
+     94364,
+     4.08,
+     49012
+    ],
+    [
+     9294,
+     55420,
+     5.51,
+     49136
+    ],
+    [
+     9325,
+     77560,
+     6.5,
+     48960
+    ],
+    [
+     9355,
+     85684,
+     5.77,
+     49116
+    ],
+    [
+     9385,
+     93348,
+     5.11,
+     49468
+    ],
+    [
+     9416,
+     73668,
+     4.38,
+     49712
+    ],
+    [
+     9445,
+     82800,
+     3.99,
+     49708
+    ],
+    [
+     9475,
+     86684,
+     2.98,
+     49704
+    ],
+    [
+     9505,
+     75140,
+     2.54,
+     49792
+    ],
+    [
+     9534,
+     77400,
+     3.09,
+     49832
+    ],
+    [
+     9565,
+     94152,
+     2.62,
+     49832
+    ],
+    [
+     9596,
+     83100,
+     2.7,
+     49788
+    ],
+    [
+     9625,
+     89916,
+     2.71,
+     49472
+    ],
+    [
+     9655,
+     107992,
+     2.84,
+     49404
+    ],
+    [
+     9686,
+     84708,
+     2.74,
+     48596
+    ],
+    [
+     9715,
+     98832,
+     2.41,
+     48576
+    ],
+    [
+     9745,
+     86016,
+     2.93,
+     48836
+    ],
+    [
+     9776,
+     62264,
+     3.64,
+     49116
+    ],
+    [
+     9804,
+     72164,
+     5.54,
+     48864
+    ],
+    [
+     9835,
+     88516,
+     5.83,
+     48764
+    ],
+    [
+     9865,
+     85948,
+     5.91,
+     49048
+    ],
+    [
+     9895,
+     72824,
+     5.42,
+     49012
+    ],
+    [
+     9925,
+     73620,
+     5.38,
+     49128
+    ],
+    [
+     9956,
+     82232,
+     5.91,
+     49224
+    ],
+    [
+     9985,
+     85356,
+     5.22,
+     49292
+    ],
+    [
+     10015,
+     89820,
+     4.27,
+     49588
+    ],
+    [
+     10045,
+     77568,
+     3.94,
+     49724
+    ],
+    [
+     10075,
+     83052,
+     3.72,
+     49708
+    ],
+    [
+     10105,
+     78088,
+     3.41,
+     49692
+    ],
+    [
+     10135,
+     67340,
+     3.5,
+     49556
+    ],
+    [
+     10165,
+     100820,
+     3.52,
+     49644
+    ],
+    [
+     10196,
+     105080,
+     4.0,
+     48700
+    ],
+    [
+     10225,
+     104072,
+     2.42,
+     48676
+    ],
+    [
+     10255,
+     109324,
+     1.79,
+     48672
+    ],
+    [
+     10285,
+     91544,
+     2.3,
+     48916
+    ],
+    [
+     10315,
+     92560,
+     3.6,
+     48912
+    ],
+    [
+     10345,
+     99904,
+     4.16,
+     49056
+    ],
+    [
+     10375,
+     102364,
+     6.07,
+     49200
+    ],
+    [
+     10405,
+     81072,
+     6.3,
+     49116
+    ],
+    [
+     10435,
+     90924,
+     6.25,
+     49224
+    ],
+    [
+     10465,
+     99596,
+     5.14,
+     49392
+    ],
+    [
+     10495,
+     101308,
+     5.01,
+     49632
+    ],
+    [
+     10526,
+     99336,
+     4.55,
+     49684
+    ],
+    [
+     10555,
+     87760,
+     4.19,
+     49696
+    ],
+    [
+     10586,
+     96160,
+     4.18,
+     49664
+    ],
+    [
+     10615,
+     112224,
+     3.89,
+     49724
+    ],
+    [
+     10646,
+     91952,
+     2.9,
+     49760
+    ]
+   ]
+  },
+  {
+   "name": "normal 13:45-14:15 (before the 15:50 hang)",
+   "note": "ordinary hour, load peak 5.9",
+   "step": 30,
+   "expect": "none",
+   "fire_index": null,
+   "series": [
+    [
+     9596,
+     157256,
+     1.22,
+     null
+    ],
+    [
+     9627,
+     156452,
+     1.5,
+     null
+    ],
+    [
+     9657,
+     156088,
+     1.12,
+     null
+    ],
+    [
+     9687,
+     156500,
+     1.0,
+     null
+    ],
+    [
+     9717,
+     152696,
+     0.82,
+     null
+    ],
+    [
+     9746,
+     152888,
+     0.68,
+     null
+    ],
+    [
+     9777,
+     154596,
+     0.63,
+     null
+    ],
+    [
+     9807,
+     147108,
+     0.69,
+     null
+    ],
+    [
+     9837,
+     153236,
+     0.88,
+     null
+    ],
+    [
+     9867,
+     153036,
+     0.69,
+     null
+    ],
+    [
+     9897,
+     149052,
+     0.78,
+     null
+    ],
+    [
+     9926,
+     147896,
+     1.41,
+     null
+    ],
+    [
+     9957,
+     143936,
+     1.11,
+     null
+    ],
+    [
+     9987,
+     140288,
+     0.95,
+     null
+    ],
+    [
+     10017,
+     137520,
+     2.0,
+     null
+    ],
+    [
+     10047,
+     124452,
+     2.81,
+     null
+    ],
+    [
+     10077,
+     136928,
+     4.2,
+     null
+    ],
+    [
+     10107,
+     125148,
+     3.48,
+     null
+    ],
+    [
+     10137,
+     131036,
+     4.8,
+     null
+    ],
+    [
+     10167,
+     132428,
+     5.66,
+     null
+    ],
+    [
+     10197,
+     131704,
+     4.83,
+     null
+    ],
+    [
+     10227,
+     132888,
+     4.36,
+     null
+    ],
+    [
+     10257,
+     130776,
+     3.3,
+     null
+    ],
+    [
+     10287,
+     133588,
+     3.52,
+     null
+    ],
+    [
+     10316,
+     133572,
+     4.03,
+     null
+    ],
+    [
+     10347,
+     133960,
+     3.87,
+     null
+    ],
+    [
+     10376,
+     145320,
+     3.29,
+     null
+    ],
+    [
+     10407,
+     135644,
+     2.51,
+     null
+    ],
+    [
+     10437,
+     145044,
+     2.07,
+     null
+    ],
+    [
+     10467,
+     146076,
+     1.79,
+     null
+    ],
+    [
+     10496,
+     147668,
+     2.63,
+     null
+    ],
+    [
+     10527,
+     138424,
+     2.05,
+     null
+    ],
+    [
+     10557,
+     136844,
+     1.44,
+     null
+    ],
+    [
+     10587,
+     143448,
+     0.87,
+     null
+    ],
+    [
+     10617,
+     144720,
+     0.6,
+     null
+    ],
+    [
+     10646,
+     128916,
+     0.43,
+     null
+    ],
+    [
+     10677,
+     145252,
+     0.53,
+     null
+    ],
+    [
+     10707,
+     142252,
+     0.32,
+     null
+    ],
+    [
+     10737,
+     143788,
+     0.27,
+     null
+    ],
+    [
+     10767,
+     145832,
+     0.24,
+     null
+    ],
+    [
+     10796,
+     147272,
+     0.25,
+     null
+    ],
+    [
+     10827,
+     145848,
+     0.38,
+     null
+    ],
+    [
+     10857,
+     139648,
+     0.44,
+     null
+    ],
+    [
+     10887,
+     149072,
+     0.33,
+     null
+    ],
+    [
+     10917,
+     151288,
+     0.48,
+     null
+    ],
+    [
+     10946,
+     145240,
+     0.29,
+     null
+    ],
+    [
+     10977,
+     147384,
+     0.23,
+     null
+    ],
+    [
+     11007,
+     142556,
+     0.38,
+     null
+    ],
+    [
+     11036,
+     138608,
+     0.74,
+     null
+    ],
+    [
+     11067,
+     129972,
+     1.29,
+     null
+    ],
+    [
+     11096,
+     130620,
+     2.04,
+     null
+    ],
+    [
+     11127,
+     125148,
+     2.69,
+     null
+    ],
+    [
+     11156,
+     137008,
+     3.11,
+     null
+    ],
+    [
+     11187,
+     134392,
+     3.64,
+     null
+    ],
+    [
+     11217,
+     134636,
+     3.73,
+     null
+    ],
+    [
+     11247,
+     140404,
+     3.4,
+     null
+    ],
+    [
+     11276,
+     142660,
+     4.13,
+     null
+    ],
+    [
+     11307,
+     141468,
+     4.17,
+     null
+    ],
+    [
+     11336,
+     131260,
+     4.58,
+     null
+    ],
+    [
+     11366,
+     133736,
+     4.05,
+     null
+    ],
+    [
+     11397,
+     142600,
+     3.32,
+     null
+    ]
+   ]
+  },
+  {
+   "name": "23.11 17:25 hang (hang-1725), 10 s passes",
+   "note": "mt_wifi FWCmdTimeout 17:25:19; SUnreclaim 49 -> 102 MB, load 2 -> 30; the OOM killer gave MemAvailable back to 45-62 MB so the old ma branch never fired (monitor killed 17:26:59 at up 27669); su_hard fires from the file",
+   "step": 10,
+   "expect": "reboot",
+   "fire_index": 23,
+   "series": [
+    [
+     27371,
+     74148,
+     1.71,
+     48944
+    ],
+    [
+     27381,
+     73784,
+     1.75,
+     48944
+    ],
+    [
+     27391,
+     76476,
+     1.78,
+     48876
+    ],
+    [
+     27401,
+     74896,
+     1.81,
+     48876
+    ],
+    [
+     27411,
+     77332,
+     1.91,
+     48872
+    ],
+    [
+     27421,
+     70992,
+     1.69,
+     48872
+    ],
+    [
+     27432,
+     67408,
+     1.81,
+     48904
+    ],
+    [
+     27442,
+     63212,
+     2.47,
+     48972
+    ],
+    [
+     27453,
+     65824,
+     3.02,
+     49040
+    ],
+    [
+     27464,
+     59548,
+     3.09,
+     49156
+    ],
+    [
+     27475,
+     60316,
+     3.16,
+     49268
+    ],
+    [
+     27485,
+     57268,
+     3.07,
+     49416
+    ],
+    [
+     27496,
+     57688,
+     3.07,
+     49588
+    ],
+    [
+     27507,
+     56652,
+     3.29,
+     49664
+    ],
+    [
+     27518,
+     62984,
+     3.6,
+     49748
+    ],
+    [
+     27529,
+     61632,
+     4.12,
+     49804
+    ],
+    [
+     27539,
+     67000,
+     4.16,
+     49860
+    ],
+    [
+     27550,
+     100424,
+     4.21,
+     49916
+    ],
+    [
+     27561,
+     108300,
+     4.26,
+     49968
+    ],
+    [
+     27573,
+     65180,
+     4.79,
+     57468
+    ],
+    [
+     27588,
+     34200,
+     6.04,
+     66616
+    ],
+    [
+     27601,
+     30848,
+     7.52,
+     71956
+    ],
+    [
+     27615,
+     60648,
+     12.38,
+     73492
+    ],
+    [
+     27628,
+     29808,
+     14.42,
+     80388
+    ],
+    [
+     27639,
+     39996,
+     15.4,
+     81776
+    ],
+    [
+     27650,
+     38204,
+     16.61,
+     83536
+    ],
+    [
+     27666,
+     45588,
+     19.17,
+     87388
+    ],
+    [
+     27680,
+     42620,
+     19.79,
+     88880
+    ],
+    [
+     27690,
+     49772,
+     19.98,
+     90144
+    ],
+    [
+     27706,
+     55852,
+     24.73,
+     92496
+    ],
+    [
+     27721,
+     56320,
+     25.21,
+     93780
+    ],
+    [
+     27731,
+     55580,
+     24.93,
+     94772
+    ],
+    [
+     27742,
+     56024,
+     27.63,
+     95692
+    ],
+    [
+     27759,
+     57332,
+     29.81,
+     96700
+    ],
+    [
+     27775,
+     55684,
+     28.69,
+     97976
+    ],
+    [
+     27792,
+     58740,
+     27.55,
+     99916
+    ],
+    [
+     27808,
+     61636,
+     28.45,
+     102396
+    ]
+   ]
+  },
+  {
+   "name": "normal 23.11 16:16-17:22 (science runs, stand test, SUnreclaim 48-49 MB)",
+   "note": "the hour before the 17:25 hang, passes of 30 s",
+   "step": 30,
+   "expect": "none",
+   "fire_index": null,
+   "series": [
+    [
+     23422,
+     71892,
+     2.94,
+     49292
+    ],
+    [
+     23453,
+     72028,
+     3.62,
+     48956
+    ],
+    [
+     23484,
+     74600,
+     3.0,
+     48896
+    ],
+    [
+     23514,
+     73140,
+     2.71,
+     48924
+    ],
+    [
+     23545,
+     79688,
+     2.54,
+     49092
+    ],
+    [
+     23575,
+     80352,
+     1.72,
+     49440
+    ],
+    [
+     23606,
+     83080,
+     1.35,
+     49736
+    ],
+    [
+     23636,
+     76512,
+     1.08,
+     49808
+    ],
+    [
+     23667,
+     73964,
+     2.4,
+     49228
+    ],
+    [
+     23698,
+     73496,
+     2.38,
+     49056
+    ],
+    [
+     23728,
+     80252,
+     2.67,
+     48952
+    ],
+    [
+     23759,
+     82728,
+     2.2,
+     49328
+    ],
+    [
+     23789,
+     82692,
+     1.82,
+     49804
+    ],
+    [
+     23820,
+     80832,
+     2.02,
+     50032
+    ],
+    [
+     23850,
+     78284,
+     1.72,
+     50124
+    ],
+    [
+     23880,
+     78752,
+     1.43,
+     50184
+    ],
+    [
+     23911,
+     76664,
+     1.0,
+     50196
+    ],
+    [
+     23941,
+     80636,
+     0.85,
+     50196
+    ],
+    [
+     23971,
+     76720,
+     0.73,
+     50476
+    ],
+    [
+     24002,
+     80984,
+     0.72,
+     50536
+    ],
+    [
+     24032,
+     78344,
+     0.63,
+     50556
+    ],
+    [
+     24062,
+     80156,
+     0.83,
+     50636
+    ],
+    [
+     24092,
+     74480,
+     0.8,
+     50580
+    ],
+    [
+     24123,
+     75712,
+     0.88,
+     50608
+    ],
+    [
+     24153,
+     75976,
+     0.91,
+     50676
+    ],
+    [
+     24183,
+     77004,
+     1.11,
+     50588
+    ],
+    [
+     24214,
+     78640,
+     1.38,
+     50444
+    ],
+    [
+     24244,
+     80240,
+     1.35,
+     50404
+    ],
+    [
+     24274,
+     78552,
+     1.29,
+     50420
+    ],
+    [
+     24305,
+     81040,
+     1.36,
+     50428
+    ],
+    [
+     24335,
+     78536,
+     1.17,
+     50448
+    ],
+    [
+     24365,
+     79064,
+     1.56,
+     50416
+    ],
+    [
+     24396,
+     79720,
+     1.45,
+     50408
+    ],
+    [
+     24426,
+     79292,
+     1.3,
+     50412
+    ],
+    [
+     24456,
+     75020,
+     2.07,
+     50336
+    ],
+    [
+     24487,
+     69300,
+     3.14,
+     49092
+    ],
+    [
+     24517,
+     79980,
+     2.81,
+     49012
+    ],
+    [
+     24547,
+     80720,
+     1.9,
+     49084
+    ],
+    [
+     24578,
+     80200,
+     1.42,
+     49268
+    ],
+    [
+     24608,
+     78172,
+     1.27,
+     49528
+    ],
+    [
+     24638,
+     75916,
+     1.64,
+     49668
+    ],
+    [
+     24668,
+     75552,
+     1.85,
+     49780
+    ],
+    [
+     24698,
+     74704,
+     1.76,
+     49840
+    ],
+    [
+     24729,
+     74356,
+     1.69,
+     49932
+    ],
+    [
+     24759,
+     75016,
+     1.71,
+     49992
+    ],
+    [
+     24789,
+     71560,
+     1.59,
+     49980
+    ],
+    [
+     24819,
+     72768,
+     1.64,
+     50044
+    ],
+    [
+     24849,
+     72736,
+     1.53,
+     49976
+    ],
+    [
+     24880,
+     73816,
+     1.69,
+     49996
+    ],
+    [
+     24911,
+     68716,
+     2.58,
+     49048
+    ],
+    [
+     24941,
+     74192,
+     2.65,
+     49068
+    ],
+    [
+     24972,
+     73620,
+     1.72,
+     49156
+    ],
+    [
+     25002,
+     73920,
+     1.48,
+     49512
+    ],
+    [
+     25032,
+     71440,
+     1.53,
+     49656
+    ],
+    [
+     25062,
+     72668,
+     1.44,
+     49672
+    ],
+    [
+     25093,
+     70092,
+     1.52,
+     49784
+    ],
+    [
+     25123,
+     71236,
+     1.35,
+     49772
+    ],
+    [
+     25153,
+     69536,
+     1.5,
+     49880
+    ],
+    [
+     25183,
+     70164,
+     1.21,
+     49860
+    ],
+    [
+     25214,
+     72744,
+     0.9,
+     49792
+    ],
+    [
+     25244,
+     72760,
+     1.01,
+     49816
+    ],
+    [
+     25275,
+     69020,
+     1.39,
+     48912
+    ],
+    [
+     25305,
+     75176,
+     1.99,
+     48852
+    ],
+    [
+     25335,
+     74024,
+     1.57,
+     48988
+    ],
+    [
+     25366,
+     72960,
+     1.21,
+     49228
+    ],
+    [
+     25396,
+     66300,
+     0.96,
+     49344
+    ],
+    [
+     25426,
+     76992,
+     1.06,
+     49432
+    ],
+    [
+     25456,
+     74188,
+     1.14,
+     49584
+    ],
+    [
+     25487,
+     76304,
+     1.3,
+     49604
+    ],
+    [
+     25517,
+     75052,
+     1.31,
+     49640
+    ],
+    [
+     25547,
+     73324,
+     1.35,
+     49604
+    ],
+    [
+     25577,
+     75336,
+     1.81,
+     49612
+    ],
+    [
+     25608,
+     73204,
+     2.53,
+     48664
+    ],
+    [
+     25639,
+     72120,
+     2.79,
+     48688
+    ],
+    [
+     25669,
+     69624,
+     2.2,
+     48900
+    ],
+    [
+     25700,
+     70252,
+     1.6,
+     49200
+    ],
+    [
+     25730,
+     71100,
+     1.39,
+     49468
+    ],
+    [
+     25760,
+     65668,
+     1.23,
+     49488
+    ],
+    [
+     25791,
+     71004,
+     1.41,
+     49600
+    ],
+    [
+     25821,
+     71324,
+     0.92,
+     49604
+    ],
+    [
+     25851,
+     70752,
+     0.69,
+     49620
+    ],
+    [
+     25881,
+     68536,
+     0.74,
+     49640
+    ],
+    [
+     25912,
+     67436,
+     1.36,
+     49684
+    ],
+    [
+     25942,
+     65764,
+     2.03,
+     48812
+    ],
+    [
+     25973,
+     71188,
+     1.84,
+     48680
+    ],
+    [
+     26003,
+     76900,
+     1.81,
+     48992
+    ],
+    [
+     26034,
+     76160,
+     1.25,
+     49444
+    ],
+    [
+     26064,
+     75176,
+     1.04,
+     49604
+    ],
+    [
+     26094,
+     74928,
+     0.7,
+     49616
+    ],
+    [
+     26125,
+     74664,
+     0.7,
+     49612
+    ],
+    [
+     26155,
+     75500,
+     0.64,
+     49644
+    ],
+    [
+     26185,
+     70112,
+     1.01,
+     49024
+    ],
+    [
+     26217,
+     72536,
+     1.61,
+     49108
+    ],
+    [
+     26247,
+     76012,
+     1.11,
+     49044
+    ],
+    [
+     26277,
+     76356,
+     1.04,
+     49056
+    ],
+    [
+     26307,
+     70316,
+     0.77,
+     49028
+    ],
+    [
+     26337,
+     75036,
+     0.6,
+     49156
+    ],
+    [
+     26368,
+     68924,
+     0.48,
+     49132
+    ],
+    [
+     26398,
+     77980,
+     0.48,
+     49136
+    ],
+    [
+     26428,
+     74916,
+     0.83,
+     48932
+    ],
+    [
+     26458,
+     76088,
+     1.19,
+     48932
+    ],
+    [
+     26489,
+     76016,
+     0.91,
+     48956
+    ],
+    [
+     26519,
+     75804,
+     0.79,
+     48908
+    ],
+    [
+     26549,
+     76180,
+     0.72,
+     48904
+    ],
+    [
+     26579,
+     73132,
+     1.07,
+     48904
+    ],
+    [
+     26610,
+     72124,
+     1.05,
+     48916
+    ],
+    [
+     26640,
+     75892,
+     0.89,
+     48988
+    ],
+    [
+     26670,
+     75512,
+     1.25,
+     48932
+    ],
+    [
+     26700,
+     75240,
+     1.67,
+     48956
+    ],
+    [
+     26730,
+     77376,
+     1.37,
+     48936
+    ],
+    [
+     26760,
+     76616,
+     1.48,
+     48984
+    ],
+    [
+     26791,
+     76500,
+     1.44,
+     48968
+    ],
+    [
+     26821,
+     75384,
+     1.75,
+     48964
+    ],
+    [
+     26851,
+     73804,
+     1.96,
+     48904
+    ],
+    [
+     26881,
+     74636,
+     1.9,
+     48872
+    ],
+    [
+     26912,
+     74932,
+     1.81,
+     48920
+    ],
+    [
+     26943,
+     74792,
+     2.05,
+     48908
+    ],
+    [
+     26973,
+     73528,
+     1.99,
+     48904
+    ],
+    [
+     27003,
+     75664,
+     1.86,
+     48904
+    ],
+    [
+     27034,
+     76568,
+     2.06,
+     48856
+    ],
+    [
+     27064,
+     76796,
+     2.14,
+     48924
+    ],
+    [
+     27094,
+     75468,
+     2.8,
+     48900
+    ],
+    [
+     27124,
+     75768,
+     2.5,
+     48932
+    ],
+    [
+     27155,
+     75300,
+     2.33,
+     48900
+    ],
+    [
+     27185,
+     74336,
+     2.31,
+     48936
+    ],
+    [
+     27215,
+     75204,
+     1.72,
+     48940
+    ],
+    [
+     27245,
+     75700,
+     1.57,
+     48944
+    ],
+    [
+     27276,
+     74716,
+     1.6,
+     48972
+    ],
+    [
+     27306,
+     77584,
+     1.51,
+     48996
+    ],
+    [
+     27336,
+     75848,
+     1.54,
+     49028
+    ],
+    [
+     27366,
+     76564,
+     1.77,
+     48944
+    ],
+    [
+     27396,
+     75268,
+     1.88,
+     48876
+    ]
+   ]
+  },
+  {
+   "name": "23.11 21:23 hang (hang-2123, -72), 10 s passes",
+   "note": "monitor (adj -900) and the ash guard (adj -1000) lived but did not fire: SUnreclaim stuck at 79.7 MB (under 90), the growth branch held 25 s of 30; su_mid / su_ma / su_grow 20 s now fire",
+   "step": 10,
+   "expect": "reboot",
+   "fire_index": 25,
+   "series": [
+    [
+     13668,
+     155636,
+     1.41,
+     50620
+    ],
+    [
+     13678,
+     161956,
+     1.42,
+     50620
+    ],
+    [
+     13688,
+     162556,
+     1.43,
+     50592
+    ],
+    [
+     13699,
+     161596,
+     1.37,
+     50604
+    ],
+    [
+     13709,
+     162360,
+     1.4,
+     50644
+    ],
+    [
+     13719,
+     161560,
+     1.26,
+     50700
+    ],
+    [
+     13729,
+     161964,
+     1.22,
+     50688
+    ],
+    [
+     13739,
+     163332,
+     1.03,
+     50684
+    ],
+    [
+     13749,
+     162976,
+     0.95,
+     50656
+    ],
+    [
+     13759,
+     162324,
+     1.36,
+     50684
+    ],
+    [
+     13770,
+     161980,
+     1.47,
+     50684
+    ],
+    [
+     13780,
+     162356,
+     1.55,
+     50684
+    ],
+    [
+     13790,
+     159908,
+     1.63,
+     50624
+    ],
+    [
+     13800,
+     158300,
+     1.92,
+     50616
+    ],
+    [
+     13810,
+     154724,
+     2.01,
+     49412
+    ],
+    [
+     13821,
+     152512,
+     2.4,
+     49536
+    ],
+    [
+     13831,
+     159284,
+     2.25,
+     49480
+    ],
+    [
+     13841,
+     160652,
+     2.05,
+     49480
+    ],
+    [
+     13851,
+     160376,
+     1.89,
+     49636
+    ],
+    [
+     13861,
+     160356,
+     1.82,
+     49888
+    ],
+    [
+     13871,
+     156904,
+     1.86,
+     50064
+    ],
+    [
+     13885,
+     113720,
+     2.87,
+     54248
+    ],
+    [
+     13897,
+     45140,
+     4.1,
+     63432
+    ],
+    [
+     13910,
+     51700,
+     6.82,
+     70292
+    ],
+    [
+     13921,
+     31484,
+     7.92,
+     71688
+    ],
+    [
+     13931,
+     24296,
+     8.94,
+     72984
+    ],
+    [
+     13942,
+     21776,
+     10.83,
+     74024
+    ],
+    [
+     13961,
+     22284,
+     15.84,
+     74784
+    ],
+    [
+     13976,
+     32280,
+     19.67,
+     75560
+    ],
+    [
+     13990,
+     36512,
+     19.77,
+     76452
+    ],
+    [
+     14000,
+     27300,
+     19.04,
+     77576
+    ],
+    [
+     14022,
+     21040,
+     21.67,
+     78548
+    ],
+    [
+     14046,
+     24424,
+     27.92,
+     79224
+    ],
+    [
+     14072,
+     23132,
+     32.69,
+     80780
+    ],
+    [
+     14083,
+     26356,
+     32.0,
+     81212
+    ],
+    [
+     14094,
+     26832,
+     32.25,
+     81660
+    ]
+   ]
+  },
+  {
+   "name": "normal 23.11 19:45-21:15 (SUnreclaim up to 49.9 MB), passes of 30 s",
+   "note": "the hour and a half before the 21:23 hang",
+   "step": 30,
+   "expect": "none",
+   "fire_index": null,
+   "series": [
+    [
+     7975,
+     155928,
+     0.9,
+     49632
+    ],
+    [
+     8005,
+     167924,
+     1.47,
+     49408
+    ],
+    [
+     8036,
+     169016,
+     1.89,
+     49424
+    ],
+    [
+     8066,
+     170104,
+     2.11,
+     49452
+    ],
+    [
+     8096,
+     169024,
+     2.5,
+     49484
+    ],
+    [
+     8126,
+     158492,
+     2.54,
+     49656
+    ],
+    [
+     8157,
+     168972,
+     2.28,
+     49536
+    ],
+    [
+     8188,
+     168132,
+     2.26,
+     49496
+    ],
+    [
+     8218,
+     166964,
+     2.24,
+     49488
+    ],
+    [
+     8248,
+     162808,
+     1.81,
+     49488
+    ],
+    [
+     8278,
+     162504,
+     2.07,
+     49408
+    ],
+    [
+     8309,
+     167132,
+     2.6,
+     49344
+    ],
+    [
+     8339,
+     168380,
+     2.28,
+     49408
+    ],
+    [
+     8369,
+     167940,
+     2.17,
+     49412
+    ],
+    [
+     8399,
+     167372,
+     1.98,
+     49316
+    ],
+    [
+     8430,
+     167316,
+     1.86,
+     49352
+    ],
+    [
+     8460,
+     166612,
+     1.78,
+     49308
+    ],
+    [
+     8490,
+     166708,
+     2.28,
+     49356
+    ],
+    [
+     8520,
+     167580,
+     1.96,
+     49384
+    ],
+    [
+     8550,
+     170340,
+     1.82,
+     49344
+    ],
+    [
+     8580,
+     166336,
+     2.08,
+     49344
+    ],
+    [
+     8611,
+     166388,
+     2.32,
+     49352
+    ],
+    [
+     8641,
+     169588,
+     2.29,
+     49384
+    ],
+    [
+     8671,
+     168628,
+     2.74,
+     49368
+    ],
+    [
+     8701,
+     170248,
+     2.37,
+     49428
+    ],
+    [
+     8731,
+     168644,
+     2.44,
+     49384
+    ],
+    [
+     8762,
+     169512,
+     2.26,
+     49388
+    ],
+    [
+     8793,
+     169760,
+     2.4,
+     49388
+    ],
+    [
+     8823,
+     169732,
+     2.37,
+     49384
+    ],
+    [
+     8853,
+     169032,
+     2.28,
+     49348
+    ],
+    [
+     8884,
+     163780,
+     2.08,
+     49360
+    ],
+    [
+     8914,
+     168904,
+     2.14,
+     49296
+    ],
+    [
+     8944,
+     168796,
+     1.94,
+     49332
+    ],
+    [
+     8974,
+     170768,
+     1.88,
+     49336
+    ],
+    [
+     9005,
+     169384,
+     1.98,
+     49340
+    ],
+    [
+     9035,
+     168448,
+     2.11,
+     49392
+    ],
+    [
+     9065,
+     167832,
+     1.97,
+     49344
+    ],
+    [
+     9095,
+     170016,
+     1.91,
+     49380
+    ],
+    [
+     9125,
+     166944,
+     2.11,
+     49376
+    ],
+    [
+     9156,
+     168184,
+     1.88,
+     49380
+    ],
+    [
+     9186,
+     164952,
+     1.99,
+     49400
+    ],
+    [
+     9216,
+     165632,
+     2.26,
+     49392
+    ],
+    [
+     9246,
+     167744,
+     2.27,
+     49336
+    ],
+    [
+     9276,
+     168372,
+     2.15,
+     49364
+    ],
+    [
+     9306,
+     166948,
+     2.02,
+     49392
+    ],
+    [
+     9337,
+     169464,
+     1.86,
+     49408
+    ],
+    [
+     9367,
+     166788,
+     1.95,
+     49436
+    ],
+    [
+     9398,
+     170112,
+     2.03,
+     49396
+    ],
+    [
+     9428,
+     167736,
+     2.29,
+     49400
+    ],
+    [
+     9459,
+     166540,
+     2.11,
+     49364
+    ],
+    [
+     9489,
+     167876,
+     2.03,
+     49368
+    ],
+    [
+     9519,
+     168868,
+     2.44,
+     49396
+    ],
+    [
+     9549,
+     168252,
+     2.15,
+     49460
+    ],
+    [
+     9580,
+     169124,
+     2.08,
+     49372
+    ],
+    [
+     9610,
+     169748,
+     2.07,
+     49372
+    ],
+    [
+     9640,
+     168320,
+     2.34,
+     49368
+    ],
+    [
+     9670,
+     168520,
+     2.29,
+     49372
+    ],
+    [
+     9700,
+     168308,
+     2.14,
+     49376
+    ],
+    [
+     9731,
+     168060,
+     2.07,
+     49348
+    ],
+    [
+     9761,
+     167576,
+     1.95,
+     49352
+    ],
+    [
+     9791,
+     165348,
+     1.93,
+     49348
+    ],
+    [
+     9821,
+     165604,
+     2.37,
+     49348
+    ],
+    [
+     9851,
+     167716,
+     2.48,
+     49356
+    ],
+    [
+     9882,
+     168092,
+     2.27,
+     49472
+    ],
+    [
+     9912,
+     167356,
+     2.16,
+     49424
+    ],
+    [
+     9943,
+     165676,
+     2.17,
+     49428
+    ],
+    [
+     9973,
+     168340,
+     2.11,
+     49412
+    ],
+    [
+     10004,
+     168200,
+     2.21,
+     49420
+    ],
+    [
+     10034,
+     169480,
+     2.35,
+     49436
+    ],
+    [
+     10064,
+     168056,
+     2.42,
+     49380
+    ],
+    [
+     10095,
+     141204,
+     2.62,
+     49808
+    ],
+    [
+     10125,
+     183968,
+     2.6,
+     49596
+    ],
+    [
+     10156,
+     164240,
+     2.43,
+     49584
+    ],
+    [
+     10186,
+     161140,
+     1.88,
+     49520
+    ],
+    [
+     10216,
+     168876,
+     1.88,
+     49496
+    ],
+    [
+     10246,
+     171012,
+     1.32,
+     49532
+    ],
+    [
+     10277,
+     169904,
+     1.69,
+     49516
+    ],
+    [
+     10307,
+     148708,
+     1.28,
+     49532
+    ],
+    [
+     10338,
+     169980,
+     1.2,
+     49560
+    ],
+    [
+     10368,
+     169520,
+     1.12,
+     49556
+    ],
+    [
+     10398,
+     171420,
+     0.99,
+     49536
+    ],
+    [
+     10428,
+     170296,
+     1.01,
+     49516
+    ],
+    [
+     10459,
+     170592,
+     1.13,
+     49516
+    ],
+    [
+     10489,
+     169604,
+     1.1,
+     49516
+    ],
+    [
+     10519,
+     171068,
+     0.88,
+     49580
+    ],
+    [
+     10549,
+     165468,
+     0.84,
+     49896
+    ],
+    [
+     10580,
+     166896,
+     1.35,
+     49484
+    ],
+    [
+     10610,
+     165320,
+     1.2,
+     49468
+    ],
+    [
+     10640,
+     167924,
+     1.0,
+     49672
+    ],
+    [
+     10670,
+     164372,
+     1.13,
+     50088
+    ],
+    [
+     10701,
+     166224,
+     1.76,
+     49368
+    ],
+    [
+     10732,
+     166652,
+     1.29,
+     49800
+    ],
+    [
+     10762,
+     166104,
+     0.97,
+     50380
+    ],
+    [
+     10792,
+     163416,
+     1.25,
+     50672
+    ],
+    [
+     10823,
+     164212,
+     1.49,
+     49660
+    ],
+    [
+     10853,
+     162008,
+     1.82,
+     49532
+    ],
+    [
+     10884,
+     164460,
+     2.06,
+     49956
+    ],
+    [
+     10914,
+     158272,
+     2.62,
+     49964
+    ],
+    [
+     10945,
+     161440,
+     2.11,
+     49940
+    ],
+    [
+     10976,
+     156028,
+     2.26,
+     50136
+    ],
+    [
+     11006,
+     162324,
+     1.77,
+     50420
+    ],
+    [
+     11037,
+     152496,
+     3.51,
+     50412
+    ],
+    [
+     11069,
+     154220,
+     5.0,
+     50436
+    ],
+    [
+     11101,
+     165396,
+     4.59,
+     50488
+    ],
+    [
+     11131,
+     167308,
+     3.69,
+     50448
+    ],
+    [
+     11161,
+     165192,
+     2.85,
+     50868
+    ],
+    [
+     11193,
+     156856,
+     3.92,
+     49952
+    ],
+    [
+     11223,
+     164944,
+     2.66,
+     49968
+    ],
+    [
+     11253,
+     166408,
+     2.49,
+     50468
+    ],
+    [
+     11284,
+     163712,
+     2.42,
+     50872
+    ],
+    [
+     11314,
+     160564,
+     2.27,
+     49792
+    ],
+    [
+     11345,
+     158324,
+     1.98,
+     49540
+    ],
+    [
+     11376,
+     162480,
+     2.33,
+     49748
+    ],
+    [
+     11406,
+     162584,
+     1.75,
+     50168
+    ],
+    [
+     11437,
+     165732,
+     2.67,
+     49816
+    ],
+    [
+     11467,
+     166004,
+     2.5,
+     50260
+    ],
+    [
+     11497,
+     160604,
+     2.55,
+     50620
+    ],
+    [
+     11528,
+     160460,
+     3.04,
+     49720
+    ],
+    [
+     11558,
+     165732,
+     2.32,
+     50124
+    ],
+    [
+     11588,
+     165324,
+     1.99,
+     50580
+    ],
+    [
+     11619,
+     165496,
+     1.77,
+     50884
+    ],
+    [
+     11649,
+     163456,
+     1.66,
+     51064
+    ],
+    [
+     11679,
+     165220,
+     1.94,
+     50932
+    ],
+    [
+     11710,
+     163148,
+     2.25,
+     50936
+    ],
+    [
+     11740,
+     160956,
+     1.8,
+     50932
+    ],
+    [
+     11770,
+     163292,
+     1.56,
+     50936
+    ],
+    [
+     11801,
+     130252,
+     1.42,
+     50952
+    ],
+    [
+     11832,
+     160596,
+     2.1,
+     49780
+    ],
+    [
+     11863,
+     164016,
+     1.6,
+     49776
+    ],
+    [
+     11893,
+     163876,
+     1.84,
+     50460
+    ],
+    [
+     11923,
+     163124,
+     1.8,
+     50668
+    ],
+    [
+     11955,
+     159400,
+     2.86,
+     49908
+    ],
+    [
+     11985,
+     162484,
+     2.47,
+     49932
+    ],
+    [
+     12016,
+     165960,
+     1.93,
+     50508
+    ],
+    [
+     12046,
+     162644,
+     1.3,
+     50712
+    ],
+    [
+     12077,
+     163352,
+     1.4,
+     50696
+    ],
+    [
+     12107,
+     163364,
+     1.61,
+     49856
+    ],
+    [
+     12138,
+     162684,
+     2.02,
+     49824
+    ],
+    [
+     12168,
+     162348,
+     2.03,
+     50272
+    ],
+    [
+     12199,
+     162328,
+     2.72,
+     50360
+    ],
+    [
+     12230,
+     158836,
+     2.88,
+     49716
+    ],
+    [
+     12261,
+     161916,
+     2.26,
+     49960
+    ],
+    [
+     12291,
+     164608,
+     1.69,
+     50424
+    ],
+    [
+     12321,
+     161104,
+     2.14,
+     50420
+    ],
+    [
+     12352,
+     157180,
+     3.22,
+     49448
+    ],
+    [
+     12384,
+     162540,
+     3.28,
+     49304
+    ],
+    [
+     12414,
+     156476,
+     3.69,
+     49300
+    ],
+    [
+     12445,
+     158516,
+     3.92,
+     49284
+    ],
+    [
+     12476,
+     160220,
+     3.73,
+     49408
+    ],
+    [
+     12507,
+     161972,
+     3.66,
+     49352
+    ],
+    [
+     12538,
+     162548,
+     4.38,
+     49088
+    ],
+    [
+     12569,
+     160860,
+     4.2,
+     49688
+    ],
+    [
+     12600,
+     158424,
+     3.07,
+     49572
+    ],
+    [
+     12632,
+     158176,
+     4.07,
+     49464
+    ],
+    [
+     12662,
+     151868,
+     4.51,
+     49240
+    ],
+    [
+     12693,
+     159604,
+     4.22,
+     49352
+    ],
+    [
+     12725,
+     161492,
+     4.29,
+     49452
+    ],
+    [
+     12758,
+     150064,
+     4.95,
+     49688
+    ],
+    [
+     12789,
+     160684,
+     4.45,
+     49644
+    ],
+    [
+     12821,
+     157888,
+     4.46,
+     49624
+    ],
+    [
+     12852,
+     155984,
+     5.07,
+     49680
+    ],
+    [
+     12883,
+     154352,
+     4.75,
+     49720
+    ],
+    [
+     12915,
+     157440,
+     4.41,
+     49680
+    ],
+    [
+     12946,
+     158124,
+     4.0,
+     49680
+    ],
+    [
+     12977,
+     160092,
+     3.84,
+     49744
+    ],
+    [
+     13007,
+     155620,
+     3.57,
+     49688
+    ],
+    [
+     13039,
+     163468,
+     2.8,
+     49920
+    ],
+    [
+     13069,
+     162348,
+     1.97,
+     50376
+    ],
+    [
+     13100,
+     162996,
+     1.38,
+     50688
+    ],
+    [
+     13130,
+     156928,
+     1.15,
+     50792
+    ],
+    [
+     13161,
+     161808,
+     1.7,
+     49560
+    ],
+    [
+     13191,
+     161692,
+     1.79,
+     49420
+    ],
+    [
+     13222,
+     161944,
+     1.88,
+     49420
+    ],
+    [
+     13252,
+     158112,
+     2.26,
+     49488
+    ],
+    [
+     13283,
+     163596,
+     2.24,
+     50104
+    ],
+    [
+     13313,
+     146520,
+     2.69,
+     50320
+    ],
+    [
+     13344,
+     161152,
+     2.68,
+     50264
+    ],
+    [
+     13374,
+     154932,
+     2.27,
+     50544
+    ]
+   ]
+  }
+ ],
+ "kmem": [
+  {
+   "name": "option off",
+   "in": {
+    "enabled": false,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "off",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "memory low and the load high: the episode starts, not yet 60 s",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "memory low, load low, SUnreclaim flat: no pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 2,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "memory not low (normal 47 MB), load 12: no pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 48128,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "memory low, load low, SUnreclaim +25 MB within 60 s: pressure by the slab",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 2,
+    "su_kb": 76800,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      51200
+     ]
+    ]
+   },
+   "action": "watch",
+   "reason": "su",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "SUnreclaim +15 MB within 60 s only (65 MB, MemAvailable 30 MB): no growth signal, but the su_ma branch (65 MB and MemAvailable low) starts",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 2,
+    "su_kb": 66560,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      51200
+     ]
+    ]
+   },
+   "action": "watch",
+   "reason": "su_ma",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "SUnreclaim at the high mark (90 MB), memory low: pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "held 60 s: reboot",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "load",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "held 59 s: watch",
+   "in": {
+    "enabled": true,
+    "uptime": 1059,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a gap of 40 s (a killed process gave memory back) is bridged",
+   "in": {
+    "enabled": true,
+    "uptime": 1070,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1030,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "load",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a gap over 45 s starts a new episode",
+   "in": {
+    "enabled": true,
+    "uptime": 1100,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1040,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1100
+  },
+  {
+   "name": "memory back: the episode is kept inside the gap, dropped after it",
+   "in": {
+    "enabled": true,
+    "uptime": 1090,
+    "ma_kb": 92160,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1040,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "uptime": 280,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 200,
+    "last": 270,
+    "ring": []
+   },
+   "action": "wait",
+   "reason": "load",
+   "code": null,
+   "since": 200
+  },
+  {
+   "name": "the guard holds: held",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": true,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "ring": []
+   },
+   "action": "held",
+   "reason": "load",
+   "code": "NET-FREEZE-CANARY-HELD",
+   "since": 1000
+  },
+  {
+   "name": "option opts: hold 120 s",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {
+     "hold_s": 120
+    }
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "option opts: memory limit 20 MB (30 MB is not low)",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {
+     "ma_mb": 20
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "option opts: load limit 15 (12 is not high)",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {
+     "load": 15
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "option opts out of range: the default",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 30720,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {
+     "hold_s": 5,
+     "ma_mb": 999
+    }
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "load",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "unknown readings (no MemAvailable): never pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": null,
+    "load": 12,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 su_hard: SUnreclaim 90 MB at MemAvailable 55 MB (not low): the hard episode starts",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su_hard held 30 s at MemAvailable 55 MB: reboot",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 1000,
+    "hlast": 1020,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "su_hard",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su_hard held 29 s: watch",
+   "in": {
+    "enabled": true,
+    "uptime": 1029,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 1000,
+    "hlast": 1020,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su_hard: a gap of 40 s is bridged",
+   "in": {
+    "enabled": true,
+    "uptime": 1070,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 1000,
+    "hlast": 1030,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "su_hard",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su_hard: a gap over 45 s starts a new episode",
+   "in": {
+    "enabled": true,
+    "uptime": 1070,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 1000,
+    "hlast": 1020,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1070
+  },
+  {
+   "name": "a12-72b su grows (+25 MB in 60 s to 75 MB) and MemAvailable is back over 40 MB after an OOM kill: reboot after 20 s (the growth branch hold)",
+   "in": {
+    "enabled": true,
+    "uptime": 1020,
+    "ma_kb": 46080,
+    "load": 20,
+    "su_kb": 76800,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      51200
+     ],
+     [
+      1000,
+      60000
+     ]
+    ],
+    "gsince": 1000,
+    "glast": 1000
+   },
+   "action": "reboot",
+   "reason": "su_grow",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su +20 MB in 60 s but only 60 MB (under the 65 MB floor), MemAvailable 55 MB: no pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 61440,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      40960
+     ]
+    ]
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 normal day: SUnreclaim 50 MB, MemAvailable 62 MB, load 2: never fires",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 63488,
+    "load": 2,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 normal day: SUnreclaim 49 MB, MemAvailable 77 MB, load 7.8: never fires",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 78848,
+    "load": 7.8,
+    "su_kb": 50176,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 an ordinary OOM without slab growth: MemAvailable 20 MB, load 40, SUnreclaim 50 MB: no su_hard, the ma branch needs its 60 s",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 20480,
+    "load": 40,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1020,
+    "hsince": null,
+    "hlast": null,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72 su_hard inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "uptime": 280,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 200,
+    "hlast": 270,
+    "ring": []
+   },
+   "action": "wait",
+   "reason": "su_hard",
+   "code": null,
+   "since": 200
+  },
+  {
+   "name": "a12-72 su_hard and the guard holds: held",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": true,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "hsince": 1000,
+    "hlast": 1020,
+    "ring": []
+   },
+   "action": "held",
+   "reason": "su_hard",
+   "code": "NET-FREEZE-CANARY-HELD",
+   "since": 1000
+  },
+  {
+   "name": "a12-72 the ma episode is old enough, su_hard has just started: the ma branch fires (reason su)",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 30720,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": 1000,
+    "last": 1050,
+    "hsince": null,
+    "hlast": null,
+    "ring": []
+   },
+   "action": "reboot",
+   "reason": "su",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72b option su_mb 100 (floor 75, mid 80, high 100 MB): 70 MB is under every mark",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 71680,
+    "held": false,
+    "opts": {
+     "su_mb": 100
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 su_hard after the respawn: the old format of mem (no hsince) is accepted",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 92160,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72 option su_mb 50 (range minimum): 60 MB is under the 65 MB floor, a normal day never becomes su_hard",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 61440,
+    "held": false,
+    "opts": {
+     "su_mb": 50
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72 option su_mb 50: 70 MB is over the floor: su_hard",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 56320,
+    "load": 2,
+    "su_kb": 71680,
+    "held": false,
+    "opts": {
+     "su_mb": 50
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_grow held 19 s: watch",
+   "in": {
+    "enabled": true,
+    "uptime": 1019,
+    "ma_kb": 46080,
+    "load": 20,
+    "su_kb": 76800,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      51200
+     ],
+     [
+      1000,
+      60000
+     ]
+    ],
+    "gsince": 1000,
+    "glast": 1000
+   },
+   "action": "watch",
+   "reason": "su_grow",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_grow held 20 s: reboot",
+   "in": {
+    "enabled": true,
+    "uptime": 1020,
+    "ma_kb": 46080,
+    "load": 20,
+    "su_kb": 76800,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [
+     [
+      970,
+      51200
+     ],
+     [
+      1000,
+      60000
+     ]
+    ],
+    "gsince": 1000,
+    "glast": 1000
+   },
+   "action": "reboot",
+   "reason": "su_grow",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_mid: SUnreclaim 70 MB (the 21:23 hang stuck at 79.7 MB), MemAvailable 150 MB, load 2: the 60 s episode starts",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 71680,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su_mid",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_mid held 59 s: watch",
+   "in": {
+    "enabled": true,
+    "uptime": 1059,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 71680,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "msince": 1000,
+    "mlast": 1050
+   },
+   "action": "watch",
+   "reason": "su_mid",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_mid held 60 s: reboot (no condition on MemAvailable or the load)",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 71680,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "msince": 1000,
+    "mlast": 1050
+   },
+   "action": "reboot",
+   "reason": "su_mid",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su 69 MB: under the mid mark, never",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 70656,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": []
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72b su_ma: 65 MB and MemAvailable 39 MB held 30 s: reboot",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 39936,
+    "load": 2,
+    "su_kb": 66560,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "lsince": 1000,
+    "llast": 1020
+   },
+   "action": "reboot",
+   "reason": "su_ma",
+   "code": "NET-FREEZE-KMEM-REBOOT",
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su_ma held 29 s: watch",
+   "in": {
+    "enabled": true,
+    "uptime": 1029,
+    "ma_kb": 39936,
+    "load": 2,
+    "su_kb": 66560,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "lsince": 1000,
+    "llast": 1020
+   },
+   "action": "watch",
+   "reason": "su_ma",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b su 65 MB but MemAvailable 41 MB: no su_ma",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 41984,
+    "load": 2,
+    "su_kb": 66560,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "lsince": 1000,
+    "llast": 1020
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72b su 64 MB and MemAvailable 20 MB (under the floor): no su_ma, the load is low: no pressure",
+   "in": {
+    "enabled": true,
+    "uptime": 1030,
+    "ma_kb": 20480,
+    "load": 2,
+    "su_kb": 65536,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "lsince": 1000,
+    "llast": 1020
+   },
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72b su_ma inside the boot grace: wait",
+   "in": {
+    "enabled": true,
+    "uptime": 280,
+    "ma_kb": 39936,
+    "load": 2,
+    "su_kb": 66560,
+    "held": false,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "lsince": 200,
+    "llast": 270
+   },
+   "action": "wait",
+   "reason": "su_ma",
+   "code": null,
+   "since": 200
+  },
+  {
+   "name": "a12-72b su_mid and the guard holds: held",
+   "in": {
+    "enabled": true,
+    "uptime": 1060,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 71680,
+    "held": true,
+    "opts": {}
+   },
+   "mem": {
+    "since": null,
+    "last": null,
+    "ring": [],
+    "msince": 1000,
+    "mlast": 1050
+   },
+   "action": "held",
+   "reason": "su_mid",
+   "code": "NET-FREEZE-CANARY-HELD",
+   "since": 1000
+  },
+  {
+   "name": "a12-72b option su_mb 100: floor 75 / mid 80 / high 100: 85 MB is su_mid only",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 87040,
+    "held": false,
+    "opts": {
+     "su_mb": 100
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su_mid",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b option su_mb 100: 79 MB is under the mid mark 80",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 80896,
+    "held": false,
+    "opts": {
+     "su_mb": 100
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": null,
+   "code": null
+  },
+  {
+   "name": "a12-72b option su_mb 50 (floor stays 65, mid 70, high 65): 69 MB is su_hard",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 153600,
+    "load": 2,
+    "su_kb": 70656,
+    "held": false,
+    "opts": {
+     "su_mb": 50
+    }
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "su_hard",
+   "code": null,
+   "since": 1000
+  },
+  {
+   "name": "a12-72b normal day: SUnreclaim 50 MB, MemAvailable 30 MB (a tight moment), load 9: only the old ma branch pressure, no su branch",
+   "in": {
+    "enabled": true,
+    "uptime": 1000,
+    "ma_kb": 30720,
+    "load": 9,
+    "su_kb": 51200,
+    "held": false,
+    "opts": {}
+   },
+   "mem": null,
+   "action": "watch",
+   "reason": "load",
+   "code": null,
+   "since": 1000
+  }
+ ],
+ "kmem_parse": [
+  {
+   "meminfo": "MemTotal:       491320 kB\nMemFree:         10000 kB\nMemAvailable:     27648 kB\nSlab:            140000 kB\nSReclaimable:     30000 kB\nSUnreclaim:      104448 kB\nKernelStack:       2000 kB\n",
+   "ma": 27648,
+   "su": 104448
+  },
+  {
+   "meminfo": "MemAvailable:   99904 kB\n",
+   "ma": 99904,
+   "su": null
+  },
+  {
+   "meminfo": "",
+   "ma": null,
+   "su": null
+  },
+  {
+   "loadavg": "1.58 2.60 3.26 2/180 12345\n",
+   "load": 1.58
+  },
+  {
+   "loadavg": "44.31 20.1 9.8 3/190 1\n",
+   "load": 44.31
+  },
+  {
+   "loadavg": "garbage",
+   "load": null
+  }
+ ],
+ "kmem_options": [
+  {
+   "in": {},
+   "out": {
+    "ma_mb": 40,
+    "load": 8,
+    "su_grow_mb": 20,
+    "su_mb": 90,
+    "hold_s": 60
+   }
+  },
+  {
+   "in": {
+    "net_freeze_kmem_ma_mb": "30",
+    "net_freeze_kmem_load": 12,
+    "net_freeze_kmem_su_grow_mb": "10",
+    "net_freeze_kmem_su_mb": "120",
+    "net_freeze_kmem_hold_s": "90"
+   },
+   "out": {
+    "ma_mb": 30,
+    "load": 12,
+    "su_grow_mb": 10,
+    "su_mb": 120,
+    "hold_s": 90
+   }
+  },
+  {
+   "in": {
+    "net_freeze_kmem_ma_mb": "9",
+    "net_freeze_kmem_load": "1",
+    "net_freeze_kmem_su_grow_mb": "x",
+    "net_freeze_kmem_su_mb": 401,
+    "net_freeze_kmem_hold_s": 29
+   },
+   "out": {
+    "ma_mb": 40,
+    "load": 8,
+    "su_grow_mb": 20,
+    "su_mb": 90,
+    "hold_s": 60
+   }
+  }
+ ],
+ "kmem_episode": [
+  {
+   "name": "round trip: all five episodes and the ring",
+   "mem": {
+    "since": 1000.0,
+    "last": 1030.0,
+    "hsince": 1010.0,
+    "hlast": 1030.0,
+    "gsince": null,
+    "glast": null,
+    "lsince": 1020.0,
+    "llast": 1030.0,
+    "msince": 1000.0,
+    "mlast": 1030.0,
+    "ring": [
+     [
+      970.0,
+      51200.0
+     ],
+     [
+      1000.0,
+      60000.0
+     ],
+     [
+      1030.0,
+      76800.0
+     ]
+    ]
+   },
+   "text": "2 1000.00 1030.00 1010.00 1030.00 - - 1020.00 1030.00 1000.00 1030.00 970.00:51200,1000.00:60000,1030.00:76800\n",
+   "up": 1050,
+   "decoded": {
+    "since": 1000.0,
+    "last": 1030.0,
+    "hsince": 1010.0,
+    "hlast": 1030.0,
+    "gsince": null,
+    "glast": null,
+    "lsince": 1020.0,
+    "llast": 1030.0,
+    "msince": 1000.0,
+    "mlast": 1030.0,
+    "ring": [
+     [
+      970.0,
+      51200.0
+     ],
+     [
+      1000.0,
+      60000.0
+     ],
+     [
+      1030.0,
+      76800.0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "no episode, a ring only",
+   "mem": {
+    "ring": [
+     [
+      1000.0,
+      51200.0
+     ]
+    ]
+   },
+   "text": "2 - - - - - - - - - - 1000.00:51200\n",
+   "up": 1030,
+   "decoded": {
+    "since": null,
+    "last": null,
+    "hsince": null,
+    "hlast": null,
+    "gsince": null,
+    "glast": null,
+    "lsince": null,
+    "llast": null,
+    "msince": null,
+    "mlast": null,
+    "ring": [
+     [
+      1000.0,
+      51200.0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "the newest stamp is exactly 120 s old: still used",
+   "text": "2 - - - - - - - - 1000.00 1000.00 1000.00:92160\n",
+   "up": 1120,
+   "decoded": {
+    "since": null,
+    "last": null,
+    "hsince": null,
+    "hlast": null,
+    "gsince": null,
+    "glast": null,
+    "lsince": null,
+    "llast": null,
+    "msince": 1000.0,
+    "mlast": 1000.0,
+    "ring": [
+     [
+      1000.0,
+      92160.0
+     ]
+    ]
+   }
+  },
+  {
+   "name": "stale: the newest stamp is 121 s old: ignored",
+   "text": "2 - - - - - - - - 1000.00 1000.00 1000.00:92160\n",
+   "up": 1121,
+   "decoded": null
+  },
+  {
+   "name": "from the future (another boot): ignored",
+   "text": "2 - - 5000.00 5000.00 - - - - - - 5000.00:92160\n",
+   "up": 1000,
+   "decoded": null
+  },
+  {
+   "name": "garbage: ignored",
+   "text": "hello world",
+   "up": 1000,
+   "decoded": null
+  },
+  {
+   "name": "the old version 1 line (6 fields): ignored",
+   "text": "1 - - 1000.00 1000.00 1000.00:92160\n",
+   "up": 1010,
+   "decoded": null
+  },
+  {
+   "name": "empty: ignored",
+   "text": "",
+   "up": 1010,
+   "decoded": null
+  },
+  {
+   "name": "since after last (damaged): that episode dropped, the other kept",
+   "text": "2 1020.00 1000.00 - - - - - - 1000.00 1010.00 -\n",
+   "up": 1030,
+   "decoded": {
+    "since": null,
+    "last": null,
+    "hsince": null,
+    "hlast": null,
+    "gsince": null,
+    "glast": null,
+    "lsince": null,
+    "llast": null,
+    "msince": 1000.0,
+    "mlast": 1010.0,
+    "ring": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+# act_runner configuration baked into the restricted runner image. No secrets here.
+log:
+  level: info
+runner:
+  file: /data/.runner
+  capacity: 1
+  timeout: 30m
+  fetch_timeout: 5s
+  fetch_interval: 10s
+  # Fixed, non-secret settings for the trusted job script. The job cannot choose the server or repository.
+  envs:
+    CI_GITEA_INTERNAL_URL: http://local-gitea:3000
+    CI_ALLOWED_REPO: localadmin/homensai-gl-mt6000-auto-vpn
+  labels:
+    - "offline-py39:host"
+cache:
+  enabled: false
+container:
+  # Host mode only: no job containers, no Docker socket.
+  docker_host: "-"
+host:
+  workdir_parent: /tmp/act

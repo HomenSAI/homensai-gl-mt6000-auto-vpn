@@ -1,0 +1,145 @@
+{
+ "name": "p3_restoring_cut_reserve_late_primary_dead",
+ "rule": "R2b",
+ "status": "open (alpha12-4 field evidence, red before the a12-5 bounded wait)",
+ "note": "MT3000 plug P3 on 2.1.0-alpha12-4 (10.11.2026, cycles 1-3): Auto on the reserve, the primary healthy again, the return starts and the cut tears the RESTORING write (the flash journal stays COMMITTED on the reserve openvpn:40354_2029). After the boot the primary WireGuard is not provable for ~778 s (REKEY-GIVEUP), the OpenVPN reserve connects only at ~410 s (here: AUTH failing until 410 s). The handover stayed waiting (tx null) until PRIMARY-PROVEN; Auto came back only at 863 s. Owner rule 10.11: hold on to the first WORKING channel - the healthy reserve must be taken (R2b: never unused for more than 300 s).",
+ "case": {
+  "id": "P3-restoring-reserve-late",
+  "source": "regression",
+  "pattern": "single",
+  "burst_n": 1,
+  "burst_gap_s": 2,
+  "off_s": 5,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "auto_at_cut": "restoring",
+  "boot_phase_at_recut": "na",
+  "clock": "ok",
+  "reserve_auth_fail_s": 410,
+  "peer_renumbered": false,
+  "wan_late_s": 0,
+  "return_policy": "healthy_primary",
+  "renumber_reserve_s": 0,
+  "primary_back_s": -1,
+  "primary_unverified_s": 778
+ },
+ "world": {
+  "id": "P3-restoring-reserve-late",
+  "kind": "matrix",
+  "clock": "ok",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 300,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 700,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 700,
+    "cond": {
+     "field": "jr",
+     "in": [
+      "RESTORING"
+     ]
+    },
+    "then": "tear",
+    "tmax": 1500,
+    "off": 5.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 20,
+    "e": "ntp",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "auth",
+    "v": true
+   },
+   {
+    "dt": 410,
+    "e": "set",
+    "k": "auth",
+    "v": false
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "dt": 778,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "reserve_renumber": false,
+   "auth": 410,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "ok",
+   "burst_n": 1,
+   "auto_at_cut": "restoring"
+  }
+ }
+}

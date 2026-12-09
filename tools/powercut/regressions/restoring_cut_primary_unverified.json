@@ -1,0 +1,133 @@
+{
+ "name": "restoring_cut_primary_unverified",
+ "rule": "R2",
+ "status": "open (to be classified after the first run)",
+ "note": "Auto on the reserve (primary died), the primary is healthy again and the return to it starts: the cut tears the RESTORING journal write. After the boot the primary is not verifiable for 600 s (its tunnel is down). R2: Auto must be back (running) within the hour; R2b info: a healthy reserve must not stay unused.",
+ "case": {
+  "id": "RST-restoring-unverified",
+  "source": "regression",
+  "pattern": "single",
+  "burst_n": 1,
+  "burst_gap_s": 2,
+  "off_s": 5,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "auto_at_cut": "restoring",
+  "boot_phase_at_recut": "na",
+  "clock": "ok",
+  "reserve_auth_fail_s": 0,
+  "peer_renumbered": false,
+  "wan_late_s": 0,
+  "return_policy": "healthy_primary",
+  "renumber_reserve_s": 0,
+  "primary_back_s": -1,
+  "primary_unverified_s": 600
+ },
+ "world": {
+  "id": "RST-restoring-unverified",
+  "kind": "matrix",
+  "clock": "ok",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 300,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 700,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 700,
+    "cond": {
+     "field": "jr",
+     "in": [
+      "RESTORING"
+     ]
+    },
+    "then": "tear",
+    "tmax": 1500,
+    "off": 5.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "dt": 600,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   },
+   {
+    "dt": 20,
+    "e": "ntp",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "reserve_renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "ok",
+   "burst_n": 1,
+   "auto_at_cut": "restoring"
+  }
+ }
+}

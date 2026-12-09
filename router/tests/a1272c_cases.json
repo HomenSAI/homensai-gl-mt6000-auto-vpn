@@ -1,0 +1,8 @@
+{"server_pick_prefix":{"PICKED": "SERVER-PICKED VPN-SRV-022 (005-010-022): ", "NO_HANDSHAKE": "WG-SERVER-NO-HANDSHAKE VPN-SRV-050 (005-010-050): ", "FAILED": "SERVER-PICK-FAILED VPN-SRV-017 (005-010-017): "},
+ "server_first_log":"PAIR-SERVER-FIRST VPN-PAIR-401 (005-001-401)",
+ "lane_repair_numeric":" VPN-PAIR-375 (005-001-375)",
+ "lease_seconds":{"0": 180, "1": 220, "2": 260, "3": 280},
+ "lane_extra":{"0": 0, "1": 40, "2": 80, "3": 100},
+ "refund_codes_reapply":["TRANSACTION-EXPIRED", "VENDOR-SETTLING", "VENDOR-WORKER-BUSY", "VENDOR-WORKER-QUIET-UNVERIFIED"],
+ "refund_codes_failover":["VENDOR-SETTLING", "VENDOR-WORKER-BUSY", "VENDOR-WORKER-QUIET-UNVERIFIED"],
+ "refund_log":"PAIR-REPAIR-REFUNDED: the repair of the missing route policy was refused before any write (TRANSACTION-EXPIRED VPN-PAIR-231 (005-001-231)); the attempt is not counted towards PAIR-RATE-LIMIT VPN-PAIR-153 (005-001-153)"}

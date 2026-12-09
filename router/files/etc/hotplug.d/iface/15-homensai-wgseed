@@ -1,0 +1,30 @@
+#!/bin/sh
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+# a12-22 WAN-up of the WireGuard endpoint seed (wg_seed.lua). The seed is ONE dnsmasq hosts line /tmp/hosts/homensai-wg-seed that our
+# service writes at the boot (only with wg_seed WG_SEED_ENABLED, shipped on since a12-26) so GL's wgclient proto resolves its
+# endpoint name at once. On an ifup of a WAN interface (wan, wwan, wan[0-9]*, not wan6) while that line exists, ONE detached
+# `auto.lua wg-seed-wan` starts the hold (seed_wan_up; a claim makes it once per boot): a12-27 it does NOT remove the line (the stock
+# resolution right after the WAN ifup still fails); the line goes with the handshake or after WG_SEED_HOLD s. Without the line
+# (feature off, nothing seeded, already handled) this script does nothing. It sorts before 20-firewall, so its check starts before the
+# firewall reload of the same event. It never waits and never writes to flash; the process's output goes to /dev/null.
+# Installed as /etc/hotplug.d/iface/15-homensai-wgseed.
+homensai_wgseed_event() {
+    local number seed auto
+    [ "$ACTION" = ifup ] || return 0
+    case "$INTERFACE" in
+        wan6) return 0 ;;
+        wan|wwan) ;;
+        wan[0-9]*)
+            number=${INTERFACE#wan}
+            case "$number" in *[!0-9]*) return 0 ;; esac
+            ;;
+        *) return 0 ;;
+    esac
+    seed=${HOMENSAI_WGSEED_HOSTS:-/tmp/hosts/homensai-wg-seed}
+    [ -f "$seed" ] || return 0
+    auto=${HOMENSAI_WGSEED_AUTO:-/usr/lib/homensai-vpn/lua/auto.lua}
+    [ -f "$auto" ] || return 0
+    ( lua "$auto" wg-seed-wan "$INTERFACE" >/dev/null 2>&1 </dev/null & )
+    return 0
+}
+homensai_wgseed_event

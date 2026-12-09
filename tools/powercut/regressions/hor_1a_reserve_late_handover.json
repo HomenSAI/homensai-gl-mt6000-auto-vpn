@@ -1,0 +1,108 @@
+{
+ "name": "hor-1a-reserve-late-handover",
+ "rule": "R1",
+ "status": "fixed (fix/hor1-rn-20261110, 2.1.0-alpha12-3)",
+ "note": "Auto on, primary dead, journal COMMITTED on the reserve, power cut (10 s). Vendor settling 150 s: the reserve is healthy only 90 s after the supervisor recovery, boot_handover waits HANDOVER_WAIT=60 s and is refused (RESERVE-HEALTH false); the journal stays HELD-ON-RESERVE, every resume Start is refused TRANSACTION-IN-PROGRESS for the hour (FAILED), Auto stays off. Traffic: reserve, VPN-only guard (no leak). Passes when settling <= 120 s.",
+ "case": {
+  "source": "manual",
+  "pattern": "single",
+  "burst_n": 1,
+  "burst_gap_s": 1,
+  "off_s": 10,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "boot_phase_at_recut": "na",
+  "clock": "ok",
+  "reserve_auth_fail_s": 0,
+  "peer_renumbered": false,
+  "wan_late_s": 0,
+  "id": "REG-HOR-1a",
+  "auto_at_cut": "on_reserve",
+  "return_policy": "healthy_primary"
+ },
+ "world": {
+  "id": "REG-HOR-1a",
+  "kind": "matrix",
+  "clock": "ok",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 300,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 1200,
+    "cond": {
+     "field": "any_write"
+    },
+    "then": "tear",
+    "tmax": 1202.0,
+    "off": 10.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 20,
+    "e": "ntp",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": true,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": true,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "ok",
+   "burst_n": 1,
+   "auto_at_cut": "on_reserve"
+  }
+ }
+}

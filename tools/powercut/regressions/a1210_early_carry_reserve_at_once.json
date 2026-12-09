@@ -1,0 +1,104 @@
+{
+ "name": "a1210_early_carry_reserve_at_once",
+ "rule": "R2d",
+ "status": "fixed in 2.1.0-alpha12-10 (red on alpha12-9: the LAN stayed on the failing primary of the saved order until the resume session switched)",
+ "note": "a12-10 EARLY CARRY (owner rule 11.11.2026 09:45, final): Auto on the primary, power cut, cold boot of the prepared MT3000 (world boot_kernel=empty), WAN back 30 s after the power-on, the PRIMARY tunnel exists but fails its probe (pf) until 1500, the reserve works. The hotplug watcher (one early_carry pass per second from the power-on) must build the stock graph and carry the LAN through the reserve as soon as it passes ONE quick probe - before our modules, before any session or attestation. R2d: from the first sample in which a tunnel works until the kernel's first tunnel is a working one <= R2D_AFTER (2 s).",
+ "timeline": {
+  "id": "early-carry",
+  "auto_at_start": "on",
+  "events": [
+   {
+    "t": 300,
+    "e": "power_off"
+   },
+   {
+    "t": 305,
+    "e": "power_on"
+   },
+   {
+    "t": 305,
+    "e": "tunnel_fail(primary)"
+   },
+   {
+    "t": 600,
+    "e": "tunnel_ok(primary)"
+   }
+  ]
+ },
+ "world": {
+  "id": "early-carry-reserve",
+  "kind": "timeline",
+  "clock": "timeline",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 1200.0,
+    "e": "power_off",
+    "torn": false
+   },
+   {
+    "t": 1205.0,
+    "e": "power_on"
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "t": 1205.0,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   },
+   {
+    "t": 1235.0,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "t": 1265.0,
+    "e": "modules"
+   },
+   {
+    "t": 1500.0,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   }
+  ],
+  "cuts": [],
+  "boot": [],
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "last_power_on": 1205.0,
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 0,
+   "policy": "healthy_primary",
+   "clock": "timeline",
+   "burst_n": 1,
+   "auto_at_cut": "on"
+  },
+  "boot_kernel": "empty",
+  "strict_attest": true
+ }
+}

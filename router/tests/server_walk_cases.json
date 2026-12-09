@@ -1,0 +1,2369 @@
+{
+ "comment": "a12-71 owner 23.11: shared cases of the walk through the servers (server_pick.first_next, server_health.fresh_fail, server_pick.warm_job); run by tests/test_server_walk_cases.py and tests/lua/test_server_walk_cases.lua",
+ "failed_server": [
+  {
+   "expect": true,
+   "interface": "wgclient1",
+   "name": "a12-71: the current server is dead (alive false): a failed server",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": true,
+   "interface": "wgclient1",
+   "name": "a12-71: the current server was not measured (alive null): not known alive, a failed server",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": null,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "wgclient1",
+   "name": "a12-71: the current server answers: a change for quality, the limits stay",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "ovpnclient9",
+   "name": "a12-71: another interface / no such tunnel: the limits stay",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": true,
+   "interface": "wgclient1",
+   "name": "a12-71: the current server is not in the published list: not known alive, a failed server",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": true,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: the round is exactly 2*MEASURE_EVERY old: still evidence, a failed server",
+   "now": 1299,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: the round is older than 2*MEASURE_EVERY (a stale server-pick.json): no evidence of a failure, the limits stay",
+   "now": 1300,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": true,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: a round published after the pass took `now` (up to FAILED_ROUND_SLACK s ahead) is fresh: a failed server",
+   "now": 880,
+   "published": {
+    "time": 1000,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: a round more than FAILED_ROUND_SLACK s ahead of `now` (a clock step back) is no evidence, the limits stay",
+   "now": 879,
+   "published": {
+    "time": 1000,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: the round has no time: no evidence, the limits stay",
+   "now": 100,
+   "published": {
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  },
+  {
+   "expect": false,
+   "interface": "wgclient1",
+   "name": "a12-71 Nano 71b: the round time is a string: no evidence, the limits stay",
+   "now": 100,
+   "published": {
+    "time": "99",
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": false,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   }
+  }
+ ],
+ "first_next": [
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "live by latency first, then the unverified; the dead (alive false) never; the current one never",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 0,
+    "known": false,
+    "refusal": null,
+    "to": null
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a round older than twice the measure period is no basis: known false (the caller falls back to the monitor hand-off)",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": -5000,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 0,
+    "known": false,
+    "refusal": null,
+    "to": null
+   },
+   "fresh": 300,
+   "interface": "wgclient9",
+   "name": "an unknown interface is not known",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a fresh failure without a success after it is skipped",
+   "now": 100,
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a success after the failure makes the server a candidate again",
+   "now": 100,
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 88
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 89
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 90
+    },
+    {
+     "op": "ok",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 3,
+   "interface": "wgclient1",
+   "name": "a failure older than the fresh window is no evidence",
+   "now": 100,
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "rejected in the state record (30 min) is skipped",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": {
+    "rejected": {
+     "5841:10004_2000": 90
+    }
+   }
+  },
+  {
+   "expect": {
+    "candidates": 1,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2004"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "the published flags rejected / same_host / switchable false skip a server",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000",
+        "rejected": true
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003",
+        "same_host": true
+       },
+       {
+        "alive": true,
+        "latency_ms": 35,
+        "profile": "10004_2001",
+        "switchable": false
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 0,
+    "known": true,
+    "refusal": null,
+    "to": null
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "every neighbour measured dead: known, no candidate, no hand-off",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2003"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-71 golden rule: 4 changes within an hour do NOT stop the walk of a failed channel (the limit is for the better-server change only)",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": {
+    "changes": {
+     "5841": [
+      90,
+      91,
+      92,
+      93
+     ]
+    }
+   }
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-71 golden rule: an exhausted channel (3 rejected servers within an hour) still walks: no SERVER-PICK-EXHAUSTED on the way of a failed server",
+   "now": 100,
+   "ops": [],
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": {
+    "exhausted": {
+     "5841": 90
+    }
+   }
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order fastest (default): the live one with the lowest latency, whatever the list order",
+   "now": 100,
+   "ops": [],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order list: the first candidate AFTER the current one in the list, not the fastest",
+   "now": 100,
+   "ops": [],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order list: the current one is last - wraps round to the first of the list",
+   "now": 100,
+   "ops": [],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order fastest: the current one is last - the lowest latency",
+   "now": 100,
+   "ops": [],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 1,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order list: a known-dead next one is passed over",
+   "now": 100,
+   "ops": [],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2004"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order list: an unverified next one is taken before a live later one (it is probed by the walk)",
+   "now": 100,
+   "ops": [],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "server_order fastest: the live one before the unverified",
+   "now": 100,
+   "ops": [],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: a candidate with a fresh success is proven - taken before a faster unproven one",
+   "now": 100,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2003",
+     "t": 90
+    }
+   ],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: a success older than the fresh window proves nothing (the fastest as before)",
+   "now": 100,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2003",
+     "t": -1000
+    }
+   ],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 2,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: a failure after the success: not proven (the fastest as before)",
+   "now": 100,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2003",
+     "t": 80
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2003",
+     "t": 90
+    }
+   ],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: two proven ones keep the rank (the faster one first)",
+   "now": 100,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2003",
+     "t": 90
+    },
+    {
+     "op": "ok",
+     "profile": "10004_2000",
+     "t": 91
+    }
+   ],
+   "order": "fastest",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2003"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: server_order list: the proven one is taken before the next unproven one of the list",
+   "now": 100,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2003",
+     "t": 90
+    }
+   ],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  },
+  {
+   "expect": {
+    "candidates": 3,
+    "known": true,
+    "refusal": null,
+    "to": "10004_2000"
+   },
+   "fresh": 300,
+   "interface": "wgclient1",
+   "name": "a12-72c E5: server_order list with nothing proven: the first after the current one as before",
+   "now": 100,
+   "ops": [],
+   "order": "list",
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2005"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null
+  }
+ ],
+ "fresh_fail": [
+  {
+   "at": 100,
+   "expect": false,
+   "fresh": 300,
+   "name": "no record: not known dead",
+   "ops": []
+  },
+  {
+   "at": 100,
+   "expect": true,
+   "fresh": 300,
+   "name": "a failure 5 s ago, no success: known dead",
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ]
+  },
+  {
+   "at": 100,
+   "expect": false,
+   "fresh": 300,
+   "name": "a success after the failure: alive again",
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    },
+    {
+     "op": "ok",
+     "profile": "10004_2000",
+     "t": 98
+    }
+   ]
+  },
+  {
+   "at": 100,
+   "expect": true,
+   "fresh": 300,
+   "name": "a success before the failure does not help",
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2000",
+     "t": 90
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ]
+  },
+  {
+   "at": 500,
+   "expect": false,
+   "fresh": 300,
+   "name": "a failure older than the window is forgotten",
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ]
+  },
+  {
+   "at": 90,
+   "expect": false,
+   "fresh": 300,
+   "name": "a failure in the future (clock step) is no evidence",
+   "ops": [
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 93
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 94
+    },
+    {
+     "op": "fail",
+     "profile": "10004_2000",
+     "t": 95
+    }
+   ]
+  }
+ ],
+ "profiles": "10004_2002\n10004_2000\n10004_2003\n10004_2004\n",
+ "reject_count": [
+  {
+   "expect": {
+    "exhausted": {
+     "5841": 100
+    },
+    "newly": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "name": "a12-71: the better-server change keeps its stop: three counted rejections exhaust the tunnel, uncounted ones (a failed server) never",
+   "now": 100,
+   "steps": [
+    {
+     "count": false,
+     "profile": "10004_2000"
+    },
+    {
+     "count": false,
+     "profile": "10004_2003"
+    },
+    {
+     "count": false,
+     "profile": "10004_2004"
+    },
+    {
+     "count": false,
+     "profile": "10004_2006"
+    },
+    {
+     "count": true,
+     "profile": "10004_2007"
+    },
+    {
+     "count": true,
+     "profile": "10004_2008"
+    },
+    {
+     "count": true,
+     "profile": "10004_2009"
+    }
+   ],
+   "tunnel": 5841
+  }
+ ],
+ "uci_route_policy": "route_policy.cfg0123ab=rule\nroute_policy.cfg0123ab.tunnel_id='5841'\nroute_policy.cfg0123ab.via_type='wireguard'\nroute_policy.cfg0123ab.via='wgclient1'\nroute_policy.cfg0123ab.group_id='10004'\nroute_policy.cfg0123ab.peer_id='2002'\nroute_policy.cfg0123ab.mark='0x1000'\nroute_policy.cfg0123ab.profiles='/etc/vpn_profiles.d/profile5841'\n",
+ "uci_wireguard": "wireguard.peer_2002=peers\nwireguard.peer_2002.group_id='10004'\nwireguard.peer_2002.location='X'\nwireguard.peer_2002.end_point='5.6.7.2:51820'\nwireguard.peer_2002.public_key='P2002='\nwireguard.peer_2002.private_key='K2002='\nwireguard.peer_2002.address_v4='10.5.0.2/16'\nwireguard.peer_2002.allowed_ips='0.0.0.0/0'\nwireguard.peer_2000=peers\nwireguard.peer_2000.group_id='10004'\nwireguard.peer_2000.location='X'\nwireguard.peer_2000.end_point='5.6.7.0:51820'\nwireguard.peer_2000.public_key='P2000='\nwireguard.peer_2000.private_key='K2000='\nwireguard.peer_2000.address_v4='10.5.0.2/16'\nwireguard.peer_2000.allowed_ips='0.0.0.0/0'\nwireguard.peer_2003=peers\nwireguard.peer_2003.group_id='10004'\nwireguard.peer_2003.location='X'\nwireguard.peer_2003.end_point='5.6.7.3:51820'\nwireguard.peer_2003.public_key='P2003='\nwireguard.peer_2003.private_key='K2003='\nwireguard.peer_2003.address_v4='10.5.0.2/16'\nwireguard.peer_2003.allowed_ips='0.0.0.0/0'\nwireguard.peer_2004=peers\nwireguard.peer_2004.group_id='10004'\nwireguard.peer_2004.location='X'\nwireguard.peer_2004.end_point='5.6.7.4:51820'\nwireguard.peer_2004.public_key='P2004='\nwireguard.peer_2004.private_key='K2004='\nwireguard.peer_2004.address_v4='10.5.0.2/16'\nwireguard.peer_2004.allowed_ips='0.0.0.0/0'\n",
+ "walk": [
+  {
+   "expect": {
+    "exhausted": {
+     "5841": 90
+    },
+    "known": true,
+    "nocount": [
+     "5841:10004_2000",
+     "5841:10004_2003",
+     "5841:10004_2004",
+     "5841:10004_2006",
+     "5841:10004_2007",
+     "5841:10004_2008"
+    ],
+    "sequence": [
+     "10004_2006",
+     "10004_2000",
+     "10004_2003",
+     "10004_2007",
+     "10004_2008",
+     "10004_2004"
+    ]
+   },
+   "interface": "wgclient1",
+   "name": "a12-71 golden rule: eight servers in a row, four changes spent and the channel exhausted: every server of the list in turn, never LIMIT or EXHAUSTED; ends only when none is left",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 15,
+        "profile": "10004_2006"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2007"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2008"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2009"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2010"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": {
+    "changes": {
+     "5841": [
+      90,
+      91,
+      92,
+      93
+     ]
+    },
+    "exhausted": {
+     "5841": 90
+    },
+    "rejected": {
+     "5841:10004_2009": 95
+    }
+   },
+   "wan": true
+  },
+  {
+   "expect": {
+    "exhausted": null,
+    "known": true,
+    "nocount": [
+     "5841:10004_2000",
+     "5841:10004_2003",
+     "5841:10004_2004",
+     "5841:10004_2006",
+     "5841:10004_2007",
+     "5841:10004_2008",
+     "5841:10004_2009"
+    ],
+    "sequence": [
+     "10004_2006",
+     "10004_2000",
+     "10004_2003",
+     "10004_2007",
+     "10004_2008",
+     "10004_2009",
+     "10004_2004"
+    ]
+   },
+   "interface": "wgclient1",
+   "name": "a12-71: the same walk from a clean memory gives the same order and counts nothing towards the exhaustion",
+   "now": 100,
+   "published": {
+    "time": 99,
+    "tunnels": [
+     {
+      "candidates": [
+       {
+        "alive": true,
+        "latency_ms": 10,
+        "profile": "10004_2002"
+       },
+       {
+        "alive": true,
+        "latency_ms": 20,
+        "profile": "10004_2000"
+       },
+       {
+        "alive": true,
+        "latency_ms": 30,
+        "profile": "10004_2003"
+       },
+       {
+        "alive": true,
+        "latency_ms": 15,
+        "profile": "10004_2006"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2007"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2008"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2009"
+       },
+       {
+        "alive": false,
+        "latency_ms": null,
+        "profile": "10004_2010"
+       },
+       {
+        "alive": null,
+        "latency_ms": null,
+        "profile": "10004_2004"
+       }
+      ],
+      "current": "10004_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "tunnel_id": 5841
+     }
+    ]
+   },
+   "state": null,
+   "wan": true
+  }
+ ],
+ "warm_job": [
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [
+     "10004_2004",
+     "10004_2002"
+    ],
+    "fresh_fail": [],
+    "probes": [
+     "peer_2000:0",
+     "peer_2003:0"
+    ],
+    "recorded": {
+     "10004_2000": 100000,
+     "10004_2003": 100000
+    },
+    "skip": null
+   },
+   "fail_peers": [],
+   "name": "the best two alive candidates are probed without waiting for the lock and recorded; the third and the current never",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [
+     "peer_2003:0"
+    ],
+    "recorded": {
+     "10004_2003": 100000
+    },
+    "skip": null
+   },
+   "fail_peers": [],
+   "name": "a success younger than one pace is not probed again",
+   "now": 100000,
+   "ops": [
+    {
+     "op": "ok",
+     "profile": "10004_2000",
+     "t": 99900
+    }
+   ],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [
+     "10004_2000"
+    ],
+    "probes": [
+     "peer_2000:0",
+     "peer_2003:0"
+    ],
+    "recorded": {
+     "10004_2003": 100000
+    },
+    "skip": null
+   },
+   "fail_peers": [
+    "peer_2000"
+   ],
+   "name": "a failed probe is the evidence the walk skips (fresh_fail); the second candidate answered",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 9
+   },
+   "expect": {
+    "absent": [
+     "10004_2000"
+    ],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": null
+   },
+   "fail_peers": [],
+   "name": "9 of 10 account sessions used: the last one stays for the change itself, no probe",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 8
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [
+     "peer_2000:0",
+     "peer_2003:0"
+    ],
+    "recorded": {},
+    "skip": null
+   },
+   "fail_peers": [],
+   "name": "8 of 10 used: two probes",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": "failing"
+   },
+   "fail_peers": [],
+   "name": "a failing channel: no background probe",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [
+     "wgclient1"
+    ],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": "wan"
+   },
+   "fail_peers": [],
+   "name": "no WAN: no background probe",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": false
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": "off"
+   },
+   "fail_peers": [],
+   "name": "off by the setting",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": false,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": "off"
+   },
+   "fail_peers": [],
+   "name": "server pick / Auto off",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": false,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": "no-fresh-round"
+   },
+   "fail_peers": [],
+   "name": "no fresh round: no probe",
+   "now": 100000,
+   "ops": [],
+   "published_time": 1,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "wgclient1",
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  },
+  {
+   "accounts": {
+    "limit": 10,
+    "used": 3
+   },
+   "expect": {
+    "absent": [],
+    "fresh_fail": [],
+    "probes": [],
+    "recorded": {},
+    "skip": null
+   },
+   "fail_peers": [],
+   "name": "OpenVPN is never probed in the background (a12-69)",
+   "now": 100000,
+   "ops": [],
+   "published_time": 99900,
+   "request": {
+    "enabled": true,
+    "every": 240,
+    "failed": [],
+    "pair": [
+     "ovpnclient1"
+    ],
+    "warm": true,
+    "warm_only": true
+   },
+   "wan": true
+  }
+ ]
+}

@@ -1,0 +1,242 @@
+{
+ "uci": "route_policy.cfg0123ab=rule\nroute_policy.cfg0123ab.tunnel_id='5841'\nroute_policy.cfg0123ab.via_type='wireguard'\nroute_policy.cfg0123ab.via='wgclient1'\nroute_policy.cfg0123ab.group_id='10004'\nroute_policy.cfg0123ab.peer_id='2002'\nroute_policy.cfg0123ab.mark='0x1000'\nroute_policy.cfg0123ab.profiles='/etc/vpn_profiles.d/profile5841'\n",
+ "stale_row": [
+  {
+   "name": "the row names the live server: claimable",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": false
+  },
+  {
+   "name": "the tunnel moved to another server since the round began: stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2001",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": true
+  },
+  {
+   "name": "another rule section: stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg9999",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": true
+  },
+  {
+   "name": "older than REQUEST_AGE: stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 2000.0,
+   "rc": 0,
+   "stale": true
+  },
+  {
+   "name": "written by the monitor after the pass took now: not a future row",
+   "row": {
+    "time": 100.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": false
+  },
+  {
+   "name": "uci unreadable: not known, not stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2001",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 1,
+   "stale": false
+  },
+  {
+   "name": "from equals to: invalid, stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 5841,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2002",
+    "group_id": "10004",
+    "profile_id": "2002"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": true
+  },
+  {
+   "name": "another tunnel id: stale",
+   "row": {
+    "time": 99.5,
+    "tunnel_id": 4192,
+    "section": "cfg0123ab",
+    "protocol": "wireguard",
+    "interface": "wgclient1",
+    "from": "10004_2002",
+    "to": "10004_2003",
+    "group_id": "10004",
+    "profile_id": "2003"
+   },
+   "now": 100.0,
+   "rc": 0,
+   "stale": true
+  }
+ ],
+ "diag_age": [
+  {
+   "now": 104.25,
+   "round": 99.5,
+   "text": "round 4 s old"
+  },
+  {
+   "now": 216.7,
+   "round": 99.1,
+   "text": "round 117 s old"
+  },
+  {
+   "now": 1795491908.6,
+   "round": 1795491791.25,
+   "text": "round 117 s old"
+  }
+ ],
+ "busy_names": [
+  {
+   "name": "a vendor client script and a quiet shell",
+   "procs": [
+    [
+     3,
+     "sh",
+     [
+      "/bin/sh",
+      "/usr/bin/ovpnclient.sh",
+      "up"
+     ]
+    ],
+    [
+     4,
+     "sh",
+     [
+      "/bin/sh",
+      "-c",
+      "true"
+     ]
+    ]
+   ],
+   "run_files": [],
+   "names": [
+    "ovpnclient.sh"
+   ],
+   "busy": 1
+  },
+  {
+   "name": "init script and hotplug",
+   "procs": [
+    [
+     5,
+     "sh",
+     [
+      "/bin/sh",
+      "/etc/init.d/firewall",
+      "reload"
+     ]
+    ],
+    [
+     6,
+     "hotplug-call",
+     [
+      "hotplug-call",
+      "iface"
+     ]
+    ]
+   ],
+   "run_files": [],
+   "names": [
+    "/etc/init.d/firewall",
+    "hotplug-call"
+   ],
+   "busy": 2
+  },
+  {
+   "name": "a tunnel-switch lock file is named too",
+   "procs": [],
+   "run_files": [
+    "tunnel-switch.lock"
+   ],
+   "names": [
+    "tunnel-switch.lock"
+   ],
+   "busy": 0
+  },
+  {
+   "name": "nothing busy",
+   "procs": [
+    [
+     7,
+     "sh",
+     [
+      "/bin/sh"
+     ]
+    ]
+   ],
+   "run_files": [],
+   "names": [],
+   "busy": 0
+  }
+ ]
+}

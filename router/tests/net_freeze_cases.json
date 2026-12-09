@@ -1,0 +1,227 @@
+{
+ "plan": [
+  {
+   "current": {
+    "panic": "0\n",
+    "reboot": "3\n",
+    "timeout": "120\n"
+   },
+   "enabled": false,
+   "expect": {
+    "saved": null,
+    "status": {
+     "armed": false,
+     "code": null,
+     "enabled": false,
+     "supported": true,
+     "timeout": null
+    },
+    "writes": []
+   },
+   "name": "off, nothing remembered: nothing read or written",
+   "saved": null
+  },
+  {
+   "current": {
+    "panic": "0\n",
+    "reboot": "3\n",
+    "timeout": "120\n"
+   },
+   "enabled": true,
+   "expect": {
+    "saved": {
+     "panic": "0",
+     "reboot": "3",
+     "timeout": "120"
+    },
+    "status": {
+     "armed": true,
+     "code": "NET-FREEZE-REBOOT-ARMED",
+     "enabled": true,
+     "supported": true,
+     "timeout": 60
+    },
+    "writes": [
+     [
+      "timeout",
+      "60"
+     ],
+     [
+      "panic",
+      "1"
+     ]
+    ]
+   },
+   "name": "on: arm, the found values kept, kernel.panic 3 stays",
+   "saved": null
+  },
+  {
+   "current": {
+    "panic": "0\n",
+    "reboot": "0\n",
+    "timeout": "120\n"
+   },
+   "enabled": true,
+   "expect": {
+    "saved": {
+     "panic": "0",
+     "reboot": "0",
+     "timeout": "120"
+    },
+    "status": {
+     "armed": true,
+     "code": "NET-FREEZE-REBOOT-ARMED",
+     "enabled": true,
+     "supported": true,
+     "timeout": 60
+    },
+    "writes": [
+     [
+      "reboot",
+      "10"
+     ],
+     [
+      "timeout",
+      "60"
+     ],
+     [
+      "panic",
+      "1"
+     ]
+    ]
+   },
+   "name": "on with kernel.panic 0 (no reboot after a panic): set to REBOOT (Nano X2)",
+   "saved": null
+  },
+  {
+   "current": {
+    "panic": "1\n",
+    "reboot": "10\n",
+    "timeout": "60\n"
+   },
+   "enabled": true,
+   "expect": {
+    "saved": {
+     "panic": "0",
+     "reboot": "0",
+     "timeout": "120"
+    },
+    "status": {
+     "armed": true,
+     "code": "NET-FREEZE-REBOOT-ARMED",
+     "enabled": true,
+     "supported": true,
+     "timeout": 60
+    },
+    "writes": []
+   },
+   "name": "on again: already set, the first originals stay",
+   "saved": {
+    "panic": "0",
+    "reboot": "0",
+    "timeout": "120"
+   }
+  },
+  {
+   "current": {
+    "panic": null,
+    "reboot": "3\n",
+    "timeout": null
+   },
+   "enabled": true,
+   "expect": {
+    "saved": null,
+    "status": {
+     "armed": false,
+     "code": "NET-FREEZE-UNSUPPORTED",
+     "enabled": true,
+     "supported": false,
+     "timeout": null
+    },
+    "writes": []
+   },
+   "name": "on, a kernel without hung task detection: UNSUPPORTED, nothing written",
+   "saved": null
+  },
+  {
+   "current": {
+    "panic": "1\n",
+    "reboot": "10\n",
+    "timeout": "60\n"
+   },
+   "enabled": false,
+   "expect": {
+    "saved": null,
+    "status": {
+     "armed": false,
+     "code": null,
+     "enabled": false,
+     "supported": true,
+     "timeout": null
+    },
+    "writes": [
+     [
+      "panic",
+      "0"
+     ],
+     [
+      "timeout",
+      "120"
+     ],
+     [
+      "reboot",
+      "0"
+     ]
+    ]
+   },
+   "name": "turned off: the originals written back, nothing kept",
+   "saved": {
+    "panic": "0",
+    "reboot": "0",
+    "timeout": "120"
+   }
+  },
+  {
+   "current": {},
+   "enabled": false,
+   "expect": {
+    "saved": null,
+    "status": {
+     "armed": false,
+     "code": null,
+     "enabled": false,
+     "supported": false,
+     "timeout": null
+    },
+    "writes": []
+   },
+   "name": "turned off on a kernel without the files: nothing written, nothing kept",
+   "saved": {
+    "panic": "0",
+    "reboot": "3",
+    "timeout": "120"
+   }
+  },
+  {
+   "current": {
+    "panic": "x",
+    "reboot": "3",
+    "timeout": "60;reboot"
+   },
+   "enabled": true,
+   "expect": {
+    "saved": null,
+    "status": {
+     "armed": false,
+     "code": "NET-FREEZE-UNSUPPORTED",
+     "enabled": true,
+     "supported": false,
+     "timeout": null
+    },
+    "writes": []
+   },
+   "name": "junk values are not numbers",
+   "saved": null
+  }
+ ]
+}

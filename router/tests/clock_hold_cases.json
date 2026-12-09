@@ -1,0 +1,24 @@
+{
+  "about": "a12-71 (Nano ac50b097 X1): server_pick.clock_hold / clock_holds / rejected. A check failed before the clock sync is no evidence, but the candidate is not picked again for CLOCK_HOLD s (RAM state 'clock_hold'), so the same candidate is not re-probed every round. Steps run in order on one STATE file; op 'hold' = clock_hold(tunnel, profile, now) -> expect; 'rejected' = rejected(state, tunnel, now) -> expect; 'exhausted' = exhausted(state, tunnel, now) is null -> expect (a hold never counts). Python: test_a1271_clock_hold.py; Lua: lua/test_a1271_clock_hold.lua.",
+  "hold": 120,
+  "steps": [
+    {"op": "rejected", "tunnel": 2066, "now": 1000.0, "expect": []},
+    {"op": "hold", "tunnel": 2066, "profile": "wireguard:12_345", "now": 1000.0, "expect": true},
+    {"op": "rejected", "tunnel": 2066, "now": 1000.0, "expect": ["wireguard:12_345"]},
+    {"op": "rejected", "tunnel": 2037, "now": 1000.0, "expect": []},
+    {"op": "rejected", "tunnel": 2066, "now": 1119.0, "expect": ["wireguard:12_345"]},
+    {"op": "rejected", "tunnel": 2066, "now": 1120.0, "expect": []},
+    {"op": "hold", "tunnel": 2066, "profile": "wireguard:12_346", "now": 1050.0, "expect": true},
+    {"op": "hold", "tunnel": 2066, "profile": "wireguard:12_347", "now": 1060.0, "expect": true},
+    {"op": "hold", "tunnel": 2066, "profile": "wireguard:12_348", "now": 1070.0, "expect": true},
+    {"op": "exhausted", "tunnel": 2066, "now": 1070.0, "expect": true},
+    {"op": "rejected", "tunnel": 2066, "now": 1070.0, "expect": ["wireguard:12_345", "wireguard:12_346", "wireguard:12_347", "wireguard:12_348"]},
+    {"op": "rejected", "tunnel": 2066, "now": 1175.0, "expect": ["wireguard:12_347", "wireguard:12_348"]},
+    {"op": "rejected", "tunnel": 2066, "now": 400000000.0, "expect": []},
+    {"op": "rejected", "tunnel": 2066, "now": 900.0, "expect": []},
+    {"op": "hold", "tunnel": 2066, "profile": "not-a-line", "now": 1200.0, "expect": false},
+    {"op": "hold", "tunnel": true, "profile": "wireguard:12_345", "now": 1200.0, "expect": false},
+    {"op": "hold", "tunnel": 2037, "profile": "openvpn:7_88", "now": 1200.0, "expect": true},
+    {"op": "rejected", "tunnel": 2037, "now": 1200.0, "expect": ["openvpn:7_88"]}
+  ]
+}

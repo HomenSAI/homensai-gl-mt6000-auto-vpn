@@ -1,0 +1,2995 @@
+{
+ "frame": [
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-auto-off",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-missing-file",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-status-unknown",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\n[тест] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nNothing to do.\n\n[тест] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[тест] Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[тест] Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "[test] HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "\n\n[test] FIRST-CODE line\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-two-clients-test",
+   "out": "\n\n[test] FIRST-CODE line\nMode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-wg",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-wg",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-wg",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-wg",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-wg",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-wg",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-wg",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-wg",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-wg",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-wg",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-wg",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-wg",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-wg",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-speed-down-only",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "gl-speed-damaged",
+   "out": "\n\nFIRST-CODE line\nMode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-ovpn",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-ovpn-unknown-host",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-pair-silent",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-egress-stale",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-nothing-known",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-damaged-model",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась\nСейчас VPN ведёт «Свой VPN»: раздел «Свой VPN» — текущий VPN; строки о контроллере GL и Auto ниже описывают GL, а не текущий VPN.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "own-hostile-name",
+   "out": "\n\nFIRST-CODE line\nMode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet\nNow «Own VPN» runs the VPN: the «Own VPN» section is the current VPN; the lines below about the GL controller and Auto describe GL, not the current VPN.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — «Own VPN» is being enabled\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — «Own VPN» is being enabled\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — включается «Свой VPN»\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — включается «Свой VPN»\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "enabling",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — «Own VPN» is being enabled\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "enabling",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "enabling",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — «Own VPN» is being enabled\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "enabling",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "enabling",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — включается «Свой VPN»\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "enabling",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — включается «Свой VPN»\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "enabling",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — включается «Свой VPN»\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "enabling",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — включается «Свой VPN»\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "enabling",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — «Own VPN» is being enabled",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "enabling",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "enabling",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "enabling",
+   "out": "\n\nFIRST-CODE line\nMode: transition — «Own VPN» is being enabled\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "enabling",
+   "out": "\n\nFIRST-CODE line\nMode: transition — «Own VPN» is being enabled\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "restoring",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "restoring",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "restoring",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "restoring",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "restoring",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "restoring",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "restoring",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "restoring",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "restoring",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "restoring",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "restoring",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "restoring",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "restoring",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "hold",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "hold",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "hold",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "hold",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "hold",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "hold",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "hold",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "hold",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "hold",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "hold",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "hold",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "hold",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "hold",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: переход — возврат на GL, блокировка держится (ждём VPN GL)\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "orphan-hold",
+   "out": "\n\nFIRST-CODE line\nMode: transition — returning to GL, the block holds (waiting for GL's VPN)\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "damaged-mode",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "empty-mode",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "missing-with-mark",
+   "out": "\n\nFIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nRecreate the line.",
+   "report": false,
+   "text": "code-first"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nRecreate the line.",
+   "report": true,
+   "text": "code-first"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nNothing to do.\n\n[тест] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nДелать ничего не нужно.",
+   "report": false,
+   "text": "bilingual"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nNothing to do.\n\n[тест] VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nДелать ничего не нужно.",
+   "report": true,
+   "text": "bilingual"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nTime: 31 s",
+   "report": false,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nTime: 31 s",
+   "report": true,
+   "text": "title-then-code"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nCurrently connected servers:\nNo connected profiles found.",
+   "report": false,
+   "text": "report"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\nCurrently connected servers:\nNo connected profiles found.",
+   "report": true,
+   "text": "report"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[тест] Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": false,
+   "text": "summary"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[тест] Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+   "report": true,
+   "text": "summary"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nМолчит последний сервер.",
+   "report": false,
+   "text": "already-test"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nРежим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся\nИдёт смена режима: строки ниже о каналах GL могут быть неполными.\nМолчит последний сервер.",
+   "report": true,
+   "text": "already-test"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays",
+   "report": false,
+   "text": "no-code"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "[test] HomenSAI Auto VPN: delivery test. This is not router measurement data.\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.",
+   "report": true,
+   "text": "no-code"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": false,
+   "text": "already-framed"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+   "report": true,
+   "text": "already-framed"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "\n\n[test] FIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\n\n\n",
+   "report": false,
+   "text": "blank-edges"
+  },
+  {
+   "facts": "strange-mode",
+   "out": "\n\n[test] FIRST-CODE line\nMode: unknown — the «Own VPN» mode file does not read, the module block stays\nThe mode is changing: the lines below about GL channels may be incomplete.\n\n\n",
+   "report": true,
+   "text": "blank-edges"
+  }
+ ],
+ "gather": [
+  {
+   "class": "gl",
+   "facts": {
+    "auto": "off",
+    "gl": [
+     "wgclient2"
+    ],
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"off\"}",
+    "/usr/share/homensai-vpn/auto-retired": ""
+   },
+   "line": {
+    "en": "Mode: GL\n• GL VPN: wgclient2\n• Auto: off\n• Speed: not measured yet",
+    "ru": "Режим: GL\n• VPN GL: wgclient2\n• Auto: выключен\n• Скорость: ещё не измерялась"
+   },
+   "name": "gl-auto-off",
+   "status": {
+    "profiles": [
+     {
+      "id": "p1",
+      "interface": "wgclient2",
+      "role": "source"
+     },
+     {
+      "id": "p2",
+      "interface": null
+     }
+    ]
+   },
+   "up": 1000
+  },
+  {
+   "class": "gl",
+   "facts": {
+    "auto": null,
+    "gl": [],
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {},
+   "line": {
+    "en": "Mode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+    "ru": "Режим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась"
+   },
+   "name": "gl-missing-file",
+   "status": {
+    "profiles": []
+   },
+   "up": 1000
+  },
+  {
+   "class": "gl",
+   "facts": {
+    "auto": "off",
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/usr/share/homensai-vpn/auto-retired": ""
+   },
+   "line": {
+    "en": "Mode: GL\n• GL VPN: unknown\n• Auto: off\n• Speed: not measured yet",
+    "ru": "Режим: GL\n• VPN GL: неизвестно\n• Auto: выключен\n• Скорость: ещё не измерялась"
+   },
+   "name": "gl-status-unknown",
+   "status": null,
+   "up": null
+  },
+  {
+   "class": "gl",
+   "facts": {
+    "auto": "off",
+    "gl": [
+     "wgclient1",
+     "ovpnclient3"
+    ],
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": true
+   },
+   "files": {
+    "/tmp/homensai-ov-test": "",
+    "/usr/share/homensai-vpn/auto-retired": ""
+   },
+   "line": {
+    "en": "Mode: GL\n• GL VPN: wgclient1, ovpnclient3\n• Auto: off\n• Speed: not measured yet",
+    "ru": "Режим: GL\n• VPN GL: wgclient1, ovpnclient3\n• Auto: выключен\n• Скорость: ещё не измерялась"
+   },
+   "name": "gl-two-clients-test",
+   "status": {
+    "profiles": [
+     {
+      "interface": "wgclient1"
+     },
+     {
+      "interface": "ovpnclient3"
+     },
+     {
+      "interface": "wgclient1"
+     },
+     {
+      "interface": "bad name!"
+     }
+    ]
+   },
+   "up": 5
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": true,
+    "lines": 2,
+    "mode": "own",
+    "proto": "WireGuard",
+    "server": "de901.example-vpn.test (DE, Frankfurt)",
+    "speed": {
+     "at": "02.12 12:45",
+     "down": "45",
+     "up": "9.5"
+    },
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de901.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\", \"city\": \"Frankfurt\"}, {\"id\": \"s2\", \"name\": \"nl77.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"NL\", \"city\": \"Amsterdam\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/etc/homensai-vpn/speed-history.json": "{\"schema\": 1, \"data\": {\"results\": [{\"time\": 1796200000, \"download_mbps\": 88.0, \"upload_mbps\": 20.0}, {\"time\": 1796215501, \"download_mbps\": 45.3, \"upload_mbps\": 9.46}]}}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 1000, \"devs\": [{\"dev\": \"ovw0\", \"tunnel\": \"t1\", \"role\": \"pair\", \"ok\": 995}, {\"dev\": \"ovw1\", \"tunnel\": \"t2\", \"role\": \"lane\", \"ok\": 1000}]}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: ↓ 45 Mbit/s ↑ 9.5 Mbit/s (measured 02.12 12:45)",
+    "ru": "Режим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ↓ 45 Мбит/с ↑ 9,5 Мбит/с (замер 02.12 12:45)"
+   },
+   "name": "own-wg",
+   "status": null,
+   "up": 1010
+  },
+  {
+   "class": "gl",
+   "facts": {
+    "auto": null,
+    "gl": [
+     "wgclient1"
+    ],
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": {
+     "at": "02.12 12:36",
+     "down": "7.3",
+     "up": null
+    },
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"off\"}",
+    "/etc/homensai-vpn/speed-history.json": "{\"schema\": 1, \"data\": {\"results\": [{\"time\": 1796215000, \"download_mbps\": 7.26, \"upload_mbps\": null}, {\"time\": 1796216000, \"phase\": \"failed\"}, \"junk\"]}}"
+   },
+   "line": {
+    "en": "Mode: GL\n• GL VPN: wgclient1\n• Auto: unknown\n• Speed: ↓ 7.3 Mbit/s ↑ unknown (measured 02.12 12:36)",
+    "ru": "Режим: GL\n• VPN GL: wgclient1\n• Auto: неизвестно\n• Скорость: ↓ 7,3 Мбит/с ↑ неизвестно (замер 02.12 12:36)"
+   },
+   "name": "gl-speed-down-only",
+   "status": {
+    "profiles": [
+     {
+      "interface": "wgclient1"
+     }
+    ]
+   },
+   "up": 5
+  },
+  {
+   "class": "gl",
+   "facts": {
+    "auto": null,
+    "gl": [],
+    "internet": null,
+    "lines": null,
+    "mode": "gl",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"off\"}",
+    "/etc/homensai-vpn/speed-history.json": "{broken"
+   },
+   "line": {
+    "en": "Mode: GL\n• GL VPN: not up\n• Auto: unknown\n• Speed: not measured yet",
+    "ru": "Режим: GL\n• VPN GL: не поднят\n• Auto: неизвестно\n• Скорость: ещё не измерялась"
+   },
+   "name": "gl-speed-damaged",
+   "status": {
+    "profiles": []
+   },
+   "up": 5
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": true,
+    "lines": 2,
+    "mode": "own",
+    "proto": "OpenVPN",
+    "server": "pl12.example-vpn.test (PL)",
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de901.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\", \"city\": \"Frankfurt\"}, {\"id\": \"s2\", \"name\": \"nl77.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"NL\", \"city\": \"Amsterdam\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 1000, \"devs\": [{\"dev\": \"ovo0\", \"tunnel\": \"o1\", \"role\": \"pair\", \"ok\": 1000}]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"198.51.100.5\"}}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: OpenVPN\n• Server: pl12.example-vpn.test (PL)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: pl12.example-vpn.test (PL)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-ovpn",
+   "status": null,
+   "up": 1001
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": true,
+    "lines": 2,
+    "mode": "own",
+    "proto": "OpenVPN",
+    "server": "192.0.2.9",
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de901.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\", \"city\": \"Frankfurt\"}, {\"id\": \"s2\", \"name\": \"nl77.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"NL\", \"city\": \"Amsterdam\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 1000, \"devs\": [{\"dev\": \"ovo0\", \"tunnel\": \"o1\", \"role\": \"pair\", \"ok\": 1000}]}",
+    "/var/run/homensai-ov/ovpn.json": "{\"o1\": {\"dev\": \"ovo0\", \"host\": \"192.0.2.9\"}}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: OpenVPN\n• Server: 192.0.2.9\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: OpenVPN\n• Сервер: 192.0.2.9\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-ovpn-unknown-host",
+   "status": null,
+   "up": 1001
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": false,
+    "lines": 2,
+    "mode": "own",
+    "proto": "WireGuard",
+    "server": "de901.example-vpn.test (DE, Frankfurt)",
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de901.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\", \"city\": \"Frankfurt\"}, {\"id\": \"s2\", \"name\": \"nl77.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"NL\", \"city\": \"Amsterdam\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 1000, \"devs\": [{\"dev\": \"ovw0\", \"tunnel\": \"t1\", \"role\": \"pair\", \"ok\": 800}, {\"dev\": \"ovw1\", \"tunnel\": \"t2\", \"role\": \"lane\", \"ok\": 1000}]}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: no\n• Lines: 2\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: нет\n• Линий: 2\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-pair-silent",
+   "status": null,
+   "up": 1000
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": 2,
+    "mode": "own",
+    "proto": "WireGuard",
+    "server": "de901.example-vpn.test (DE, Frankfurt)",
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"de901.example-vpn.test\", \"host\": \"203.0.113.10\", \"country\": \"de\", \"city\": \"Frankfurt\"}, {\"id\": \"s2\", \"name\": \"nl77.example-vpn.test\", \"host\": \"203.0.113.20\", \"country\": \"NL\", \"city\": \"Amsterdam\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 100, \"devs\": [{\"dev\": \"ovw0\", \"tunnel\": \"t1\", \"role\": \"pair\", \"ok\": 100}]}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: WireGuard\n• Server: de901.example-vpn.test (DE, Frankfurt)\n• Internet via VPN: unknown\n• Lines: 2\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: WireGuard\n• Сервер: de901.example-vpn.test (DE, Frankfurt)\n• Интернет через VPN: неизвестно\n• Линий: 2\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-egress-stale",
+   "status": null,
+   "up": 1000
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "own",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-nothing-known",
+   "status": null,
+   "up": null
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "own",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{broken",
+    "/var/run/homensai-ov/egress.json": "[]"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: unknown\n• Server: unknown\n• Internet via VPN: unknown\n• Lines: unknown\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: неизвестно\n• Сервер: неизвестно\n• Интернет через VPN: неизвестно\n• Линий: неизвестно\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-damaged-model",
+   "status": null,
+   "up": 10
+  },
+  {
+   "class": "own",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": true,
+    "lines": 2,
+    "mode": "own",
+    "proto": "WireGuard",
+    "server": "evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)",
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"on\"}",
+    "/etc/homensai-ov/model.json": "{\"channels\": [{\"id\": \"c1\", \"role\": \"pair\", \"members\": [\"t1\", \"o1\"], \"active\": \"t1\"}, {\"id\": \"c2\", \"role\": \"lane\", \"members\": [\"t2\"], \"active\": \"t2\"}, {\"id\": \"c3\", \"role\": \"lane\", \"members\": [\"t3\"], \"active\": \"t3\", \"enabled\": false}], \"tunnels\": [{\"id\": \"t1\", \"dev\": \"ovw0\", \"active\": \"s1\", \"servers\": [\"s1\", \"s2\"]}, {\"id\": \"t2\", \"dev\": \"ovw1\", \"active\": \"s2\", \"servers\": [\"s2\"]}], \"servers\": [{\"id\": \"s1\", \"name\": \"evil\\nname<script>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"country\": \"Germany\", \"city\": \"M\\u00fc nchen\"}], \"openvpn\": [{\"id\": \"o1\", \"kind\": \"ovpn\", \"dev\": \"ovo0\", \"active\": 0, \"servers\": [{\"id\": \"h1\", \"host\": \"198.51.100.5\", \"name\": \"pl12.example-vpn.test\", \"country\": \"pl\"}]}]}",
+    "/var/run/homensai-ov/egress.json": "{\"v\": 1, \"up\": 50, \"devs\": [{\"dev\": \"ovw0\", \"tunnel\": \"t1\", \"role\": \"pair\", \"ok\": 50}]}"
+   },
+   "line": {
+    "en": "Mode: Own VPN\n• Protocol: WireGuard\n• Server: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Internet via VPN: yes\n• Lines: 2\n• Speed: not measured yet",
+    "ru": "Режим: Свой VPN\n• Протокол: WireGuard\n• Сервер: evilnamescriptxxxxxxxxxxxxxxxxxxxxxxxxxx (M nchen)\n• Интернет через VPN: да\n• Линий: 2\n• Скорость: ещё не измерялась"
+   },
+   "name": "own-hostile-name",
+   "status": null,
+   "up": 50
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "enabling",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"enabling\"}"
+   },
+   "line": {
+    "en": "Mode: transition — «Own VPN» is being enabled",
+    "ru": "Режим: переход — включается «Свой VPN»"
+   },
+   "name": "enabling",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "restoring",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"restoring\"}"
+   },
+   "line": {
+    "en": "Mode: transition — returning to GL",
+    "ru": "Режим: переход — возврат на GL"
+   },
+   "name": "restoring",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "hold",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/gl-hold.json": "{\"t\":1}",
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"restoring\"}"
+   },
+   "line": {
+    "en": "Mode: transition — returning to GL, the block holds (waiting for GL's VPN)",
+    "ru": "Режим: переход — возврат на GL, блокировка держится (ждём VPN GL)"
+   },
+   "name": "hold",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "hold",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"off\"}",
+    "/etc/homensai-ov/orphan-hold": "devs=wgclient2"
+   },
+   "line": {
+    "en": "Mode: transition — returning to GL, the block holds (waiting for GL's VPN)",
+    "ru": "Режим: переход — возврат на GL, блокировка держится (ждём VPN GL)"
+   },
+   "name": "orphan-hold",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "unknown",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{nope"
+   },
+   "line": {
+    "en": "Mode: unknown — the «Own VPN» mode file does not read, the module block stays",
+    "ru": "Режим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся"
+   },
+   "name": "damaged-mode",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "unknown",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": ""
+   },
+   "line": {
+    "en": "Mode: unknown — the «Own VPN» mode file does not read, the module block stays",
+    "ru": "Режим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся"
+   },
+   "name": "empty-mode",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "unknown",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": false
+   },
+   "files": {
+    "/etc/homensai-ov/gl-backup.json": "{}"
+   },
+   "line": {
+    "en": "Mode: unknown — the «Own VPN» mode file does not read, the module block stays",
+    "ru": "Режим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся"
+   },
+   "name": "missing-with-mark",
+   "status": null,
+   "up": 1
+  },
+  {
+   "class": "transition",
+   "facts": {
+    "auto": null,
+    "gl": null,
+    "internet": null,
+    "lines": null,
+    "mode": "unknown",
+    "proto": null,
+    "server": null,
+    "speed": null,
+    "test": true
+   },
+   "files": {
+    "/etc/homensai-ov/mode.json": "{\"mode\": \"sideways\"}",
+    "/tmp/homensai-ov-test": ""
+   },
+   "line": {
+    "en": "Mode: unknown — the «Own VPN» mode file does not read, the module block stays",
+    "ru": "Режим: неизвестно — файл режима «Свой VPN» не читается, блокировка модуля остаётся"
+   },
+   "name": "strange-mode",
+   "status": null,
+   "up": 1
+  }
+ ],
+ "texts": {
+  "already-framed": "VPN-X-1 (001-001-001) X — y\nMode: GL · GL VPN: wgclient1 · Auto: off\ntext",
+  "already-test": "[тест] VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\nМолчит последний сервер.",
+  "bilingual": "VPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — The zone was recreated\nNothing to do.\n\nVPN-SRV-049 (005-010-049) FW3-TUNNEL-ZONE-RESTORED — Зона создана заново\nДелать ничего не нужно.",
+  "blank-edges": "\n\nFIRST-CODE line\n\n\n",
+  "code-first": "VPN-SRV-048 (005-010-048) FW3-TUNNEL-ZONE-MISSING — GL firewall settings have no zone for the tunnel\nRecreate the line.",
+  "no-code": "HomenSAI Auto VPN: delivery test. This is not router measurement data.",
+  "report": "Report id: interval:123\nHomenSAI Auto VPN · monitoring\n28.11.2026 23:00 Europe/Berlin\nReport interval: 60 min\nCode: VPN-TG-001 (005-020-001) TELEGRAM-REPORT-PERIOD — periodic report\nCurrently connected servers:\nNo connected profiles found.",
+  "summary": "Сводка: 2 важных событий «Свой VPN» старше 6 часов (Telegram не мог отправить их раньше: он идёт только через VPN):\n28.11 10:00 VPN-OWN-095 (005-015-095) OWN-ACCOUNT-SUSPECT — аккаунт\n28.11 11:00 VPN-OWN-229 (005-015-229) OWN-GL-HOLD — блокировка",
+  "title-then-code": "HomenSAI Auto VPN: internet is back after a power cut\nCode: TELEGRAM-BOOT-CARRY\nTime: 31 s"
+ }
+}

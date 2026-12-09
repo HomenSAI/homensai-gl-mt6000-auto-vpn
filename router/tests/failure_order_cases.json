@@ -1,0 +1,2491 @@
+{
+ "decide": [
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "WAIT",
+   "name": "a live neighbour, the first second: wait for the server change"
+  },
+  {
+   "ctx": {
+    "elapsed": 9.9,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "WAIT",
+   "name": "nothing measured yet (alive): wait"
+  },
+  {
+   "ctx": {
+    "elapsed": 10,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "LAPSED",
+   "name": "the limit reached: the pair switches"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "dead",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "CHANNEL",
+   "name": "every measured neighbour dead: the channel failed as a whole, the pair switches at once"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": false
+   },
+   "expect": "WAN",
+   "name": "the WAN is down: never our move"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": true,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "DONE",
+   "name": "the episode already used its attempt"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": false,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "OFF",
+   "name": "the option is off"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": null
+   },
+   "expect": "WAIT",
+   "name": "unknown wan: the decision goes on (WAIT)"
+  },
+  {
+   "ctx": {
+    "elapsed": 5,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 5,
+    "wan_ok": true
+   },
+   "expect": "LAPSED",
+   "name": "a custom wait of 5 s, elapsed 5"
+  },
+  {
+   "ctx": {
+    "elapsed": 25,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 30,
+    "wan_ok": true
+   },
+   "expect": "WAIT",
+   "name": "a custom wait of 30 s, elapsed 25"
+  },
+  {
+   "ctx": {
+    "elapsed": 2.9,
+    "evidence": "alive",
+    "on": true,
+    "proof": false,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "WAIT",
+   "name": "F2: no hand-off and no round after the failure, the first seconds: the short wait for the hand-off"
+  },
+  {
+   "ctx": {
+    "elapsed": 3,
+    "evidence": "alive",
+    "on": true,
+    "proof": false,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "LAPSED",
+   "name": "F2: no hand-off and no round after the failure for 3 s: nothing proves a change is possible, the pair switches"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "refusal": "role-not-allowed (journal HELD)",
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "LAPSED",
+   "name": "F2/F3: a refusal known beforehand (gate, limit, key, account): the pair switches at once"
+  },
+  {
+   "ctx": {
+    "elapsed": 5,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "refusal": "SERVER-PICK-LIMIT",
+    "tried": false,
+    "wait": 30,
+    "wan_ok": true
+   },
+   "expect": "LAPSED",
+   "name": "F2: a refusal known beforehand beats a dead-looking time budget"
+  },
+  {
+   "ctx": {
+    "elapsed": 0,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "refusal": "x",
+    "tried": false,
+    "wait": 10,
+    "wan_ok": false
+   },
+   "expect": "WAN",
+   "name": "F2: a refusal does not override the WAN answer"
+  },
+  {
+   "ctx": {
+    "elapsed": 9.9,
+    "evidence": "alive",
+    "on": true,
+    "proof": true,
+    "tried": false,
+    "wait": 10,
+    "wan_ok": true
+   },
+   "expect": "WAIT",
+   "name": "F2: the proof is in place at 9.9 s of 10: wait"
+  }
+ ],
+ "evidence": [
+  {
+   "expect": "dead",
+   "interface": "wgclient1",
+   "name": "every measured neighbour dead",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": false}, {\"profile\": \"10004_2002\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "a live neighbour",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": true}, {\"profile\": \"10004_2002\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "one neighbour unmeasured: not called dead",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": false}, {\"profile\": \"10004_2002\", \"alive\": null}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "only the current server: nothing measured",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "nothing measured at all",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": null}, {\"profile\": \"10004_2001\", \"alive\": null}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "a stale round (> 1200 s)",
+   "now": 1400,
+   "text": "{\"time\": 100, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "the tunnel is not in the round",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"ovpnclient2\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "garbage text",
+   "now": 1100,
+   "text": "not json"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "no text",
+   "now": 1100,
+   "text": ""
+  },
+  {
+   "expect": "dead",
+   "interface": "wgclient1",
+   "name": "F2: the only live neighbour was rejected by the monitor: the channel is dead",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": true, \"rejected\": true}, {\"profile\": \"10004_2002\", \"alive\": false}]}]}"
+  },
+  {
+   "expect": "dead",
+   "interface": "wgclient1",
+   "name": "F2: the only live neighbour is the host of the other pair tunnel (same_host): the channel is dead",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": true, \"same_host\": true}]}]}"
+  },
+  {
+   "expect": "alive",
+   "interface": "wgclient1",
+   "name": "F2: a rejected neighbour and a live usable one: alive",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": true, \"rejected\": true}, {\"profile\": \"10004_2002\", \"alive\": true}]}]}"
+  },
+  {
+   "expect": "dead",
+   "interface": "wgclient1",
+   "name": "F2: an unmeasured rejected neighbour counts as dead, the rest dead: dead",
+   "now": 1100,
+   "text": "{\"time\": 1000, \"tunnels\": [{\"interface\": \"wgclient1\", \"current\": \"10004_2000\", \"candidates\": [{\"profile\": \"10004_2000\", \"alive\": false}, {\"profile\": \"10004_2001\", \"alive\": null, \"rejected\": true}, {\"profile\": \"10004_2002\", \"alive\": false}]}]}"
+  }
+ ],
+ "gate": [
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-CARRYING",
+   "name": "E1 before: the carrying primary, not armed: SERVER-PICK-CARRYING",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E1: the carrying primary at rest, armed (first): its own server may be changed",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": false,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-CARRYING",
+   "name": "E1: armed but the kernel proof is missing: carrying (unknown route)",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": true,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "E1: armed, another change pending: deferred",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": true,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-WAITING-VENDOR",
+   "name": "E1: armed, the vendor busy: waiting",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 0,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E1: armed, the hourly limit used: NO limit for a failed server (owner 23.11.2026, golden rule)",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "fail": true,
+    "first": false,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 0,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "a12-71: an idle tunnel whose hand-off answers a failed server (fail), the hourly limit used: no limit",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "fail": false,
+    "first": false,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 0,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-LIMIT",
+   "name": "a12-71: the same idle change without fail (the better-server change): SERVER-PICK-LIMIT stays",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": "ROLLED-BACK",
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E1: armed, ROLLED-BACK journal at rest: allowed",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "E1: armed, an open HELD-ON-RESERVE journal: deferred",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E2: the carrying reserve at rest (owner-chosen reserve), armed: allowed",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": {
+     "since": 1
+    },
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E2: the same under the owner hold (manual_hold): the hold stays, the server changes",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-CARRYING",
+   "name": "E2: the same, not armed: carrying",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "target",
+    "journal_manual": false,
+    "journal_phase": "COMMITTED",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E2: the carrying reserve under a COMMITTED automatic switch, armed: allowed",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "target",
+    "journal_manual": true,
+    "journal_phase": "COMMITTED",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "E2: the carrying reserve under a COMMITTED MANUAL journal, armed: allowed (F3: the manual choice stays, only the server changes)",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "source",
+    "journal_manual": false,
+    "journal_phase": "COMMITTED",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "E2: the same with the journal role source (a return in progress): deferred",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "armed does not change the idle tunnel rules: the idle reserve while the primary carries",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient9",
+    "journal_phase": null,
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "armed for the carrier, a lane tunnel asked: not the carrier, normal rules (role-not-allowed)",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "target",
+    "journal_manual": true,
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": {
+     "since": 1
+    },
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "held-reserve: the OpenVPN reserve under the owner hold HELD-ON-RESERVE (manual journal, manual_hold), armed: allowed (the channel is kept, only its server changes)",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": null,
+    "journal_manual": true,
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "held-reserve: the same with the journal role unknown (no pair context): allowed like COMMITTED",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient2",
+    "journal_current_role": "target",
+    "journal_manual": true,
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": {
+     "since": 1
+    },
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "ovpnclient1",
+    "target_interface": "wgclient2"
+   },
+   "gate": null,
+   "name": "held-reserve: the same, WireGuard reserve (owner hold of a WG reserve): allowed",
+   "role": "target"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "source",
+    "journal_manual": true,
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "held-reserve: HELD-ON-RESERVE with the journal role source (a return in progress): deferred",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": false,
+    "interface": "ovpnclient1",
+    "journal_current_role": "target",
+    "journal_manual": true,
+    "journal_phase": "HELD-ON-RESERVE",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-CARRYING",
+   "name": "held-reserve: HELD-ON-RESERVE, not armed: the carrying reserve is never changed by the old rule",
+   "role": null
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "wgclient1",
+    "journal_phase": "ROLLED-BACK",
+    "kernel_role": "source",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": {
+     "since": 1
+    },
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": null,
+   "name": "held-reserve: the owner hold of the PRIMARY WireGuard (manual_hold source, ROLLED-BACK journal), armed: its server changes, the hold stays",
+   "role": "source"
+  },
+  {
+   "ctx": {
+    "anchored": true,
+    "busy": false,
+    "enabled": true,
+    "first": true,
+    "interface": "ovpnclient1",
+    "journal_current_role": "target",
+    "journal_manual": true,
+    "journal_phase": "RESTORING",
+    "kernel_role": "target",
+    "kernel_verified": true,
+    "left": 4,
+    "manual_hold": null,
+    "pending": false,
+    "phase": "RUNNING",
+    "source_interface": "wgclient1",
+    "target_interface": "ovpnclient1"
+   },
+   "gate": "SERVER-PICK-DEFERRED",
+   "name": "held-reserve: an open transition (RESTORING) on the reserve is never changed",
+   "role": null
+  }
+ ],
+ "options": [
+  {
+   "name": "default on",
+   "on": true,
+   "settings": {},
+   "wait": 25
+  },
+  {
+   "name": "'0' off",
+   "on": false,
+   "settings": {
+    "server_first": "0"
+   },
+   "wait": 25
+  },
+  {
+   "name": "false off",
+   "on": false,
+   "settings": {
+    "server_first": false
+   },
+   "wait": 25
+  },
+  {
+   "name": "'1' on, wait 12",
+   "on": true,
+   "settings": {
+    "server_first": "1",
+    "server_first_wait": "12"
+   },
+   "wait": 12
+  },
+  {
+   "name": "wait below 5: default",
+   "on": true,
+   "settings": {
+    "server_first_wait": 4
+   },
+   "wait": 25
+  },
+  {
+   "name": "wait above 30: default",
+   "on": true,
+   "settings": {
+    "server_first_wait": 31
+   },
+   "wait": 25
+  },
+  {
+   "name": "wait 5 (F10: the least a change can use)",
+   "on": true,
+   "settings": {
+    "server_first_wait": 5
+   },
+   "wait": 5
+  },
+  {
+   "name": "wait 30",
+   "on": true,
+   "settings": {
+    "server_first_wait": 30
+   },
+   "wait": 30
+  },
+  {
+   "name": "wait garbage",
+   "on": true,
+   "settings": {
+    "server_first_wait": "x"
+   },
+   "wait": 25
+  }
+ ],
+ "plane": [
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "A1-2 (stand 22.11 22:05): the live row names the carrying reserve, no answer, nothing sent, 19 silent echoes (F7: source checked, 6 echoes of the reserve in a row)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "the option dataplane_verdict is off: no verdict",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {},
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "the row is old (> 2.5 s)",
+   "now": 1795381561.2,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "the row is from the future",
+   "now": 1795381558.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "another channel is the target",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2041",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2041",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "the reserve answers (target_ok true): not dead",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": true,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "bytes were sent (tx_sent true): not this verdict",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": true
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "fewer than 2 silent echoes",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 1,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "silent is not a whole number",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19.5,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "another reason",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "heartbeat",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "target_ok missing",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "F7: one unanswered echo of the reserve is no series (target_lost 1, default 2)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 1,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "F7: the series reached (target_lost 2, default 2)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 2,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "F7: the owner raises the series to 4: 3 is not enough",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 3,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_target_series": 4,
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "F7: the owner raises the series to 4: 4 is enough",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 4,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_target_series": "4",
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "F7: series out of range (11): the default 2",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 2,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_target_series": 11,
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "F7: the row names another source than the journal",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_9999",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "F7: target_lost missing (an old monitor row)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": null,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: a WAN outage (no uplink holds the default route) is no verdict",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": false
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "Nano p71c: the uplink is unknown (null): the probe condition decides",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": null
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: no sample of the reserve at all: no fresh failed probe",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: a sample of another channel only",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "wireguard:other",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: the reserve probe succeeded (no code)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": null,
+     "dns_ok": true,
+     "https_success": true,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: a soft failure code is no hard failure",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-005",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "Nano p71c: DNS-001 is a failed full probe too",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "DNS-001",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: the failed probe is older than max_age",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381359.0,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381468.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "Nano p71c: the failed probe is just inside max_age",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381359.0,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381469.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: the failed probe started before the silence began (more than 1 s)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381537.033266
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "Nano p71c: the failed probe left one beat before the silence (inside the slack)",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381538.033266
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: the newest probe of the reserve succeeded after an older failure",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381549.0
+    },
+    {
+     "code": null,
+     "dns_ok": true,
+     "https_success": true,
+     "id": "openvpn:40354_2037",
+     "time": 1795381557.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": true,
+   "max_age": 90,
+   "name": "Nano p71c: the newest probe failed after an older success",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": null,
+     "dns_ok": true,
+     "https_success": true,
+     "id": "openvpn:40354_2037",
+     "time": 1795381549.0
+    },
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381557.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: a sample from the future",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381564.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": null,
+   "name": "Nano p71c: max_age missing",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "since": 1795381538.533266,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  },
+  {
+   "expect": false,
+   "max_age": 90,
+   "name": "Nano p71c: the row has no since",
+   "now": 1795381559.0,
+   "row": {
+    "id": "wireguard:peer_2074",
+    "quiet_s": 21,
+    "reason": "dataplane",
+    "silent": 19,
+    "target": "openvpn:40354_2037",
+    "target_lost": 6,
+    "target_ok": false,
+    "time": 1795381558.633266,
+    "tx_sent": false
+   },
+   "samples": [
+    {
+     "code": "VPN-003",
+     "dns_ok": false,
+     "https_success": false,
+     "id": "openvpn:40354_2037",
+     "time": 1795381556.0
+    }
+   ],
+   "settings": {
+    "dataplane_verdict": "1"
+   },
+   "source": "wireguard:peer_2074",
+   "target": "openvpn:40354_2037",
+   "wan_ok": true
+  }
+ ],
+ "rebind": [
+  {
+   "expect": {
+    "journal": {
+     "after": [
+      "global",
+      "tgt_new",
+      "src_rule",
+      "gl_process_vpn"
+     ],
+     "before": [
+      "global",
+      "src_rule",
+      "tgt_new",
+      "gl_process_vpn"
+     ],
+     "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "pair_transition": {
+      "destination_role": "target",
+      "direction": "first",
+      "generic_rules": [
+       "src_rule",
+       "tgt_new"
+      ],
+      "primary_order": [
+       "global",
+       "src_rule",
+       "tgt_new",
+       "gl_process_vpn"
+      ],
+      "session_order": [
+       "global",
+       "src_rule",
+       "tgt_new",
+       "gl_process_vpn"
+      ],
+      "source_id": "wireguard:peer_2002",
+      "source_rule": "src_rule",
+      "target_id": "openvpn:40354_2037",
+      "target_rule": "tgt_new"
+     },
+     "phase": "COMMITTED",
+     "source": "wireguard:peer_2002",
+     "target": "openvpn:40354_2037",
+     "vendor_profiles": {
+      "source": {
+       "id": "wireguard:peer_2002"
+      },
+      "target": {
+       "id": "openvpn:40354_2037"
+      }
+     }
+    },
+    "state": {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "network_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "order": [
+      "global",
+      "src_rule",
+      "tgt_new",
+      "gl_process_vpn"
+     ],
+     "phase": "RUNNING",
+     "policy_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "policy_roles": {
+      "direction": "first",
+      "generic_rules": [
+       "src_rule",
+       "tgt_new"
+      ],
+      "source_id": "wireguard:peer_2002",
+      "source_rule": "src_rule",
+      "target_id": "openvpn:40354_2037",
+      "target_rule": "tgt_new"
+     },
+     "selected_policy": {
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "order": [
+       "global",
+       "tgt_new",
+       "src_rule",
+       "gl_process_vpn"
+      ],
+      "role": "target",
+      "since": 99000
+     }
+    }
+   },
+   "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+   "journal": {
+    "after": [
+     "global",
+     "tgt_old",
+     "src_rule",
+     "gl_process_vpn"
+    ],
+    "before": [
+     "global",
+     "src_rule",
+     "tgt_old",
+     "gl_process_vpn"
+    ],
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "pair_transition": {
+     "destination_role": "target",
+     "direction": "first",
+     "generic_rules": [
+      "src_rule",
+      "tgt_old"
+     ],
+     "primary_order": [
+      "global",
+      "src_rule",
+      "tgt_old",
+      "gl_process_vpn"
+     ],
+     "session_order": [
+      "global",
+      "src_rule",
+      "tgt_old",
+      "gl_process_vpn"
+     ],
+     "source_id": "wireguard:peer_2002",
+     "source_rule": "src_rule",
+     "target_id": "openvpn:40354_2036",
+     "target_rule": "tgt_old"
+    },
+    "phase": "COMMITTED",
+    "source": "wireguard:peer_2002",
+    "target": "openvpn:40354_2036",
+    "vendor_profiles": {
+     "source": {
+      "id": "wireguard:peer_2002"
+     },
+     "target": {
+      "id": "openvpn:40354_2036"
+     }
+    }
+   },
+   "name": "a12-71 E2: the carrying reserve renamed under a COMMITTED switch to the reserve (destination target)",
+   "order": [
+    "global",
+    "tgt_new",
+    "src_rule",
+    "gl_process_vpn"
+   ],
+   "role": "target",
+   "state": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "network_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "order": [
+     "global",
+     "src_rule",
+     "tgt_old",
+     "gl_process_vpn"
+    ],
+    "phase": "RUNNING",
+    "policy_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "policy_roles": {
+     "direction": "first",
+     "generic_rules": [
+      "tgt_old",
+      "src_rule"
+     ],
+     "source_id": "wireguard:peer_2002",
+     "source_rule": "src_rule",
+     "target_id": "openvpn:40354_2036",
+     "target_rule": "tgt_old"
+    },
+    "selected_policy": {
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "order": [
+      "global",
+      "tgt_old",
+      "src_rule",
+      "gl_process_vpn"
+     ],
+     "role": "target",
+     "since": 99000
+    }
+   },
+   "target_id": "openvpn:40354_2037"
+  },
+  {
+   "expect": {
+    "journal": {
+     "after": [
+      "global",
+      "tgt_new",
+      "src_rule",
+      "gl_process_vpn"
+     ],
+     "before": [
+      "global",
+      "src_rule",
+      "tgt_new",
+      "gl_process_vpn"
+     ],
+     "confirmed": 99001.0,
+     "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "manual_request_id": "33333333333333333333333333333333",
+     "pair_transition": {
+      "destination_role": "target",
+      "direction": "first",
+      "generic_rules": [
+       "src_rule",
+       "tgt_new"
+      ],
+      "primary_order": [
+       "global",
+       "src_rule",
+       "tgt_new",
+       "gl_process_vpn"
+      ],
+      "session_order": [
+       "global",
+       "src_rule",
+       "tgt_new",
+       "gl_process_vpn"
+      ],
+      "source_id": "wireguard:peer_2002",
+      "source_rule": "src_rule",
+      "target_id": "openvpn:40354_2037",
+      "target_rule": "tgt_new"
+     },
+     "phase": "HELD-ON-RESERVE",
+     "source": "wireguard:peer_2002",
+     "target": "openvpn:40354_2037",
+     "vendor_profiles": {
+      "source": {
+       "id": "wireguard:peer_2002"
+      },
+      "target": {
+       "id": "openvpn:40354_2037"
+      }
+     }
+    },
+    "state": {
+     "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "manual_hold": "target",
+     "manual_selection": {
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "order": [
+       "global",
+       "tgt_new",
+       "src_rule",
+       "gl_process_vpn"
+      ],
+      "profiles": {
+       "source": {
+        "id": "wireguard:peer_2002",
+        "interface": "wgclient1",
+        "protocol": "wireguard",
+        "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vendor_tunnel_id": "wireguard:wgclient1"
+       },
+       "target": {
+        "id": "openvpn:40354_2037",
+        "interface": "ovpnclient1",
+        "protocol": "openvpn",
+        "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "vendor_tunnel_id": "openvpn:ovpnclient1"
+       }
+      },
+      "request_id": "33333333333333333333333333333333",
+      "role": "target",
+      "vendor_identity": "5555555555555555555555555555555555555555555555555555555555555555"
+     },
+     "network_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "order": [
+      "global",
+      "src_rule",
+      "tgt_new",
+      "gl_process_vpn"
+     ],
+     "phase": "RUNNING",
+     "policy_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+     "policy_roles": {
+      "direction": "first",
+      "generic_rules": [
+       "src_rule",
+       "tgt_new"
+      ],
+      "source_id": "wireguard:peer_2002",
+      "source_rule": "src_rule",
+      "target_id": "openvpn:40354_2037",
+      "target_rule": "tgt_new"
+     },
+     "selected_policy": {
+      "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+      "order": [
+       "global",
+       "tgt_new",
+       "src_rule",
+       "gl_process_vpn"
+      ],
+      "role": "target",
+      "since": 99000
+     }
+    }
+   },
+   "hash": "2222222222222222222222222222222222222222222222222222222222222222",
+   "journal": {
+    "after": [
+     "global",
+     "tgt_old",
+     "src_rule",
+     "gl_process_vpn"
+    ],
+    "before": [
+     "global",
+     "src_rule",
+     "tgt_old",
+     "gl_process_vpn"
+    ],
+    "confirmed": 99001.0,
+    "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "manual_request_id": "33333333333333333333333333333333",
+    "pair_transition": {
+     "destination_role": "target",
+     "direction": "first",
+     "generic_rules": [
+      "src_rule",
+      "tgt_old"
+     ],
+     "primary_order": [
+      "global",
+      "src_rule",
+      "tgt_old",
+      "gl_process_vpn"
+     ],
+     "session_order": [
+      "global",
+      "src_rule",
+      "tgt_old",
+      "gl_process_vpn"
+     ],
+     "source_id": "wireguard:peer_2002",
+     "source_rule": "src_rule",
+     "target_id": "openvpn:40354_2036",
+     "target_rule": "tgt_old"
+    },
+    "phase": "HELD-ON-RESERVE",
+    "source": "wireguard:peer_2002",
+    "target": "openvpn:40354_2036",
+    "vendor_profiles": {
+     "source": {
+      "id": "wireguard:peer_2002"
+     },
+     "target": {
+      "id": "openvpn:40354_2036"
+     }
+    }
+   },
+   "name": "held-reserve: the carrying reserve renamed under the owner hold HELD-ON-RESERVE; the manual selection follows (order, hash, reserve id)",
+   "order": [
+    "global",
+    "tgt_new",
+    "src_rule",
+    "gl_process_vpn"
+   ],
+   "role": "target",
+   "state": {
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "manual_hold": "target",
+    "manual_selection": {
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "order": [
+      "global",
+      "tgt_old",
+      "src_rule",
+      "gl_process_vpn"
+     ],
+     "profiles": {
+      "source": {
+       "id": "wireguard:peer_2002",
+       "interface": "wgclient1",
+       "protocol": "wireguard",
+       "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "vendor_tunnel_id": "wireguard:wgclient1"
+      },
+      "target": {
+       "id": "openvpn:40354_2036",
+       "interface": "ovpnclient1",
+       "protocol": "openvpn",
+       "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "vendor_tunnel_id": "openvpn:ovpnclient1"
+      }
+     },
+     "request_id": "33333333333333333333333333333333",
+     "role": "target",
+     "vendor_identity": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "network_identity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "order": [
+     "global",
+     "src_rule",
+     "tgt_old",
+     "gl_process_vpn"
+    ],
+    "phase": "RUNNING",
+    "policy_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+    "policy_roles": {
+     "direction": "first",
+     "generic_rules": [
+      "tgt_old",
+      "src_rule"
+     ],
+     "source_id": "wireguard:peer_2002",
+     "source_rule": "src_rule",
+     "target_id": "openvpn:40354_2036",
+     "target_rule": "tgt_old"
+    },
+    "selected_policy": {
+     "hash": "1111111111111111111111111111111111111111111111111111111111111111",
+     "order": [
+      "global",
+      "tgt_old",
+      "src_rule",
+      "gl_process_vpn"
+     ],
+     "role": "target",
+     "since": 99000
+    }
+   },
+   "target_id": "openvpn:40354_2037"
+  }
+ ]
+}

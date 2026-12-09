@@ -1,0 +1,3107 @@
+{
+ "cases": [
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "latency_ms": 35,
+      "profile": "1_31",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "latency_ms": null,
+      "profile": "2_40",
+      "protocol": "openvpn"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 1,
+      "profile": "wan",
+      "protocol": "wan"
+     },
+     {
+      "alive": true,
+      "latency_ms": 1,
+      "profile": "wan",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 5,
+      "profile": "1_10",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "level 0 normal: own chain in GL order",
+   "now": 1000,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 3,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": false,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-STABLE-LOCKED"
+   },
+   "lane": {
+    "character": "stable",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "openvpn:2_21": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "failures": 3,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "stable lane without confirmation: locked to level 0 even with the own chain dead",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "FR"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 3,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 35,
+      "profile": "1_31",
+      "profile_id": "wireguard:peer_31",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 60,
+      "profile": "1_30",
+      "profile_id": "wireguard:peer_30",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_40",
+      "profile_id": "openvpn:2_40",
+      "protocol": "openvpn",
+      "source": "pool",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "stable",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "latency_ms": 35,
+      "profile": "1_31",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "latency_ms": null,
+      "profile": "2_40",
+      "protocol": "openvpn"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 1,
+      "profile": "wan",
+      "protocol": "wan"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 5,
+      "profile": "1_10",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "failures": 3,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    },
+    "wireguard:peer_30": {
+     "alive": true,
+     "latency_ms": 60
+    }
+   },
+   "name": "stable lane confirmed, level 1, own chain dead: fastest other country (DE->FR)",
+   "now": 1000,
+   "settings": {
+    "free_route": 1,
+    "stable_confirmed": true
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "latency_ms": 35,
+      "profile": "1_31",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "level 1 with the own chain alive: no pool, no country change",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 3,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 25,
+      "profile": "1_30",
+      "profile_id": "wireguard:peer_30",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 35,
+      "profile": "1_31",
+      "profile_id": "wireguard:peer_31",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_40",
+      "profile_id": "openvpn:2_40",
+      "protocol": "openvpn",
+      "source": "pool",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "latency_ms": 35,
+      "profile": "1_31",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "latency_ms": null,
+      "profile": "2_40",
+      "protocol": "openvpn"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 1,
+      "profile": "wan",
+      "protocol": "wan"
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 5,
+      "profile": "1_10",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "failures": 3,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "level 1, own chain dead: other country DE->NL",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": null,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "country": "DE",
+        "current": true,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "country": "DE",
+        "profile": "1_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "country": "DE",
+        "current": true,
+        "profile": "2_20"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "unknown measurements are not dead: the own chain is not exhausted",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 3,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 25,
+      "profile": "1_30",
+      "profile_id": "wireguard:peer_30",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 35,
+      "profile": "1_31",
+      "profile_id": "wireguard:peer_31",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_40",
+      "profile_id": "openvpn:2_40",
+      "protocol": "openvpn",
+      "source": "pool",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-L2-PENDING"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": true,
+      "country": "FR",
+      "latency_ms": 35,
+      "profile": "1_31",
+      "protocol": "wireguard"
+     },
+     {
+      "alive": false,
+      "country": "PL",
+      "latency_ms": null,
+      "profile": "2_40",
+      "protocol": "openvpn"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "failures": 3,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "level 2 requested: decided as level 1, pending",
+   "now": 1000,
+   "settings": {
+    "free_route": 2
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [],
+    "reason": "FREE-ROUTE-NO-LANE"
+   },
+   "lane": "lane",
+   "measured": 7,
+   "name": "junk input: no lane",
+   "now": "soon",
+   "settings": [
+    "x"
+   ]
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "PL"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "wg:1_5",
+      "profile_id": "wireguard:peer_5",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": null
+     },
+     {
+      "alive": false,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_6",
+      "profile_id": "wireguard:peer_6",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": null
+     },
+     {
+      "alive": true,
+      "country": "PL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 20,
+      "profile": "1_8",
+      "profile_id": "wireguard:peer_8",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": null
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": null,
+    "lane_id": "x",
+    "pool": {
+     "openvpn": [
+      {
+       "alive": true,
+       "country": "NL",
+       "latency_ms": 5,
+       "profile": "2_9"
+      }
+     ],
+     "wan": [
+      {
+       "alive": true,
+       "profile": "1_1"
+      }
+     ],
+     "wireguard": [
+      "x",
+      {
+       "alive": true,
+       "country": "DE",
+       "latency_ms": 10,
+       "profile": "1_7",
+       "protocol": "openvpn"
+      },
+      {
+       "alive": true,
+       "country": "PL",
+       "latency_ms": 20,
+       "profile": "1_8"
+      }
+     ]
+    },
+    "protocols": [
+     "junk",
+     null,
+     {
+      "protocol": "wan",
+      "servers": [
+       {
+        "profile": "1_1"
+       }
+      ]
+     },
+     {
+      "protocol": "wireguard",
+      "servers": [
+       null,
+       7,
+       {
+        "profile": "bad"
+       },
+       {
+        "profile_id": "openvpn:1_2"
+       },
+       {
+        "alive": "yes",
+        "country": "de",
+        "current": "true",
+        "latency_ms": 12.5,
+        "profile": "wg:1_5"
+       },
+       {
+        "country": "NL",
+        "profile": "1_5"
+       },
+       {
+        "alive": true,
+        "country": "Germany",
+        "failures": -1,
+        "latency_ms": 70000,
+        "profile": "1_6"
+       }
+      ],
+      "tunnel_id": true
+     },
+     {
+      "protocol": "wireguard",
+      "servers": "none"
+     }
+    ]
+   },
+   "measured": [
+    "junk",
+    {
+     "alive": false,
+     "profile_id": "wireguard:peer_6"
+    },
+    {
+     "alive": true,
+     "profile_id": "wireguard:peer_6"
+    },
+    {
+     "alive": false,
+     "profile_id": "wireguard:peer_5"
+    },
+    {
+     "profile_id": 5
+    }
+   ],
+   "name": "junk inside the lane: bad rows, duplicates, foreign protocol and wan skipped",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_1",
+      "profile_id": "wireguard:peer_1",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_2",
+      "profile_id": "wireguard:peer_2",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_3",
+      "profile_id": "wireguard:peer_3",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_4",
+      "profile_id": "wireguard:peer_4",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_5",
+      "profile_id": "wireguard:peer_5",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_6",
+      "profile_id": "wireguard:peer_6",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_7",
+      "profile_id": "wireguard:peer_7",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_8",
+      "profile_id": "wireguard:peer_8",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_9",
+      "profile_id": "wireguard:peer_9",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_12",
+      "profile_id": "wireguard:peer_12",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_13",
+      "profile_id": "wireguard:peer_13",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_14",
+      "profile_id": "wireguard:peer_14",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_15",
+      "profile_id": "wireguard:peer_15",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_16",
+      "profile_id": "wireguard:peer_16",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_17",
+      "profile_id": "wireguard:peer_17",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_18",
+      "profile_id": "wireguard:peer_18",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_19",
+      "profile_id": "wireguard:peer_19",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_20",
+      "profile_id": "wireguard:peer_20",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_21",
+      "profile_id": "wireguard:peer_21",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_22",
+      "profile_id": "wireguard:peer_22",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_23",
+      "profile_id": "wireguard:peer_23",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_24",
+      "profile_id": "wireguard:peer_24",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_25",
+      "profile_id": "wireguard:peer_25",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_26",
+      "profile_id": "wireguard:peer_26",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_27",
+      "profile_id": "wireguard:peer_27",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_28",
+      "profile_id": "wireguard:peer_28",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_29",
+      "profile_id": "wireguard:peer_29",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_30",
+      "profile_id": "wireguard:peer_30",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_31",
+      "profile_id": "wireguard:peer_31",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_32",
+      "profile_id": "wireguard:peer_32",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "profile": "1_1"
+       },
+       {
+        "profile": "1_2"
+       },
+       {
+        "profile": "1_3"
+       },
+       {
+        "profile": "1_4"
+       },
+       {
+        "profile": "1_5"
+       },
+       {
+        "profile": "1_6"
+       },
+       {
+        "profile": "1_7"
+       },
+       {
+        "profile": "1_8"
+       },
+       {
+        "profile": "1_9"
+       },
+       {
+        "profile": "1_10"
+       },
+       {
+        "profile": "1_11"
+       },
+       {
+        "profile": "1_12"
+       },
+       {
+        "profile": "1_13"
+       },
+       {
+        "profile": "1_14"
+       },
+       {
+        "profile": "1_15"
+       },
+       {
+        "profile": "1_16"
+       },
+       {
+        "profile": "1_17"
+       },
+       {
+        "profile": "1_18"
+       },
+       {
+        "profile": "1_19"
+       },
+       {
+        "profile": "1_20"
+       },
+       {
+        "profile": "1_21"
+       },
+       {
+        "profile": "1_22"
+       },
+       {
+        "profile": "1_23"
+       },
+       {
+        "profile": "1_24"
+       },
+       {
+        "profile": "1_25"
+       },
+       {
+        "profile": "1_26"
+       },
+       {
+        "profile": "1_27"
+       },
+       {
+        "profile": "1_28"
+       },
+       {
+        "profile": "1_29"
+       },
+       {
+        "profile": "1_30"
+       },
+       {
+        "profile": "1_31"
+       },
+       {
+        "profile": "1_32"
+       },
+       {
+        "profile": "1_33"
+       },
+       {
+        "profile": "1_34"
+       },
+       {
+        "profile": "1_35"
+       },
+       {
+        "profile": "1_36"
+       },
+       {
+        "profile": "1_37"
+       },
+       {
+        "profile": "1_38"
+       },
+       {
+        "profile": "1_39"
+       },
+       {
+        "profile": "1_40"
+       }
+      ],
+      "tunnel_id": 1
+     }
+    ]
+   },
+   "measured": null,
+   "name": "40 candidates capped at 32",
+   "now": 1000,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": false,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "openvpn:2_21": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "handshake_alive": true,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "CR-10: the current WireGuard server alive by its handshake keeps the own chain",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": null,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": null,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false,
+     "time": 10100
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "time": 5000
+    },
+    "wireguard:peer_11": {
+     "alive": false,
+     "time": 9990
+    }
+   },
+   "name": "stale and future readings are unknown",
+   "now": 10000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-L2-PENDING"
+   },
+   "lane": {
+    "character": "fast",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "UCI strings, fast lane, level 2 requested with the own chain alive",
+   "now": 1000,
+   "settings": {
+    "free_route": "2"
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-STABLE-LOCKED"
+   },
+   "lane": {
+    "character": "banking",
+    "lane_id": 1,
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "unknown character fails closed (stable, locked)",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "a boolean free_route is not a level: off",
+   "now": 1000,
+   "settings": {
+    "free_route": true,
+    "stable_confirmed": "1"
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 25,
+      "profile": "1_30",
+      "profile_id": "wireguard:peer_30",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "PL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": null,
+      "profile_id": "openvpn:2_40",
+      "protocol": "openvpn",
+      "source": "pool",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 30,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 40,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": 50,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": {
+     "openvpn": [
+      {
+       "alive": true,
+       "country": "PL",
+       "latency_ms": 30,
+       "profile_id": "openvpn:2_40"
+      }
+     ],
+     "wireguard": [
+      {
+       "alive": true,
+       "country": "NL",
+       "latency_ms": 25,
+       "profile": "1_30"
+      },
+      {
+       "alive": true,
+       "country": "DE",
+       "latency_ms": 1,
+       "profile": "1_11"
+      }
+     ]
+    },
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_21": {
+     "alive": false
+    }
+   },
+   "name": "pool by protocol, lane country from settings, duplicate of the chain skipped",
+   "now": 1000,
+   "settings": {
+    "country": "nl",
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "level": 0,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 3,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_11",
+      "profile_id": "wireguard:peer_11",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_20",
+      "profile_id": "openvpn:2_20",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 45,
+      "profile": "2_21",
+      "profile_id": "openvpn:2_21",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 1,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 25,
+      "profile": "1_30",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "interface": "wgclient1",
+      "position": 1,
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 40,
+        "order": 1,
+        "profile": "1_10",
+        "profile_id": "wireguard:peer_10"
+       },
+       {
+        "alive": true,
+        "country": "DE",
+        "current": false,
+        "latency_ms": 30,
+        "order": 2,
+        "profile": "1_11",
+        "profile_id": "wireguard:peer_11"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "interface": "ovpnclient1",
+      "position": 2,
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": true,
+        "country": "DE",
+        "current": true,
+        "latency_ms": 50,
+        "order": 1,
+        "profile": "2_20",
+        "profile_id": "openvpn:2_20"
+       },
+       {
+        "alive": true,
+        "country": "NL",
+        "current": false,
+        "latency_ms": 45,
+        "order": 2,
+        "profile": "2_21",
+        "profile_id": "openvpn:2_21"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {
+    "openvpn:2_20": {
+     "alive": false
+    },
+    "wireguard:peer_10": {
+     "alive": false,
+     "failures": 3,
+     "latency_ms": null
+    },
+    "wireguard:peer_11": {
+     "alive": false
+    }
+   },
+   "name": "level 0 forced jump inside the GL chain is reported (DE->NL)",
+   "now": 1000,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_1",
+      "profile_id": "wireguard:peer_1",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": false,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "2_2",
+      "profile_id": "openvpn:2_2",
+      "protocol": "openvpn",
+      "source": "chain",
+      "tunnel_id": 2
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 80,
+      "profile": "2_3",
+      "profile_id": "openvpn:2_3",
+      "protocol": "openvpn",
+      "source": "pool",
+      "tunnel_id": 2
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 3,
+    "pool": [
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 80,
+      "profile": "2_3",
+      "protocol": "openvpn"
+     }
+    ],
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": false,
+        "current": true,
+        "profile": "1_1"
+       }
+      ],
+      "tunnel_id": 1
+     },
+     {
+      "protocol": "openvpn",
+      "servers": [
+       {
+        "alive": false,
+        "profile": "2_2"
+       }
+      ],
+      "tunnel_id": 2
+     }
+    ]
+   },
+   "measured": {},
+   "name": "no located country: never a country change",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": {
+     "from": "DE",
+     "to": "NL"
+    },
+    "level": 1,
+    "order": [
+     {
+      "alive": false,
+      "country": "DE",
+      "current": true,
+      "failures": 0,
+      "latency_ms": null,
+      "profile": "1_10",
+      "profile_id": "wireguard:peer_10",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 1
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 90,
+      "profile": "1_60",
+      "profile_id": "wireguard:peer_60",
+      "protocol": "wireguard",
+      "source": "pool",
+      "tunnel_id": 1
+     }
+    ],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "character": "normal",
+    "lane_id": 5,
+    "pool": [
+     {
+      "alive": true,
+      "country": "DE",
+      "latency_ms": 5,
+      "profile": "2_50",
+      "protocol": "openvpn"
+     },
+     {
+      "alive": true,
+      "country": "NL",
+      "latency_ms": 90,
+      "profile": "1_60",
+      "protocol": "wireguard"
+     }
+    ],
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": false,
+        "country": "DE",
+        "current": true,
+        "profile": "1_10"
+       }
+      ],
+      "tunnel_id": 1
+     }
+    ]
+   },
+   "measured": {},
+   "name": "single-protocol lane: a pool server of another protocol is never taken",
+   "now": 1000,
+   "settings": {
+    "free_route": 1
+   }
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 1,
+    "order": [],
+    "reason": "FREE-ROUTE-ANY-COUNTRY"
+   },
+   "lane": {
+    "free_route": 1.0,
+    "protocols": []
+   },
+   "measured": null,
+   "name": "review 12.11: float free_route 1.0 is level 1 in both twins",
+   "now": 0,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": true,
+      "country": "",
+      "current": false,
+      "failures": 0,
+      "latency_ms": 42,
+      "profile": null,
+      "profile_id": "wireguard:peer_1",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": null
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "profile_id": "wireguard:peer_1"
+       }
+      ]
+     }
+    ]
+   },
+   "measured": {
+    "wireguard:peer_1": {
+     "alive": true,
+     "latency_ms": 42.0,
+     "time": 1000.0
+    }
+   },
+   "name": "review 12.11: float now and float reading time count as known",
+   "now": 1010.5,
+   "settings": {}
+  },
+  {
+   "expect": {
+    "country_change": null,
+    "level": 0,
+    "order": [
+     {
+      "alive": true,
+      "country": "",
+      "current": false,
+      "failures": 1,
+      "latency_ms": 42,
+      "profile": null,
+      "profile_id": "wireguard:peer_1",
+      "protocol": "wireguard",
+      "source": "chain",
+      "tunnel_id": 3
+     }
+    ],
+    "reason": "FREE-ROUTE-OFF"
+   },
+   "lane": {
+    "protocols": [
+     {
+      "protocol": "wireguard",
+      "servers": [
+       {
+        "alive": true,
+        "failures": 1.0,
+        "latency_ms": 42.0,
+        "profile_id": "wireguard:peer_1"
+       }
+      ],
+      "tunnel_id": 3.0
+     }
+    ]
+   },
+   "measured": null,
+   "name": "review 12.11: integral float latency/failures/tunnel id",
+   "now": 0,
+   "settings": {}
+  }
+ ],
+ "version": 1
+}

@@ -1,0 +1,1657 @@
+{
+ "about": "Shared cases of lua/plain_openwrt.lua and plain_openwrt.py (plain OpenWrt 21.02+ without GL.iNet firmware; ROADMAP 'Still separate' item 7). Written by gen_plain_openwrt_cases.py. JSON null = a missing value in Lua (cjson.null). Sentinel strings (..._SENTINEL) must never appear in any output.",
+ "platform": [
+  {
+   "name": "gl-firmware",
+   "files": {
+    "/etc/glversion": "4.11.0\n",
+    "/etc/openwrt_release": "DISTRIB_ID='OpenWrt'\nDISTRIB_RELEASE='21.02.7'\nDISTRIB_REVISION='r16847-f8282da11e'\nDISTRIB_TARGET='mediatek/mt7622'\n"
+   },
+   "expect": "gl"
+  },
+  {
+   "name": "plain-21.02",
+   "files": {
+    "/etc/openwrt_release": "DISTRIB_ID='OpenWrt'\nDISTRIB_RELEASE='21.02.7'\nDISTRIB_REVISION='r16847-f8282da11e'\nDISTRIB_TARGET='mediatek/mt7622'\n"
+   },
+   "expect": "plain-openwrt"
+  },
+  {
+   "name": "plain-22.03-double-quotes",
+   "files": {
+    "/etc/openwrt_release": "DISTRIB_ID=\"OpenWrt\"\nDISTRIB_RELEASE=\"22.03.7\"\n"
+   },
+   "expect": "plain-openwrt"
+  },
+  {
+   "name": "empty-glversion-is-plain",
+   "files": {
+    "/etc/glversion": "  \n",
+    "/etc/openwrt_release": "DISTRIB_ID='OpenWrt'\nDISTRIB_RELEASE='23.05.5'\nDISTRIB_REVISION='r24106-10cc5fcd00'\n"
+   },
+   "expect": "plain-openwrt"
+  },
+  {
+   "name": "other-distribution",
+   "files": {
+    "/etc/openwrt_release": "DISTRIB_ID='LEDE'\nDISTRIB_RELEASE='17.01'\n"
+   },
+   "expect": "unknown"
+  },
+  {
+   "name": "nothing",
+   "files": {},
+   "expect": "unknown"
+  }
+ ],
+ "release": [
+  {
+   "text": "DISTRIB_ID='OpenWrt'\nDISTRIB_RELEASE='21.02.7'\nDISTRIB_REVISION='r16847-f8282da11e'\nDISTRIB_TARGET='mediatek/mt7622'\n",
+   "expect": "21.02.7"
+  },
+  {
+   "text": "DISTRIB_ID=\"OpenWrt\"\nDISTRIB_RELEASE=\"22.03.7\"\n",
+   "expect": "22.03.7"
+  },
+  {
+   "text": "DISTRIB_ID='OpenWrt'\nDISTRIB_RELEASE='23.05.5'\nDISTRIB_REVISION='r24106-10cc5fcd00'\n",
+   "expect": "23.05.5"
+  },
+  {
+   "text": "DISTRIB_RELEASE='SNAPSHOT'\n",
+   "expect": "SNAPSHOT"
+  },
+  {
+   "text": "DISTRIB_RELEASE='bad value;rm'\n",
+   "expect": null
+  },
+  {
+   "text": "",
+   "expect": null
+  },
+  {
+   "text": "DISTRIB_RELEASE=24.10.0\n",
+   "expect": "24.10.0"
+  }
+ ],
+ "channels": [
+  {
+   "name": "23.05-wireguard-and-openvpn",
+   "network": [
+    {
+     ".name": "loopback",
+     ".type": "interface",
+     "proto": "static",
+     "device": "lo"
+    },
+    {
+     ".name": "lan",
+     ".type": "interface",
+     "proto": "static",
+     "device": "br-lan"
+    },
+    {
+     ".name": "wan",
+     ".type": "interface",
+     "proto": "dhcp",
+     "device": "eth1"
+    },
+    {
+     ".name": "wg0",
+     ".type": "interface",
+     "proto": "wireguard",
+     "private_key": "PRIVATE_KEY_SENTINEL",
+     "addresses": [
+      "10.7.0.2/32",
+      "fd00::2/128"
+     ]
+    },
+    {
+     ".name": "cfg0b8f3d",
+     ".type": "wireguard_wg0",
+     "description": "Provider A",
+     "public_key": "PUBLIC_KEY_SENTINEL",
+     "preshared_key": "PSK_SENTINEL",
+     "endpoint_host": "ENDPOINT_SENTINEL",
+     "endpoint_port": "51820",
+     "allowed_ips": [
+      "0.0.0.0/0"
+     ]
+    },
+    {
+     ".name": "wg1",
+     ".type": "interface",
+     "proto": "wireguard",
+     "disabled": "1",
+     "private_key": "PRIVATE_KEY_SENTINEL"
+    },
+    {
+     ".name": "cfg1c",
+     ".type": "wireguard_wg1",
+     "public_key": "PUBLIC_KEY_SENTINEL",
+     "disabled": "1"
+    },
+    {
+     ".name": "cfg1d",
+     ".type": "wireguard_wg1",
+     "description": "Provider B",
+     "public_key": "PUBLIC_KEY_SENTINEL"
+    },
+    {
+     ".name": "wg2",
+     ".type": "interface",
+     "proto": "wireguard"
+    },
+    {
+     ".name": "vpn_ovpn",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun0"
+    },
+    {
+     ".name": "a_very_long_interface_name",
+     ".type": "interface",
+     "proto": "wireguard"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "custom_config",
+     ".type": "openvpn",
+     "enabled": "0",
+     "config": "/etc/openvpn/my-vpn.conf"
+    },
+    {
+     ".name": "sample_server",
+     ".type": "openvpn",
+     "enabled": "0",
+     "port": "1194",
+     "mode": "server"
+    },
+    {
+     ".name": "sample_client",
+     ".type": "openvpn",
+     "enabled": "0",
+     "client": "1",
+     "dev": "tun"
+    },
+    {
+     ".name": "office",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/office.ovpn"
+    },
+    {
+     ".name": "backup",
+     ".type": "openvpn",
+     "enabled": "0",
+     "client": "1",
+     "dev": "tun1",
+     "remote": "REMOTE_SENTINEL"
+    },
+    {
+     ".name": "homesrv",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homesrv.conf"
+    }
+   ],
+   "facts": {
+    "office": {
+     "dev": "tun0"
+    },
+    "homesrv": {
+     "dev": "tun5",
+     "server": true
+    }
+   },
+   "expect": [
+    {
+     "id": "wireguard:wg0",
+     "section": "wg0",
+     "protocol": "wireguard",
+     "name": "Provider A",
+     "group_id": "",
+     "profile_id": "wg0",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wg0",
+     "interface": "wg0",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 1,
+     "imported": false
+    },
+    {
+     "id": "wireguard:wg1",
+     "section": "wg1",
+     "protocol": "wireguard",
+     "name": "Provider B",
+     "group_id": "",
+     "profile_id": "wg1",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wg1",
+     "interface": "wg1",
+     "administrative_state": "disabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 1,
+     "imported": false
+    },
+    {
+     "id": "wireguard:wg2",
+     "section": "wg2",
+     "protocol": "wireguard",
+     "name": "wg2",
+     "group_id": "",
+     "profile_id": "wg2",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wg2",
+     "interface": "wg2",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 0,
+     "imported": false,
+     "notice": "PLAIN-WG-NO-PEER"
+    },
+    {
+     "id": "openvpn:office",
+     "section": "office",
+     "protocol": "openvpn",
+     "name": "office",
+     "group_id": "",
+     "profile_id": "office",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:vpn_ovpn",
+     "interface": "vpn_ovpn",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false
+    },
+    {
+     "id": "openvpn:backup",
+     "section": "backup",
+     "protocol": "openvpn",
+     "name": "backup",
+     "group_id": "",
+     "profile_id": "backup",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": null,
+     "interface": null,
+     "administrative_state": "disabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false,
+     "notice": "PLAIN-OVPN-NO-INTERFACE"
+    }
+   ]
+  },
+  {
+   "name": "21.02-ifname",
+   "network": [
+    {
+     ".name": "lan",
+     ".type": "interface",
+     "proto": "static",
+     "ifname": "eth0.1"
+    },
+    {
+     ".name": "wg_home",
+     ".type": "interface",
+     "proto": "wireguard"
+    },
+    {
+     ".name": "cfg01",
+     ".type": "wireguard_wg_home",
+     "description": "Home",
+     "public_key": "PUBLIC_KEY_SENTINEL"
+    },
+    {
+     ".name": "ovpn_if",
+     ".type": "interface",
+     "proto": "none",
+     "ifname": "tun0"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "client",
+     ".type": "openvpn",
+     "enabled": "1",
+     "client": "1",
+     "dev": "tun0"
+    }
+   ],
+   "facts": {},
+   "expect": [
+    {
+     "id": "wireguard:wg_home",
+     "section": "wg_home",
+     "protocol": "wireguard",
+     "name": "Home",
+     "group_id": "",
+     "profile_id": "wg_home",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wg_home",
+     "interface": "wg_home",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 1,
+     "imported": false
+    },
+    {
+     "id": "openvpn:client",
+     "section": "client",
+     "protocol": "openvpn",
+     "name": "client",
+     "group_id": "",
+     "profile_id": "client",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovpn_if",
+     "interface": "ovpn_if",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false
+    }
+   ]
+  },
+  {
+   "name": "ambiguous-device-and-bare-tun",
+   "network": [
+    {
+     ".name": "a",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun0"
+    },
+    {
+     ".name": "b",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun0"
+    },
+    {
+     ".name": "c",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "x",
+     ".type": "openvpn",
+     "enabled": "1",
+     "dev": "tun0"
+    },
+    {
+     ".name": "y",
+     ".type": "openvpn",
+     "enabled": "1",
+     "dev": "tun"
+    }
+   ],
+   "facts": {},
+   "expect": [
+    {
+     "id": "openvpn:x",
+     "section": "x",
+     "protocol": "openvpn",
+     "name": "x",
+     "group_id": "",
+     "profile_id": "x",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": null,
+     "interface": null,
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false,
+     "notice": "PLAIN-OVPN-NO-INTERFACE"
+    },
+    {
+     "id": "openvpn:y",
+     "section": "y",
+     "protocol": "openvpn",
+     "name": "y",
+     "group_id": "",
+     "profile_id": "y",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": null,
+     "interface": null,
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false,
+     "notice": "PLAIN-OVPN-NO-INTERFACE"
+    }
+   ]
+  },
+  {
+   "name": "gl-shaped-sections-are-not-plain-channels",
+   "network": [
+    {
+     ".name": "wgclient1",
+     ".type": "interface",
+     "proto": "wgclient",
+     "config": "peer_1"
+    },
+    {
+     ".name": "ovpnclient1",
+     ".type": "interface",
+     "proto": "ovpnclient",
+     "config": "1_2"
+    }
+   ],
+   "openvpn": [],
+   "facts": {},
+   "expect": []
+  },
+  {
+   "name": "unsafe-names-skipped",
+   "network": [
+    {
+     ".name": "wg;rm",
+     ".type": "interface",
+     "proto": "wireguard"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "o p",
+     ".type": "openvpn",
+     "enabled": "1"
+    }
+   ],
+   "facts": {},
+   "expect": []
+  },
+  {
+   "name": "empty",
+   "network": [],
+   "openvpn": [],
+   "facts": {},
+   "expect": []
+  },
+  {
+   "name": "imported-by-add-a-vpn-channel",
+   "network": [
+    {
+     ".name": "wgA",
+     ".type": "interface",
+     "proto": "wireguard"
+    },
+    {
+     ".name": "wgA_peer1",
+     ".type": "wireguard_wgA",
+     "description": "wgA",
+     "route_allowed_ips": "0"
+    },
+    {
+     ".name": "wgB",
+     ".type": "interface",
+     "proto": "wireguard"
+    },
+    {
+     ".name": "cfg9",
+     ".type": "wireguard_wgB",
+     "description": "wgB",
+     "route_allowed_ips": "0"
+    },
+    {
+     ".name": "ovA",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun_ovA"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "ovA",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homensai_ovA.ovpn"
+    },
+    {
+     ".name": "ovB",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/ovB.ovpn",
+     "dev": "tun9"
+    }
+   ],
+   "facts": {
+    "ovA": {
+     "dev": "tun_ovA"
+    }
+   },
+   "expect": [
+    {
+     "id": "wireguard:wgA",
+     "section": "wgA",
+     "protocol": "wireguard",
+     "name": "wgA",
+     "group_id": "",
+     "profile_id": "wgA",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wgA",
+     "interface": "wgA",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 1,
+     "imported": true,
+     "peer_sections": [
+      "wgA_peer1"
+     ]
+    },
+    {
+     "id": "wireguard:wgB",
+     "section": "wgB",
+     "protocol": "wireguard",
+     "name": "wgB",
+     "group_id": "",
+     "profile_id": "wgB",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "wireguard:wgB",
+     "interface": "wgB",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "netifd",
+     "peers": 1,
+     "imported": false
+    },
+    {
+     "id": "openvpn:ovA",
+     "section": "ovA",
+     "protocol": "openvpn",
+     "name": "ovA",
+     "group_id": "",
+     "profile_id": "ovA",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovA",
+     "interface": "ovA",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": true,
+     "own_interface": true
+    },
+    {
+     "id": "openvpn:ovB",
+     "section": "ovB",
+     "protocol": "openvpn",
+     "name": "ovB",
+     "group_id": "",
+     "profile_id": "ovB",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": null,
+     "interface": null,
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": false,
+     "notice": "PLAIN-OVPN-NO-INTERFACE"
+    }
+   ]
+  },
+  {
+   "name": "imported-name-collision-is-not-own",
+   "network": [
+    {
+     ".name": "ovC",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun_ovC",
+     "ipaddr": "10.9.0.1"
+    },
+    {
+     ".name": "ovD",
+     ".type": "interface",
+     "proto": "static",
+     "device": "tun_ovD"
+    },
+    {
+     ".name": "ovE",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun_ovE",
+     ".anonymous": false,
+     ".index": 7
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "ovC",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homensai_ovC.ovpn"
+    },
+    {
+     ".name": "ovD",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homensai_ovD.ovpn"
+    },
+    {
+     ".name": "ovE",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homensai_ovE.ovpn"
+    }
+   ],
+   "facts": {
+    "ovC": {
+     "dev": "tun_ovC"
+    },
+    "ovD": {
+     "dev": "tun_ovD"
+    },
+    "ovE": {
+     "dev": "tun_ovE"
+    }
+   },
+   "expect": [
+    {
+     "id": "openvpn:ovC",
+     "section": "ovC",
+     "protocol": "openvpn",
+     "name": "ovC",
+     "group_id": "",
+     "profile_id": "ovC",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovC",
+     "interface": "ovC",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": true
+    },
+    {
+     "id": "openvpn:ovD",
+     "section": "ovD",
+     "protocol": "openvpn",
+     "name": "ovD",
+     "group_id": "",
+     "profile_id": "ovD",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovD",
+     "interface": "ovD",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": true
+    },
+    {
+     "id": "openvpn:ovE",
+     "section": "ovE",
+     "protocol": "openvpn",
+     "name": "ovE",
+     "group_id": "",
+     "profile_id": "ovE",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovE",
+     "interface": "ovE",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": true,
+     "own_interface": true
+    }
+   ]
+  },
+  {
+   "name": "imported-instance-on-a-foreign-device-is-not-own",
+   "network": [
+    {
+     ".name": "ovF",
+     ".type": "interface",
+     "proto": "none",
+     "device": "tun0"
+    }
+   ],
+   "openvpn": [
+    {
+     ".name": "ovF",
+     ".type": "openvpn",
+     "enabled": "1",
+     "config": "/etc/openvpn/homensai_ovF.ovpn",
+     "dev": "tun0"
+    }
+   ],
+   "facts": {},
+   "expect": [
+    {
+     "id": "openvpn:ovF",
+     "section": "ovF",
+     "protocol": "openvpn",
+     "name": "ovF",
+     "group_id": "",
+     "profile_id": "ovF",
+     "vendor_profile_group_id": null,
+     "vendor_tunnel_id": "openvpn:ovF",
+     "interface": "ovF",
+     "administrative_state": "enabled",
+     "platform": "plain-openwrt",
+     "source": "openvpn",
+     "imported": true
+    }
+   ]
+  }
+ ],
+ "plan": [
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "up",
+   "steps": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wg0",
+     "up"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "down",
+   "steps": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wg0",
+     "down"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "bring-up",
+   "steps": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wg0",
+     "down"
+    ],
+    [
+     "ubus",
+     "call",
+     "network.interface.wg0",
+     "up"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "wireguard:wg1",
+    "section": "wg1",
+    "protocol": "wireguard",
+    "name": "Provider B",
+    "group_id": "",
+    "profile_id": "wg1",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg1",
+    "interface": "wg1",
+    "administrative_state": "disabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "up",
+   "code": "PLAIN-CHANNEL-DISABLED"
+  },
+  {
+   "row": {
+    "id": "wireguard:wg1",
+    "section": "wg1",
+    "protocol": "wireguard",
+    "name": "Provider B",
+    "group_id": "",
+    "profile_id": "wg1",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg1",
+    "interface": "wg1",
+    "administrative_state": "disabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "down",
+   "steps": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wg1",
+     "down"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   },
+   "action": "up",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "start",
+     "office"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   },
+   "action": "down",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "stop",
+     "office"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   },
+   "action": "bring-up",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "restart",
+     "office"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:backup",
+    "section": "backup",
+    "protocol": "openvpn",
+    "name": "backup",
+    "group_id": "",
+    "profile_id": "backup",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": null,
+    "interface": null,
+    "administrative_state": "disabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false,
+    "notice": "PLAIN-OVPN-NO-INTERFACE"
+   },
+   "action": "bring-up",
+   "code": "PLAIN-CHANNEL-DISABLED"
+  },
+  {
+   "row": {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   },
+   "action": "restart",
+   "code": "PLAIN-CHANNEL-ACTION"
+  },
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": null,
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "up",
+   "code": "PLAIN-CHANNEL-NO-INTERFACE"
+  },
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "gre",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "up",
+   "code": "PLAIN-CHANNEL-UNKNOWN-PROFILE"
+  },
+  {
+   "row": {
+    "id": "wireguard:wgA",
+    "section": "wgA",
+    "protocol": "wireguard",
+    "name": "wgA",
+    "group_id": "",
+    "profile_id": "wgA",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wgA",
+    "interface": "wgA",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": true,
+    "peer_sections": [
+     "wgA_peer1"
+    ]
+   },
+   "action": "remove",
+   "steps": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wgA",
+     "down"
+    ],
+    [
+     "uci",
+     "delete",
+     "network.wgA_peer1"
+    ],
+    [
+     "uci",
+     "delete",
+     "network.wgA"
+    ],
+    [
+     "uci",
+     "commit",
+     "network"
+    ],
+    [
+     "ubus",
+     "call",
+     "network",
+     "reload"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:ovA",
+    "section": "ovA",
+    "protocol": "openvpn",
+    "name": "ovA",
+    "group_id": "",
+    "profile_id": "ovA",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:ovA",
+    "interface": "ovA",
+    "administrative_state": "disabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": true,
+    "own_interface": true
+   },
+   "action": "remove",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "stop",
+     "ovA"
+    ],
+    [
+     "uci",
+     "delete",
+     "openvpn.ovA"
+    ],
+    [
+     "uci",
+     "commit",
+     "openvpn"
+    ],
+    [
+     "uci",
+     "delete",
+     "network.ovA"
+    ],
+    [
+     "uci",
+     "commit",
+     "network"
+    ],
+    [
+     "rm",
+     "-f",
+     "/etc/openvpn/homensai_ovA.ovpn",
+     "/etc/openvpn/homensai_ovA.auth"
+    ],
+    [
+     "ubus",
+     "call",
+     "network",
+     "reload"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:ovC",
+    "section": "ovC",
+    "protocol": "openvpn",
+    "name": "ovC",
+    "group_id": "",
+    "profile_id": "ovC",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:ovC",
+    "interface": "ovC",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": true
+   },
+   "action": "remove",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "stop",
+     "ovC"
+    ],
+    [
+     "uci",
+     "delete",
+     "openvpn.ovC"
+    ],
+    [
+     "uci",
+     "commit",
+     "openvpn"
+    ],
+    [
+     "rm",
+     "-f",
+     "/etc/openvpn/homensai_ovC.ovpn",
+     "/etc/openvpn/homensai_ovC.auth"
+    ],
+    [
+     "ubus",
+     "call",
+     "network",
+     "reload"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "openvpn:ovA",
+    "section": "ovA",
+    "protocol": "openvpn",
+    "name": "ovA",
+    "group_id": "",
+    "profile_id": "ovA",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:ovA",
+    "interface": "lan",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": true,
+    "own_interface": true
+   },
+   "action": "remove",
+   "steps": [
+    [
+     "/etc/init.d/openvpn",
+     "stop",
+     "ovA"
+    ],
+    [
+     "uci",
+     "delete",
+     "openvpn.ovA"
+    ],
+    [
+     "uci",
+     "commit",
+     "openvpn"
+    ],
+    [
+     "rm",
+     "-f",
+     "/etc/openvpn/homensai_ovA.ovpn",
+     "/etc/openvpn/homensai_ovA.auth"
+    ],
+    [
+     "ubus",
+     "call",
+     "network",
+     "reload"
+    ]
+   ]
+  },
+  {
+   "row": {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   "action": "remove",
+   "code": "PLAIN-CHANNEL-ACTION"
+  },
+  {
+   "row": {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   },
+   "action": "remove",
+   "code": "PLAIN-CHANNEL-ACTION"
+  },
+  {
+   "row": {
+    "id": "wireguard:wgA",
+    "section": "wgA",
+    "protocol": "wireguard",
+    "name": "wgA",
+    "group_id": "",
+    "profile_id": "wgA",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wgA",
+    "interface": "wgA",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": true,
+    "peer_sections": [
+     "x;y"
+    ]
+   },
+   "action": "remove",
+   "code": "PLAIN-CHANNEL-NO-INTERFACE"
+  }
+ ],
+ "request": {
+  "rows": [
+   {
+    "id": "wireguard:wg0",
+    "section": "wg0",
+    "protocol": "wireguard",
+    "name": "Provider A",
+    "group_id": "",
+    "profile_id": "wg0",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg0",
+    "interface": "wg0",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   {
+    "id": "wireguard:wg1",
+    "section": "wg1",
+    "protocol": "wireguard",
+    "name": "Provider B",
+    "group_id": "",
+    "profile_id": "wg1",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "wireguard:wg1",
+    "interface": "wg1",
+    "administrative_state": "disabled",
+    "platform": "plain-openwrt",
+    "source": "netifd",
+    "peers": 1,
+    "imported": false
+   },
+   {
+    "id": "openvpn:office",
+    "section": "office",
+    "protocol": "openvpn",
+    "name": "office",
+    "group_id": "",
+    "profile_id": "office",
+    "vendor_profile_group_id": null,
+    "vendor_tunnel_id": "openvpn:vpn_ovpn",
+    "interface": "vpn_ovpn",
+    "administrative_state": "enabled",
+    "platform": "plain-openwrt",
+    "source": "openvpn",
+    "imported": false
+   }
+  ],
+  "cases": [
+   {
+    "platform": "gl",
+    "body": {
+     "profile": "wireguard:wg0",
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-GL-FIRMWARE"
+   },
+   {
+    "platform": "unknown",
+    "body": {
+     "profile": "wireguard:wg0",
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-PLATFORM-UNKNOWN"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "wireguard:wg0",
+     "action": "up"
+    },
+    "steps": [
+     [
+      "ubus",
+      "call",
+      "network.interface.wg0",
+      "up"
+     ]
+    ],
+    "id": "wireguard:wg0"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "openvpn:office",
+     "action": "bring-up"
+    },
+    "steps": [
+     [
+      "/etc/init.d/openvpn",
+      "restart",
+      "office"
+     ]
+    ],
+    "id": "openvpn:office"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "wireguard:wg9",
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-UNKNOWN-PROFILE"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "wireguard:wg0",
+     "action": "reboot"
+    },
+    "code": "PLAIN-CHANNEL-ACTION"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "wireguard:wg0;reboot",
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-REQUEST"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": 5,
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-REQUEST"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-REQUEST"
+   },
+   {
+    "platform": "plain-openwrt",
+    "body": {
+     "profile": "wireguard:wg1",
+     "action": "up"
+    },
+    "code": "PLAIN-CHANNEL-DISABLED"
+   }
+  ]
+ },
+ "openvpn_facts": [
+  {
+   "sections": [
+    {
+     ".name": "office",
+     ".type": "openvpn",
+     "config": "/etc/openvpn/office.ovpn"
+    },
+    {
+     ".name": "srv",
+     ".type": "openvpn",
+     "config": "/etc/openvpn/srv.conf"
+    },
+    {
+     ".name": "evil",
+     ".type": "openvpn",
+     "config": "/etc/shadow"
+    },
+    {
+     ".name": "missing",
+     ".type": "openvpn",
+     "config": "/etc/openvpn/none.conf"
+    },
+    {
+     ".name": "inline",
+     ".type": "openvpn",
+     "dev": "tun3"
+    }
+   ],
+   "files": {
+    "/etc/openvpn/office.ovpn": "client\nremote REMOTE_SENTINEL 1194\n  dev tun0\ndev tun9\n<key>\nKEY_SENTINEL\n</key>\n",
+    "/etc/openvpn/srv.conf": "port 1194\nserver 10.8.0.0 255.255.255.0\ndev tun7\n",
+    "/etc/shadow": "root:SECRET_SENTINEL"
+   },
+   "expect": {
+    "office": {
+     "dev": "tun0"
+    },
+    "srv": {
+     "dev": "tun7",
+     "server": true
+    }
+   }
+  }
+ ],
+ "binding": [
+  {
+   "name": "every-target-through-the-device",
+   "device": "wg0",
+   "answers": [
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ],
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ],
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ]
+   ],
+   "ifindex": 12,
+   "expect": {
+    "code": null,
+    "device": "wg0",
+    "mark": 0,
+    "table": "254",
+    "ifindex": 12
+   }
+  },
+  {
+   "name": "one-target-elsewhere",
+   "device": "wg0",
+   "answers": [
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ],
+    [
+     {
+      "dst": "8.8.8.8",
+      "dev": "eth1"
+     }
+    ],
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ]
+   ],
+   "ifindex": 12,
+   "expect": {
+    "code": "ROUTE-001",
+    "device": "wg0"
+   }
+  },
+  {
+   "name": "two-answers",
+   "device": "wg0",
+   "answers": [
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     },
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ]
+   ],
+   "ifindex": 12,
+   "expect": {
+    "code": "ROUTE-001",
+    "device": "wg0"
+   }
+  },
+  {
+   "name": "no-answers",
+   "device": "wg0",
+   "answers": [],
+   "ifindex": 12,
+   "expect": {
+    "code": "ROUTE-001",
+    "device": "wg0"
+   }
+  },
+  {
+   "name": "bad-ifindex",
+   "device": "wg0",
+   "answers": [
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ]
+   ],
+   "ifindex": 0,
+   "expect": {
+    "code": "CHECK-001",
+    "device": "wg0"
+   }
+  },
+  {
+   "name": "unsafe-device",
+   "device": "wg0;x",
+   "answers": [
+    [
+     {
+      "dst": "1.1.1.1",
+      "dev": "wg0",
+      "prefsrc": "10.7.0.2",
+      "flags": [],
+      "uid": 0,
+      "cache": []
+     }
+    ]
+   ],
+   "ifindex": 3,
+   "expect": {
+    "code": "ROUTE-001"
+   }
+  }
+ ]
+}

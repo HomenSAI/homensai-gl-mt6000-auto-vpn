@@ -1,0 +1,26 @@
+<!-- Reconstructed (a12-111 glui) from the render functions of /www/views/gl-sdk4-ui-vpndashboard.common.js.gz, GL 4.11.0 MT3000 (read
+     only, 30.11.2026): the classes and the structure GL renders on #/vpndashboard; texts shortened. data-gl-handler marks the element
+     whose Vue click handler GL binds (the test registers a bubbling listener there, as Vue does). -->
+<div id="app"><div class="main-container"><section class="app-main">
+<div class="vpn-dashboard-wrapper">
+  <div class="tunnels-container"><div class="tunnels-main">
+    <div class="tunnel-card">
+      <div class="tunnel-card__body">
+        <div class="tunnel-card__name-section">
+          <div class="tunnel-card__name">Primary Tunnel</div>
+          <div class="tunnel-card__power-btn" data-gl-handler="handleChangeEnable"><i class="circle"></i><i class="iconfont icon-power-switch power-icon"></i></div>
+          <div class="tunnel-card__status">Connected</div>
+        </div>
+        <div class="tunnel-card__info-row"><span class="tunnel-card__info-label">Client</span><span class="tunnel-card__info-value">wgclient1</span></div>
+        <div class="tunnel-card__kill-switch"><span class="gl-switch" data-gl-handler="killswitch"><input type="checkbox"></span></div>
+        <button class="gl-button btn-item" data-gl-handler="handleShowOption">Options</button>
+      </div>
+    </div>
+    <div class="express-tunnel-card">
+      <div class="express-tunnel-card__power-btn" data-gl-handler="handleChangeEnable"><i class="iconfont icon-power-switch"></i></div>
+      <div class="express-tunnel-card__status">Disconnected</div>
+    </div>
+  </div></div>
+  <div class="btns"><button class="gl-button btn-item" data-gl-handler="handleApply">Apply</button></div>
+</div>
+</section></div></div>

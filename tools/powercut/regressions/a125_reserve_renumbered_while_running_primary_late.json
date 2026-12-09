@@ -1,0 +1,124 @@
+{
+ "name": "a125_reserve_renumbered_while_running_primary_late",
+ "rule": "R7",
+ "status": "fixed in a12-5 (red before)",
+ "note": "a12-5 simulator finding (10.11.2026, also red on alpha12-4): the primary dead until 800 s, the reserve handed over at once, GL renumbers it 200 s after the boot while Auto runs on it. Before the fix: HELD PAIR-EXTERNAL-POLICY-CHANGE on the reserve, no return when the primary came back (R7). Fix: the running rebind.",
+ "case": {
+  "auto_at_cut": "reserve_renumbered",
+  "boot_phase_at_recut": "na",
+  "burst_gap_s": 2,
+  "burst_n": 1,
+  "clock": "back_during_off",
+  "id": "PCX-RN-0026",
+  "off_s": 3,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "pattern": "single",
+  "peer_renumbered": false,
+  "primary_back_s": 800,
+  "primary_unverified_s": 0,
+  "renumber_reserve_s": 200,
+  "reserve_auth_fail_s": 0,
+  "return_policy": "healthy_primary",
+  "source": "extra-pairwise",
+  "wan_late_s": 30
+ },
+ "world": {
+  "id": "PCX-RN-0026",
+  "kind": "matrix",
+  "clock": "back_during_off",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   },
+   {
+    "t": 300,
+    "e": "set",
+    "k": "pf",
+    "v": true
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 1200,
+    "cond": {
+     "field": "any_write"
+    },
+    "then": "tear",
+    "tmax": 1202.0,
+    "off": 3.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 30,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 200,
+    "e": "renumber_reserve",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 800,
+    "e": "set",
+    "k": "pf",
+    "v": false
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": true,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": true,
+   "renumber": false,
+   "reserve_renumber": true,
+   "auth": 0,
+   "wan_late": 30,
+   "policy": "healthy_primary",
+   "clock": "back_during_off",
+   "burst_n": 1,
+   "auto_at_cut": "reserve_renumbered"
+  }
+ }
+}

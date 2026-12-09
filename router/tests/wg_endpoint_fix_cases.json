@@ -1,0 +1,229 @@
+{
+ "classify": [
+  {
+   "expect": {
+    "host": "berlin.de.wg.nordhold.net",
+    "name": "de1554.nordvpn.com",
+    "port": 51820
+   },
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": {
+    "host": "kyiv.ua.wg.nordhold.net",
+    "name": "ua70.nordvpn.com",
+    "port": 51820
+   },
+   "section": {
+    "end_point": "Kyiv.UA.wg.nordhold.net:51820",
+    "name": "UA70.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "de1554.nordvpn.com:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "vpn.example.org:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "Home server",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "de1554.example.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "203.0.113.9:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "[2001:db8::1]:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "de1554.nordvpn.com",
+    "public_key": "short"
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:99999",
+    "name": "de1554.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "de123456.nordvpn.com",
+    "public_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+   }
+  },
+  {
+   "expect": null,
+   "section": {}
+  }
+ ],
+ "countries": {
+  "expect": {
+   "DE": 81,
+   "GB": 227,
+   "UA": 225
+  },
+  "text": "[{\"id\": 81, \"code\": \"DE\", \"name\": \"Germany\"}, {\"id\": 225, \"code\": \"UA\"}, {\"id\": 227, \"code\": \"GB\"}, {\"id\": \"x\", \"code\": \"ZZ\"}]"
+ },
+ "country": [
+  [
+   "de1554.nordvpn.com",
+   "DE"
+  ],
+  [
+   "ua70.nordvpn.com",
+   "UA"
+  ],
+  [
+   "uk765.nordvpn.com",
+   "GB"
+  ],
+  [
+   "x.example.com",
+   null
+  ],
+  [
+   "de123456.nordvpn.com",
+   null
+  ]
+ ],
+ "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+ "pub2": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+ "servers": {
+  "expect": {
+   "de1500.nordvpn.com": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+    "station": "198.51.100.5"
+   },
+   "de1554.nordvpn.com": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "station": "203.0.113.7"
+   }
+  },
+  "text": "[{\"hostname\": \"de1500.nordvpn.com\", \"station\": \"198.51.100.5\", \"technologies\": [{\"identifier\": \"wireguard_udp\", \"metadata\": [{\"name\": \"public_key\", \"value\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=\"}]}]}, {\"hostname\": \"de1554.nordvpn.com\", \"station\": \"203.0.113.7\", \"technologies\": [{\"identifier\": \"openvpn_udp\", \"metadata\": []}, {\"identifier\": \"wireguard_udp\", \"metadata\": [{\"name\": \"public_key\", \"value\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"}]}]}, {\"hostname\": \"de9.nordvpn.com\", \"technologies\": []}]"
+ },
+ "servers_bad": [
+  "",
+  "{}",
+  "not json"
+ ],
+ "uci_show": {
+  "expect": {
+   "peer_2001": {
+    ".type": "peers",
+    "end_point": "berlin.de.wg.nordhold.net:51820",
+    "name": "de1554.nordvpn.com"
+   }
+  },
+  "text": "wireguard.peer_2001=peers\nwireguard.peer_2001.name='de1554.nordvpn.com'\nwireguard.peer_2001.end_point='berlin.de.wg.nordhold.net:51820'\n"
+ },
+ "verdict": [
+  {
+   "dns": null,
+   "expect": "MATCH",
+   "proof": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "station": "203.0.113.7"
+   },
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "dns": [],
+   "expect": "MATCH",
+   "proof": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "station": "203.0.113.7"
+   },
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "dns": [
+    "203.0.113.7"
+   ],
+   "expect": "MATCH",
+   "proof": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "station": "203.0.113.7"
+   },
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "dns": [
+    "198.51.100.1"
+   ],
+   "expect": "DNS",
+   "proof": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+    "station": "203.0.113.7"
+   },
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "dns": null,
+   "expect": "MISMATCH",
+   "proof": {
+    "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE=",
+    "station": "203.0.113.7"
+   },
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  },
+  {
+   "dns": null,
+   "expect": "NOPROOF",
+   "proof": null,
+   "pub": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+  }
+ ]
+}

@@ -1,0 +1,711 @@
+{
+ "cases": [
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-four-chains",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": 5353,
+    "fwd": [
+     "ovw1",
+     "ovw2",
+     "ovw9"
+    ],
+    "hooked": true,
+    "masq": [
+     "ovw1",
+     "ovw2"
+    ],
+    "present": true,
+    "raw_dns": true
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-fwd-jump-missing",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": null,
+    "fwd": [],
+    "hooked": false,
+    "masq": [],
+    "present": true,
+    "raw_dns": false
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-raw-jump-missing",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": null,
+    "fwd": [],
+    "hooked": false,
+    "masq": [],
+    "present": true,
+    "raw_dns": false
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-raw-chain-missing",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": null,
+    "fwd": [],
+    "hooked": false,
+    "masq": [],
+    "present": true,
+    "raw_dns": false
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-one-tunnel-without-forward-rules",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": 5353,
+    "fwd": [
+     "ovw1",
+     "ovw9"
+    ],
+    "hooked": true,
+    "masq": [
+     "ovw1",
+     "ovw2"
+    ],
+    "present": true,
+    "raw_dns": true
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-no-raw-accept-rule",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": 5353,
+    "fwd": [
+     "ovw1",
+     "ovw2",
+     "ovw9"
+    ],
+    "hooked": true,
+    "masq": [
+     "ovw1",
+     "ovw2"
+    ],
+    "present": true,
+    "raw_dns": false
+   }
+  },
+  {
+   "args": [
+    "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n"
+   ],
+   "fn": "kernel.ipt_meta",
+   "name": "ipt-meta-repeated-text",
+   "out": {
+    "carry_dns": [],
+    "carry_fwd": [],
+    "carry_in": [],
+    "carry_raw": [],
+    "dns": 5353,
+    "fwd": [
+     "ovw1",
+     "ovw2",
+     "ovw9"
+    ],
+    "hooked": true,
+    "masq": [
+     "ovw1",
+     "ovw2"
+    ],
+    "present": true,
+    "raw_dns": true
+   }
+  },
+  {
+   "args": [
+    {
+     "addr": "[]",
+     "ipt": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n",
+     "nft": "table inet homensai_ov {\n\tset lane_video {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}\n\n\tset lane_video_n {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter - 5; policy accept;\n\t\tmeta nfproto ipv6 counter packets 0 bytes 0 drop comment \"hv_ov_leak6\"\n\t\toifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\n\t\tiifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\n\t\tiifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\n\t\tiifname \"br-lan\" counter packets 0 bytes 0 drop comment \"hv_ov_leak\"\n\t\toifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter packets 0 bytes 0 drop comment \"hv_ov_out\"\n\t}\n\n\tchain prerouting {\n\t\ttype filter hook prerouting priority mangle; policy accept;\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain output {\n\t\ttype route hook output priority mangle; policy accept;\n\t\tudp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain outfilter {\n\t\ttype filter hook postrouting priority filter; policy accept;\n\t\tiif 0 udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter packets 0 bytes 0 drop comment \"hv_ov_leak_lanedns\"\n\t}\n\n\tchain raw {\n\t\ttype filter hook prerouting priority raw; policy accept;\n\t\tip daddr 10.5.0.2 iifname != { \"lo\", \"ovw1\" } counter packets 0 bytes 0 drop comment \"hv_ov_spoof\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment \"hv_ov_hs72 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment \"hv_ov_hs100 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment \"hv_ov_hsx 203.0.113.1\"\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\tiifname != \"lo\" udp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" tcp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t}\n}\n",
+     "routes": "[]",
+     "rules": "[]",
+     "wg": ""
+    },
+    {
+     "channels": [],
+     "servers": []
+    },
+    {},
+    {
+     "nft_texts": [
+      "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n"
+     ],
+     "peers": []
+    }
+   ],
+   "fn": "kernel.observe",
+   "name": "observe-ipt-four-chains-recognised",
+   "out": {
+    "code": "VPN-OWN-015",
+    "foreign_routes": [],
+    "handshakes": {},
+    "leak_packets": 0,
+    "observed": {
+     "blackholes": [],
+     "ipt_hooked": true,
+     "ipt_present": true,
+     "links": [],
+     "nft": "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n",
+     "nft_present": true,
+     "peers": [],
+     "routes": [],
+     "rules": []
+    },
+    "transfer": {}
+   }
+  },
+  {
+   "args": [
+    {
+     "addr": "[]",
+     "ipt": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n",
+     "nft": "table inet homensai_ov {\n\tset lane_video {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}\n\n\tset lane_video_n {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter - 5; policy accept;\n\t\tmeta nfproto ipv6 counter packets 0 bytes 0 drop comment \"hv_ov_leak6\"\n\t\toifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\n\t\tiifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\n\t\tiifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\n\t\tiifname \"br-lan\" counter packets 0 bytes 0 drop comment \"hv_ov_leak\"\n\t\toifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter packets 0 bytes 0 drop comment \"hv_ov_out\"\n\t}\n\n\tchain prerouting {\n\t\ttype filter hook prerouting priority mangle; policy accept;\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain output {\n\t\ttype route hook output priority mangle; policy accept;\n\t\tudp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain outfilter {\n\t\ttype filter hook postrouting priority filter; policy accept;\n\t\tiif 0 udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter packets 0 bytes 0 drop comment \"hv_ov_leak_lanedns\"\n\t}\n\n\tchain raw {\n\t\ttype filter hook prerouting priority raw; policy accept;\n\t\tip daddr 10.5.0.2 iifname != { \"lo\", \"ovw1\" } counter packets 0 bytes 0 drop comment \"hv_ov_spoof\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment \"hv_ov_hs72 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment \"hv_ov_hs100 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment \"hv_ov_hsx 203.0.113.1\"\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\tiifname != \"lo\" udp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" tcp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t}\n}\n",
+     "routes": "[]",
+     "rules": "[]",
+     "wg": ""
+    },
+    {
+     "channels": [],
+     "servers": []
+    },
+    {},
+    {
+     "nft_texts": [
+      "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n"
+     ],
+     "peers": []
+    }
+   ],
+   "fn": "kernel.observe",
+   "name": "observe-ipt-forward-rule-missing-is-drift",
+   "out": {
+    "code": "VPN-OWN-015",
+    "foreign_routes": [],
+    "handshakes": {},
+    "leak_packets": 0,
+    "observed": {
+     "blackholes": [],
+     "ipt_hooked": false,
+     "ipt_present": true,
+     "links": [],
+     "nft": null,
+     "nft_present": true,
+     "peers": [],
+     "routes": [],
+     "rules": []
+    },
+    "transfer": {}
+   }
+  },
+  {
+   "args": [
+    {
+     "addr": "[]",
+     "ipt": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n",
+     "nft": "table inet homensai_ov {\n\tset lane_video {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}\n\n\tset lane_video_n {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter - 5; policy accept;\n\t\tmeta nfproto ipv6 counter packets 0 bytes 0 drop comment \"hv_ov_leak6\"\n\t\toifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\n\t\tiifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\n\t\tiifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\n\t\tiifname \"br-lan\" counter packets 0 bytes 0 drop comment \"hv_ov_leak\"\n\t\toifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter packets 0 bytes 0 drop comment \"hv_ov_out\"\n\t}\n\n\tchain prerouting {\n\t\ttype filter hook prerouting priority mangle; policy accept;\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain output {\n\t\ttype route hook output priority mangle; policy accept;\n\t\tudp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain outfilter {\n\t\ttype filter hook postrouting priority filter; policy accept;\n\t\tiif 0 udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter packets 0 bytes 0 drop comment \"hv_ov_leak_lanedns\"\n\t}\n\n\tchain raw {\n\t\ttype filter hook prerouting priority raw; policy accept;\n\t\tip daddr 10.5.0.2 iifname != { \"lo\", \"ovw1\" } counter packets 0 bytes 0 drop comment \"hv_ov_spoof\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment \"hv_ov_hs72 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment \"hv_ov_hs100 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment \"hv_ov_hsx 203.0.113.1\"\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\tiifname != \"lo\" udp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" tcp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t}\n}\n",
+     "routes": "[]",
+     "rules": "[]",
+     "wg": ""
+    },
+    {
+     "channels": [],
+     "servers": []
+    },
+    {},
+    {
+     "nft_texts": [
+      "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n"
+     ],
+     "peers": []
+    }
+   ],
+   "fn": "kernel.observe",
+   "name": "observe-ipt-raw-accept-missing-is-drift",
+   "out": {
+    "code": "VPN-OWN-015",
+    "foreign_routes": [],
+    "handshakes": {},
+    "leak_packets": 0,
+    "observed": {
+     "blackholes": [],
+     "ipt_hooked": false,
+     "ipt_present": true,
+     "links": [],
+     "nft": null,
+     "nft_present": true,
+     "peers": [],
+     "routes": [],
+     "rules": []
+    },
+    "transfer": {}
+   }
+  },
+  {
+   "args": [
+    {
+     "addr": "[]",
+     "ipt": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -j HV_OV_RAW\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n",
+     "nft": "table inet homensai_ov {\n\tset lane_video {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}\n\n\tset lane_video_n {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter - 5; policy accept;\n\t\tmeta nfproto ipv6 counter packets 0 bytes 0 drop comment \"hv_ov_leak6\"\n\t\toifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\n\t\tiifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\n\t\tiifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\n\t\tiifname \"br-lan\" counter packets 0 bytes 0 drop comment \"hv_ov_leak\"\n\t\toifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter packets 0 bytes 0 drop comment \"hv_ov_out\"\n\t}\n\n\tchain prerouting {\n\t\ttype filter hook prerouting priority mangle; policy accept;\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain output {\n\t\ttype route hook output priority mangle; policy accept;\n\t\tudp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain outfilter {\n\t\ttype filter hook postrouting priority filter; policy accept;\n\t\tiif 0 udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter packets 0 bytes 0 drop comment \"hv_ov_leak_lanedns\"\n\t}\n\n\tchain raw {\n\t\ttype filter hook prerouting priority raw; policy accept;\n\t\tip daddr 10.5.0.2 iifname != { \"lo\", \"ovw1\" } counter packets 0 bytes 0 drop comment \"hv_ov_spoof\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment \"hv_ov_hs72 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment \"hv_ov_hs100 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment \"hv_ov_hsx 203.0.113.1\"\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\tiifname != \"lo\" udp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" tcp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t}\n}\n",
+     "routes": "[]",
+     "rules": "[]",
+     "wg": ""
+    },
+    {
+     "channels": [],
+     "servers": []
+    },
+    {},
+    {
+     "nft_texts": [
+      "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n"
+     ],
+     "peers": []
+    }
+   ],
+   "fn": "kernel.observe",
+   "name": "observe-ipt-fwd-jump-missing",
+   "out": {
+    "code": "VPN-OWN-015",
+    "foreign_routes": [],
+    "handshakes": {},
+    "leak_packets": 0,
+    "observed": {
+     "blackholes": [],
+     "ipt_hooked": false,
+     "ipt_present": true,
+     "links": [],
+     "nft": null,
+     "nft_present": true,
+     "peers": [],
+     "routes": [],
+     "rules": []
+    },
+    "transfer": {}
+   }
+  },
+  {
+   "args": [
+    {
+     "addr": "[]",
+     "ipt": "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n:HV_OV_DNS - [0:0]\n:HV_OV_POST - [0:0]\n-A PREROUTING -j HV_OV_DNS\n-A POSTROUTING -j HV_OV_POST\n-A HV_OV_DNS -i br-lan -p udp -m udp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_DNS -i br-lan -p tcp -m tcp --dport 53 -j REDIRECT --to-ports 5353\n-A HV_OV_POST -o ovw1 -j MASQUERADE\n-A HV_OV_POST -o ovw2 -j MASQUERADE\nCOMMIT\n*raw\n:PREROUTING ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_RAW - [0:0]\n:pre_dns_deal_conn_zone - [0:0]\n-A PREROUTING -p udp -m udp --dport 53 -j pre_dns_deal_conn_zone\n-A HV_OV_RAW -i br-lan -p udp -m udp --dport 53 -j ACCEPT\n-A pre_dns_deal_conn_zone ! -i lo -p udp -m addrtype --dst-type LOCAL -j CT --zone 8192\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:HV_OV_FWD - [0:0]\n:HV_OV_IN - [0:0]\n:forwarding_rule - [0:0]\n:parental_control - [0:0]\n:reject - [0:0]\n:zone_lan_forward - [0:0]\n-A INPUT -j HV_OV_IN\n-A FORWARD -j parental_control\n-A FORWARD -s 192.0.2.99/32 -j DROP\n-A FORWARD -j forwarding_rule\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -i br-lan -j zone_lan_forward\n-A FORWARD -j HV_OV_FWD\n-A FORWARD -j reject\n-A HV_OV_FWD -i br-lan -o ovw1 -j ACCEPT\n-A HV_OV_FWD -i ovw1 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw2 -j ACCEPT\n-A HV_OV_FWD -i ovw2 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A HV_OV_FWD -i br-lan -o ovw9 -j ACCEPT\n-A HV_OV_FWD -i ovw9 -o br-lan -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A reject -p tcp -j REJECT --reject-with tcp-reset\n-A reject -j REJECT --reject-with icmp-port-unreachable\nCOMMIT\n",
+     "nft": "table inet homensai_ov {\n\tset lane_video {\n\t\ttype ipv4_addr\n\t\tflags timeout\n\t}\n\n\tset lane_video_n {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter - 5; policy accept;\n\t\tmeta nfproto ipv6 counter packets 0 bytes 0 drop comment \"hv_ov_leak6\"\n\t\toifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\n\t\tiifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\n\t\tiifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\n\t\tiifname \"br-lan\" counter packets 0 bytes 0 drop comment \"hv_ov_leak\"\n\t\toifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter packets 0 bytes 0 drop comment \"hv_ov_out\"\n\t}\n\n\tchain prerouting {\n\t\ttype filter hook prerouting priority mangle; policy accept;\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video meta mark set meta mark & 0xff02ffff | 0x00020000\n\t\tiifname \"br-lan\" meta mark & 0x00ff0000 == 0x00000000 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0-255.255.255.255 } ip daddr @lane_video_n meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain output {\n\t\ttype route hook output priority mangle; policy accept;\n\t\tudp sport 5361 meta mark set meta mark & 0xff02ffff | 0x00020000\n\t}\n\n\tchain outfilter {\n\t\ttype filter hook postrouting priority filter; policy accept;\n\t\tiif 0 udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter packets 0 bytes 0 drop comment \"hv_ov_leak_lanedns\"\n\t}\n\n\tchain raw {\n\t\ttype filter hook prerouting priority raw; policy accept;\n\t\tip daddr 10.5.0.2 iifname != { \"lo\", \"ovw1\" } counter packets 0 bytes 0 drop comment \"hv_ov_spoof\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter packets 0 bytes 0 comment \"hv_ov_hs72 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter packets 0 bytes 0 comment \"hv_ov_hs100 203.0.113.1\"\n\t\tip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter packets 0 bytes 0 comment \"hv_ov_hsx 203.0.113.1\"\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy accept;\n\t\tiifname != \"lo\" udp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" tcp dport 53 counter packets 0 bytes 0 drop comment \"hv_ov_dns53\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t\tiifname != \"lo\" ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter packets 0 bytes 0 drop comment \"hv_ov_dns53o\"\n\t}\n}\n",
+     "routes": "[]",
+     "rules": "[]",
+     "wg": ""
+    },
+    {
+     "channels": [],
+     "servers": []
+    },
+    {},
+    {
+     "nft_texts": [
+      "add table inet homensai_ov\nadd set inet homensai_ov lane_video { type ipv4_addr; flags timeout; }\nadd set inet homensai_ov lane_video_n { type ipv4_addr; flags interval; }\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\", \"ovw2\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw9\" } accept comment \"hv_ov_local\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\", \"ovw2\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\", \"ovw2\", \"ovw9\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov prerouting iifname \"br-lan\" meta mark & 0x00ff0000 == 0 ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.168.0.0/16, 198.18.0.0/15, 224.0.0.0/3 } ip daddr @lane_video_n meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov output udp sport 5361 meta mark set meta mark & 0xff00ffff | 0x00020000\nadd rule inet homensai_ov outfilter fib saddr type local udp sport { 5361 } oifname != { \"ovw1\", \"ovw2\" } counter drop comment \"hv_ov_leak_lanedns\"\nadd rule inet homensai_ov input iifname != { \"ovw1\", \"ovw2\" } udp dport { 5361 } counter drop comment \"hv_ov_lanedns_in\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\", \"ovw2\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\nadd rule inet homensai_ov raw ip daddr 10.5.0.2 iifname != { \"ovw1\" } fib saddr type != local counter drop comment \"hv_ov_spoof\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 72 @th,64,8 3 counter comment \"hv_ov_hs72 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 udp length 100 @th,64,8 2 counter comment \"hv_ov_hs100 203.0.113.1\"\nadd rule inet homensai_ov raw ip saddr 203.0.113.1 udp sport 51820 @th,64,8 != { 2, 3 } counter comment \"hv_ov_hsx 203.0.113.1\"\n"
+     ],
+     "peers": []
+    }
+   ],
+   "fn": "kernel.observe",
+   "name": "observe-ipt-raw-jump-missing",
+   "out": {
+    "code": "VPN-OWN-015",
+    "foreign_routes": [],
+    "handshakes": {},
+    "leak_packets": 0,
+    "observed": {
+     "blackholes": [],
+     "ipt_hooked": false,
+     "ipt_present": true,
+     "links": [],
+     "nft": null,
+     "nft_present": true,
+     "peers": [],
+     "routes": [],
+     "rules": []
+    },
+    "transfer": {}
+   }
+  },
+  {
+   "args": [],
+   "fn": "plan.ipt_scripts",
+   "name": "plan-ipt-scripts",
+   "out": {
+    "delete": [
+     "sh",
+     "-c",
+     "iptables -w 5 -t nat -F HV_OV_DNS 2>/dev/null; iptables -w 5 -t nat -X HV_OV_DNS 2>/dev/null; iptables -w 5 -t nat -F HV_OV_POST 2>/dev/null; iptables -w 5 -t nat -X HV_OV_POST 2>/dev/null; iptables -w 5 -t filter -F HV_OV_FWD 2>/dev/null; iptables -w 5 -t filter -X HV_OV_FWD 2>/dev/null; iptables -w 5 -t raw -F HV_OV_RAW 2>/dev/null; iptables -w 5 -t raw -X HV_OV_RAW 2>/dev/null; iptables -w 5 -t filter -F HV_OV_IN 2>/dev/null; iptables -w 5 -t filter -X HV_OV_IN 2>/dev/null; ! iptables -w 5 -t nat -S HV_OV_DNS >/dev/null 2>&1 && ! iptables -w 5 -t nat -S HV_OV_POST >/dev/null 2>&1 && ! iptables -w 5 -t filter -S HV_OV_FWD >/dev/null 2>&1 && ! iptables -w 5 -t raw -S HV_OV_RAW >/dev/null 2>&1 && ! iptables -w 5 -t filter -S HV_OV_IN >/dev/null 2>&1"
+    ],
+    "hooks": [
+     "sh",
+     "-c",
+     "f() { iptables -w 5 -t \"$1\" -C \"$2\" -j \"$3\" 2>/dev/null || iptables -w 5 -t \"$1\" -I \"$2\" 1 -j \"$3\"; }; g() { iptables -w 5 -C FORWARD -j HV_OV_FWD 2>/dev/null && return 0; o=$(iptables -w 5 -S FORWARD); r=$(echo \"$o\" | grep -n -- \"-j reject$\" | tail -n 1 | cut -d: -f1); if [ -n \"$r\" ] && [ \"$r\" -gt 1 ]; then iptables -w 5 -I FORWARD $((r-1)) -j HV_OV_FWD || iptables -w 5 -I FORWARD 1 -j HV_OV_FWD; else iptables -w 5 -I FORWARD 1 -j HV_OV_FWD; fi; }; f nat PREROUTING HV_OV_DNS && f nat POSTROUTING HV_OV_POST && g && f raw PREROUTING HV_OV_RAW && f filter INPUT HV_OV_IN"
+    ],
+    "remove": [
+     "sh",
+     "-c",
+     "i=0; while [ $i -lt 8 ] && iptables -w 5 -t nat -D PREROUTING -j HV_OV_DNS 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t nat -D POSTROUTING -j HV_OV_POST 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t filter -D FORWARD -j HV_OV_FWD 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t raw -D PREROUTING -j HV_OV_RAW 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t filter -D INPUT -j HV_OV_IN 2>/dev/null; do i=$((i+1)); done; iptables -w 5 -t nat -F HV_OV_DNS 2>/dev/null; iptables -w 5 -t nat -X HV_OV_DNS 2>/dev/null; iptables -w 5 -t nat -F HV_OV_POST 2>/dev/null; iptables -w 5 -t nat -X HV_OV_POST 2>/dev/null; iptables -w 5 -t filter -F HV_OV_FWD 2>/dev/null; iptables -w 5 -t filter -X HV_OV_FWD 2>/dev/null; iptables -w 5 -t raw -F HV_OV_RAW 2>/dev/null; iptables -w 5 -t raw -X HV_OV_RAW 2>/dev/null; iptables -w 5 -t filter -F HV_OV_IN 2>/dev/null; iptables -w 5 -t filter -X HV_OV_IN 2>/dev/null; ! iptables -w 5 -t nat -S HV_OV_DNS >/dev/null 2>&1 && ! iptables -w 5 -t nat -S HV_OV_POST >/dev/null 2>&1 && ! iptables -w 5 -t filter -S HV_OV_FWD >/dev/null 2>&1 && ! iptables -w 5 -t raw -S HV_OV_RAW >/dev/null 2>&1 && ! iptables -w 5 -t filter -S HV_OV_IN >/dev/null 2>&1"
+    ],
+    "unhook": [
+     "sh",
+     "-c",
+     "i=0; while [ $i -lt 8 ] && iptables -w 5 -t nat -D PREROUTING -j HV_OV_DNS 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t nat -D POSTROUTING -j HV_OV_POST 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t filter -D FORWARD -j HV_OV_FWD 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t raw -D PREROUTING -j HV_OV_RAW 2>/dev/null; do i=$((i+1)); done; i=0; while [ $i -lt 8 ] && iptables -w 5 -t filter -D INPUT -j HV_OV_IN 2>/dev/null; do i=$((i+1)); done; true"
+    ]
+   }
+  },
+  {
+   "args": [
+    "Reference ID    : A29FC87B (a29fc87b.example)\nStratum         : 3\nRef time (UTC)  : Tue Nov 24 03:00:00 2026\nSystem time     : 0.000012 seconds fast of NTP time\nLeap status     : Normal\n"
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-synced",
+   "out": true
+  },
+  {
+   "args": [
+    "Reference ID    : 00000000 ()\nStratum         : 0\nRef time (UTC)  : Tue Nov 24 03:00:00 2026\nSystem time     : 0.000012 seconds fast of NTP time\nLeap status     : Not synchronised\n"
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-not-synchronised",
+   "out": false
+  },
+  {
+   "args": [
+    "Reference ID    : A29FC87B (a29fc87b.example)\nStratum         : 16\nRef time (UTC)  : Tue Nov 24 03:00:00 2026\nSystem time     : 0.000012 seconds fast of NTP time\nLeap status     : Normal\n"
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-stratum-16",
+   "out": false
+  },
+  {
+   "args": [
+    "Reference ID    : A29FC87B (a29fc87b.example)\nStratum         : 3\nRef time (UTC)  : Tue Nov 24 03:00:00 2026\nSystem time     : 0.000012 seconds fast of NTP time\nLeap status     : Insert second\n"
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-leap-second-still-synced",
+   "out": true
+  },
+  {
+   "args": [
+    "chronyc: command not found\n"
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-not-a-chrony-answer",
+   "out": null
+  },
+  {
+   "args": [
+    null
+   ],
+   "fn": "health.chrony_synced",
+   "name": "chrony-not-a-string",
+   "out": null
+  },
+  {
+   "args": [
+    1795478401
+   ],
+   "fn": "health.wall_plausible",
+   "name": "wall-plausible-after",
+   "out": true
+  },
+  {
+   "args": [
+    1795478399
+   ],
+   "fn": "health.wall_plausible",
+   "name": "wall-implausible-before",
+   "out": false
+  },
+  {
+   "args": [
+    "x"
+   ],
+   "fn": "health.wall_plausible",
+   "name": "wall-implausible-not-a-number",
+   "out": false
+  },
+  {
+   "args": [
+    [
+     "/etc/init.d/vpn-client",
+     "start"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-vpn-client-start",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "/etc/init.d/vpn-client",
+     "enable"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-vpn-client-enable",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wgclient1",
+     "up"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-ubus-up",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "ubus",
+     "call",
+     "network.interface.ovpnclient1",
+     "down"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-ubus-down",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "ubus",
+     "call",
+     "network.interface.wgclient1",
+     "status"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-ubus-status-stays-short",
+   "out": 10
+  },
+  {
+   "args": [
+    [
+     "/sbin/ifup",
+     "wgclient1"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-ifup",
+   "out": 120
+  },
+  {
+   "args": [
+    [
+     "nft",
+     "list",
+     "table",
+     "inet",
+     "homensai_ov"
+    ]
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-nft-stays-short",
+   "out": 10
+  },
+  {
+   "args": [
+    []
+   ],
+   "fn": "exec.cmd_timeout",
+   "name": "timeout-empty",
+   "out": 10
+  },
+  {
+   "args": [
+    {},
+    {
+     "do": "server",
+     "failed_now": true,
+     "server": "s2",
+     "tunnel": "t1"
+    },
+    null,
+    100,
+    null
+   ],
+   "fn": "ctl.after",
+   "name": "after-failed-not-judged-is-skipped",
+   "out": {
+    "att": [
+     100
+    ],
+    "blocked": {},
+    "cdead": {},
+    "check": null,
+    "cool": {
+     "s2": 110
+    },
+    "dead_since": null,
+    "ev": [],
+    "fails": {},
+    "gen": 1,
+    "good": {},
+    "last_switch": null,
+    "nopen": false,
+    "opt": {},
+    "pending": {},
+    "prob": {},
+    "restarts": {},
+    "ret": {
+     "after": null,
+     "back": null
+    },
+    "run": [],
+    "silent": {},
+    "stats": {},
+    "strikes": {},
+    "switch_fail": {},
+    "wan": "up"
+   }
+  },
+  {
+   "args": [
+    {},
+    {
+     "do": "server",
+     "failed_now": false,
+     "server": "s2",
+     "tunnel": "t1"
+    },
+    null,
+    100,
+    null
+   ],
+   "fn": "ctl.after",
+   "name": "after-not-judged-without-failure-is-not-skipped",
+   "out": {
+    "att": [
+     100
+    ],
+    "blocked": {},
+    "cdead": {},
+    "check": null,
+    "cool": {},
+    "dead_since": null,
+    "ev": [],
+    "fails": {},
+    "gen": 1,
+    "good": {},
+    "last_switch": null,
+    "nopen": false,
+    "opt": {},
+    "pending": {},
+    "prob": {},
+    "restarts": {},
+    "ret": {
+     "after": null,
+     "back": null
+    },
+    "run": [],
+    "silent": {},
+    "stats": {},
+    "strikes": {},
+    "switch_fail": {},
+    "wan": "up"
+   }
+  },
+  {
+   "args": [
+    {},
+    {
+     "do": "restart",
+     "failed_now": true,
+     "tunnel": "t1"
+    },
+    null,
+    100,
+    null
+   ],
+   "fn": "ctl.after",
+   "name": "after-failed-not-judged-restart-is-not-a-server-skip",
+   "out": {
+    "att": [
+     100
+    ],
+    "blocked": {},
+    "cdead": {},
+    "check": null,
+    "cool": {},
+    "dead_since": null,
+    "ev": [],
+    "fails": {},
+    "gen": 1,
+    "good": {},
+    "last_switch": null,
+    "nopen": false,
+    "opt": {},
+    "pending": {},
+    "prob": {},
+    "restarts": {},
+    "ret": {
+     "after": null,
+     "back": null
+    },
+    "run": [],
+    "silent": {},
+    "stats": {},
+    "strikes": {},
+    "switch_fail": {},
+    "wan": "up"
+   }
+  }
+ ]
+}

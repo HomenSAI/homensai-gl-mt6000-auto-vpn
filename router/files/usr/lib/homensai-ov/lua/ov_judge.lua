@@ -1,0 +1,136 @@
+-- HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+-- Own VPN module a13-130: the JUDGE of a tunnel's liveness. Python twin: py/ov_judge.py (the reference; read its header).
+--   M.judge(ev) M.web_script(dev,dns_port,tmo) M.web_parse(text)
+local M={}
+local I=require('ov_import')
+M.SITES={{'nmcheck.gnome.org','/check_network_status.txt','200','NetworkManager is online'},
+  {'firefox-portal-detection.com','/generate_204','204',''},
+  {'fedoraproject.org','/static/hotspot.txt','200','OK'},
+  {'cp.cloudflare.com','/generate_204','204',''},
+  {'captive.apple.com','/hotspot-detect.html','200','<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>'},
+  {'www.msftconnecttest.com','/connecttest.txt','200','Microsoft Connect Test'}}
+M.SITE_QUORUM=3
+M.DNS_GRACE=120
+M.DNS_TTL_MAX=3600
+M.WEB_TMO=3
+M.WEB_FRESH=12  -- (see py)
+M.WAIT_MAX=30
+M.TRAFFIC_EVERY=120
+M.TRAFFIC_MIN=1024
+M.HS_FRESH=require('ov_stops').val('hs_fresh')  -- ONE table, as ov_ctl (see py)
+M.NET_FAIL={7,28,35,52,55,56}
+M.TEMPLATE="( reply=$(dig +noall +comments +answer +time=1 +tries=1 @127.0.0.1 -p @PORT@ @HOST@ A 2>/dev/null); "..
+  "set -- $(printf '%s\\n' \"$reply\" | awk '$4==\"A\" && $2 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$/ { print $5,$2; exit }'); "..
+  "ip=${1-}; ttl=${2-}; port=80; scheme=http; "..
+  "if [ -z \"$ip\" ]; then case \"$reply\" in *'status: NXDOMAIN,'*|*'status: NOERROR,'*) echo 'N @HOST@' ;; "..
+  "*) ip='@CACHED@'; port=443; scheme=https ;; esac; fi; "..
+  "if [ -n \"$ip\" ]; then r=$(curl -q -s -m @TMO@ --max-filesize 65536 --noproxy '*' -w '\\n%{http_code}' --interface 'if!@DEV@' "..
+  "--resolve @HOST@:$port:$ip $scheme://@HOST@@PATH@ 2>/dev/null); e=$?; case $e in 0) c=$(printf '%s\\n' \"$r\" | tail -n 1); "..
+  "[ -n \"$c\" ] || c=err;@CHK@ ;; @NET@) c=000 ;; *) c=err ;; esac; "..
+  "if [ \"$port\" = 443 ]; then if [ \"$c\" = '@WANT@' ]; then echo 'H @HOST@'; else c=dns; fi; "..
+  "elif [ \"$c\" = '@WANT@' ]; then echo \"D @HOST@ $ip $ttl\"; fi; else c=dns; fi; echo \"W @HOST@ ${c:-err}\" ) &"
+M.CHK=" [ \"$c\" = 200 ] && { b=$(printf '%s\\n' \"$r\" | sed '$d' | tr -d '\\r\\n'); [ \"$b\" = '@BODY@' ] || c=body; };"
+local function num(v) return type(v)=='number' and v==v end
+local function rep(s,k,v) local i,j=string.find(s,k,1,true) while i do s=string.sub(s,1,i-1)..v..string.sub(s,j+1) i,j=string.find(s,k,i+#v,true) end return s end
+
+function M.judge(ev)
+  ev=type(ev)=='table' and ev or {}
+  local s=type(ev.sites)=='table' and ev.sites or nil
+  local function out(v,kind,why,need) return {verdict=v,kind=kind,need_sites=need==true,why=why} end
+  if ev.wan==false then return out('unknown',nil,'wan') end
+  if ev.ping==true then return out('alive','active','ping') end
+  local answered=s~=nil and s.asked==#M.SITES and num(s.ok) and s.ok or 0
+  if answered>=M.SITE_QUORUM and answered<=#M.SITES then return out('alive','active','sites') end
+  if num(ev.rx10) and ev.rx10>=M.TRAFFIC_MIN then  -- all-variants 2: data arriving is alive whatever the handshake age (see py)
+    return out('alive','traffic','traffic')
+  end
+  if answered>0 and answered<M.SITE_QUORUM then return out('unknown','partial','sites-partial') end
+  if s~=nil and s.asked==#M.SITES and s.net==#M.SITES and s.ok==0 and num(ev.rx10) then return out('dead',nil,'sites') end  -- all-variants (see py)
+  return out('unknown',nil,ev.txnorx and 'tx' or 'silent',true)  -- trio 07.12: an inconclusive check asks for the next (see py)
+end
+
+function M.web_script(dev,dns_port,tmo,cached)  -- the module DNS only (see py)
+  dev=tostring(dev or '')
+  if not string.match(dev,'^[A-Za-z0-9_.-]+$') or #dev>15 or not num(dns_port) then return nil end
+  tmo=math.floor(tmo or M.WEB_TMO)
+  local net={}
+  for i,x in ipairs(M.NET_FAIL) do net[i]=tostring(x) end
+  local parts={}
+  for _,s in ipairs(M.SITES) do
+    local host,path,body=s[1],s[2],s[4]
+    local chk=''
+    if body~='' then chk=rep(M.CHK,'@BODY@',body) end
+    local t=rep(M.TEMPLATE,'@CHK@',chk)
+    t=rep(t,'@PORT@',tostring(math.floor(dns_port)))
+    t=rep(t,'@TMO@',tostring(tmo))
+    t=rep(t,'@DEV@',dev)
+    t=rep(t,'@PATH@',path)
+    t=rep(t,'@NET@',table.concat(net,'|'))
+    t=rep(t,'@CACHED@',I.ipv4((cached or {})[host]) or '')
+    t=rep(t,'@WANT@',s[3])
+    t=rep(t,'@HOST@',host)
+    parts[#parts+1]=t
+  end
+  return table.concat(parts,' ')..' wait\n'
+end
+
+function M.web_parse(text)  -- {ok, net, asked} | nil (see py)
+  local want={}
+  for _,s in ipairs(M.SITES) do want[s[1]]=s[3] end
+  local seen,hits,cnt={},{},0
+  for ln in string.gmatch(tostring(text or ''),'[^\n]+') do
+    local h,c=string.match(ln,'^%s*W ([a-z0-9.-]+) ([0-9a-z]+)%s*$')
+    if h and want[h] then
+      if seen[h]~=nil and seen[h]~=c then return nil end
+      if seen[h]==nil then cnt=cnt+1 end
+      seen[h]=c
+    else
+      local hit=string.match(ln,'^H ([a-z0-9.-]+)$')
+      if hit and want[hit] then hits[hit]=true end
+    end
+  end
+  if cnt<#M.SITES then return nil end
+  local ok,net=0,0
+  for h,c in pairs(seen) do
+    if c==want[h] then ok=ok+1 end
+    if c=='000' then net=net+1 end
+  end
+  local out={ok=ok,net=net,asked=#M.SITES}
+  local cache_hits=0
+  for h in pairs(hits) do if seen[h]==want[h] then cache_hits=cache_hits+1 end end
+  if cache_hits>0 then out.cache_hits=cache_hits end
+  return out
+end
+
+function M.dns_learn(text,now)
+  local hosts,out={},{}
+  for _,s in ipairs(M.SITES) do hosts[s[1]]=true end
+  for line in string.gmatch(text,'[^\n]+') do
+    local host,ip,ttl=string.match(line,'^D ([a-z0-9.-]+) ([0-9.]+) ([0-9]+)$')
+    if host and hosts[host] and I.ipv4(ip) and #ttl<=10 and tonumber(ttl)>0 then
+      out[host]={ip,now,math.min(tonumber(ttl),M.DNS_TTL_MAX)+M.DNS_GRACE}
+    end
+  end
+  return out
+end
+
+function M.dns_cached(entry,key,now)
+  local out={}
+  if entry and entry.key==key then
+    for host,x in pairs(entry.hosts) do
+      if now-x[2]>=0 and now-x[2]<x[3] then out[host]=x[1] end
+    end
+  end
+  return out
+end
+
+function M.dns_forget(text,entry,key)
+  if entry and entry.key==key then
+    for line in string.gmatch(text,'[^\n]+') do
+      local host=string.match(line,'^N (.+)$')
+      if host then entry.hosts[host]=nil end
+    end
+  end
+end
+
+return M

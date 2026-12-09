@@ -1,0 +1,108 @@
+{
+ "name": "R3b-resumed-before-wan",
+ "rule": "R3b",
+ "status": "fixed (fix/hor1-rn-20261110, 2.1.0-alpha12-3)",
+ "note": "boot resume publishes RESUMED (session RUNNING, ran) at ~+65 s while WAN is down until +300 s: no traffic on any VPN channel",
+ "case": {
+  "id": "REG-R3B-wan-late",
+  "source": "manual",
+  "pattern": "single",
+  "burst_n": 1,
+  "burst_gap_s": 1,
+  "off_s": 10,
+  "owner_before": "none",
+  "owner_offset_s": 0,
+  "auto_at_cut": "observing_primary",
+  "boot_phase_at_recut": "na",
+  "clock": "ok",
+  "reserve_auth_fail_s": 0,
+  "peer_renumbered": false,
+  "wan_late_s": 300,
+  "return_policy": "healthy_primary"
+ },
+ "world": {
+  "id": "REG-R3B-wan-late",
+  "kind": "matrix",
+  "clock": "ok",
+  "pre": [
+   {
+    "t": 1,
+    "e": "policy",
+    "v": "healthy_primary"
+   },
+   {
+    "t": 10,
+    "e": "owner_start"
+   }
+  ],
+  "cuts": [
+   {
+    "ref": "abs",
+    "arm": 1200,
+    "cond": {
+     "field": "any_write"
+    },
+    "then": "tear",
+    "tmax": 1202.0,
+    "off": 10.0
+   }
+  ],
+  "boot": [
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "settling",
+    "v": true
+   },
+   {
+    "dt": 0,
+    "e": "set",
+    "k": "wan",
+    "v": false
+   },
+   {
+    "dt": 150,
+    "e": "set",
+    "k": "settling",
+    "v": false
+   },
+   {
+    "dt": 300,
+    "e": "set",
+    "k": "wan",
+    "v": true
+   },
+   {
+    "dt": 320,
+    "e": "ntp",
+    "k": null,
+    "v": null
+   },
+   {
+    "dt": 60,
+    "e": "modules",
+    "k": null,
+    "v": null
+   }
+  ],
+  "boot_defaults": null,
+  "final": {
+   "f15": 900,
+   "hour": 3780,
+   "hour11": 4440
+  },
+  "pf_persist": false,
+  "expect": {
+   "last": "start",
+   "held": false,
+   "on_reserve": false,
+   "renumber": false,
+   "auth": 0,
+   "wan_late": 300,
+   "policy": "healthy_primary",
+   "clock": "ok",
+   "burst_n": 1,
+   "auto_at_cut": "observing_primary"
+  }
+ }
+}

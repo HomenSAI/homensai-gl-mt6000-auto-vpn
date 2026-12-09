@@ -1,0 +1,158 @@
+# HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
+"""Own VPN module a13-130: the JUDGE of a tunnel's liveness - ONE pure function the daemon calls when a WireGuard tunnel's ping did not
+answer (owner 07.12: «отдельная функция в отдельном файле, вызвали - обработала - выдала живой или мёртвый»). Lua twin: lua/ov_judge.lua.
+
+Why: MT6000 night 06->07.12 - 18 of 18 pair bridges were false (11 KB - 19 MB of data per 10 s kept arriving, the handshake was fresh,
+the LAN client never lost the internet; only one ping per tick to 1.1.1.1 / 9.9.9.9 was silent).
+
+judge(ev) -> {'verdict': 'alive' | 'dead' | 'unknown', 'kind': 'active' | 'traffic' | 'partial' | None, 'need_sites': bool, 'why': str}
+  ev = {'ping': bool, 'rx10': bytes of transport data over the last 10 s | None, 'hs_age': s | None, 'txnorx': bool,
+        'sites': web_parse() of a FRESH check | None, 'wan': True | False | None}
+  rules, the first that matches decides (design reviewed with Codex 07.12):
+    1 the WAN is down            -> unknown (no tunnel is judged without the provider)
+    2 the ping answered          -> alive / active
+    3 three or more of six sites answered with their expected response -> alive / active
+    4 rx10 >= TRAFFIC_MIN -> alive / traffic (WireGuard keepalives and handshakes stay far below this threshold)
+    5 one or two sites answered -> unknown / partial; keep the current carrier and renew its evidence before expiry
+    6 all six sites failed on the network and RX is known -> dead
+    7 otherwise -> unknown, need_sites
+  «active» counts everywhere a ping answer counts (the answer window, a bridge-back, a reserve); «traffic» only keeps the tunnel in the
+  role it has (the daemon marks the probe passive without the cap).
+web_script(dev, dns_port, tmo) -> the shell command for the six parallel requests; web_parse(text) -> {'ok', 'net', 'asked'} | None"""
+import re
+
+import ov_import
+import ov_stops
+
+# (host, path, expected status, the exact body of a 200 page - a captive page answers 200 too)
+SITES = (('nmcheck.gnome.org', '/check_network_status.txt', '200', 'NetworkManager is online'),
+         ('firefox-portal-detection.com', '/generate_204', '204', ''),
+         ('fedoraproject.org', '/static/hotspot.txt', '200', 'OK'),
+         ('cp.cloudflare.com', '/generate_204', '204', ''),
+         ('captive.apple.com', '/hotspot-detect.html', '200', '<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>'),
+         ('www.msftconnecttest.com', '/connecttest.txt', '200', 'Microsoft Connect Test'))
+SITE_QUORUM = 3
+DNS_GRACE = 120  # seconds after the positive TTL, in memory only
+DNS_TTL_MAX = 3600
+WEB_TMO = 3  # seconds per site, checked in parallel
+WEB_FRESH = 12  # s from its start, renewed at half age to allow time for a check before the result expires.
+# A newer result replaces it at once. Keep the lifetime within the ping window so stale evidence cannot move the LAN.
+WAIT_MAX = 30  # s: a verdict waits at most this long for the sites (then the old rule)
+TRAFFIC_EVERY = 120  # s: with silent pings and a tunnel alive by its traffic the sites are checked this often (diagnostic, no verdict)
+TRAFFIC_MIN = 1024  # bytes of transport data over 10 s
+HS_FRESH = ov_stops.val('hs_fresh')  # s: WireGuard rekeys every ~120 s; older = no session (ONE table, as ov_ctl - glm53 R2)
+DEV = re.compile(r'^[A-Za-z0-9_.-]{1,15}\Z')
+LINE = re.compile(r'^W ([a-z0-9.-]+) ([0-9a-z]+)$')
+# curl exit codes of a NETWORK failure (no connection / timeout / TLS / empty or broken reply) = the site did not answer; any other code
+# (no such device, a bad option, the size limit, ...) is a failure of the check itself = «err»
+NET_FAIL = (7, 28, 35, 52, 55, 56)
+TEMPLATE = ("( reply=$(dig +noall +comments +answer +time=1 +tries=1 @127.0.0.1 -p @PORT@ @HOST@ A 2>/dev/null); "
+            "set -- $(printf '%s\\n' \"$reply\" | awk '$4==\"A\" && $2 ~ /^[0-9]+$/ && $5 ~ /^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$/ { print $5,$2; exit }'); "
+            "ip=${1-}; ttl=${2-}; port=80; scheme=http; "
+            "if [ -z \"$ip\" ]; then case \"$reply\" in *'status: NXDOMAIN,'*|*'status: NOERROR,'*) echo 'N @HOST@' ;; "
+            "*) ip='@CACHED@'; port=443; scheme=https ;; esac; fi; "
+            "if [ -n \"$ip\" ]; then r=$(curl -q -s -m @TMO@ --max-filesize 65536 --noproxy '*' -w '\\n%{http_code}' --interface 'if!@DEV@' "
+            "--resolve @HOST@:$port:$ip $scheme://@HOST@@PATH@ 2>/dev/null); e=$?; case $e in 0) c=$(printf '%s\\n' \"$r\" | tail -n 1); "
+            "[ -n \"$c\" ] || c=err;@CHK@ ;; @NET@) c=000 ;; *) c=err ;; esac; "
+            "if [ \"$port\" = 443 ]; then if [ \"$c\" = '@WANT@' ]; then echo 'H @HOST@'; else c=dns; fi; "
+            "elif [ \"$c\" = '@WANT@' ]; then echo \"D @HOST@ $ip $ttl\"; fi; else c=dns; fi; echo \"W @HOST@ ${c:-err}\" ) &")
+CHK = (" [ \"$c\" = 200 ] && { b=$(printf '%s\\n' \"$r\" | sed '$d' | tr -d '\\r\\n'); [ \"$b\" = '@BODY@' ] || c=body; };")
+
+
+def _num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v
+
+
+def judge(ev):
+    ev = ev if isinstance(ev, dict) else {}
+    s = ev.get('sites') if isinstance(ev.get('sites'), dict) else None
+
+    def out(verdict, kind, why, need=False):
+        return {'verdict': verdict, 'kind': kind, 'need_sites': need, 'why': why}
+    if ev.get('wan') is False:
+        return out('unknown', None, 'wan')
+    if ev.get('ping') is True:
+        return out('alive', 'active', 'ping')
+    answered = s['ok'] if s is not None and s.get('asked') == len(SITES) and _num(s.get('ok')) else 0
+    if SITE_QUORUM <= answered <= len(SITES):
+        return out('alive', 'active', 'sites')
+    # trio 07.12 (dsflash F4, glm53 R2): an UNKNOWN handshake age (the clock not synced yet) does not veto the data - handshakes alone
+    # never reach TRAFFIC_MIN; a KNOWN old / impossible age does
+    # all-variants 2 (dsflash F1, the owner's rule «трафик идёт - туннель не может быть нерабочим»): data arriving is alive whatever
+    # the measured handshake age says - WireGuard takes no data without a live session (Reject-After-Time 180 s), so >= 1 KB of it with
+    # an «old» age means the age is the stale number, never the tunnel
+    if _num(ev.get('rx10')) and ev['rx10'] >= TRAFFIC_MIN:
+        return out('alive', 'traffic', 'traffic')
+    if 0 < answered < SITE_QUORUM:
+        return out('unknown', 'partial', 'sites-partial')
+    if s is not None and s.get('asked') == len(SITES) and s.get('net') == len(SITES) and s.get('ok') == 0 and _num(ev.get('rx10')):
+        return out('dead', None, 'sites')  # every site failed on the network and the data window is known
+    # trio 07.12 (Codex F02 / dsflash F3): a complete check that proved nothing (dns / err / body / a mix) asks for the next one too - the
+    # controller's WAIT_MAX bounds the wait, never the chance of an inconclusive answer
+    return out('unknown', None, 'tx' if ev.get('txnorx') else 'silent', need=True)
+
+
+def web_script(dev, dns_port, tmo=WEB_TMO, cached=None):
+    """every site at once through `dev`: its address from the module DNS ONLY (127.0.0.1#dns_port: through the pair tunnels; never the
+    router resolver - that one asks over the WAN), or a recent positive address from the same probe path during a DNS failure.
+    A fresh DNS address uses HTTP as before. A cached address requires a fresh, certificate-verified HTTPS response.
+    W is the site result, D learns an address, N discards an address and H records a successful cache hit.
+    000 = the site did not answer (a network failure), err = the check itself failed, dns = no address, body = a 200 page that is not
+    the site's own. Run by `sh -s` (the text on stdin: an argv with a quote is refused by ov_exec)."""
+    if not DEV.match(str(dev or '')) or not _num(dns_port):
+        return None
+    parts = []
+    for host, path, _want, body in SITES:
+        chk = CHK.replace('@BODY@', body) if body else ''
+        address = ov_import.ipv4((cached or {}).get(host)) or ''
+        parts.append(TEMPLATE.replace('@CHK@', chk).replace('@PORT@', str(int(dns_port))).replace('@TMO@', str(int(tmo)))
+                     .replace('@DEV@', dev).replace('@PATH@', path).replace('@NET@', '|'.join(str(x) for x in NET_FAIL))
+                     .replace('@CACHED@', address).replace('@WANT@', _want).replace('@HOST@', host))
+    return ' '.join(parts) + ' wait\n'
+
+
+def web_parse(text):
+    """-> {'ok': sites that gave their own page, 'net': sites that failed on the network, 'asked': 6} | None (not every site reported once,
+    or one site reported twice differently: the check did not run - unknown)"""
+    want = {h: w for h, _p, w, _m in SITES}
+    seen, hits = {}, set()
+    for ln in str(text or '').splitlines():
+        m = LINE.match(ln.strip())
+        if m and m.group(1) in want:
+            if m.group(1) in seen and seen[m.group(1)] != m.group(2):
+                return None
+            seen[m.group(1)] = m.group(2)
+        elif ln.startswith('H ') and ln[2:] in want:
+            hits.add(ln[2:])
+    if len(seen) < len(SITES):
+        return None
+    out = {'ok': sum(1 for h, c in seen.items() if c == want[h]), 'net': sum(1 for c in seen.values() if c == '000'),
+           'asked': len(SITES)}
+    cache_hits = sum(seen[h] == want[h] for h in hits)
+    if cache_hits:
+        out['cache_hits'] = cache_hits
+    return out
+
+
+def dns_learn(text, now):
+    """Learn only positive records emitted after successful fresh-address probes."""
+    hosts = {site[0] for site in SITES}
+    out = {}
+    for line in text.splitlines():
+        m = re.fullmatch(r'D ([a-z0-9.-]+) ([0-9.]+) ([0-9]{1,10})', line)
+        if m and m[1] in hosts and ov_import.ipv4(m[2]) and int(m[3]) > 0:
+            out[m[1]] = (m[2], now, min(int(m[3]), DNS_TTL_MAX) + DNS_GRACE)
+    return out
+
+
+def dns_cached(entry, key, now):
+    if not entry or entry['key'] != key:
+        return {}
+    return {host: ip for host, (ip, start, lifetime) in entry['hosts'].items() if 0 <= now-start < lifetime}
+
+
+def dns_forget(text, entry, key):
+    if entry and entry['key'] == key:
+        for line in text.splitlines():
+            if line.startswith('N '):
+                entry['hosts'].pop(line[2:], None)

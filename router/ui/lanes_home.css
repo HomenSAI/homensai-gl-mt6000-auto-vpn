@@ -1,0 +1,112 @@
+/* a12-107 (owner 29.11 12:42 + 12:55): the lanes card of «Главная» (ui/lanes_home.js) - views «Таблица» (A) / «Плитки» (B) / «Карта» (C) of
+   the internal design notes, the summary bar of B above all three. Its own file (merges with the table CSS of shell.css stay apart).
+   Already scoped to .hvx. Sizes from 5 8 13 21 34 55; theme tokens of core.css (light and dark). No page-level sideways scroll: every grid
+   child min-width 0, long server names and codes wrap; the table becomes «field: value» cards and the map a vertical tree below 900 px or
+   in a narrow card (container query). */
+.hvx .lhcard{container-type:inline-size;min-width:0}
+.hvx .lhhead{display:flex;justify-content:space-between;align-items:center;gap:8px 13px;flex-wrap:wrap}
+.hvx .lhsw{flex:none}
+.hvx .lhsum{margin-top:8px}
+.hvx .lhsum-t{font-size:21px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.hvx .lhsum-t b{font-weight:700}
+.hvx .lhs-ok{color:var(--ok)}.hvx .lhs-sw{color:var(--warn)}.hvx .lhs-dead{color:var(--bad)}.hvx .lhs-off,.hvx .lhs-none{color:var(--mute)}
+.hvx .lhsum-r{display:flex;align-items:center;gap:8px 21px;flex-wrap:wrap;margin-top:8px}
+.hvx .lhbar{display:flex;height:13px;border-radius:8px;overflow:hidden;flex:1 1 233px;min-width:144px;background:var(--off-soft)}
+.hvx .lhbar i{display:block;height:100%;width:0}
+.hvx .lhbar i.lhs-ok{background:var(--ok)}.hvx .lhbar i.lhs-sw{background:var(--warn)}.hvx .lhbar i.lhs-dead{background:var(--bad)}.hvx .lhbar i.lhs-off,.hvx .lhbar i.lhs-none{background:var(--off)}
+.hvx .lhleg{display:flex;gap:5px 13px;flex-wrap:wrap;font-size:13px}
+.hvx .lhleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.hvx .lhcc{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--card2)}
+.hvx .lhchip{white-space:nowrap}
+.hvx .lhsrv{overflow-wrap:anywhere}
+.hvx .lhcl .cfull,.hvx .lhfull .cfull{white-space:normal}
+/* A: the table */
+.hvx .lhtab{width:100%;border-collapse:collapse;font-size:13px;margin-top:13px}
+.hvx .lhtab th{text-align:left;font-weight:600;font-size:12px;color:var(--mute);padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.hvx .lhtab td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+.hvx .lhtab .lhc-n b{font-weight:600}
+.hvx .lhtab .lhc-b{text-align:right;width:121px}
+.hvx .lhtab .lhc-b .btn{display:flex;width:100%;margin:0 0 5px}
+.hvx .lhtab .lhc-n{min-width:144px}
+.hvx .lhtab .lhsrv{overflow-wrap:normal;white-space:nowrap}
+.hvx .lhtab tr.lhpin td{background:var(--card2)}
+.hvx .lhtab tr.st-sw td{background:var(--warn-soft)}.hvx .lhtab tr.st-dead td{background:var(--bad-soft)}.hvx .lhtab tr.st-off td,.hvx .lhtab tr.st-none td{color:var(--mute)}
+.hvx .lhtab tr.lhcl td{border-top:0;padding-top:0}
+.hvx .lhtab tr.lhsep td{padding:5px 8px;border-top:2px solid var(--line);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:transparent}
+/* B: the tiles - as many columns as fit (4 at 1440, one per row on a phone) */
+.hvx .lhtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px;margin-top:13px}
+.hvx .lhtile{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--ok);border-radius:13px;padding:13px;display:flex;flex-direction:column;gap:5px;min-width:0}
+.hvx .lhtile.st-sw{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));border-top-color:var(--warn);background:var(--warn-soft)}
+.hvx .lhtile.st-dead{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));border-top-color:var(--bad);background:var(--bad-soft)}
+.hvx .lhtile.st-off,.hvx .lhtile.st-none{border-top-color:var(--off);background:var(--card2);color:var(--mute)}
+.hvx .lhth{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.hvx .lhtn{font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.hvx .lhmet{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;font-size:12px}
+.hvx .lhmet b{font-size:15px;font-weight:600;color:var(--ink)}
+.hvx .lhmeter{display:block;height:5px;border-radius:3px;background:var(--off-soft);overflow:hidden}
+.hvx .lhmeter i{display:block;height:100%;width:0;background:var(--ok)}
+.hvx .lhmeter.warn i{background:var(--warn)}.hvx .lhmeter.bad i{background:var(--bad)}
+.hvx .lhbt{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
+/* C: the map - the router in the middle, a line from it to every lane: colour and dash = the state */
+.hvx .lhleg2{display:flex;gap:5px 21px;flex-wrap:wrap;align-items:center;margin-top:13px}
+.hvx .lhln{display:inline-block;width:34px;height:0;border-top:3px solid var(--ok);vertical-align:middle;margin-right:5px}
+.hvx .lhln.pair{border-top:5px solid var(--acc)}.hvx .lhln.sw{border-top-style:dashed;border-top-color:var(--warn)}
+.hvx .lhln.dead{border-top-style:dashed;border-top-color:var(--bad)}.hvx .lhln.off{border-top-style:dotted;border-top-color:var(--off)}
+.hvx .lhmap{display:grid;grid-template-columns:minmax(0,1fr) 144px minmax(0,1fr);gap:13px 34px;align-items:center;margin-top:13px}
+.hvx .lhcol{display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.hvx .lhcol.lhl{padding-right:21px;border-right:3px solid var(--line);grid-column:1;grid-row:1}
+.hvx .lhrt{grid-column:2;grid-row:1}
+.hvx .lhcol.lhrr{padding-left:21px;border-left:3px solid var(--line);grid-column:3;grid-row:1}
+.hvx .lhgrp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hvx .lhrt{background:#14213d;color:#fff;border-radius:13px;padding:13px;text-align:center;position:relative}
+.hvx .lhrt::before,.hvx .lhrt::after{content:'';position:absolute;top:50%;width:34px;border-top:3px solid var(--line)}
+.hvx .lhrt::before{right:100%}.hvx .lhrt::after{left:100%}
+.hvx .lhrti{font-size:21px;font-weight:700}
+.hvx .lhrt .tiny{color:#c9d2e3}
+.hvx .lhnd{position:relative;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:8px 13px;font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;min-width:0;--lc:var(--ok)}
+.hvx .lhnd.st-sw{border-left-color:var(--warn);background:var(--warn-soft);--lc:var(--warn)}
+.hvx .lhnd.st-dead{border-left-color:var(--bad);background:var(--bad-soft);--lc:var(--bad)}
+.hvx .lhnd.st-off,.hvx .lhnd.st-none{border-left-color:var(--off);background:var(--card2);color:var(--mute);--lc:var(--off)}
+.hvx .lhnd.st-pair{border-left-color:var(--acc);background:var(--acc-soft);--lc:var(--acc)}
+.hvx .lhnd::after{content:'';position:absolute;top:50%;width:21px;border-top:3px solid var(--lc)}
+.hvx .lhl .lhnd::after{left:100%}.hvx .lhrr .lhnd::after{right:100%;left:auto}
+.hvx .lhl .lhnd.st-pair::after,.hvx .lhrr .lhnd.st-pair::after{border-top-width:5px}
+.hvx .lhnd.st-sw::after,.hvx .lhnd.st-dead::after{border-top-style:dashed}
+.hvx .lhnd.st-off::after,.hvx .lhnd.st-none::after{border-top-style:dotted}
+.hvx .lhnd.st-dead::before{content:'✕';position:absolute;top:50%;transform:translateY(-55%);color:var(--bad);font-weight:700;font-size:15px}
+.hvx .lhrr .lhnd.st-dead::before{right:calc(100% + 3px)}.hvx .lhl .lhnd.st-dead::before{left:calc(100% + 3px)}
+.hvx .lhnn{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.hvx .lhnd .lhr{text-align:right}
+.hvx .lhnd .lhfull{grid-column:1/3}
+.hvx .lhnd .lhnb{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+/* narrow card (Ф-1 column) or phone: the table as «field: value» cards, the map as a vertical tree */
+@container (max-width:760px){
+  .hvx .lhmap{display:block;border-left:3px solid var(--line);margin-left:8px;padding-left:21px}
+  .hvx .lhcol.lhl,.hvx .lhcol.lhrr{padding:0;border:0;margin-bottom:8px}
+  .hvx .lhrt{margin:0 0 13px -34px;text-align:left}
+  .hvx .lhrt::before,.hvx .lhrt::after{display:none}
+  .hvx .lhcol.lhrr .lhgrp{margin-top:5px}
+  .hvx .lhl .lhnd::after,.hvx .lhrr .lhnd::after{right:100%;left:auto;width:21px}
+  .hvx .lhl .lhnd.st-dead::before,.hvx .lhrr .lhnd.st-dead::before{left:auto;right:calc(100% + 3px)}
+  .hvx .lhnd{grid-template-columns:minmax(0,1fr)}
+  .hvx .lhnd .lhr{text-align:left}
+  .hvx .lhnd .lhfull{grid-column:1}
+}
+@container (max-width:900px){
+  .hvx .lhtab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hvx .lhtab,.hvx .lhtab tbody,.hvx .lhtab tr,.hvx .lhtab td{display:block;width:100%}
+  .hvx .lhtab tr.lhr{border-top:1px solid var(--line);padding:5px 0}
+  .hvx .lhtab td{border:0;padding:2px 8px;overflow-wrap:anywhere}
+  .hvx .lhtab td[data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:600}
+  .hvx .lhtab .lhc-b{text-align:left;width:100%}
+  .hvx .lhtab .lhc-b .btn{display:inline-flex;width:auto;margin:3px 5px 0 0}
+  .hvx .lhtab .lhsrv{white-space:normal}
+  .hvx .lhtab tr.lhcl{padding-bottom:5px}
+  .hvx .lhtab tr.st-sw,.hvx .lhtab tr.lhcl.st-sw{background:var(--warn-soft)}.hvx .lhtab tr.st-dead,.hvx .lhtab tr.lhcl.st-dead{background:var(--bad-soft)}.hvx .lhtab tr.lhpin{background:var(--card2)}
+  .hvx .lhtab tr td{background:transparent!important}
+}
+@media (max-width:899px){
+  .hvx .lhsum-t{font-size:17px}
+  .hvx .lhhead .lhsw{width:100%}
+  .hvx .lhhead .lhsw button{flex:1 1 0}
+}

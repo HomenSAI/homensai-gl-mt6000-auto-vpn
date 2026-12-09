@@ -1,0 +1,1451 @@
+[
+{
+"id": "FM001",
+"title": "Reserve dies during the return window",
+"events": [
+"test_answer(nord,w1)",
+"time(+60)",
+"reserve_down",
+"time(+1)",
+"time(+60)",
+"time(+2)"
+],
+"invariants": [
+"G13",
+"G15",
+"G16",
+"G24"
+]
+},
+{
+"id": "FM002",
+"title": "Power cut right after 561: no duplicate 561, straight to 560",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"time(+1)",
+"power_cut",
+"boot",
+"time(+5)"
+],
+"invariants": [
+"G11",
+"G12",
+"G20",
+"G24"
+]
+},
+{
+"id": "FM003",
+"title": "keep dead at 561: reserve walked by the golden rule while LAN waits",
+"events": [
+"reserve_down",
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"time(+60)"
+],
+"invariants": [
+"G12",
+"G13",
+"G24"
+]
+},
+{
+"id": "FM004",
+"title": "Power cut while both dead",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"power_cut",
+"boot",
+"time(+5)"
+],
+"invariants": [
+"G16",
+"G20",
+"G24"
+]
+},
+{
+"id": "FM005",
+"title": "Primary with empty OpenVPN list: WG-only exhaustion",
+"events": [
+"proto_dead(nord,wg)",
+"time(+5)"
+],
+"invariants": [
+"G11",
+"G12"
+]
+},
+{
+"id": "FM006",
+"title": "Both dead: reserve answers first -> 560 why=test",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"time(+300)",
+"test_answer(proton,p1)",
+"time(+1)"
+],
+"invariants": [
+"G15",
+"G16"
+]
+},
+{
+"id": "FM007",
+"title": "Power cut during the return window: window restarts",
+"events": [
+"test_answer(nord,w1)",
+"time(+80)",
+"power_cut",
+"boot",
+"time(+130)",
+"time(+2)"
+],
+"invariants": [
+"G15",
+"G20"
+]
+},
+{
+"id": "FM008",
+"title": "Full matrix run: interleaved deaths of both providers, both protocols, random revivals",
+"events": [
+"srv_dead(nord,t1,w1)",
+"srv_alive(nord,t1,w1)",
+"proto_dead(nord,wg)",
+"reserve_down",
+"srv_alive(nord,t1,w2)",
+"provider_dead(proton)",
+"time(+600)",
+"provider_alive(nord)",
+"time(+600)",
+"proton_session_taken",
+"proton_session_free",
+"power_cut",
+"boot",
+"time(+600)"
+],
+"invariants": [
+"G10",
+"G11",
+"G12",
+"G13",
+"G15",
+"G16",
+"G20",
+"G21",
+"G23",
+"G24"
+]
+},
+{
+"id": "FM009",
+"title": "Same full walk with bridge off: LAN dark the whole primary walk",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"time(+5)"
+],
+"invariants": [
+"G1",
+"G11",
+"G12",
+"G13",
+"G23",
+"G24",
+"G4"
+]
+},
+{
+"id": "FM010",
+"title": "Happy path to the reserve: full primary walk, bridge on",
+"events": [
+"srv_dead(nord,t1,w1)",
+"time(+40)",
+"srv_dead(nord,t1,w2)",
+"srv_dead(nord,t1,w3)",
+"srv_dead(nord,t1,w4)",
+"proto_dead(nord,wg)",
+"srv_dead(nord,v1,o1)",
+"ovpn_refuse(nord,o2,AUTH_FAILED)",
+"ovpn_refuse(nord,o3,tls)",
+"proto_dead(nord,ovpn)",
+"time(+5)"
+],
+"invariants": [
+"G1",
+"G11",
+"G12",
+"G2",
+"G24"
+]
+},
+{
+"id": "FM011",
+"title": "owner_add(server) during the primary walk: included in the remaining walk",
+"events": [
+"srv_dead(nord,t1,w1)",
+"owner_add(w4)",
+"srv_dead(nord,t1,w2)",
+"srv_dead(nord,t1,w3)",
+"time(+5)"
+],
+"invariants": [
+"G11",
+"G14",
+"G15",
+"G22",
+"G5"
+]
+},
+{
+"id": "FM012",
+"title": "Primary exhausted, reserve keep alive",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)"
+],
+"invariants": [
+"G11",
+"G12",
+"G13",
+"G23",
+"G24"
+]
+},
+{
+"id": "FM013",
+"title": "Primary WG all dead, OpenVPN untried",
+"events": [
+"srv_dead(nord, wg, t1)",
+"time(+1)"
+],
+"invariants": [
+"G1",
+"G11",
+"G12",
+"G2"
+]
+},
+{
+"id": "FM014",
+"title": "Primary one OpenVPN host dead",
+"events": [
+"ovpn_refuse(nord, host1, AUTH_FAILED)",
+"time(+1)"
+],
+"invariants": [
+"G1",
+"G11",
+"G12",
+"G23"
+]
+},
+{
+"id": "FM015",
+"title": "Primary server returns during walk",
+"events": [
+"srv_dead(nord, wg, t1)",
+"srv_alive(nord, wg, t1)",
+"time(+1)"
+],
+"invariants": [
+"G11",
+"G13",
+"G15",
+"G5"
+]
+},
+{
+"id": "FM016",
+"title": "Too early: reserve must NOT carry while an untried live WG server of the primary exists",
+"events": [
+"srv_dead(nord,t1,w1)",
+"srv_dead(nord,t1,w2)",
+"time(+30)"
+],
+"invariants": [
+"G10",
+"G11",
+"G12"
+]
+},
+{
+"id": "FM017",
+"title": "Reserve OVPN dies while carrying: walk reserve hosts, then WG, then G16",
+"events": [
+"srv_dead(proton,v2,q1)",
+"srv_dead(proton,v2,q2)",
+"srv_dead(proton,t3,p1)",
+"srv_dead(proton,t3,p2)",
+"time(+5)"
+],
+"invariants": [
+"G13",
+"G16",
+"G24"
+]
+},
+{
+"id": "FM018",
+"title": "Return: test answers -> fresh server change -> 120 s steady -> 563",
+"events": [
+"test_answer(nord,w1)",
+"time(+120)",
+"time(+2)"
+],
+"invariants": [
+"G14",
+"G15",
+"G24"
+]
+},
+{
+"id": "FM019",
+"title": "account_pause(proton) = end of the reserve walk, but the primary keeps testing",
+"events": [
+"provider_dead(nord)",
+"reserve_down",
+"ovpn_refuse(proton,q1,AUTH_FAILED)",
+"account_pause(proton)",
+"time(+5)"
+],
+"invariants": [
+"G14",
+"G16",
+"G23"
+]
+},
+{
+"id": "FM020",
+"title": "bridge_on + other primary protocol alive: 175 bridge, reserve NOT used",
+"events": [
+"proto_dead(nord,wg)",
+"time(+5)",
+"time(+60)"
+],
+"invariants": [
+"G10",
+"G11",
+"G17"
+]
+},
+{
+"id": "FM021",
+"title": "Reserve dies while carrying, primary still dead: 565 -> reserve walk -> G16",
+"events": [
+"provider_dead(nord)",
+"time(+5)",
+"reserve_down",
+"srv_dead(proton,t3,p2)",
+"time(+300)",
+"time(+5)"
+],
+"invariants": [
+"G13",
+"G16",
+"G24"
+]
+},
+{
+"id": "FM022",
+"title": "Reserve WG all dead, break-before-make",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"proto_dead(proton, wg)",
+"time(+1)"
+],
+"invariants": [
+"G13",
+"G16",
+"G23"
+]
+},
+{
+"id": "FM023",
+"title": "Reserve OpenVPN session_limit",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"proto_dead(proton, wg)",
+"ovpn_refuse(proton, CH-FREE#1, session_limit)"
+],
+"invariants": [
+"G13",
+"G16",
+"G23"
+]
+},
+{
+"id": "FM024",
+"title": "Proton session taken while carrying",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"proton_session_taken"
+],
+"invariants": [
+"G16",
+"G23",
+"G24"
+]
+},
+{
+"id": "FM025",
+"title": "Both dead, no simultaneous Proton tests",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"time(+1)"
+],
+"invariants": [
+"G16",
+"G23",
+"G24"
+]
+},
+{
+"id": "FM026",
+"title": "Power cut during reserve walk",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"proto_dead(proton, wg)",
+"power_cut",
+"boot"
+],
+"invariants": [
+"G13",
+"G20",
+"G23"
+]
+},
+{
+"id": "FM027",
+"title": "owner_disable server during primary walk",
+"events": [
+"owner_disable(t2)",
+"time(+1)"
+],
+"invariants": [
+"G1",
+"G22",
+"G6"
+]
+},
+{
+"id": "FM028",
+"title": "Untried OpenVPN host waiting for its pace gap is NOT exhaustion",
+"events": [
+"proto_dead(nord,wg)",
+"srv_dead(nord,v1,o1)",
+"time(+120)",
+"time(+120)"
+],
+"invariants": [
+"G11",
+"G23"
+]
+},
+{
+"id": "FM029",
+"title": "WAN cold window: verdicts inside it do not count for G11",
+"events": [
+"wan_down",
+"wan_up",
+"wan_cold",
+"proto_alive(nord,wg)",
+"time(+30)",
+"time(+30)"
+],
+"invariants": [
+"G11",
+"G21"
+]
+},
+{
+"id": "FM030",
+"title": "561 inside WAN_GRACE then WAN down: 561 withdrawn, no 560",
+"events": [
+"wan_down",
+"time(+10)",
+"wan_up",
+"wan_cold"
+],
+"invariants": [
+"G11",
+"G21"
+]
+},
+{
+"id": "FM031",
+"title": "provider_failover off: -110 behaviour unchanged",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"time(+300)"
+],
+"invariants": [
+"G10",
+"G12"
+]
+},
+{
+"id": "FM032",
+"title": "Owner removed ALL primary servers: exhausted why=empty",
+"events": [
+"owner_remove(w1)",
+"owner_remove(o1)",
+"srv_dead(nord,t1,w1)",
+"time(+5)"
+],
+"invariants": [
+"G11",
+"G22"
+]
+},
+{
+"id": "FM033",
+"title": "Reserve walk order: keep protocol (WG) servers first, one each",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"reserve_down",
+"time(+120)"
+],
+"invariants": [
+"G1",
+"G13"
+]
+},
+{
+"id": "FM034",
+"title": "Break-before-make: 568 before the first reserve OpenVPN login",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"reserve_down",
+"srv_dead(proton,t3,p1)",
+"srv_dead(proton,t3,p2)",
+"time(+5)"
+],
+"invariants": [
+"G13",
+"G23"
+]
+},
+{
+"id": "FM035",
+"title": "I-SESS: never two Proton sessions with 1 connection",
+"events": [
+"provider_dead(nord)",
+"time(+600)",
+"reserve_down",
+"time(+600)",
+"provider_alive(nord)",
+"time(+600)"
+],
+"invariants": [
+"G13",
+"G23"
+]
+},
+{
+"id": "FM036",
+"title": "Owner's Proton session on another device while reserve idle",
+"events": [
+"proton_session_taken",
+"reserve_down",
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"time(+5)"
+],
+"invariants": [
+"G13",
+"G23"
+]
+},
+{
+"id": "FM037",
+"title": "Flapping: primary dies <120 s after 563 -> 564, instant back, window doubled",
+"events": [
+"srv_dead(nord,t1,w1)",
+"time(+1)"
+],
+"invariants": [
+"G15",
+"G5"
+]
+},
+{
+"id": "FM038",
+"title": "Both dead: 566 once, kill switch, never direct",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"time(+5)",
+"time(+600)"
+],
+"invariants": [
+"G16",
+"G24"
+]
+},
+{
+"id": "FM039",
+"title": "Primary answers while reserve carries: normal return path, not instant",
+"events": [
+"test_answer(nord,w1)",
+"time(+1)",
+"time(+120)",
+"time(+2)"
+],
+"invariants": [
+"G14",
+"G15"
+]
+},
+{
+"id": "FM040",
+"title": "Power cut while the reserve carries: no LAN on reserve before primary verdicts",
+"events": [
+"provider_dead(nord)",
+"time(+5)",
+"power_cut",
+"boot",
+"time(+3)",
+"time(+30)"
+],
+"invariants": [
+"G12",
+"G20"
+]
+},
+{
+"id": "FM041",
+"title": "Power cut interrupted the reserve's own OpenVPN session: first refusal = old session",
+"events": [
+"provider_dead(nord)",
+"srv_dead(proton,t3,p1)",
+"power_cut",
+"boot",
+"ovpn_refuse(proton,q1,session_limit)",
+"time(+130)",
+"time(+2)"
+],
+"invariants": [
+"G20",
+"G23"
+]
+},
+{
+"id": "FM042",
+"title": "WAN down while the reserve carries: no 563/564, frozen",
+"events": [
+"test_answer(nord,w1)",
+"time(+100)",
+"wan_down",
+"time(+30)",
+"wan_up",
+"wan_cold",
+"time(+130)",
+"time(+2)"
+],
+"invariants": [
+"G15",
+"G21"
+]
+},
+{
+"id": "FM043",
+"title": "Simultaneous death of primary and reserve with WAN probe alive: G16, not WAN",
+"events": [
+"provider_dead(nord)",
+"reserve_down",
+"srv_dead(proton,v2,q1)",
+"time(+5)"
+],
+"invariants": [
+"G16",
+"G21"
+]
+},
+{
+"id": "FM044",
+"title": "561 said, then WAN down before 560: switch not committed",
+"events": [
+"proto_dead(nord,wg)",
+"proto_dead(nord,ovpn)",
+"wan_down",
+"time(+10)",
+"wan_up",
+"wan_cold"
+],
+"invariants": [
+"G12",
+"G21"
+]
+},
+{
+"id": "FM045",
+"title": "owner_failover(off) while the reserve carries: confirm -> 570, release",
+"events": [
+"provider_dead(nord)",
+"time(+5)",
+"owner_failover(off)",
+"time(+1)"
+],
+"invariants": [
+"G22",
+"G24"
+]
+},
+{
+"id": "FM046",
+"title": "Primary test never spends reserve logins and vice versa",
+"events": [
+"provider_dead(nord)",
+"time(+600)",
+"reserve_down",
+"time(+600)"
+],
+"invariants": [
+"G14",
+"G23"
+]
+},
+{
+"id": "FM047",
+"title": "hold_country(on, cc) with a reserve server in cc: reserve allowed",
+"events": [
+"hold_country(on,DE)",
+"provider_dead(nord)",
+"time(+5)"
+],
+"invariants": [
+"G18",
+"G24"
+]
+},
+{
+"id": "FM048",
+"title": "Lane with reserve off (default): never through the reserve",
+"events": [
+"lane_on(1)",
+"provider_dead(nord)",
+"srv_dead(lane1,all)",
+"time(+5)"
+],
+"invariants": [
+"G19",
+"G8"
+]
+},
+{
+"id": "FM049",
+"title": "Lane with reserve on: 574 only after its own walk, in an allowed country",
+"events": [
+"lane_on(1)",
+"lane_reserve(1,on)",
+"srv_dead(lane1,all)",
+"time(+5)"
+],
+"invariants": [
+"G19",
+"G23"
+]
+},
+{
+"id": "FM050",
+"title": "Primary server comes back RIGHT AFTER 560 committed",
+"events": [
+"provider_dead(nord)",
+"time(+300)",
+"test_answer(nord,w1)",
+"time(+1)",
+"time(+120)",
+"time(+2)"
+],
+"invariants": [
+"G12",
+"G15"
+]
+},
+{
+"id": "FM051",
+"title": "Boot guard: kill switch before WAN, no leak during the whole boot on any phase",
+"events": [
+"power_cut",
+"boot",
+"time(+3)",
+"wan_up",
+"time(+30)"
+],
+"invariants": [
+"G20",
+"G24"
+]
+},
+{
+"id": "FM052",
+"title": "Primary WG dead, OpenVPN host waiting pace",
+"events": [
+"proto_dead(nord, wg)",
+"ovpn_pace(nord)",
+"time(+1)"
+],
+"invariants": [
+"G11",
+"G23"
+]
+},
+{
+"id": "FM053",
+"title": "One WG server untried",
+"events": [
+"srv_dead(nord, wg, t1)",
+"srv_dead(nord, wg, t2)",
+"time(+1)"
+],
+"invariants": [
+"G1",
+"G11"
+]
+},
+{
+"id": "FM054",
+"title": "All primary servers removed",
+"events": [
+"owner_remove",
+"owner_remove",
+"time(+1)"
+],
+"invariants": [
+"G11",
+"G22"
+]
+},
+{
+"id": "FM055",
+"title": "Bridge off, OpenVPN alive",
+"events": [
+"bridge_off",
+"proto_dead(nord, wg)",
+"time(+1)"
+],
+"invariants": [
+"G11",
+"G17"
+]
+},
+{
+"id": "FM056",
+"title": "provider_bridge on, long outage",
+"events": [
+"provider_bridge(on)",
+"bridge_on",
+"proto_dead(nord, wg)",
+"time(+181)"
+],
+"invariants": [
+"G12",
+"G17"
+]
+},
+{
+"id": "FM057",
+"title": "Reserve OpenVPN waiting pace",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"proto_dead(proton, wg)",
+"ovpn_pace(proton)"
+],
+"invariants": [
+"G13",
+"G23"
+]
+},
+{
+"id": "FM058",
+"title": "Primary stable 120s",
+"events": [
+"test_answer(nord, s1)",
+"time(+120)"
+],
+"invariants": [
+"G15",
+"G24"
+]
+},
+{
+"id": "FM059",
+"title": "Primary returns right after 561",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"srv_alive(nord, wg, t1)",
+"time(+120)"
+],
+"invariants": [
+"G11",
+"G15"
+]
+},
+{
+"id": "FM060",
+"title": "Reserve dies while carrying",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"reserve_down"
+],
+"invariants": [
+"G16",
+"G24"
+]
+},
+{
+"id": "FM061",
+"title": "Both die during 560 commit",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"provider_dead(nord)",
+"provider_dead(proton)"
+],
+"invariants": [
+"G16",
+"G24"
+]
+},
+{
+"id": "FM062",
+"title": "Power cut with WAN down",
+"events": [
+"wan_down",
+"power_cut",
+"boot"
+],
+"invariants": [
+"G20",
+"G24"
+]
+},
+{
+"id": "FM063",
+"title": "Proton session_limit",
+"events": [
+"ovpn_refuse(proton, CH-FREE#1, session_limit)"
+],
+"invariants": [
+"G23",
+"G24"
+]
+},
+{
+"id": "FM064",
+"title": "Lane uses same reserve tunnel",
+"events": [
+"lane_reserve(1, on)",
+"time(+1)"
+],
+"invariants": [
+"G19",
+"G23"
+]
+},
+{
+"id": "FM065",
+"title": "Reserve WG and OpenVPN same IP",
+"events": [
+"proto_dead(proton, wg)"
+],
+"invariants": [
+"G13",
+"G23"
+]
+},
+{
+"id": "FM066",
+"title": "All primary removed, reserve alive",
+"events": [
+"owner_remove",
+"owner_remove"
+],
+"invariants": [
+"G11",
+"G22"
+]
+},
+{
+"id": "FM067",
+"title": "Attempt in flight: no 561 while an OpenVPN login is executing",
+"events": [
+"proto_dead(nord,wg)",
+"time(+3)",
+"time(+3)"
+],
+"invariants": [
+"G11"
+]
+},
+{
+"id": "FM068",
+"title": "F1 lesson: facts of the death tick belong to the old episode, 561 delayed one tick",
+"events": [
+"srv_dead(nord,v1,o3)",
+"time(+1)"
+],
+"invariants": [
+"G11"
+]
+},
+{
+"id": "FM069",
+"title": "proton_session_taken then freed: reserve login proceeds after the pause",
+"events": [
+"proton_session_taken",
+"ovpn_refuse(proton,q1,session_limit)",
+"time(+600)",
+"proton_session_free",
+"time(+5)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM070",
+"title": "No return before the stability window elapses",
+"events": [
+"test_answer(nord,w1)",
+"time(+60)",
+"time(+1)"
+],
+"invariants": [
+"G15"
+]
+},
+{
+"id": "FM071",
+"title": "Tie: both answer in the same tick -> primary wins",
+"events": [
+"test_answer(nord,w1)",
+"test_answer(proton,p1)",
+"time(+1)"
+],
+"invariants": [
+"G16"
+]
+},
+{
+"id": "FM072",
+"title": "WAN down during the primary walk: freeze, no verdicts",
+"events": [
+"srv_dead(nord,t1,w1)",
+"wan_down",
+"time(+60)",
+"wan_up",
+"wan_cold"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM073",
+"title": "owner_reserve_remove while carrying: same as off",
+"events": [
+"provider_dead(nord)",
+"srv_dead(proton,t3,p1)",
+"time(+5)",
+"owner_reserve_remove",
+"time(+1)"
+],
+"invariants": [
+"G22"
+]
+},
+{
+"id": "FM074",
+"title": "Proton AUTH_FAILED does not pause NordVPN logins",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"ovpn_refuse(proton,q1,AUTH_FAILED)",
+"time(+95)",
+"time(+2)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM075",
+"title": "Per-provider pace: nord 5/600 and proton 3/600 hold independently",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"time(+1200)",
+"time(+1200)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM076",
+"title": "Episode opened this tick",
+"events": [
+"srv_dead(nord, wg, t1)",
+"time(+0)"
+],
+"invariants": [
+"G11"
+]
+},
+{
+"id": "FM077",
+"title": "WAN cold blocks exhaustion",
+"events": [
+"wan_up",
+"wan_cold",
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM078",
+"title": "OpenVPN host in flight",
+"events": [
+"proto_dead(nord, wg)",
+"ovpn_refuse(nord, host1, silent)",
+"time(+1)"
+],
+"invariants": [
+"G11"
+]
+},
+{
+"id": "FM079",
+"title": "Proton session taken while idle",
+"events": [
+"proton_session_taken",
+"time(+1)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM080",
+"title": "Return: primary test answers",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"test_answer(nord, s1)",
+"time(+119)"
+],
+"invariants": [
+"G15"
+]
+},
+{
+"id": "FM081",
+"title": "Single miss does not reset window",
+"events": [
+"test_answer(nord, s1)",
+"time(+60)",
+"srv_dead(nord, wg, s1)",
+"srv_alive(nord, wg, s1)",
+"time(+60)"
+],
+"invariants": [
+"G15"
+]
+},
+{
+"id": "FM082",
+"title": "Primary stable 119s then dies",
+"events": [
+"test_answer(nord, s1)",
+"time(+119)",
+"srv_dead(nord, wg, s1)"
+],
+"invariants": [
+"G15"
+]
+},
+{
+"id": "FM083",
+"title": "Flapping after 563",
+"events": [
+"test_answer(nord, s1)",
+"time(+120)",
+"srv_dead(nord, wg, s1)",
+"time(+1)"
+],
+"invariants": [
+"G15"
+]
+},
+{
+"id": "FM084",
+"title": "Both dead, primary test answers",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"test_answer(nord, s1)"
+],
+"invariants": [
+"G16"
+]
+},
+{
+"id": "FM085",
+"title": "Both dead, both answer same tick",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"test_answer(nord, s1)",
+"test_answer(proton, t3)"
+],
+"invariants": [
+"G16"
+]
+},
+{
+"id": "FM086",
+"title": "Both dead, WAN down",
+"events": [
+"provider_dead(nord)",
+"provider_dead(proton)",
+"wan_down"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM087",
+"title": "Primary dies during 560 commit",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"srv_dead(nord, wg, t1)"
+],
+"invariants": [
+"G24"
+]
+},
+{
+"id": "FM088",
+"title": "Power cut during primary walk",
+"events": [
+"power_cut",
+"boot"
+],
+"invariants": [
+"G20"
+]
+},
+{
+"id": "FM089",
+"title": "Power cut after 560",
+"events": [
+"time(+1)",
+"power_cut",
+"boot"
+],
+"invariants": [
+"G20"
+]
+},
+{
+"id": "FM090",
+"title": "WAN down during primary walk",
+"events": [
+"wan_down",
+"time(+1)"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM091",
+"title": "WAN down right after 561",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)",
+"time(+1)",
+"wan_down"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM092",
+"title": "WAN down after 560",
+"events": [
+"time(+1)",
+"wan_down"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM093",
+"title": "WAN down during return window",
+"events": [
+"test_answer(nord, s1)",
+"time(+60)",
+"wan_down"
+],
+"invariants": [
+"G21"
+]
+},
+{
+"id": "FM094",
+"title": "Late tick right after death",
+"events": [
+"srv_dead(nord, wg, t1)",
+"late_tick"
+],
+"invariants": [
+"G11"
+]
+},
+{
+"id": "FM095",
+"title": "owner_failover off while reserve carries",
+"events": [
+"time(+1)",
+"owner_failover(off)"
+],
+"invariants": [
+"G22"
+]
+},
+{
+"id": "FM096",
+"title": "owner_reserve_remove while reserve carries",
+"events": [
+"time(+1)",
+"owner_reserve_remove"
+],
+"invariants": [
+"G22"
+]
+},
+{
+"id": "FM097",
+"title": "owner_plan free while reserve carries both",
+"events": [
+"owner_plan(free)",
+"time(+1)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM098",
+"title": "Proton AUTH_FAILED pauses only Proton",
+"events": [
+"ovpn_refuse(proton, CH-FREE#1, AUTH_FAILED)",
+"time(+1)"
+],
+"invariants": [
+"G23"
+]
+},
+{
+"id": "FM099",
+"title": "Bridge on, primary WG dead",
+"events": [
+"bridge_on",
+"proto_dead(nord, wg)",
+"time(+1)"
+],
+"invariants": [
+"G17"
+]
+},
+{
+"id": "FM100",
+"title": "Bridge inside reserve with 1 connection",
+"events": [
+"bridge_on",
+"proto_dead(proton, wg)"
+],
+"invariants": [
+"G13"
+]
+},
+{
+"id": "FM101",
+"title": "Hold country, reserve no DE",
+"events": [
+"hold_country(on, DE)",
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)"
+],
+"invariants": [
+"G18"
+]
+},
+{
+"id": "FM102",
+"title": "Lane reserve off",
+"events": [
+"lane_reserve(1, off)",
+"lane_on(1)",
+"time(+1)"
+],
+"invariants": [
+"G19"
+]
+},
+{
+"id": "FM103",
+"title": "Lane reserve on, not allowed",
+"events": [
+"lane_reserve(1, on)",
+"lane_character(1, stable)",
+"time(+1)"
+],
+"invariants": [
+"G19"
+]
+},
+{
+"id": "FM104",
+"title": "Reserve without WG",
+"events": [
+"proto_dead(nord, wg)",
+"proto_dead(nord, ovpn)"
+],
+"invariants": [
+"G13"
+]
+}
+]

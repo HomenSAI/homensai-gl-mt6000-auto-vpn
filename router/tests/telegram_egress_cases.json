@@ -1,0 +1,52 @@
+{
+ "_comment": "Owner decision 10.11.2026 (Telegram egress): shared by tests/test_telegram_egress.py (telegram_report.carrier / public_ipv4 / resolve_through) and tests/lua/test_telegram_egress.lua (telegram.pick_carrier / public_ipv4 / doh_address). pick: the active, probe-clean profiles are tried in order (kernel role first) and the first whose route binding is valid carries the message; expect is its device or \"none\" (no tunnel: the message waits, TELEGRAM-VPN-WAIT). ipv4: a lookup result is used only when it is a public unicast address. doh: a dns.google JSON answer -> the first usable A record or \"none\".",
+ "pick": [
+  {"name": "kernel role first", "role": "target",
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": null}, {"id": "b", "interface": "ifb", "role": "target", "code": null}],
+   "bindings": {"ifa": {"device": "wgclient1", "mark": 4096}, "ifb": {"device": "wgclient2", "mark": 8192}}, "expect": "wgclient2"},
+  {"name": "no known role: profile order", "role": null,
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": null}, {"id": "b", "interface": "ifb", "role": "target", "code": null}],
+   "bindings": {"ifa": {"device": "wgclient1", "mark": 4096}, "ifb": {"device": "wgclient2", "mark": 8192}}, "expect": "wgclient1"},
+  {"name": "preferred tunnel has a probe code: the other one", "role": "source",
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": "VPN-003"}, {"id": "b", "interface": "ifb", "role": "target", "code": null}],
+   "bindings": {"ifa": {"device": "wgclient1", "mark": 4096}, "ifb": {"device": "wgclient2", "mark": 8192}}, "expect": "wgclient2"},
+  {"name": "preferred route binding invalid: the other one", "role": "source",
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": null}, {"id": "b", "interface": "ifb", "role": "target", "code": null}],
+   "bindings": {"ifa": {"code": "ROUTE-001", "device": "wgclient1"}, "ifb": {"device": "wgclient2", "mark": 8192}}, "expect": "wgclient2"},
+  {"name": "no active interface", "role": "source",
+   "profiles": [{"id": "a", "interface": null, "role": "source", "code": null}, {"id": "b", "interface": "", "role": "target", "code": null}],
+   "bindings": {}, "expect": "none"},
+  {"name": "every route binding invalid", "role": "source",
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": null}, {"id": "b", "interface": "ifb", "role": "target", "code": null}],
+   "bindings": {"ifa": {"code": "VPN-001"}, "ifb": {"code": "CHECK-001", "device": "wgclient2"}}, "expect": "none"},
+  {"name": "unsafe device name", "role": null,
+   "profiles": [{"id": "a", "interface": "ifa", "role": "source", "code": null}],
+   "bindings": {"ifa": {"device": "wg client;1", "mark": 4096}}, "expect": "none"},
+  {"name": "no profiles", "role": null, "profiles": [], "bindings": {}, "expect": "none"}
+ ],
+ "ipv4": [
+  {"ip": "149.154.167.220", "expect": true},
+  {"ip": "8.8.8.8", "expect": true},
+  {"ip": "10.1.2.3", "expect": false},
+  {"ip": "192.168.1.1", "expect": false},
+  {"ip": "172.16.0.1", "expect": false},
+  {"ip": "127.0.0.1", "expect": false},
+  {"ip": "169.254.1.1", "expect": false},
+  {"ip": "0.0.0.0", "expect": false},
+  {"ip": "224.0.0.1", "expect": false},
+  {"ip": "100.64.0.1", "expect": false},
+  {"ip": "256.1.1.1", "expect": false},
+  {"ip": "1.2.3", "expect": false},
+  {"ip": "api.telegram.org", "expect": false}
+ ],
+ "doh": [
+  {"name": "one A record", "body": "{\"Status\":0,\"Answer\":[{\"name\":\"api.telegram.org.\",\"type\":1,\"data\":\"149.154.167.220\"}]}", "expect": "149.154.167.220"},
+  {"name": "CNAME first, then A", "body": "{\"Status\":0,\"Answer\":[{\"type\":5,\"data\":\"x.example.\"},{\"type\":1,\"data\":\"149.154.166.110\"}]}", "expect": "149.154.166.110"},
+  {"name": "local address skipped", "body": "{\"Status\":0,\"Answer\":[{\"type\":1,\"data\":\"192.168.0.9\"},{\"type\":1,\"data\":\"149.154.167.220\"}]}", "expect": "149.154.167.220"},
+  {"name": "only a local address", "body": "{\"Status\":0,\"Answer\":[{\"type\":1,\"data\":\"127.0.0.1\"}]}", "expect": "none"},
+  {"name": "NXDOMAIN", "body": "{\"Status\":3}", "expect": "none"},
+  {"name": "empty answer", "body": "{\"Status\":0,\"Answer\":[]}", "expect": "none"},
+  {"name": "not an object", "body": "[1]", "expect": "none"},
+  {"name": "not json", "body": "<html>", "expect": "none"}
+ ]
+}

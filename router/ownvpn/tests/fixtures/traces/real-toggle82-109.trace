@@ -1,0 +1,28 @@
+# a12-110 trace fixture (test_ov_trace110): event lines of a REAL stand journal, sanitised - only the codes the trace checker
+# reads, no keys / logins / tokens / owner data (fields dir,host,addresses,error dropped; the OpenVPN host addresses are public provider IPs).
+# source: stand MT3000, module -109, toggle82 (mode off / on, bridge at boot)
+20.060 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=false early=true
+46.500 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=false
+87.010 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=1 ok=true server=h1 tunnel=v1
+87.210 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14855
+88.200 VPN-OWN-054 tunnel=t1 loss=100 rtt=- hs_age=-
+88.200 VPN-OWN-054 tunnel=t2 loss=100 rtt=- hs_age=-
+88.210 VPN-OWN-054 tunnel=v2 loss=100 rtt=- hs_age=-
+88.700 VPN-OWN-175 channel=c1 to=v1 from=t1 phase=COMMITTED bridge=start
+138.910 VPN-OWN-163 action=restore
+383.530 VPN-OWN-385 service=homensai-ov why=mode-off
+467.900 VPN-OWN-135 action=enable
+469.100 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53
+485.100 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true early=true
+488.690 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true
+491.380 VPN-OWN-396 dev=/dev/sda1 fs=exfat free=14855
+492.260 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-378 n=1 ok=false server=h1 tunnel=v1 why=auth
+494.400 VPN-OWN-054 tunnel=v1 loss=100 rtt=- hs_age=-
+494.400 VPN-OWN-054 tunnel=v2 loss=100 rtt=- hs_age=-
+494.590 VPN-OWN-175 channel=c1 to=t1 from=v1 phase=COMMITTED bridge=start
+612.110 VPN-OWN-290 addr=187.13.8.104:1231/udp code=VPN-OWN-109 n=1 ok=true server=h1 tunnel=v1
+658.230 VPN-OWN-163 action=restore
+772.080 VPN-OWN-385 service=homensai-ov why=mode-off
+1255.530 VPN-OWN-135 action=enable
+1257.780 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53
+1272.760 VPN-OWN-052 owned=ovw1,ovw2,ovo1,ovo51,ovo2,ovo52,ovo3,ovo53 routing=true nft=true kept=true early=true

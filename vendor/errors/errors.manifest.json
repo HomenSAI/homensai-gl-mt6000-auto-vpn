@@ -1,0 +1,2 @@
+{"database": "HomenSAI/Error-database", "version": "^1.3.0", "namespaces": ["COMMON", "VPN"], "languages": ["ru", "en"],
+ "transition": {"show_legacy_codes": true}}

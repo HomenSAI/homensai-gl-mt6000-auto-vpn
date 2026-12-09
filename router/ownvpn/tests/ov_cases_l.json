@@ -1,0 +1,4307 @@
+{
+ "cfg": [
+  [
+   null,
+   {
+    "enabled": false,
+    "freeze": 20,
+    "max_chain": 2,
+    "min_uptime": 300,
+    "stable_uptime": 1800
+   }
+  ],
+  [
+   {},
+   {
+    "enabled": false,
+    "freeze": 20,
+    "max_chain": 2,
+    "min_uptime": 300,
+    "stable_uptime": 1800
+   }
+  ],
+  [
+   {
+    "enabled": "yes"
+   },
+   {
+    "enabled": false,
+    "freeze": 20,
+    "max_chain": 2,
+    "min_uptime": 300,
+    "stable_uptime": 1800
+   }
+  ],
+  [
+   {
+    "freeze": 0
+   },
+   {
+    "enabled": false,
+    "freeze": 20,
+    "max_chain": 2,
+    "min_uptime": 300,
+    "stable_uptime": 1800
+   }
+  ],
+  [
+   {
+    "stable_uptime": 60
+   },
+   {
+    "enabled": false,
+    "freeze": 20,
+    "max_chain": 2,
+    "min_uptime": 300,
+    "stable_uptime": 60
+   }
+  ]
+ ],
+ "scen": [
+  {
+   "cfg": null,
+   "name": "tx-timeout-off-by-default",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-140",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": false
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 2,
+     "klog": [
+      "x",
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 2,
+     "up": 405
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "frozen-20s-reboot",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 20,
+      "reason": "frozen",
+      "reboot": true
+     }
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 5,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 10,
+     "up": 395
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "frozen-19s-nothing",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 401
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 402
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 403
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 404
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 406
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 407
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 408
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 409
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 411
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 412
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 413
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 414
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 416
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 417
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 418
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 419
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "wan-down-carrier-never",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 460
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 465
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 470
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 475
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 480
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 485
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 490
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 495
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "upstream-down-tx-grows",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 503,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 506,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 509,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 512,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 515,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 518,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 521,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 524,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 527,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 530,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 533,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 536,
+     "up": 460
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 539,
+     "up": 465
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 542,
+     "up": 470
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 545,
+     "up": 475
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 548,
+     "up": 480
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 551,
+     "up": 485
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 554,
+     "up": 490
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 557,
+     "up": 495
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 560,
+     "up": 500
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 563,
+     "up": 505
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 566,
+     "up": 510
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 569,
+     "up": 515
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 572,
+     "up": 520
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 575,
+     "up": 525
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 578,
+     "up": 530
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 581,
+     "up": 535
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 584,
+     "up": 540
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1407,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 587,
+     "up": 545
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "unreadable-counters",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": null,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 460
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 465
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 470
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 475
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 480
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 485
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 490
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 495
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 500
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 505
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 510
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": null,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 7,
+     "up": 515
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "carrier-flap-restarts-timer",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 20,
+      "reason": "frozen",
+      "reboot": true
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": false,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 416
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 417
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 418
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 419
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 421
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 422
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 423
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 424
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 426
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 427
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 428
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 429
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 431
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 432
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 433
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 434
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 436
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 437
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "early-boot-trigger-dropped",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 60
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 70
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 75
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 80
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 85
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 90
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 95
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 100
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 105
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 110
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 115
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 120
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 2,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 2,
+     "up": 300
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 3,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 3,
+     "up": 305
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "early-boot-still-frozen-fires",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 30,
+      "reason": "frozen",
+      "reboot": true
+     }
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 270
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 275
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 280
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 285
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 290
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 295
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 300
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 305
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 310
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 315
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 320
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "other-device-lines-ignored",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "usb0: transmit timed out",
+      "wlan0: transmit timed out",
+      "veth0: transmit timed out",
+      "br-lan: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "eth1-line-counts",
+   "out": [
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": true
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk eth1: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "no-route-no-frozen",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": false,
+     "tx": 500,
+     "up": 460
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "no-lan-neighbour-no-frozen",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": false,
+     "route": true,
+     "tx": 500,
+     "up": 460
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "unknown-route-no-frozen",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 435
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 445
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 455
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": null,
+     "tx": 500,
+     "up": 460
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "gap-restarts-timer",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 20,
+      "reason": "frozen",
+      "reboot": true
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 440
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 450
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 459
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 460
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "busy-postpones-not-latched",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 30,
+      "reason": "frozen",
+      "reboot": true
+     }
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": true,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "busy": false,
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 430
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 435
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "history-unknown-no-reboot",
+   "out": [
+    {
+     "persist": false,
+     "v": null
+    },
+    {
+     "persist": false,
+     "v": null
+    },
+    {
+     "persist": false,
+     "v": null
+    },
+    {
+     "persist": false,
+     "v": null
+    },
+    {
+     "persist": false,
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-140",
+      "evidence": true,
+      "frozen_s": 20,
+      "history": "unknown",
+      "reason": "frozen",
+      "reboot": false
+     }
+    },
+    {
+     "persist": false,
+     "v": null
+    }
+   ],
+   "persist": false,
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 415
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 420
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 425
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "latched-once-per-boot",
+   "out": [
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": true
+     }
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 2,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 2,
+     "up": 401
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "no-uptime-no-boot",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": null
+    },
+    {
+     "boot": "",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "loop-guard-third-boot",
+   "out": [
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": true
+     }
+    },
+    "reboot",
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa",
+       "b0000002-bbbb"
+      ]
+     },
+     "v": {
+      "chain": 1,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": true
+     }
+    },
+    "reboot",
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa",
+       "b0000002-bbbb"
+      ]
+     },
+     "v": {
+      "chain": 2,
+      "code": "VPN-OWN-142",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": false
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    },
+    "reboot",
+    {
+     "boot": "b0000002-bbbb",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    },
+    "reboot",
+    {
+     "boot": "b0000003-cccc",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true
+   },
+   "name": "stable-boot-clears-chain",
+   "out": [
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa",
+       "old"
+      ]
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000002-bbbb"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": true
+     }
+    }
+   ],
+   "persist": {
+    "chain": [
+     "b0000001-aaaa",
+     "old"
+    ]
+   },
+   "samples": [
+    {
+     "boot": "b0000002-bbbb",
+     "carrier": true,
+     "ct": 1,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 1000
+    },
+    {
+     "boot": "b0000002-bbbb",
+     "carrier": true,
+     "ct": 2,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 2,
+     "up": 1800
+    },
+    {
+     "boot": "b0000002-bbbb",
+     "carrier": true,
+     "ct": 3,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 3,
+     "up": 1900
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": 1,
+    "freeze": 3,
+    "max_chain": true,
+    "min_uptime": "x"
+   },
+   "name": "cfg-bad-kept-default",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-140",
+      "evidence": true,
+      "frozen_s": 0,
+      "reason": "tx-timeout",
+      "reboot": false
+     }
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1,
+     "klog": [
+      "mtk_soc_eth 15100000.ethernet eth0: transmit timed out"
+     ],
+     "lan": true,
+     "route": true,
+     "tx": 1,
+     "up": 400
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "enabled": true,
+    "freeze": 3
+   },
+   "name": "cfg-freeze-floor-10",
+   "out": [
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": []
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": {
+      "chain": 0,
+      "code": "VPN-OWN-141",
+      "evidence": true,
+      "frozen_s": 10,
+      "reason": "frozen",
+      "reboot": true
+     }
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    },
+    {
+     "persist": {
+      "chain": [
+       "b0000001-aaaa"
+      ]
+     },
+     "v": null
+    }
+   ],
+   "samples": [
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 400
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 401
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 402
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 403
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 404
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 405
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 406
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 407
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 408
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 409
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 410
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 411
+    },
+    {
+     "boot": "b0000001-aaaa",
+     "carrier": true,
+     "ct": 1408,
+     "klog": [],
+     "lan": true,
+     "route": true,
+     "tx": 500,
+     "up": 412
+    }
+   ]
+  }
+ ]
+}

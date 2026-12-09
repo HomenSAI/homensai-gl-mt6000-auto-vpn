@@ -1,0 +1,369 @@
+{
+ "now": 1000.0,
+ "settings": {
+  "plan_source": "wireguard:peer_2002",
+  "plan_target": "openvpn:40354_2020"
+ },
+ "cases": [
+  {
+   "name": "GL re-resolves the failed source during the switch (group PENDING)",
+   "status": {
+    "time": 999.0,
+    "profiles": [
+     {
+      "id": "wireguard:peer_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "vendor_tunnel_id": "wireguard:wgclient1",
+      "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vendor_state": "PENDING",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     },
+     {
+      "id": "openvpn:40354_2020",
+      "interface": "ovpnclient1",
+      "protocol": "openvpn",
+      "vendor_tunnel_id": "openvpn:ovpnclient1",
+      "vendor_generation": "cccccccccccccccccccccccccccccccc",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     }
+    ],
+    "vendor_observation": {
+     "version": 1,
+     "time": 999.0,
+     "groups": [
+      {
+       "id": "wireguard:wgclient1",
+       "time": 999.0,
+       "state": "PENDING",
+       "current_profile": "wireguard:peer_2002",
+       "active_profiles": [
+        "wireguard:peer_2002"
+       ],
+       "protocol": "wireguard",
+       "generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      },
+      {
+       "id": "openvpn:ovpnclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "openvpn:40354_2020",
+       "active_profiles": [
+        "openvpn:40354_2020"
+       ],
+       "protocol": "openvpn",
+       "generation": "cccccccccccccccccccccccccccccccc",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      }
+     ]
+    }
+   },
+   "strict": [
+    "VENDOR-SETTLING",
+    "HOLD",
+    null
+   ],
+   "leaving": [
+    "PAIR-SOURCE-UNSTABLE",
+    "READY",
+    "wireguard:peer_2002"
+   ]
+  },
+  {
+   "name": "new vendor generation of the source (PROFILE-IDENTITY-CHANGED)",
+   "status": {
+    "time": 999.0,
+    "profiles": [
+     {
+      "id": "wireguard:peer_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "vendor_tunnel_id": "wireguard:wgclient1",
+      "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     },
+     {
+      "id": "openvpn:40354_2020",
+      "interface": "ovpnclient1",
+      "protocol": "openvpn",
+      "vendor_tunnel_id": "openvpn:ovpnclient1",
+      "vendor_generation": "cccccccccccccccccccccccccccccccc",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     }
+    ],
+    "vendor_observation": {
+     "version": 1,
+     "time": 999.0,
+     "groups": [
+      {
+       "id": "wireguard:wgclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "wireguard:peer_2002",
+       "active_profiles": [
+        "wireguard:peer_2002"
+       ],
+       "protocol": "wireguard",
+       "generation": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      },
+      {
+       "id": "openvpn:ovpnclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "openvpn:40354_2020",
+       "active_profiles": [
+        "openvpn:40354_2020"
+       ],
+       "protocol": "openvpn",
+       "generation": "cccccccccccccccccccccccccccccccc",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      }
+     ]
+    }
+   },
+   "strict": [
+    "PROFILE-IDENTITY-CHANGED",
+    "UNKNOWN",
+    null
+   ],
+   "leaving": [
+    "PAIR-SOURCE-UNSTABLE",
+    "READY",
+    "wireguard:peer_2002"
+   ]
+  },
+  {
+   "name": "source just rebound, inside the settle window",
+   "status": {
+    "time": 999.0,
+    "profiles": [
+     {
+      "id": "wireguard:peer_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "vendor_tunnel_id": "wireguard:wgclient1",
+      "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 995.0,
+      "time": 999.0,
+      "code": null
+     },
+     {
+      "id": "openvpn:40354_2020",
+      "interface": "ovpnclient1",
+      "protocol": "openvpn",
+      "vendor_tunnel_id": "openvpn:ovpnclient1",
+      "vendor_generation": "cccccccccccccccccccccccccccccccc",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     }
+    ],
+    "vendor_observation": {
+     "version": 1,
+     "time": 999.0,
+     "groups": [
+      {
+       "id": "wireguard:wgclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "wireguard:peer_2002",
+       "active_profiles": [
+        "wireguard:peer_2002"
+       ],
+       "protocol": "wireguard",
+       "generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "changed_at": 995.0,
+       "stable_samples": 5
+      },
+      {
+       "id": "openvpn:ovpnclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "openvpn:40354_2020",
+       "active_profiles": [
+        "openvpn:40354_2020"
+       ],
+       "protocol": "openvpn",
+       "generation": "cccccccccccccccccccccccccccccccc",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      }
+     ]
+    }
+   },
+   "strict": [
+    "VENDOR-SETTLING",
+    "HOLD",
+    "wireguard:peer_2002"
+   ],
+   "leaving": [
+    "PAIR-SOURCE-UNSTABLE",
+    "READY",
+    "wireguard:peer_2002"
+   ]
+  },
+  {
+   "name": "the TARGET settling is never tolerated",
+   "status": {
+    "time": 999.0,
+    "profiles": [
+     {
+      "id": "wireguard:peer_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "vendor_tunnel_id": "wireguard:wgclient1",
+      "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     },
+     {
+      "id": "openvpn:40354_2020",
+      "interface": "ovpnclient1",
+      "protocol": "openvpn",
+      "vendor_tunnel_id": "openvpn:ovpnclient1",
+      "vendor_generation": "cccccccccccccccccccccccccccccccc",
+      "vendor_state": "PENDING",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     }
+    ],
+    "vendor_observation": {
+     "version": 1,
+     "time": 999.0,
+     "groups": [
+      {
+       "id": "wireguard:wgclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "wireguard:peer_2002",
+       "active_profiles": [
+        "wireguard:peer_2002"
+       ],
+       "protocol": "wireguard",
+       "generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      },
+      {
+       "id": "openvpn:ovpnclient1",
+       "time": 999.0,
+       "state": "PENDING",
+       "current_profile": "openvpn:40354_2020",
+       "active_profiles": [
+        "openvpn:40354_2020"
+       ],
+       "protocol": "openvpn",
+       "generation": "cccccccccccccccccccccccccccccccc",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      }
+     ]
+    }
+   },
+   "strict": [
+    "VENDOR-SETTLING",
+    "HOLD",
+    "wireguard:peer_2002"
+   ],
+   "leaving": [
+    "VENDOR-SETTLING",
+    "HOLD",
+    null
+   ]
+  },
+  {
+   "name": "nothing changed",
+   "status": {
+    "time": 999.0,
+    "profiles": [
+     {
+      "id": "wireguard:peer_2002",
+      "interface": "wgclient1",
+      "protocol": "wireguard",
+      "vendor_tunnel_id": "wireguard:wgclient1",
+      "vendor_generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     },
+     {
+      "id": "openvpn:40354_2020",
+      "interface": "ovpnclient1",
+      "protocol": "openvpn",
+      "vendor_tunnel_id": "openvpn:ovpnclient1",
+      "vendor_generation": "cccccccccccccccccccccccccccccccc",
+      "vendor_state": "SETTLED",
+      "vendor_changed_at": 100.0,
+      "time": 999.0,
+      "code": null
+     }
+    ],
+    "vendor_observation": {
+     "version": 1,
+     "time": 999.0,
+     "groups": [
+      {
+       "id": "wireguard:wgclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "wireguard:peer_2002",
+       "active_profiles": [
+        "wireguard:peer_2002"
+       ],
+       "protocol": "wireguard",
+       "generation": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      },
+      {
+       "id": "openvpn:ovpnclient1",
+       "time": 999.0,
+       "state": "SETTLED",
+       "current_profile": "openvpn:40354_2020",
+       "active_profiles": [
+        "openvpn:40354_2020"
+       ],
+       "protocol": "openvpn",
+       "generation": "cccccccccccccccccccccccccccccccc",
+       "changed_at": 100.0,
+       "stable_samples": 5
+      }
+     ]
+    }
+   },
+   "strict": [
+    "CROSS-TUNNEL-READY",
+    "READY",
+    "wireguard:peer_2002"
+   ],
+   "leaving": [
+    "PAIR-SOURCE-UNSTABLE",
+    "READY",
+    "wireguard:peer_2002"
+   ]
+  }
+ ]
+}

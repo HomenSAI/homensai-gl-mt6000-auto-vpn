@@ -1,0 +1,19 @@
+/* a12-112 stats (owner 02.12): the page «Статистика» (ui/stats24.js). Scoped to .hvx; theme tokens of core.css (light and dark).
+   Working = the green family (--ok: WireGuard full, OpenVPN lighter, bridge lighter still, reserve palest with an edge), outage = red
+   (--bad). The chart scales with the card (viewBox, width 100%): no page-level sideways scroll on a phone. */
+.hvx .s24chart{margin:8px 0 5px;max-width:100%;overflow:hidden}
+.hvx .s24svg{display:block;width:100%;height:auto;max-height:260px}
+.hvx .s24g{stroke:var(--line);stroke-width:1}
+.hvx .s24gd{stroke-dasharray:3 3}
+.hvx .s24t{fill:var(--mute);font-size:10px;font-family:var(--mono)}
+.hvx .s24w{fill:var(--ok);background:var(--ok)}
+.hvx .s24o{fill:var(--ok);fill-opacity:.68;background:var(--ok);opacity:.68}
+.hvx .s24b{fill:var(--ok);fill-opacity:.42;background:var(--ok);opacity:.42}
+.hvx .s24r{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1;background:var(--ok-soft);box-shadow:inset 0 0 0 1px var(--ok)}
+.hvx .s24u{fill:var(--off);background:var(--off)}
+.hvx .s24d{fill:var(--bad);background:var(--bad)}
+.hvx svg .s24o,.hvx svg .s24b{opacity:1}
+.hvx .s24leg{list-style:none;margin:5px 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:5px 13px;font-size:13px}
+.hvx .s24leg li{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.hvx .s24sw{display:inline-block;width:13px;height:13px;border-radius:3px;flex:0 0 13px;vertical-align:-2px;margin-right:5px}
+.hvx .s24axis{margin-top:3px}
