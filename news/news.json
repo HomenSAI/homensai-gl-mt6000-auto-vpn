@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-09T15:43:00Z",
+ "updated": "2026-12-12T18:22:00Z",
  "items": [
+  {
+   "id": "2026-12-12-a136-ready",
+   "kind": "ready",
+   "date": "2026-12-12T18:22:00Z",
+   "version": "2.1.0-alpha13-136",
+   "for": "<2.1.0-alpha13-136",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-136: Исправлен счётчик трафика WireGuard: после нескольких гигабайт переставали идти фоновые проверки серверов в «Своём VPN». Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-136 is ready: Fixed the WireGuard traffic counter: after a few gigabytes the background server checks in «Own VPN» stopped running. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-136",
+   "until": "2026-12-26"
+  },
+  {
+   "id": "2026-12-12-a136-new",
+   "kind": "info",
+   "date": "2026-12-12T18:22:00Z",
+   "version": "2.1.0-alpha13-136",
+   "channel": "alpha",
+   "text": {
+    "ru": "Исправлен счётчик трафика WireGuard: после нескольких гигабайт переставали идти фоновые проверки серверов в «Своём VPN».",
+    "en": "Fixed the WireGuard traffic counter: after a few gigabytes the background server checks in «Own VPN» stopped running."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-136",
+   "until": "2026-12-26"
+  },
   {
    "id": "2026-12-09-a135-new",
    "kind": "info",
@@ -243,33 +270,6 @@
     "en": "2.1.0-alpha13-121 is ready: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
-   "until": "2026-12-18"
-  },
-  {
-   "id": "2026-12-04-a121-new",
-   "kind": "info",
-   "date": "2026-12-04T09:24:00Z",
-   "version": "2.1.0-alpha13-121",
-   "channel": "alpha",
-   "text": {
-    "ru": "Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного. Пакет подписан.",
-    "en": "The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back; if the preferred one fails the network returns to the main one at once.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
-   "until": "2026-12-18"
-  },
-  {
-   "id": "2026-12-04-a120-ready",
-   "kind": "ready",
-   "date": "2026-12-04T06:54:00Z",
-   "version": "2.1.0-alpha13-120",
-   "for": "<2.1.0-alpha13-120",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-120: Полный журнал по периодам (до 10 дней) с фильтрами и скачиванием; результат проб и автопула прямо в строках журнала; «Сбросить» статистику переходов…",
-    "en": "2.1.0-alpha13-120 is ready: The full journal by period (up to 10 days) with filters and download; the result of probes and the auto-pool right in the journal lines; «Reset» of the transition statistics…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-120",
    "until": "2026-12-18"
   }
  ]
