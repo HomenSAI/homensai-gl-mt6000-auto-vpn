@@ -36,6 +36,13 @@ end
 local function sorted(list) local out={};for i,x in ipairs(list) do out[i]=x end;table.sort(out);return out end
 local function contains(list,v) for _,x in ipairs(list or {}) do if x==v then return true end end;return false end
 
+-- WireGuard byte counters are unsigned 64-bit decimals.
+local function wg_bytes(v)
+  if type(v)~='string' or #v>20 or not find(v,'^%d+$') then return nil end
+  if #v==20 and v>'18446744073709551615' then return nil end
+  return tonumber(v)
+end
+
 function M.parse_wg_dump(text)
   if type(text)~='string' then return nil end
   local out={}
@@ -51,13 +58,13 @@ function M.parse_wg_dump(text)
         if f[4]~='(none)' and h then host,port=h,tonumber(p) end
         local hs=int(f[6])
         local ka=f[9]=='off' and 0 or int(f[9])
-        if hs==nil or ka==nil or int(f[7])==nil or int(f[8])==nil then return nil end
+        if hs==nil or ka==nil or wg_bytes(f[7])==nil or wg_bytes(f[8])==nil then return nil end
         local allowed=false
         for _,a in ipairs(split(f[5],',')) do if a=='0.0.0.0/0' then allowed=true end end
         out[f[1]]=out[f[1]] or {peers={}}
         local ps=out[f[1]].peers
-        ps[#ps+1]={pub=f[2],psk=f[3]~='(none)',host=host,port=port,allowed=allowed,handshake=hs,rx=int(f[7]),
-          tx=int(f[8]),keepalive=ka}
+        ps[#ps+1]={pub=f[2],psk=f[3]~='(none)',host=host,port=port,allowed=allowed,handshake=hs,rx=wg_bytes(f[7]),
+          tx=wg_bytes(f[8]),keepalive=ka}
       else return nil end
     end
   end
@@ -634,7 +641,7 @@ function M.rx_of(text,dev,pub)
   if type(text)~='string' then return nil end
   for _,line in ipairs(split(text,'\n')) do
     local f=split(line,'\t')
-    if #f==4 and f[1]==dev and f[2]==pub then return int(f[3]) end
+    if #f==4 and f[1]==dev and f[2]==pub then return wg_bytes(f[3]) end  -- 136: uint64 like the dump
   end
   return nil
 end

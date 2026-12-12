@@ -87,6 +87,13 @@ def _int(v):
     return None
 
 
+def _wg_bytes(v):
+    """WireGuard byte counters are unsigned 64-bit decimals (12.12.2026: an 11-digit RX broke the 10-digit _int)."""
+    if isinstance(v, str) and re.match(r'[0-9]{1,20}\Z', v) and int(v) <= 18446744073709551615:
+        return int(v)
+    return None
+
+
 def parse_wg_dump(text):
     """-> {dev: {'pub': str|None, 'peers': [...]}} or None (unreadable). Interface line: dev priv pub port fwmark (5
     fields, the private key is dropped); peer line: dev pub psk endpoint allowed handshake rx tx keepalive (9 fields)."""
@@ -106,11 +113,11 @@ def parse_wg_dump(text):
             if ep != '(none)' and m:
                 host, port = m.group(1), int(m.group(2))
             hs, ka = _int(f[5]), (0 if f[8] == 'off' else _int(f[8]))
-            if hs is None or ka is None or _int(f[6]) is None or _int(f[7]) is None:
+            if hs is None or ka is None or _wg_bytes(f[6]) is None or _wg_bytes(f[7]) is None:
                 return None
             out.setdefault(f[0], {'pub': None, 'peers': []})['peers'].append(
                 {'pub': f[1], 'psk': f[2] != '(none)', 'host': host, 'port': port,
-                 'allowed': '0.0.0.0/0' in f[4].split(','), 'handshake': hs, 'rx': _int(f[6]), 'tx': _int(f[7]),
+                 'allowed': '0.0.0.0/0' in f[4].split(','), 'handshake': hs, 'rx': _wg_bytes(f[6]), 'tx': _wg_bytes(f[7]),
                  'keepalive': ka})
         else:
             return None
@@ -618,7 +625,7 @@ def rx_of(text, dev, pub):
     for line in text.split('\n'):
         f = line.split('\t')
         if len(f) == 4 and f[0] == dev and f[1] == pub:
-            return _int(f[2])
+            return _wg_bytes(f[2])  # 136: uint64 like the dump
     return None
 
 

@@ -33,7 +33,7 @@ window.HV_FIXTURE=function(f){
  function tick(){
   const now=Date.now()/1000,cmd=window.HV_FIXTURE_CMD,starting=cmd&&cmd.on&&now-cmd.at<4,off=cmd?!cmd.on||starting:(scn==='off'||scn==='first'||scn==='down'),stale=scn==='stale',age=stale?400:0,t=now-age;
   const onReserve=scn==='reserve';
-  status.version='2.1.0-alpha13';status.package='2.1.0-alpha13-135';status.server_time=now;status.time=t;status.response_metric='icmp-1.1.1.1';
+  status.version='2.1.0-alpha13';status.package='2.1.0-alpha13-136';status.server_time=now;status.time=t;status.response_metric='icmp-1.1.1.1';
   profiles[0]=Object.assign(profiles[0],{time:t-3,code:onReserve||scn==='down'?'VPN-003':null,dns_ok:!(onReserve||scn==='down'),https_success:onReserve||scn==='down'?0:3,vendor_state:'SETTLED',
    ping:{metric:'icmp-rtt-ms',target:'1.1.1.1',interface:'wgclient1',state:onReserve||scn==='down'?'fail':'ok',rtt_ms:38.2,time:t-3,valid_for:120},ping_last:{rtt_ms:38.2,time:t-3},
    server_endpoint:{source:'live-kernel-peer',profile:A.id,interface:'wgclient1',time:t-3,host:'185.107.56.20',port:51820,transport:'udp'}});
