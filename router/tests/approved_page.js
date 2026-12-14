@@ -25,6 +25,13 @@ function load(opts){
   const answers=Object.assign({inventory:()=>inventory,status:()=>status,setup_check:()=>({passed:true}),history:()=>({}),
     pair_manual:()=>({accepted:true,queued:true,completed:false,request_id:'b'.repeat(32)}),manual_switch:()=>({accepted:true,queued:true,completed:false,request_id:'c'.repeat(32)}),
     speed_start:()=>({accepted:true,run_id:'d'.repeat(32)}),fault_start:()=>({code:'FAULT-ACTIVE'}),statistics:()=>({events:[]})},opts.answers||{});
+  /* a13-137: the page reads «Свой VPN» through ONE method, ownvpn_state; a test that answers the former ownvpn_status / ownvpn_view keeps working:
+     ownvpn_state {} = its ownvpn_status answer (an answer without meta = a module status, taken as before), part = the former view action */
+  if(!answers.ownvpn_state&&(answers.ownvpn_status||answers.ownvpn_view))answers.ownvpn_state=args=>{const part=args[0]||'';
+    if(!part)return answers.ownvpn_status?answers.ownvpn_status([]):undefined;
+    if(!answers.ownvpn_view)return undefined;
+    if(part==='journal')return answers.ownvpn_view(['journal_get',args[1],null,args[args.length-1]]);
+    return answers.ownvpn_view([part.indexOf('lane:')===0?'lane_get:'+part.slice(5):part+'_get']);};
   c.rpc={declare:spec=>(...args)=>{const a=answers[spec.method];return Promise.resolve(a?a(args):spec.method.indexOf('setup_')===0?{saved:true}:{queued:true,accepted:true});}};
   vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'qa/ui-preview/fixture-pair.js'),'utf8'),c);

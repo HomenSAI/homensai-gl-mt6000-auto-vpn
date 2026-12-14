@@ -23,7 +23,7 @@ function fixture(){
 function mod(lang,hooks){
   const log=[],toasts=[],dlgs=[];
   const ctx={t:(ru,en)=>lang==='ru'?ru:en,esc,fmtTime:()=>'12:00',toast:x=>toasts.push(x),later:f=>setTimeout(f,0),dlg:o=>{dlgs.push(o);return o;},
-    rpcCall:(method,params)=>(...args)=>{const q={method};(params||[]).forEach((k,i)=>{q[k]=args[i];});log.push(plain(q));return Promise.resolve(q.action==='servers_get'?fixture():{done:true});}};
+    rpcCall:(method,params)=>(...args)=>{const q={method};(params||[]).forEach((k,i)=>{q[k]=args[i];});log.push(plain(q));return Promise.resolve((q.action==='servers_get'||q.part==='servers')?fixture():{done:true});}};
   const box={baseclass:{extend:o=>o},setTimeout,Promise};vm.createContext(box);
   const api=vm.runInContext('(function(){'+src.replace(/^\/\/.*\n'use strict';\n'require baseclass';\n/m,'')+'})()',box).create(Object.assign(ctx,{ownStatus:()=>ctx.rpcCall('ownvpn_status',[])()}));
   return {T:api._t,log,toasts,dlgs,open:()=>api.open(null,hooks||{})};

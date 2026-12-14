@@ -597,7 +597,9 @@ class PV6LaneAndSession(unittest.TestCase):
         self.assertNotIn('lanes', st3['prov'])
         # the reserve died / the flag went off while on it: home at once
         pr3 = dict(pr, t3={'ok': False})
-        a, _s = R('ov_provctl.decide_lane_reserve', m2, copy.deepcopy(st1), pr3, 420, CFG, lc2, {}, None)
+        # a13-137 R4-4 (owner 13.12): «died» = confirmed by fails_needed counted misses (no evidence = not dead)
+        self.assertIsNone(R('ov_provctl.decide_lane_reserve', m2, copy.deepcopy(st1), pr3, 420, CFG, lc2, {}, None)[0])
+        a, _s = R('ov_provctl.decide_lane_reserve', m2, dict(copy.deepcopy(st1), fails={'t3': 3}), pr3, 420, CFG, lc2, {}, None)
         self.assertEqual((a['tunnel'], a['why']), ('t5', 'reserve_dead'))
         m6 = copy.deepcopy(m2)
         m6['channels'][1].pop('reserve')

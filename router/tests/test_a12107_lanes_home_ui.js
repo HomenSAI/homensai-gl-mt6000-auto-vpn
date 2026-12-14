@@ -37,7 +37,7 @@ const WANT=ORDER.map(n=>byName[n]);
   // ---------- the source wiring ----------
   const shell=fs.readFileSync(path.join(ROOT,'router/ui/shell.js'),'utf8');
   assert((shell.match(/data-b="sh\.lanes"/g)||[]).length===2,'both views (Ф-5, Ф-1) carry the lanes card');
-  assert(/data-b="sh\.pair"><\/div>'\+\(S0\(\)\.src==='gl'\?'<div data-b="manual"><\/div>':''\)\+'<div data-b="sh\.lanes">/.test(shell),'the card stands right under the pair cards');
+  assert(/data-b="sh\.pair"><\/div>'\+\(S0\(\)\.src==='gl'\?'<div data-b="manual"><\/div>':''\)\+'<div data-b="sh\.work"><\/div><div data-b="sh\.lanes">/.test(shell),'the card stands right under the pair cards (a13-137: after «Работающие линии»)');
   assert(shell.includes('data-b="sh.events'),'the home page keeps the events');
   for(const keep of ['sh.day','sh.trans','sh.lines','sh.state','sh.bandr'])assert(shell.includes('data-b="'+keep+'"'),'the home page keeps '+keep);
   const build=fs.readFileSync(path.join(ROOT,'router/build_sidebar_ui.py'),'utf8');
@@ -134,7 +134,7 @@ const WANT=ORDER.map(n=>byName[n]);
     assert(strip(A.modals[0].body).includes(W('её адреса пойдут через основную пару','its addresses go through the main pair')),lang+' the confirmation says what happens');
     A.modals[0].buttons[1].fn();await flush();await flush();
     const ed=A.calls.filter(c=>c.method==='ownvpn')[0];
-    assert(A.calls.some(c=>c.method==='ownvpn_view'&&c.args[0]==='servers_get'),lang+' the revision is read');
+    assert(A.calls.some(c=>c.method==='ownvpn_state'&&c.args[0]==='servers'),lang+' the revision is read');
     assert(ed&&ed.args[0]==='edit'&&ed.args[1]===17&&JSON.stringify(ed.args[3])===JSON.stringify([{op:'lane',line:'c4',on:false}]),lang+' the existing edit write with op lane');
     assert(A.toasts.some(m=>/VPN-OWN-191 \(005-015-191\)/.test(m)),lang+' the answer code is shown');
     // a13-126 (walk -125: «нет ответа роутера»): a lost answer of the edit reads the state again - the lane already off = done, no failure;

@@ -181,6 +181,20 @@ function R:on_answer(name,data,sip,sport)
   if p==nil or p[4]~=name then return end
   local a=L.answers(data,p[6])  -- a12-97 SEC-01: exactly the pending question, A records of its name / CNAME chain only
   if a==nil then self.stat.mismatch=(self.stat.mismatch or 0)+1;return end
+  local rcode=string.byte(data,4)%16
+  if rcode~=0 and rcode~=3 then  -- a13-137 C12: one server's failure never ends the query (see py)
+    self.stat.upfail=(self.stat.upfail or 0)+1
+    local failed=p[8] or {}
+    failed[sip]=true
+    p[7]=data;p[8]=failed
+    local nf,ns,seen=0,0,{}
+    for _ in pairs(failed) do nf=nf+1 end
+    for _,x in ipairs(lane.servers or {}) do if not seen[x] then seen[x]=true;ns=ns+1 end end
+    if nf<ns then return end
+    self.pending[a.id]=nil
+    self.listen:send(L.with_id(data,p[3]),p[1],p[2])
+    return
+  end
   self.pending[a.id]=nil
   self.stat.answers=self.stat.answers+1
   local items={}
@@ -199,6 +213,17 @@ function R:on_answer(name,data,sip,sport)
   self.listen:send(L.with_id(data,p[3]),p[1],p[2])
 end
 
+function R:expire(now)  -- a13-137 C12: a query whose server failed gets that failure at the deadline (see py expire)
+  local gone={}
+  for nid,p in pairs(self.pending) do if now-p[5]>PENDING_S then gone[#gone+1]=nid end end
+  for _,nid in ipairs(gone) do
+    local p=self.pending[nid]
+    self.pending[nid]=nil
+    self.stat.expired=self.stat.expired+1
+    if p[7]~=nil and self.listen~=nil then pcall(function() self.listen:send(L.with_id(p[7],p[3]),p[1],p[2]) end) end
+  end
+end
+
 function R:write_stat()
   local s={}
   for k,v in pairs(self.stat) do s[k]=v end
@@ -215,9 +240,7 @@ function R:run()
       if not self:load() then return 0 end
     end
     if now-t_stat>=5 then t_stat=now;self:write_stat() end
-    for nid,p in pairs(self.pending) do
-      if now-p[5]>PENDING_S then self.pending[nid]=nil;self.stat.expired=self.stat.expired+1 end
-    end
+    self:expire(now)
     if self.listen==nil then  -- Nano a72b-7: no listening socket yet (the bind failed): wait for the next load, never crash
       self.ctx:sleep(0.5)
     else

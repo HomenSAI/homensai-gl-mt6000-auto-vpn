@@ -271,6 +271,8 @@ LINES = [
     ['VPN-OWN-012', [['tunnel', 't1'], ['from', 's1'], ['to', 's2'], ['why', 'a;b$c\nd']]],
     ['VPN-OWN-001', []],
     ['VPN-OWN-020', [['start', 123.0], ['x', 2.5], ['n', -4]]],
+    # O21 (136 review): a non-integer needing more than 14 digits - both twins write '%.14g' (Python repr gave 0.3333333333333333)
+    ['VPN-OWN-020', [['r', 1 / 3], ['big', 123456.78901234567], ['tiny', 1e-20], ['neg', -0.1], ['inf', float('inf')]]],
 ]
 GL_NET = show('network', [
     ('wgclient1', 'interface', [('proto', 'wgclient'), ('config', 'peer_2001')]),

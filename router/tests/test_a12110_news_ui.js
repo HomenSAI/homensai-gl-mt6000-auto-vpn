@@ -34,7 +34,7 @@ const el=n=>({getAttribute:k=>k==='data-n'?n:null,checked:false});
     const ru=lang==='ru';
     {  // the desktop line as the mock
       const p=await page(lang),T=p.T,h=T.B['news.line']();
-      assert(p.calls.some(c=>c.method==='ownvpn_view'&&c.args[0]==='news_get'),lang+' the news are read through ownvpn_view news_get');
+      assert(p.calls.some(c=>c.method==='ownvpn_state'&&c.args[0]==='news'),lang+' the news are read through ownvpn_state part news (a13-137: the one read method)');
       assert(h.includes('data-news-mode="run"')&&/class="hvn-run hvn-d\d+"/.test(h),lang+' the text runs (the duration is a class: no inline style)');
       assert(!/style="/.test(h),lang+' no inline style (CSP)');
       assert(h.includes(ru?'>ГОТОВО<':'>READY<')&&h.includes(ru?'Обновить до -110':'Update to -110'),lang+' the ready pill and the update button');

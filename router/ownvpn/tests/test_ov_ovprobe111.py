@@ -485,7 +485,20 @@ def py_run(case):
         elif o['op'] == 'stop':
             OPD.stop(app)
             out.append(True)
-    return {'out': out, 'lines': app.lines}
+        elif o['op'] == 'restart':  # O20: the daemon restarts (its memory is gone, the old helper may still run)
+            run = (app._ovprobe or {}).get('run')
+            app.old = run['h'] if run else None
+            app._ovprobe = None
+            out.append(True)
+        elif o['op'] == 'old_alive':  # the old daemon's helper after the new daemon's first facts (up to 2 s for the kill)
+            t0 = time.monotonic()
+            while app.old is not None and app.old.poll() is None and time.monotonic() - t0 < 2:
+                time.sleep(0.05)
+            out.append(app.old is not None and app.old.poll() is None)
+        elif o['op'] == 'files':  # what the probe dir holds (the run ids replaced by '<id>')
+            d = os.path.join(case['ram'], 'ovprobe')
+            out.append(' '.join(sorted(re.sub(r'\.\d+\.', '.<id>.', n) for n in os.listdir(d))) if os.path.isdir(d) else '')
+    return {'out': out, 'lines': app.lines, 'old': getattr(app, 'old', None)}
 
 
 def lua_run(case):
@@ -558,8 +571,7 @@ class Daemon(unittest.TestCase):
         self.assertEqual(py['lines'][0][0], C('OWN-OVPN-PROBE'))
         self.assertEqual({k: v for k, v in py['lines'][0][1] if k != 'ms'},
                          {'n': 3, 'alive': 2, 'dead': 1, 'refused': 0, 'other': 0, 'why': 'bg'})
-        self.assertFalse(os.path.exists(os.path.join(c['ram'], 'ovprobe', 'spec.json')))
-        self.assertFalse(os.path.exists(os.path.join(c['ram'], 'ovprobe', 'out.jsonl')))
+        self.assertEqual(os.listdir(os.path.join(c['ram'], 'ovprobe')), [])  # spec.<id>, out.<id>, helper.pid: all gone after the run
         with open(os.path.join(c['ram'], 'ovprobe.json'), encoding='utf-8') as f:
             state = f.read()
         for secret in ('LOGIN-USER', 'PASS-WORD', KEY.hex()[:32]):
@@ -627,6 +639,42 @@ class Daemon(unittest.TestCase):
         py, _c = self.both(ops, cmd=hang)
         self.assertEqual([x[0] for x in py['lines']], [C('OWN-OVPN-PROBE-HELPER')])
         self.assertEqual(dict(py['lines'][0][1])['why'], 'timeout')
+
+    def test_a_restarted_daemon_kills_the_old_helper(self):
+        # O20 (136 review): the first helper (the old daemon's) writes a line and hangs; the daemon restarts (run=None). The new daemon
+        # kills it (helper.pid + its --spec in /proc/<pid>/cmdline), removes its spec/out, and the next run writes its own out.<id>.jsonl
+        # (the run of now=100 = id 100000 hangs - decided by its spec name, never by a race with the kill)
+        wrap = ('import os,sys,time,runpy\n'
+                'if os.path.basename(sys.argv[2])=="spec.100000.json":\n'
+                '    print(\'{"ip":"127.0.0.1","port":1,"proto":"udp","why":"bg","state":"dead"}\',flush=True);time.sleep(30)\n'
+                'sys.argv=[%r]+sys.argv[1:];runpy.run_path(%r,run_name="__main__")\n') % (HELPER, HELPER)
+        ops = [{'op': 'facts', 'now': 100}, {'op': 'step'}, {'op': 'files'}, {'op': 'restart'}, {'op': 'facts', 'now': 101},
+               {'op': 'old_alive'}, {'op': 'files'}, {'op': 'facts', 'now': 200}, {'op': 'step'}, {'op': 'files'}, {'op': 'wait'},
+               {'op': 'facts', 'now': 205}, {'op': 'files'}]
+        c = self.case(ops, cmd=[sys.executable, '-c', wrap])
+        py = py_run(c)
+        try:
+            out = py['out']
+            self.assertEqual(out[1], {'running': True, 'why': ['bg']})
+            self.assertEqual(out[2], 'helper.pid out.<id>.jsonl spec.<id>.json')
+            if os.path.isdir('/proc'):
+                self.assertIs(out[5], False)  # killed by the new daemon
+                self.assertEqual(out[6], '')  # the old run's files and helper.pid removed
+            self.assertEqual(out[8], {'running': True, 'why': ['bg']})
+            self.assertEqual(out[9].split()[0], 'helper.pid')
+            self.assertEqual({k: v['alive'] for k, v in out[11]['ovprobe'].items()}, {'127.0.0.1': True, '127.0.0.3': True})
+            if os.path.isdir('/proc'):
+                self.assertEqual(out[12], '')
+            self.assertNotIn('helper.pid', out[12].split())
+            self.assertEqual([x[0] for x in py['lines']], [C('OWN-OVPN-PROBE')])  # the old helper's line was never absorbed
+            self.assertIn(['n', 3], py['lines'][0][1])
+        finally:
+            if py['old'] is not None and py['old'].poll() is None:  # Windows: no /proc, nothing killed
+                py['old'].kill()
+                py['old'].wait()
+        if LUA and os.name != 'nt':
+            c2 = dict(c, ram=tempfile.mkdtemp(prefix='lua', dir=self.d))
+            self.assertEqual(shape(lua_run(c2)), shape(py))
 
     def test_a_tunnel_without_a_key_is_said_once(self):
         c = self.case([{'op': 'facts', 'now': 100}, {'op': 'step'}, {'op': 'step', 'now': 800}])

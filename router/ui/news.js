@@ -36,7 +36,7 @@ function newsPoll(){var s=(typeof ovSt==='function'&&ovSt())||{},b=s.news&&typeo
 function newsTake(v){var ok=!!v&&typeof v==='object'&&!Array.isArray(v);if(ok){NEWS.v=v;NEWS.n=v.n;}NEWS.fail=!ok;NEWS.t=Date.now()||1;}
 function newsGet(){NEWS.busy=true;
   var done=function(r){NEWS.busy=false;newsTake(r&&r.news);newsTimer();if(typeof paintLive==='function')paintLive();};
-  try{rpcCall('ownvpn_view',['action'])('news_get').then(done,function(){done(null);});}catch(e){done(null);}}
+  try{rpcCall('ownvpn_state',['part'])('news').then(done,function(){done(null);});}catch(e){done(null);}}
 function newsCheck(by){if(NEWS.chk)return;NEWS.chk=true;
   var done=function(r){NEWS.chk=false;if(r&&r.news)newsTake(r.news);
     if(by==='owner'){if(r&&r.done===true)toast(t('Проверка запущена — ответ через VPN появится здесь','The check started - the answer through the VPN appears here'));

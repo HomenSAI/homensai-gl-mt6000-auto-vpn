@@ -49,14 +49,22 @@ function M.judge(ev)
   return out('unknown',nil,ev.txnorx and 'tx' or 'silent',true)  -- trio 07.12: an inconclusive check asks for the next (see py)
 end
 
-function M.web_script(dev,dns_port,tmo,cached)  -- the module DNS only (see py)
+local function pick(only)  -- a13-137 stage 5: the one site of a light check (see py web_script only) | the whole list | nil (bad index)
+  if only==nil then return M.SITES end
+  if not num(only) or only<0 or only>=#M.SITES or math.floor(only)~=only then return nil end
+  return {M.SITES[only+1]}
+end
+
+function M.web_script(dev,dns_port,tmo,cached,only)  -- the module DNS only (see py)
   dev=tostring(dev or '')
   if not string.match(dev,'^[A-Za-z0-9_.-]+$') or #dev>15 or not num(dns_port) then return nil end
+  local list=pick(only)
+  if list==nil then return nil end
   tmo=math.floor(tmo or M.WEB_TMO)
   local net={}
   for i,x in ipairs(M.NET_FAIL) do net[i]=tostring(x) end
   local parts={}
-  for _,s in ipairs(M.SITES) do
+  for _,s in ipairs(list) do
     local host,path,body=s[1],s[2],s[4]
     local chk=''
     if body~='' then chk=rep(M.CHK,'@BODY@',body) end
@@ -74,9 +82,11 @@ function M.web_script(dev,dns_port,tmo,cached)  -- the module DNS only (see py)
   return table.concat(parts,' ')..' wait\n'
 end
 
-function M.web_parse(text)  -- {ok, net, asked} | nil (see py)
+function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
+  local list=pick(only)
+  if list==nil then return nil end
   local want={}
-  for _,s in ipairs(M.SITES) do want[s[1]]=s[3] end
+  for _,s in ipairs(list) do want[s[1]]=s[3] end
   local seen,hits,cnt={},{},0
   for ln in string.gmatch(tostring(text or ''),'[^\n]+') do
     local h,c=string.match(ln,'^%s*W ([a-z0-9.-]+) ([0-9a-z]+)%s*$')
@@ -89,16 +99,19 @@ function M.web_parse(text)  -- {ok, net, asked} | nil (see py)
       if hit and want[hit] then hits[hit]=true end
     end
   end
-  if cnt<#M.SITES then return nil end
+  if cnt<#list then return nil end
   local ok,net=0,0
   for h,c in pairs(seen) do
     if c==want[h] then ok=ok+1 end
     if c=='000' then net=net+1 end
   end
-  local out={ok=ok,net=net,asked=#M.SITES}
+  local out={ok=ok,net=net,asked=#list}
   local cache_hits=0
   for h in pairs(hits) do if seen[h]==want[h] then cache_hits=cache_hits+1 end end
   if cache_hits>0 then out.cache_hits=cache_hits end
+  local dns=0  -- a13-137 F2: sites never tried through the tunnel (see py)
+  for _,c in pairs(seen) do if c=='dns' then dns=dns+1 end end
+  if dns>0 then out.dns=dns end
   return out
 end
 

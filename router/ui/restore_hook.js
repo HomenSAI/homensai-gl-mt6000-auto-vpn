@@ -29,15 +29,25 @@ function recoEmpty(){return '<div class="mt10" data-reco></div>';}
    window with its warning and the owner's own confirmation (nothing is switched here, the confirmation is never skipped). The module
    itself is the optional page module ownvpn<N>.js (OVM). Every value comes from the router and is escaped. */
 /* OVS: st = the last answer, rt = when it came (the clock of ovWall), t = the poll pace only (moved back on purpose), fail = no usable answer */
-var OVS={st:null,t:0,rt:0,busy:false,fail:false};
-function ovTake(r){var ok=!!r&&typeof r==='object'&&!Array.isArray(r);OVS.st=ok?r:null;OVS.rt=Date.now();OVS.fail=!ok;return ok;}
+/* a13-137 «единое ядро данных» (owner 12.12): the ONE store is fed by the ONE read ownvpn_state (info.js infoOwnRead): OVS.state = the state the
+   router built (headline, pair, lanes, servers, ovpn_hosts, stats24, journal, meta.fresh), OVS.st = its `detail` (the module status, read by the
+   settings / providers / variants widgets). The page decides no colour itself: every lamp, card and number of «Свой VPN» is a field of the state. */
+var OVS={st:null,state:null,t:0,rt:0,busy:false,fail:false};
+function ovIsState(r){return !!r&&typeof r==='object'&&!Array.isArray(r)&&!!r.meta&&typeof r.meta==='object'&&'headline' in r;}
+function ovTakeState(x){if(!ovIsState(x))return false;OVS.state=x;OVS.st=x.detail&&typeof x.detail==='object'&&!Array.isArray(x.detail)?x.detail:null;OVS.rt=Date.now();OVS.fail=false;return true;}
+/* a write answer (its `status`) never feeds the store while the state is read: the next poll comes at once (OVS.t=0) and brings the new state */
+function ovTake(r){if(ovIsState(r))return ovTakeState(r);var ok=!!r&&typeof r==='object'&&!Array.isArray(r);if(ok&&OVS.state){OVS.t=0;return true;}
+  OVS.st=ok?r:null;OVS.rt=Date.now();OVS.fail=!ok;return ok;}
 function ovSt(){var s=OVS.st;return s&&typeof s==='object'&&!Array.isArray(s)?s:null;}
+function ovState(){var x=OVS.state;return ovIsState(x)?x:null;}
+/* the state is not fresh (the router said so: meta.fresh false - old, the service not running, another boot) or the page has no answer for INFO_STALE s */
+function ovStale(){var x=ovState();if(!x)return false;if(x.meta.fresh===false)return true;return OVS.rt?Date.now()-OVS.rt>(typeof INFO_STALE==='number'?INFO_STALE:90)*1000:false;}
 function ovRefresh(){
   if(OVS.busy||(OVS.t&&Date.now()-OVS.t<20000))return;
   OVS.busy=true;
   // E82-07: a failed poll keeps the last answer (OVS.st, its time OVS.rt) and only marks the failure: the page shows the last known state,
   // «данные устарели» after INFO_STALE s (infoNodata); «нет ответа» only when there was never an answer
-  var done=function(ok,r){OVS.busy=false;OVS.t=Date.now()||1;if(ok&&r&&typeof r==='object'&&!Array.isArray(r))ovTake(r);else if(ovSt())OVS.fail=true;else ovTake(null);ovLeadSeen();};
+  var done=function(ok,r){OVS.busy=false;OVS.t=Date.now()||1;if(ok&&ovState())OVS.fail=false;else if(ok&&r&&typeof r==='object'&&!Array.isArray(r))ovTake(r);else if(ovSt()||ovState())OVS.fail=true;else ovTake(null);ovLeadSeen();};
   try{infoOwnRead().then(function(r){done(true,r);},function(){done(false);});}catch(e){done(false);}
 }
 /* owner 25.11: the page layout follows the mode (our VPN / GL): a changed lead redraws the page, else only the live parts.
@@ -54,12 +64,15 @@ function ovLeadSeen(){
    module says `unknown` for a damaged mode.json and keeps its kill switch, so the page never calls it «GL leads») */
 /* a12-98 U-07 (UI-WALK-96 U-07): before the FIRST answer of the module (nothing read, nothing failed yet) the mode is unknown - never the GL view
    («GL», «Свой VPN (выключен)»). ovLoading() lets the card, the band and the switch say «Загрузка…» with the code VPN-PAIR-163 (005-001-163, waiting for the router's VPN data) */
-function ovLoading(){return !ovSt()&&!OVS.fail&&!OVS.rt&&!OVS.last;}
-function ovLead(){var s=ovSt();if(!s)return OVS.fail||ovLoading()?'unknown':'gl';var m=s.mode;return m==='on'?'own':(m==='enabling'||m==='restoring')?'switching':m==='off'?'gl':'unknown';}
+function ovLoading(){return !ovSt()&&!ovState()&&!OVS.fail&&!OVS.rt&&!OVS.last;}
+function ovLead(){var x=ovState(),s=ovSt();if(!x&&!s)return OVS.fail||ovLoading()?'unknown':'gl';var m=x?(x.mode||{}).raw:s.mode;return m==='on'?'own':(m==='enabling'||m==='restoring')?'switching':m==='off'?'gl':'unknown';}
 function ovConfirmed(){var f=(ovSt()||{}).full_control;return !!(f&&f.setting===true&&f.consent===f.warning_version);}
 /* A-04 (review -93): the header lamp «Свой VPN» is green only when a tunnel of the module really carries the LAN (a12-112, owner 02.12: the bridge too - it carries the LAN, the icon «мост» says how; was amber), all
    servers dead / the held country / no WAN = red (the kill switch holds, no internet), the mode alone never makes it green */
-LAMP.own=function(){var l=ovLead();if(l==='switching')return 'y';if(l!=='own')return 'n';var s=ovSt()||{},p=s.channels?ovPair(s):{},c=p.carrier,r=p.reserve,hold=(s.ctl&&s.ctl.hold)||{};
+/* a13-137: with the state the lamp is the router's headline level (ok green, warn amber, bad red, nodata grey); a state that is not fresh = grey */
+var OV_LEVEL={ok:'g',warn:'y',bad:'r',nodata:'n'};
+LAMP.own=function(){var x=ovState(),l=ovLead();if(x){if(ovStale()||l==='gl'||l==='unknown')return 'n';return OV_LEVEL[(x.headline||{}).level]||'n';}
+  if(l==='switching')return 'y';if(l!=='own')return 'n';var s=ovSt()||{},p=s.channels?ovPair(s):{},c=p.carrier,r=p.reserve,hold=(s.ctl&&s.ctl.hold)||{};
   if(s.wan==='down'||Object.keys(hold).some(function(k){return hold[k]&&typeof hold[k].since==='number'&&typeof hold[k].out!=='number';}))return 'r';
   if(s.bridge&&typeof s.bridge==='object')return c&&c.ok===true?'g':'y';  /* critic B4 U-1: green only when the bridge carrier answers */
   if(c&&c.ok===true)return 'g';if(c&&c.ok===false&&(!r||r.ok!==true))return 'r';return c&&(c.connecting||c.ok===false)?'y':'n';};
@@ -284,10 +297,11 @@ B.ovset=function(){
 function ovArr(v){return Array.isArray(v)?v:[];}
 function ovObj(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
 function ovWall(t){var s=ovSt();if(!s||typeof s.clock!=='number'||typeof t!=='number')return null;return Math.round((OVS.rt-(s.clock-t)*1000)/1000);}
-var OV_SWITCH={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-012':1,'VPN-OWN-063':1};  // L5: real moves only (051 / 055 / 059 / 159 move nothing)
+var OV_SWITCH={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-712':1,'VPN-OWN-012':1,'VPN-OWN-063':1};  // L5: real moves only (051 / 055 / 059 / 159 move nothing)
 function ovEvents(only){return ovArr((ovSt()||{}).events).filter(function(e){return Array.isArray(e)&&typeof e[1]==='string'&&(!only||OV_SWITCH[e[1]]);});}
 function ovEvRow(e){var w=ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2])+'</div>':'')+'</span></li>';}
-LAMP.ov=(function(base){return function(){if(ovShown()!=='own')return base();var s=ovSt();if(!s)return 'n';var c=ovPair(s).carrier;return c&&c.ok===true?'g':c&&c.connecting?'y':c&&c.ok===false?'r':'n';};})(LAMP.ov);
+var OV_ST_LAMP={alive:'g',checking:'y',wait_sites:'y',dead:'r'};
+LAMP.ov=(function(base){return function(){if(ovShown()!=='own')return base();var x=ovState();if(x)return ovStale()?'n':OV_ST_LAMP[((x.pair||{}).carrier||{}).state]||'n';var s=ovSt();if(!s)return 'n';var c=ovPair(s).carrier;return c&&c.ok===true?'g':c&&c.connecting?'y':c&&c.ok===false?'r':'n';};})(LAMP.ov);
 /* -81: the lanes of the module with the button of the address window (the same block on the home page and the console tab Channels; the window
    itself is ui/ownvpn.js laneOpen). Nothing is shown without lanes. */
 function ovLanesHTML(s){
@@ -385,7 +399,15 @@ function ovBridgeSet(on){
    from the module codes = the error database) through codeFull - the former hand table OVC (20 codes with texts that differed from the
    database) and the group name printed as a «numeric code» are gone */
 function ovCodeLine(code){return codeOk(code)?codeFull(code):'';}
+/* a13-137: the pair member of the state -> the card member (proto, tunnel, server, host, latency/loss facts with their time, ok = the router's verdict) */
+function ovStateMember(r,stale){if(!r||(r.state==='empty'&&!r.tunnel))return null;var f=ovObj(ovObj(r.facts).tunnel),ic=ovObj(ovObj(r.facts).icmp);
+  return {proto:r.proto==='ovpn'?'OpenVPN':'WireGuard',tunnel:r.tunnel||null,dev:null,server:r.name||r.server||null,host:r.host?String(r.host)+(r.port?':'+r.port:''):null,
+    rtt:typeof f.ms==='number'?f.ms:typeof ic.ms==='number'?ic.ms:null,loss:typeof f.loss==='number'?f.loss:typeof ic.loss==='number'?ic.loss:null,
+    ok:stale?null:r.state==='alive'?true:r.state==='dead'?false:null,connecting:!stale&&(r.state==='checking'||r.state==='wait_sites'),code:null,
+    down:r.state==='empty'||r.state==='unchecked',state:stale?'unknown':r.state,country:r.country||null,provider:r.provider||null,since:r.since,
+    count:ovObj(r.servers).n||0,working:ovObj(r.servers).alive||0,unchecked:ovObj(r.servers).unchecked||0,lane:r.lane||null};}
 function ovPair(s){
+  var x=ovState();if(x&&x.pair&&(!s||s===OVS.st)){var st=ovStale();return {carrier:ovStateMember(x.pair.carrier,st),reserve:ovStateMember(x.pair.reserve,st)};}
   var ch=(Array.isArray(s.channels)?s.channels:[]).filter(function(c){return c&&c.role!=='lane';})[0]||null,tun=Array.isArray(s.tunnels)?s.tunnels:[],ov=s.ovpn&&typeof s.ovpn==='object'?s.ovpn:{};
   /* a12-82: the members of ovpn.json only (it also holds the maps held / soft / next / now), never a lane's member */
   var lane={};(Array.isArray(s.lanes)?s.lanes:[]).forEach(function(l){if(l&&l.tunnel)lane[l.tunnel]=1;});
@@ -401,12 +423,9 @@ function ovPair(s){
      shown - without a report of the module it is «not up» (never «no channel») */
   if(ch&&!reserve)reserve=ch.kind==='ovpn'?{proto:'WireGuard',tunnel:null,dev:null,server:null,host:null,rtt:null,loss:null,ok:false,code:null,down:true}:
     {proto:'OpenVPN',tunnel:oid||null,dev:null,server:null,host:null,rtt:null,loss:null,ok:false,code:null,down:true};
-  if(carrier&&carrier.proto==='OpenVPN'&&carrier.loss==null){var st0=(s.ctl&&s.ctl.stats&&s.ctl.stats[carrier.tunnel])||{};carrier.loss=ovRingLoss(st0.ring);}
-  if(reserve&&reserve.proto==='OpenVPN'&&reserve.loss==null&&reserve.tunnel){var st1=(s.ctl&&s.ctl.stats&&s.ctl.stats[reserve.tunnel])||{};reserve.loss=ovRingLoss(st1.ring);}
   return {carrier:carrier,reserve:reserve};
 }
-/* a12-114: the loss of a member from the controller's probe ring ('1' answered, '0' lost) - the OpenVPN members have no WireGuard counters */
-function ovRingLoss(ring){if(typeof ring!=='string'||!ring.length||!/^[01]+$/.test(ring))return null;var z=ring.replace(/1/g,'').length;return Math.round(z*100/ring.length);}
+/* a13-137: the loss of an OpenVPN member is a fact of the state (pair.*.facts.tunnel.loss, made by the router) - the page counts no probe ring */
 function ovMemberCard(m,role){
   var head=role==='c'?t('Несущий канал','Carrying channel'):t('Горячий резерв','Hot reserve');
   if(!m)return '<section class="card chcard" data-ov-member="'+role+'"><div class="ch-h"><b>'+head+'</b></div><p class="small mute">'+t('Нет данных от модуля.','No data from the module.')+'</p></section>';

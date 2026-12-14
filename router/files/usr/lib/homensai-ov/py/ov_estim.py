@@ -158,6 +158,15 @@ def estimate(model, settings, summary):
     wg_s = min(w * sp['wg']['s'], INT_MAX)
     off_s = min(ov_s + wg_s, INT_MAX)
     possible = h > 0 and w > 0
-    return {'v': V, 'bridge': 'off' if st.get('bridge') == 'off' else 'on', 'possible': possible, 'hosts': h, 'wg': w,
+    bridge = 'off' if st.get('bridge') == 'off' else 'on'
+    on_s = sp['br']['s'] if possible else off_s
+    # a13-137 F11/F12 (owner 13.12, review N-4): with the bridge off and online_strict 0 (the default) the LAN moves at once onto the
+    # pair member with a fresh site «yes» (ov_ctl.online_now: the bridge rules) - the time without internet is the bridge's, not the walk's;
+    # online_strict 1 (or the golden rule off: no walk behind) keeps the strict walk. online = what the bridge OFF position does (the page
+    # shows it for the wizard's box too); now_s = the estimate of the position in force
+    strict = 1 if _int(st.get('online_strict')) == 1 else 0
+    online = strict == 0 and st.get('server_first') != 'off' and possible
+    return {'v': V, 'bridge': bridge, 'possible': possible, 'hosts': h, 'wg': w,
             'gap': gap, 'pace': pace, 'window': window, 'sgap': sgap, 'hold': hold, 'outage': outage, 'min_n': MIN_N, 'step': sp,
-            'ov_s': ov_s, 'wg_s': wg_s, 'off_s': off_s, 'on_s': sp['br']['s'] if possible else off_s}
+            'ov_s': ov_s, 'wg_s': wg_s, 'off_s': off_s, 'on_s': on_s, 'strict': strict, 'online': online,
+            'now_s': off_s if bridge == 'off' and not online else on_s}

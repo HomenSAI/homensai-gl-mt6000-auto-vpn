@@ -92,7 +92,7 @@ def judge(ev):
     return out('unknown', None, 'tx' if ev.get('txnorx') else 'silent', need=True)
 
 
-def web_script(dev, dns_port, tmo=WEB_TMO, cached=None):
+def web_script(dev, dns_port, tmo=WEB_TMO, cached=None, only=None):
     """every site at once through `dev`: its address from the module DNS ONLY (127.0.0.1#dns_port: through the pair tunnels; never the
     router resolver - that one asks over the WAN), or a recent positive address from the same probe path during a DNS failure.
     A fresh DNS address uses HTTP as before. A cached address requires a fresh, certificate-verified HTTPS response.
@@ -101,8 +101,10 @@ def web_script(dev, dns_port, tmo=WEB_TMO, cached=None):
     the site's own. Run by `sh -s` (the text on stdin: an argv with a quote is refused by ov_exec)."""
     if not DEV.match(str(dev or '')) or not _num(dns_port):
         return None
+    if only is not None and not (_num(only) and 0 <= only < len(SITES) and int(only) == only):
+        return None
     parts = []
-    for host, path, _want, body in SITES:
+    for host, path, _want, body in (SITES if only is None else (SITES[int(only)],)):
         chk = CHK.replace('@BODY@', body) if body else ''
         address = ov_import.ipv4((cached or {}).get(host)) or ''
         parts.append(TEMPLATE.replace('@CHK@', chk).replace('@PORT@', str(int(dns_port))).replace('@TMO@', str(int(tmo)))
@@ -111,10 +113,14 @@ def web_script(dev, dns_port, tmo=WEB_TMO, cached=None):
     return ' '.join(parts) + ' wait\n'
 
 
-def web_parse(text):
-    """-> {'ok': sites that gave their own page, 'net': sites that failed on the network, 'asked': 6} | None (not every site reported once,
-    or one site reported twice differently: the check did not run - unknown)"""
-    want = {h: w for h, _p, w, _m in SITES}
+def web_parse(text, only=None):
+    """-> {'ok': sites that gave their own page, 'net': sites that failed on the network, 'asked': 6, 'dns': sites without an address
+    (only when > 0), 'cache_hits'} | None (not every site reported once,
+    or one site reported twice differently: the check did not run - unknown). only = the index of the one site of a light check
+    (ov_online): asked 1, every other site's line is ignored"""
+    if only is not None and not (_num(only) and 0 <= only < len(SITES) and int(only) == only):
+        return None
+    want = {h: w for h, _p, w, _m in (SITES if only is None else (SITES[int(only)],))}
     seen, hits = {}, set()
     for ln in str(text or '').splitlines():
         m = LINE.match(ln.strip())
@@ -124,13 +130,16 @@ def web_parse(text):
             seen[m.group(1)] = m.group(2)
         elif ln.startswith('H ') and ln[2:] in want:
             hits.add(ln[2:])
-    if len(seen) < len(SITES):
+    if len(seen) < len(want):
         return None
     out = {'ok': sum(1 for h, c in seen.items() if c == want[h]), 'net': sum(1 for c in seen.values() if c == '000'),
-           'asked': len(SITES)}
+           'asked': len(want)}
     cache_hits = sum(seen[h] == want[h] for h in hits)
     if cache_hits:
         out['cache_hits'] = cache_hits
+    dns = sum(1 for c in seen.values() if c == 'dns')  # a13-137 F2: sites never tried through the tunnel (no address): only when some
+    if dns:
+        out['dns'] = dns
     return out
 
 

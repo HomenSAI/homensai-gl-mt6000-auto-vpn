@@ -141,7 +141,9 @@ def listing(text):
     for x in sets:
         out += ['\tset %s {' % x, '\t\ttype ipv4_addr', '\t}', '']
     for ch in order:
-        out += ['\tchain %s {' % ch, '\t\ttype filter hook x priority 0; policy accept;'] + ['\t\t' + r for r in chains[ch]] + ['\t}']
+        # a13-137 F1: the forward chain is printed with its real hook (a chain without it is a BROKEN table, never recognised)
+        hook = 'forward priority -5' if ch == 'forward' else 'x priority 0'
+        out += ['\tchain %s {' % ch, '\t\ttype filter hook %s; policy accept;' % hook] + ['\t\t' + r for r in chains[ch]] + ['\t}']
     return '\n'.join(out + ['}', ''])
 
 

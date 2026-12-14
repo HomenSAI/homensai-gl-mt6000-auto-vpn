@@ -57,8 +57,8 @@ TEXTS = ['W nmcheck.gnome.org 200\nW firefox-portal-detection.com 204\nW fedorap
          'W cp.cloudflare.com dns\nW captive.apple.com body\nW www.msftconnecttest.com err',
          'W nmcheck.gnome.org 200\nW firefox-portal-detection.com 204\nW fedoraproject.org 000\n'
          'W cp.cloudflare.com 000\nW captive.apple.com 000\nW www.msftconnecttest.com 000']
-PARSED = [{'ok': 3, 'net': 1, 'asked': 6}, {'ok': 0, 'net': 6, 'asked': 6}, None, None,
-          {'ok': 0, 'net': 2, 'asked': 6}, {'ok': 2, 'net': 4, 'asked': 6}]
+PARSED = [{'ok': 3, 'net': 1, 'asked': 6, 'dns': 1}, {'ok': 0, 'net': 6, 'asked': 6}, None, None,
+          {'ok': 0, 'net': 2, 'asked': 6, 'dns': 1}, {'ok': 2, 'net': 4, 'asked': 6}]  # a13-137 F2: + dns (only when > 0)
 
 
 def cfg():
@@ -167,8 +167,9 @@ class Judge(unittest.TestCase):
             self.assertFalse(learned)
             for status, rc in (('SERVFAIL', 7), ('SERVFAIL', 60), ('NXDOMAIN', 0), ('NOERROR', 0)):
                 sites, learned = result(status, rc)
-                self.assertEqual(sites, {'asked': 6, 'ok': 0, 'net': 0})
+                self.assertEqual(sites, {'asked': 6, 'ok': 0, 'net': 0, 'dns': 6})  # a13-137 F2: counted as «no address»
                 self.assertEqual(ov_judge.judge({'sites': sites, 'rx10': 0})['verdict'], 'unknown')
+                self.assertFalse(__import__('ov_online').none_opened(sites))  # ... so never a failure of the readiness map either
                 self.assertFalse(learned)
 
     def test_j1_rules_and_parse(self):
@@ -331,8 +332,10 @@ class Judge(unittest.TestCase):
         self.assertEqual(rows[3]['said'], [D + ' tunnel=t2 answered=0 asked=6 net=6 rx_ten=0'])
         self.assertEqual(rows[4]['probes']['t2'], [False, False, False, False, None])  # no WAN: nothing judged, no wait (Lua F03)
         self.assertEqual(rows[5]['probes']['t1'], [True, False, False, False, None])  # the ping answered: untouched
-        self.assertEqual(rows[6]['probes']['t1'], [False, False, False, False, None])  # not a carrier: data never makes it alive
-        self.assertEqual(rows[6]['said'], [A + ' tunnel=t2 answered=3 asked=6 net=1 rx_ten=0'])
+        # not a carrier: data never makes it alive; a13-137 C9: the RX window started anew at the WAN outage (step 10), 1 s of data
+        # is no window yet - unknown, the verdict waits for its sites (bounded)
+        self.assertEqual(rows[6]['probes']['t1'], [False, False, False, True, None])
+        self.assertEqual(rows[6]['said'], [A + ' tunnel=t2 answered=3 asked=6 net=1 rx_ten=-'])  # a13-137 C9: no window since the WAN
         self.assertIsNone(rows[7]['said'])
 
     def test_j9_log_failure_keeps_the_verdict_and_retries_the_record(self):

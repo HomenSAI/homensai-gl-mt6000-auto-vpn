@@ -456,11 +456,20 @@ def probe_alive(s, rec, now, fresh):
         return None
     if not 0 <= now - rec['at'] < fresh:
         return None
-    if rec.get('proto') is not None and rec['proto'] != s.get('proto'):
+    port, proto = probe_ep(s)  # a13-137 C10: the endpoint exactly as ov_ovprobe.targets probes it (ip + port + protocol)
+    if rec.get('proto') is not None and rec['proto'] != proto:
         return None
-    if rec.get('port') is not None and not (_pnum(rec['port']) and _pnum(s.get('port')) and rec['port'] == s['port']):
+    if rec.get('port') is not None and not (_pnum(rec['port']) and rec['port'] == port):
         return None
     return rec['alive']
+
+
+def probe_ep(s):
+    """a13-137 C10 (Codex 12.12): the port + protocol of server row `s` as the probe targets it (ov_ovprobe.targets: no valid port =
+    1194, any tcp* = tcp, else udp) - one identity for every reader of the probe (probe_view, the held spare's verdict)"""
+    p = s.get('port')
+    port = p if isinstance(p, int) and not isinstance(p, bool) and 0 < p < 65536 else 1194
+    return port, 'tcp' if str(s.get('proto') or 'udp').startswith('tcp') else 'udp'
 
 
 def _fresh_s(fresh):

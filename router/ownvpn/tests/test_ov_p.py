@@ -79,6 +79,7 @@ MAPS = [
     {'account_sessions_limit': '8', 'account_sessions_other': '2'}, {'account_sessions_limit': None, 'account_sessions_other': None},
     {'account_sessions_limit': '99', 'account_sessions_other': 'x'},                                               # 30..32
     {'server_bridge': None}, {'server_bridge': '0'}, {'server_bridge': '1'},  # a12-98 AR-06: module-only key, the UCI value is ignored
+    {'online_strict': '1'}, {'online_strict': ' 0 '}, {'online_strict': '2'}, {'online_strict': None},  # a13-137 stage 5 (owner 13.12)
 ]
 MAP_EXPECT = [
     {}, {'return_primary': 'never'}, {'return_primary': 'never'},
@@ -95,6 +96,7 @@ MAP_EXPECT = [
     {'netwd_enabled': True}, {'netwd_enabled': False}, {'netwd_enabled': False},
     {'account_sessions': 8, 'sessions_others': 2}, {'account_sessions': 10, 'sessions_others': 2}, {'account_sessions': 10, 'sessions_others': 2},  # a12-98 AR-07: 2
     {}, {}, {},
+    {'online_strict': 1}, {'online_strict': 0}, {'online_strict': 0}, {},
 ]
 
 PRODUCT_KEYS = ['homensai_vpn.main.' + k for k in ('recovery_return_policy', 'recovery_primary_stable', 'recovery_rescue_stable',
@@ -192,8 +194,9 @@ class ProductApply(unittest.TestCase):
             got = view(r)
             for k, v in want.items():
                 self.assertEqual(got[0][k], v, name + ' ' + k)
-            # the 60 s refresh: 14 reads at the start (a12-98 AR-06: server_bridge is no longer read), none at t=130 (30 s later), 14 again at t=161
-            self.assertEqual([s['calls'] for s in got], [14, 14, 28], name)
+            # the 60 s refresh: 19 reads at the start (a12-98 AR-06: server_bridge is no longer read; a13-137 stage 5: + the 4 online_*_s
+            # and online_strict), none at t=130 (30 s later), 19 again at t=161
+            self.assertEqual([s['calls'] for s in got], [19, 19, 38], name)
             self.assertEqual(r['events'].count('product-settings'), 0 if name.startswith(('uci-unreadable', 'own-file-is-the-fallback')) else 1, name)
 
     def test_python(self):

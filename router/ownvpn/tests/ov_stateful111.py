@@ -586,13 +586,27 @@ def norm(x):
 
 def lua_replay(calls):
     """-> [] | [(index, fn, python out, lua out)] for the first mismatches (the Lua twin replays every recorded call on its own)."""
-    r = subprocess.run([LUA, str(HERE / 'ov_driver_prov111.lua'), str(LIBLUA)], input=json.dumps({'op': 'calls', 'calls': calls}),
-                       capture_output=True, text=True, encoding='utf-8', timeout=900)
+    # CI a13137-d7a6e8bd: the calls go as JSON lines in a file next to the tests (the CI /tmp is a 128 MB tmpfs) and the Lua driver decodes
+    # one at a time - one JSON document of every call took 1.6 GB in Lua and the slot was killed
+    d = tempfile.mkdtemp(dir=str(HERE))
+    try:
+        path = os.path.join(d, 'calls.jsonl')
+        with open(path, 'w', encoding='utf-8') as f:
+            for c in calls:
+                f.write(json.dumps({'fn': c['fn'], 'args': c['args']}) + '\n')
+        r = subprocess.run([LUA, str(HERE / 'ov_driver_prov111.lua'), str(LIBLUA)], input=json.dumps({'op': 'lines', 'file': path}),
+                           capture_output=True, text=True, encoding='utf-8', timeout=900)
+    finally:
+        shutil.rmtree(d, True)
     if r.returncode != 0:
-        raise AssertionError('lua failed: %s %s' % (r.stdout[-2000:], r.stderr[-3000:]))
-    outs = json.loads(r.stdout)
+        raise AssertionError('lua failed: rc %s %s %s' % (r.returncode, r.stdout[-2000:], r.stderr[-3000:]))
+    lines = r.stdout.splitlines()
+    if len(lines) != len(calls):
+        raise AssertionError('lua answered %d of %d calls: %s' % (len(lines), len(calls), r.stderr[-2000:]))
     bad = []
-    for i, (c, lo) in enumerate(zip(calls, outs)):
+    for i, (c, line) in enumerate(zip(calls, lines)):
+        lo = json.loads(line)
+        lo = lo[0] if lo else None  # cjson encodes {nil} as []
         if norm(c['out']) != norm(lo):
             bad.append((i, c['fn'], c['out'], lo))
             if len(bad) >= 3:

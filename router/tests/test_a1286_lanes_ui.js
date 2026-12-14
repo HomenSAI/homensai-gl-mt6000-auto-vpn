@@ -31,14 +31,14 @@ function mod(lang,answer){
     rpcCall:(method,params)=>(...args)=>{const q={method};(params||[]).forEach((k,i)=>{q[k]=args[i];});log.push(plain(q));try{return Promise.resolve(answer(q,log));}catch(e){return Promise.reject(e);}}};
   const box={baseclass:{extend:o=>o},setTimeout,Promise};vm.createContext(box);
   const api=vm.runInContext('(function(){'+src.replace(/^\/\/.*\n'use strict';\n'require baseclass';\n/m,'')+'})()',box).create(Object.assign(ctx,{ownStatus:()=>ctx.rpcCall('ownvpn_status',[])()}));
-  return {api,T:api._t,log,dlgs,toasts,open:()=>api.open(null,{}),calls:a=>log.filter(x=>x.action===a)};
+  return {api,T:api._t,log,dlgs,toasts,open:()=>api.open(null,{}),calls:a=>log.filter(x=>x.action===a||(a==='servers_get'&&x.part==='servers'))};
 }
 const fakeD=checked=>{const d={said:[],q:()=>({checked}),say:x=>d.said.push(x)};return d;};
 (async()=>{
   for(const lang of ['ru','en']){
     const ru=lang==='ru';
     // ---------- «Заменить копию из GL…»: the button follows the mode ----------
-    let st=null,m=mod(lang,q=>q.action==='servers_get'?fixture({mode:'on'}):q.method==='ownvpn_status'?st:{});
+    let st=null,m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture({mode:'on'}):q.method==='ownvpn_status'?st:{});
     await m.open();let h=m.T.html();
     assert(/<button type="button" class="btn danger" data-sv="glrep" disabled>/.test(h),lang+' mode on: the replacement is switched off');
     assert(h.includes('data-sv-hint="glrep"'),lang+' mode on: the reason is shown');
@@ -46,7 +46,7 @@ const fakeD=checked=>{const d={said:[],q:()=>({checked}),say:x=>d.said.push(x)};
     assert(!m.dlgs[0].buttons&&!/data-sv-rep/.test(m.dlgs[0].body),lang+' no confirmation offered with the mode on');
     assert.strictEqual(m.calls('replace').length,0,lang+' nothing sent');
     // mode off: a confirmation that must be ticked
-    m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='replace'?{done:true,code:'VPN-OWN-173',why:null,rev:7}:q.method==='ownvpn_status'?st:{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='replace'?{done:true,code:'VPN-OWN-173',why:null,rev:7}:q.method==='ownvpn_status'?st:{});
     await m.open();h=m.T.html();
     assert(/<button type="button" class="btn danger" data-sv="glrep">/.test(h)&&!h.includes('data-sv-hint="glrep"'),lang+' mode off: the replacement is offered');
     m.T.run('glrep');const D=m.dlgs[0];
@@ -63,16 +63,16 @@ const fakeD=checked=>{const d={said:[],q:()=>({checked}),say:x=>d.said.push(x)};
     assert(m.T.state().msg.includes('VPN-OWN-016')&&m.T.state().msg.includes('data-sv-msg="replace"'),lang+' the final code shown');
     assert(m.calls('servers_get').length>=2,lang+' the page reads the new copy');
     // a refusal: the reason named, the page re-reads
-    m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='replace'?{done:false,code:'VPN-OWN-322',why:'revision',rev:8}:{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='replace'?{done:false,code:'VPN-OWN-322',why:'revision',rev:8}:{});
     await m.open();m.T.run('glrep');m.dlgs[0].buttons[1].fn(fakeD(true));for(let i=0;i<4;i++)await flush();
     assert(m.T.state().msg.includes('VPN-OWN-322')&&m.T.state().msg.includes(ru?'копия на роутере изменилась':'the copy on the router changed')&&m.T.state().msg.includes(' bad'),lang+' refusal named');
     // a draft on the page: no replacement until it is saved or undone
-    m=mod(lang,q=>q.action==='servers_get'?fixture():{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():{});
     await m.open();m.T.run('ltoggle',{l:'c2',checked:false});m.T.run('glrep');
     assert(!m.dlgs[m.dlgs.length-1].buttons&&m.dlgs[m.dlgs.length-1].body.includes(ru?'несохранённые правки':'unsaved edits'),lang+' draft first');
     assert.strictEqual(m.calls('replace').length,0,lang+' draft: nothing sent');
     // ---------- «Удалить полосу…»: staged, sent last as lane_remove ----------
-    m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='edit'?{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]}:{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='edit'?{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]}:{});
     await m.open();m.T.run('view',{v:'rules'});h=m.T.html();
     assert.strictEqual((h.match(/data-sv="lrm"/g)||[]).length,2,lang+' a delete button on every lane');
     assert(h.includes(ru?'Удалённые вами полосы: 1':'Lanes removed by you: 1')&&h.includes('data-id="lane:dst_net77"')&&h.includes('Old &lt;lane&gt;')&&!h.includes('Old <lane>'),lang+' removed lanes listed, escaped');

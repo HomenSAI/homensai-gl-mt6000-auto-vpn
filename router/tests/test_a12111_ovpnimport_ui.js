@@ -37,7 +37,7 @@ function mod(lang,answer){
   const api=vm.runInContext('(function(){'+src.replace(/^\/\/.*\n'use strict';\n'require baseclass';\n/m,'')+'})()',box).create(Object.assign(ctx,{ownStatus:()=>ctx.rpcCall('ownvpn_status',[])()}));
   return {api,T:api._t,log,dlgs,open:()=>api.open(null,{}),edits:()=>log.filter(x=>x.action==='edit')};
 }
-const ok=q=>q.action==='servers_get'?fixture():{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
+const ok=q=>(q.action==='servers_get'||q.part==='servers')?fixture():{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
 const ROWS={items:[
   {n:0,file:'proton-ch-free-1.udp.ovpn',type:'ovpn',result:'new',code:'VPN-OWN-177',host:'198.51.100.181',port:5060,transport:'udp',account_new:true,group:'p1',login:'need',provider:'proton',plan:'free'},
   {n:1,file:'proton-ch-free-1.udp.ovpn',type:'ovpn',result:'new',code:'VPN-OWN-177',host:'198.51.100.181',port:1194,transport:'udp',account_new:true,group:'p1',login:'need',provider:'proton',plan:'free'},

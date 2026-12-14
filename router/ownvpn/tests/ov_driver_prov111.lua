@@ -16,22 +16,31 @@ local function strip(v)  -- cjson.null -> nil (a null in a table = an absent key
 end
 local function nul(v) if v==nil then return json.null end;return v end
 local function pack(...) return select('#',...),{...} end
+local function one(call)
+  local mod,name=string.match(call.fn,'^([%w_]+)%.([%w_]+)$')
+  local f=require(mod)[name]
+  local n=call.args and #call.args or 0  -- the argument count survives a null (cjson.null is a value)
+  local args={}
+  for j=1,n do args[j]=strip(call.args[j]) end
+  local cnt,r=pack(f(unpack(args,1,n)))
+  if cnt<=1 then return nul(r[1]) end
+  local a={}
+  for j=1,cnt do a[j]=nul(r[j]) end
+  return a
+end
 local case=json.decode(io.read('*a'))
+if case.op=='lines' then
+  -- CI a13137-d7a6e8bd: {"op":"lines","file":<path>} - one call per line, one JSON result per output line; the whole recording decoded at
+  -- once took 1.6 GB and the CI slot was killed (an empty «lua failed»)
+  local f=io.open(case.file)
+  for line in f:lines() do
+    io.write(json.encode({one(json.decode(line))}),'\n')  -- wrapped: a null result stays one line
+  end
+  f:close()
+  return
+end
 local out={}
 if case.op=='calls' then
-  for i,call in ipairs(case.calls) do
-    local mod,name=string.match(call.fn,'^([%w_]+)%.([%w_]+)$')
-    local f=require(mod)[name]
-    local n=call.args and #call.args or 0  -- the argument count survives a null (cjson.null is a value)
-    local args={}
-    for j=1,n do args[j]=strip(call.args[j]) end
-    local cnt,r=pack(f(unpack(args,1,n)))
-    if cnt<=1 then out[i]=nul(r[1])
-    else
-      local a={}
-      for j=1,cnt do a[j]=nul(r[j]) end
-      out[i]=a
-    end
-  end
+  for i,call in ipairs(case.calls) do out[i]=one(call) end
 end
 print(json.encode(out))

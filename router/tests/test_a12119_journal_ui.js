@@ -21,7 +21,8 @@ const F=fixture('own');
   assert(sh.includes("localStorage.setItem('hs.jfperiod'")&&sh.includes("localStorage.getItem('hs.jfperiod')"),'the chosen period of the full journal is remembered (guarded by try)');
   // a13-120: journal_get is a READ action: only the read RPC ownvpn_view answers it (the write RPC ownvpn refuses it with VPN-OWN-331 «action» - found
   // live on the MT6000 after the -119 install); the Reset (trans_reset) and the order (edit) are WRITE actions of ownvpn
-  assert(/rpcCall\('ownvpn_view',\['action','period','until','limit'\]\)\('journal_get'/.test(sh),'the full journal asks the read RPC ownvpn_view');
+  // a13-137: the read RPC is ownvpn_state part journal with the stable cursor `before` (O7/C15)
+  assert(/rpcCall\('ownvpn_state',\['part','period','before','limit'\]\)\('journal'/.test(sh),'the full journal asks the read RPC ownvpn_state (part journal, cursor)');
   assert(!/rpcCall\('ownvpn',\[[^\]]*\]\)\('journal_get'/.test(sh),'the write RPC is never asked for the journal');
   assert(/rpcCall\('ownvpn',\['action'\]\)\('trans_reset'\)/.test(sh)&&/rpcCall\('ownvpn',\['action','base','rid','ops'\]\)\('edit'/.test(sh),'the writes go through ownvpn');
   assert(sh.includes('data-jf-short'),'the full journal warns when it does not cover the period');

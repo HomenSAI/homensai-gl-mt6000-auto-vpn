@@ -368,7 +368,7 @@ var loadP=null;
 function read(){
 if(loading)return loadP;
 loading=true;
-return loadP=c.rpcCall('ownvpn_view',['action'])('servers_get').then(function(r){loading=false;var n=norm(r);
+return loadP=c.rpcCall('ownvpn_state',['part'])('servers').then(function(r){loading=false;var n=norm(r);
 if(!n){err={code:str(obj(r).code),why:str(obj(r).why)};paint();return null;}
 err=null;var grew=B&&B.rev!==n.rev;rebase(n);eff();if(!ORD.wg||(grew&&!count()))PS.forEach(arrange);paint();return B;},
 function(){loading=false;err={lost:true};paint();return null;});

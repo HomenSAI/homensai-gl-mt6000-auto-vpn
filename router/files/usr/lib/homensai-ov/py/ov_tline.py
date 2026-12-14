@@ -205,6 +205,9 @@ def observe(app, model, view_, st, now):
 def status(app, st):
     try:
         w = app.ctx.wall()
-        st['timeline'] = view(_read(app), w if isinstance(w, (int, float)) else None)
+        # a13-137 O12: the daemon's own timeline (memory, this tick) - never the RAM copy written at most every RAM_EVERY s; another
+        # process (the one-shot status) reads the copy
+        tl = getattr(app, '_tline', None)
+        st['timeline'] = view(tl if isinstance(tl, dict) else _read(app), w if isinstance(w, (int, float)) else None)
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         st['timeline'] = None

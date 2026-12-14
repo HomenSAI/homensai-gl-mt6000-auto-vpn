@@ -166,6 +166,7 @@ if case.op=='app' then
   A.App.USB_HOST=case.host
   A.App.USB_ROOTS=case.roots
   A.App.USB_PARTS=case.parts
+  A.App.OPKG_CONTROL=case.pkg or '/nonexistent/homensai-auto-vpn.control'  -- a13-137 version record (owner 14.12): the test's control file
   if case.setting==nil then d.settings.usb_logs=1 else d.settings.usb_logs=case.setting end  -- the owner chose auto (see py)
   d.usb_spawn=function() return true end
   d.usb_writer_alive=function() return true end

@@ -33,6 +33,7 @@ import ov_codes  # noqa: E402
 import ov_emu  # noqa: E402
 import ov_exec  # noqa: E402
 import ov_main  # noqa: E402
+import ov_sitesim  # noqa: E402
 import ov_model  # noqa: E402
 import ov_plan  # noqa: E402
 import ov_prov  # noqa: E402
@@ -109,6 +110,10 @@ def make_app(world, conf, ram):
 
     def run(argv, stdin=None, timeout=None, max_out=None):
         a = list(argv)
+        if a == ['sh', '-s']:  # a13-137 stage 5: the site checks of the judge / the readiness map through the world's tunnels
+            r = ov_sitesim.answer(stdin, world.answers)
+            if r is not None:
+                return r
         if a[:2] == ['ip', 'route'] or (a[:3] == ['ip', 'rule', 'add']):
             before = world.route()
             try:

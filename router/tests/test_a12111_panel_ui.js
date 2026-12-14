@@ -69,7 +69,7 @@ function page(lang,base,ms){const P=load({lang});const s=JSON.parse(JSON.stringi
     const C=page(lang,F);C.T.HV.page='home';const before=C.methods().length;C.T.HV.root={contains:()=>true,querySelectorAll:()=>[],querySelector:()=>null};
     try{C.T.onClick({target:{closest:()=>({dataset:{act:'page',p:'panel'},tagName:'BUTTON',getAttribute(){return null;},setAttribute(){}})},preventDefault(){},stopPropagation(){}});}catch(e){}
     C.T.HV.root=null;assert.strictEqual(C.T.HV.page,'panel',lang+' the menu opens the panel');
-    await C.flush();assert.deepStrictEqual(C.methods().slice(before).filter(m=>!/^(ownvpn_status|ownvpn_view)$/.test(m)),[],lang+' no write');
+    await C.flush();assert.deepStrictEqual(C.methods().slice(before).filter(m=>!/^(ownvpn_status|ownvpn_view|ownvpn_state)$/.test(m)),[],lang+' no write');
     // «Главная» keeps its card
     assert(C.T.pages.home().includes('data-b="sh.ind"'),lang+' the home page keeps the card');
   }

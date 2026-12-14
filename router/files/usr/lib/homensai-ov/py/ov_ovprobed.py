@@ -12,12 +12,14 @@ helper process). Lua twin: lua/ov_ovprobed.lua. ov_main calls only these functio
   stop(app)                           the mode ends: a running helper is killed, its files removed
   status(app, st)                     st['ovprobe'] = ov_ovprobe.view (the lamp «отвечает / молчит» per host), st['settings'] ovpn_probe /
                                       ovpn_probe_fresh (the page's rows)
-Files (RAM only): <ram>/ovprobe.json (the scheduler state - addresses, states, times; no secret), <ram>/ovprobe/ (0700): spec.json (0600,
-the static key of the profiles of the batch - the helper reads and REMOVES it at once; the daemon removes it too) and out.jsonl (the
-helper's lines). The App's own state: app._ovprobe = {'ps', 'run', 'req', 'keysaid'}. App.OVPROBE_CMD (tests: a fake helper) replaces
+Files (RAM only): <ram>/ovprobe.json (the scheduler state - addresses, states, times; no secret), <ram>/ovprobe/ (0700): spec.<id>.json
+(0600, the static key of the profiles of the batch - the helper reads and REMOVES it at once; the daemon removes it too), out.<id>.jsonl
+(the helper's lines; <id> = the run's start in ms) and helper.pid (the running helper: a restarted daemon kills it, O20). The App's own state: app._ovprobe = {'ps', 'run', 'req', 'keysaid'}. App.OVPROBE_CMD (tests: a fake helper) replaces
 [python3, ov_ovprobe.py]."""
 import json
+import math
 import os
+import signal
 import subprocess
 import sys
 
@@ -52,9 +54,17 @@ def _save(app, m):
     ov_exec.write_json(app.r(FILE), m['ps'], sync=False)
 
 
-def _files(app):
+def _files(app, rid=None):
+    """O20 (136 review): each run has its own spec/out (the run id = the start time in ms); helper.pid {pid, spec, out} names the running
+    helper so that after a daemon restart (run=None) the old daemon's helper (alive up to RUN_MAX) is killed and its files removed
+    (_orphan) before a new one starts - never two helpers writing one out.jsonl, never a double probe stream."""
     d = app.r(DIR)
-    return d, os.path.join(d, 'spec.json'), os.path.join(d, 'out.jsonl')
+    x = '.%s' % rid if rid else ''
+    return d, os.path.join(d, 'spec%s.json' % x), os.path.join(d, 'out%s.jsonl' % x), os.path.join(d, 'helper.pid')
+
+
+def _run_id(now):
+    return '%.0f' % math.floor(max(0, now or 0) * 1000)
 
 
 def _rm(path):
@@ -71,9 +81,37 @@ def _cmd(app):
     return [PY if os.path.exists(PY) else (sys.executable or 'python3'), HELPER]
 
 
-def _spawn(app, spec):
+def _orphan(app, m):
+    """Once per daemon start: the helper named by helper.pid (a previous daemon's) is killed - only when /proc/<pid>/cmdline still holds
+    its --spec path (never a recycled pid) - and its spec/out removed."""
+    if m.get('orphan'):
+        return
+    m['orphan'] = True
+    d, _sp, _out, pf = _files(app)
+    o = ov_exec.read_json(pf)
+    if isinstance(o, dict):
+        pid, spec = o.get('pid'), o.get('spec')
+        if isinstance(pid, int) and not isinstance(pid, bool) and pid > 1 and isinstance(spec, str) and spec:
+            try:
+                with open('/proc/%d/cmdline' % pid, 'rb') as f:
+                    c = f.read()
+            except OSError:
+                c = b''
+            if spec.encode('utf-8') in c:
+                try:
+                    os.kill(pid, getattr(signal, 'SIGKILL', signal.SIGTERM))
+                    app._event('ovprobe-orphan killed %d' % pid)
+                except OSError:
+                    pass
+        for p in (o.get('spec'), o.get('out')):
+            if isinstance(p, str) and p.startswith(d + os.sep):
+                _rm(p)
+    _rm(pf)
+
+
+def _spawn(app, spec, rid=None):
     """The spec 0600 in the 0700 RAM dir, then the helper in the background -> the handle (Popen) or (None, why)."""
-    d, sp, out = _files(app)
+    d, sp, out, pf = _files(app, rid)
     try:
         os.makedirs(d, mode=0o700, exist_ok=True)
         os.chmod(d, 0o700)
@@ -93,6 +131,10 @@ def _spawn(app, spec):
     except OSError:
         _rm(sp)
         return None, 'start'
+    try:
+        ov_exec.write_json(pf, {'pid': p.pid, 'spec': sp, 'out': out}, sync=False)
+    except OSError:
+        pass
     return p, None
 
 
@@ -109,8 +151,8 @@ def _kill(run):
         pass
 
 
-def _lines(app):
-    _d, _sp, out = _files(app)
+def _lines(app, rid=None):
+    _d, _sp, out, _pf = _files(app, rid)
     res, done = [], False
     try:
         with open(out, 'rb') as f:
@@ -133,10 +175,11 @@ def _end(app, m, now, why=None, rc=None):
     """The helper ended (or was killed): its lines absorbed, the codes said, the files removed."""
     run = m['run']
     m['run'] = None
-    res, done = _lines(app)
-    _d, sp, out = _files(app)
+    res, done = _lines(app, run.get('id'))
+    _d, sp, out, pf = _files(app, run.get('id'))
     _rm(sp)
     _rm(out)
+    _rm(pf)
     ps, sm = OP.absorb(m['ps'], res, run['t0'], now)
     if done and why is None:
         ps['fail'] = {}
@@ -176,6 +219,7 @@ def facts(app, model, facts, now):
     try:
         m = _m(app)
         if app._daemon:
+            _orphan(app, m)
             _reap(app, m, now)
         f, on, cal = OP.facts_of(m['ps'], OP.targets(model), app.settings)
         facts['ovprobe'], facts['ovprobe_on'], facts['ovprobe_cal'] = f, on, cal
@@ -214,6 +258,7 @@ def _step(app, model, facts, wan, now):
     m['req'] = [ip for ip in m['req'] if ip in known][-REQ_MAX:]
     if not app._daemon or m['run'] is not None or wan is False:
         return
+    _orphan(app, m)
     busy, connecting = _busy(app)
     jobs, ps = OP.plan(m['ps'], tg, m['req'], busy, now, app.settings, not connecting)
     if not jobs:
@@ -230,7 +275,8 @@ def _step(app, model, facts, wan, now):
         _save(app, m)
         return
     why = sorted({j['why'] for j in spec['jobs']})
-    h, bad = _spawn(app, spec)
+    rid = _run_id(now)
+    h, bad = _spawn(app, spec, rid)
     spec.clear()  # the static keys leave this process's memory with the dict (the helper has its own copy)
     if h is None:
         m['ps'], first = OP.failed(m['ps'], now)
@@ -238,7 +284,7 @@ def _step(app, model, facts, wan, now):
             app.say(C('OWN-OVPN-PROBE-HELPER'), [['why', bad], ['rc', None]])
         _save(app, m)
         return
-    m['run'] = {'h': h, 't0': now, 'why': why}
+    m['run'] = {'h': h, 't0': now, 'why': why, 'id': rid}
     _save(app, m)
 
 
@@ -259,10 +305,12 @@ def stop(app):
     if not m or m.get('run') is None:
         return
     _kill(m['run'])
+    rid = m['run'].get('id')
     m['run'] = None
-    _d, sp, out = _files(app)
+    _d, sp, out, pf = _files(app, rid)
     _rm(sp)
     _rm(out)
+    _rm(pf)
 
 
 def status(app, st, model=None):

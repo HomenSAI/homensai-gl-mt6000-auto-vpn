@@ -413,7 +413,7 @@ function ovCreate(c){
     function draw(){var n=q('[data-la-box]');if(n)n.innerHTML=body();}
     function take(x,fresh){v=x;base=arr(x.items).join('\n');if(fresh)text=base;}
     function load(fresh){
-      return c.rpcCall('ownvpn_view',['action'])('lane_get:'+set).then(function(r){  // a12-94 B-11: the read ACL method
+      return c.rpcCall('ownvpn_state',['part'])('lane:'+set).then(function(r){  // a12-94 B-11: the read ACL method
         var x=r&&r.done===true&&r.lane&&typeof r.lane==='object'?r.lane:null;
         if(!x){v=null;res='<p data-la-answer="refused">'+codeLine(r&&r.code||'VPN-OWN-189')+(r&&r.why?' · '+laWhy(r.why):'')+'</p>';draw();return null;}
         var d=!fresh&&LADRAFT[set];

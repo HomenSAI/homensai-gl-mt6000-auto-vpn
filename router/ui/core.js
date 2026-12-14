@@ -48,7 +48,7 @@ var RPC_PATH={state:'auto'};  // 'auto' | 'switched' (on admin/ubus) | 'closed' 
 /* the «read» methods of the ACL (router/files/usr/share/rpcd/acl.d/luci-app-homensai-vpn.json; router/tests/test_a1297_rpc_reads_ui.js
    keeps the two lists equal) */
 var RPC_READS={status:1,history:1,auto_live:1,statistics:1,inventory:1,events:1,priority_preview:1,preparation_preview:1,speed_live:1,advisor:1,
-  probe_targets:1,experiment:1,restore_info:1,boot_timeline:1,lane_stats:1,ownvpn_status:1,ownvpn_view:1};
+  probe_targets:1,experiment:1,restore_info:1,boot_timeline:1,lane_stats:1,ownvpn_status:1,ownvpn_view:1,ownvpn_state:1};
 function rpcAdminURL(){try{return typeof L!=='undefined'&&L&&typeof L.url==='function'?L.url('admin/ubus'):null;}catch(e){return null;}}
 function rpcBaseNow(){try{return typeof rpc.getBaseURL==='function'?rpc.getBaseURL():null;}catch(e){return null;}}
 function rpcErrText(e){return String((e&&(e.message||e))||'');}

@@ -1,14 +1,18 @@
 -- HomenS.AI «Свой VPN» / Serhii Khomenko / https://homensai.com -- see LICENSE
 -- a12-111 glui (owner 30.11, BACKLOG-110 item 9): the state of «Свой VPN» for the note on GL's admin pages. Called by GL's /rpc
 -- object homensai_ov (rpc_homensai_ov.lua, inside GL's nginx: GL has checked the admin session) and by the tests (lua5.1 + cjson).
--- READ ONLY: the module's own files (mode.json on flash; core.json / ovpn.json in RAM; model.json on flash). The answer is a WHITE
+-- READ ONLY: the module's own files (mode.json on flash; core-state.json / ovpn.json in RAM; model.json on flash). The answer is a WHITE
 -- LIST built here field by field: mode, state, wan, the channels (role, protocol, server NAME, country, connecting), the GL language
 -- and the link of our page - never a key, a psk, a host address, a login or a session id.
 local M = {}
 M.CONF = '/etc/homensai-ov'
 M.RAM = '/var/run/homensai-ov'
 M.PAGE = '/cgi-bin/luci/admin/services/homensai-vpn'
-M.STALE = 180         -- s: core.json older than this = the module does not answer (VPN-OWN-604)
+-- a13-137 F13 (review N-3, owner rule «one core state for every reading»): the note reads the page's own core state <ram>/core-state.json
+-- (ov_state.build: meta, internet, pair.carrier, lanes[].via) with ITS freshness bound meta.stale_after_s and the same boot - never a
+-- verdict of its own from core.json. STALE = the bound when the file does not carry one (= ov_state.stale_after_s(): 3 ticks of 10 s)
+M.STALE = 30          -- s: a core state older than this = the module does not answer (VPN-OWN-604)
+M.STATE = '/core-state.json'
 M.MAX_CHANNELS = 8
 M.MAX_NAME = 64
 M.NO_STATUS = 'VPN-OWN-604'
@@ -57,10 +61,23 @@ function M.lang(v)
   return 'en'
 end
 
+-- the carrier of a channel by the core state -> {tunnel, server} | nil
+local function live_of(cs, id)
+  if type(cs) ~= 'table' then return nil end
+  local p = type(cs.pair) == 'table' and cs.pair or nil
+  if p and p.channel == id and type(p.carrier) == 'table' then return {tunnel = p.carrier.tunnel, server = p.carrier.server} end
+  if type(cs.lanes) == 'table' then
+    for _, ln in ipairs(cs.lanes) do
+      if type(ln) == 'table' and ln.id == id and type(ln.via) == 'table' then return {tunnel = ln.via.tunnel, server = ln.via.server} end
+    end
+  end
+  return nil
+end
+
 -- one channel -> {id, role, proto, server, country, connecting} (pure)
-local function channel(ch, core, model, ovpn)
-  local live = type(core) == 'table' and by_id(core.channels, ch.id) or nil
-  local carrier = (live and type(live.carrier) == 'string' and live.carrier) or (type(ch.active) == 'string' and ch.active) or nil
+local function channel(ch, cs, model, ovpn)
+  local live = live_of(cs, ch.id)
+  local carrier = (live and type(live.tunnel) == 'string' and live.tunnel) or (type(ch.active) == 'string' and ch.active) or nil
   local out = {id = str(ch.id, 16), role = (ch.role == 'pair' or ch.role == 'lane') and ch.role or 'lane'}
   if not carrier then return out end
   local tun = by_id(model.tunnels, carrier)
@@ -68,19 +85,15 @@ local function channel(ch, core, model, ovpn)
   local srv
   if tun then
     out.proto = 'wireguard'
-    local t = type(core) == 'table' and by_id(core.tunnels, carrier) or nil
-    local sid = (t and type(t.server) == 'string' and t.server) or (type(tun.active) == 'string' and tun.active) or nil
+    local sid = (live and live.tunnel == carrier and type(live.server) == 'string' and live.server) or (type(tun.active) == 'string' and tun.active) or nil
     srv = sid and by_id(model.servers, sid) or nil
   elseif ovp then
     out.proto = 'openvpn'
     local st = type(ovpn) == 'table' and type(ovpn[carrier]) == 'table' and ovpn[carrier] or nil
-    local now = st and type(st.now) == 'table' and st.now or nil
     if st and st.connecting == true then out.connecting = true end
-    if now and type(ovp.servers) == 'table' then
-      for _, h in ipairs(ovp.servers) do
-        if type(h) == 'table' and h.host == now[1] and (now[2] == nil or h.port == now[2]) then srv = h; break end
-      end
-    end
+    -- a13-137 R2-7 (Codex 6.3 re-review №7): the OpenVPN server of the core state (its host id), never ovpn.json's host beside it
+    local sid = live and live.tunnel == carrier and type(live.server) == 'string' and live.server or nil
+    srv = sid and by_id(ovp.servers, sid) or nil
   end
   if srv then
     out.server = str(srv.name) or str(srv.host_name)
@@ -89,19 +102,26 @@ local function channel(ch, core, model, ovpn)
   return out
 end
 
--- the whole answer from the decoded files (pure; now = wall seconds)
-function M.summary(mode_doc, core, model, ovpn, now, lang)
+-- the whole answer from the decoded files (pure; now = wall seconds, up = uptime seconds, boot = the kernel boot id)
+function M.summary(mode_doc, cs, model, ovpn, now, lang, up, boot, gone)
   local mode = type(mode_doc) == 'table' and mode_doc.mode or nil
   if mode ~= 'on' and mode ~= 'off' and mode ~= 'enabling' and mode ~= 'restoring' then
     mode = (mode_doc == nil) and 'off' or 'unknown'
   end
   local res = {v = 1, product = 'HomenS.AI', mode = mode, lang = M.lang(lang), page = M.PAGE, channels = {}}
   if mode == 'off' then res.state = 'off'; return res end
-  local t = type(core) == 'table' and tonumber(core.t) or nil
-  if t and type(now) == 'number' then res.age = math.max(0, math.floor(now - t)) end
-  if type(core) == 'table' and (core.wan == 'up' or core.wan == 'down') then res.wan = core.wan end
+  local meta = type(cs) == 'table' and type(cs.meta) == 'table' and cs.meta or nil
+  if meta and type(boot) == 'string' and meta.boot ~= boot then meta, cs = nil, nil end  -- another boot: no current state
+  -- a13-137 R2-7: the rpc's rule (ov_state.serve) - a state the daemon wrote is never current without the daemon
+  if meta and gone == true and meta.source ~= 'rpc' then meta, cs = nil, nil end
+  local mu, mt = meta and tonumber(meta.up) or nil, meta and tonumber(meta.made_at) or nil
+  if mu and type(up) == 'number' then res.age = math.max(0, math.floor(up - mu))  -- the core state's own clock (as ov_state.serve)
+  elseif mt and type(now) == 'number' then res.age = math.max(0, math.floor(now - mt)) end
+  local lim = meta and tonumber(meta.stale_after_s) or M.STALE
+  local net = type(cs) == 'table' and type(cs.internet) == 'table' and cs.internet or nil
+  if net and (net.wan == 'up' or net.wan == 'down') then res.wan = net.wan end
   if mode == 'on' then
-    if not t or (res.age or 0) > M.STALE then res.state = 'stale'; res.code = M.NO_STATUS
+    if not meta or res.age == nil or res.age > lim then res.state = 'stale'; res.code = M.NO_STATUS
     elseif res.wan == 'down' then res.state = 'nowan'
     else res.state = 'on' end
   else
@@ -117,7 +137,7 @@ function M.summary(mode_doc, core, model, ovpn, now, lang)
     end
     for i, ch in ipairs(pairs_first) do
       if i > M.MAX_CHANNELS then break end
-      res.channels[#res.channels + 1] = channel(ch, core, model, ovpn)
+      res.channels[#res.channels + 1] = channel(ch, cs, model, ovpn)
     end
   end
   return res
@@ -152,8 +172,23 @@ function M.status(opt)
   local mode = type(mode_doc) == 'table' and mode_doc.mode or 'off'
   local res
   if mode == 'off' or mode_doc == nil then res = M.summary(mode_doc, nil, nil, nil, opt.now, opt.lang)
-  else res = M.summary(mode_doc, M.read_json(ram .. '/core.json'), M.read_json(conf .. '/model.json'), M.read_json(ram .. '/ovpn.json'),
-    opt.now or os.time(), opt.lang) end
+  else
+    local up = opt.up
+    if up == nil then up = tonumber(string.match(rd('/proc/uptime') or '', '^([%d%.]+)')) end
+    local boot = opt.boot
+    if boot == nil then boot = string.match(rd('/proc/sys/kernel/random/boot_id') or '', '^([%w%-]+)') end
+    local gone = opt.gone
+    if gone == nil then  -- a13-137 R2-7 / R3-7: the daemon's pid is not a live module daemon (ov_main daemon_alive; no pid = gone)
+      gone = true
+      local pid = tonumber(string.match(rd(ram .. '/daemon.pid') or '', '^%s*(%d+)%s*$') or '')
+      if type(pid) == 'number' and pid == math.floor(pid) then
+        local cmd = rd((opt.proc or '/proc') .. '/' .. string.format('%d', pid) .. '/cmdline') or ''
+        gone = not (cmd:find('ov_main', 1, true) and cmd:find('daemon', 1, true))
+      end
+    end
+    res = M.summary(mode_doc, M.read_json(ram .. M.STATE), M.read_json(conf .. '/model.json'), M.read_json(ram .. '/ovpn.json'),
+      opt.now or os.time(), opt.lang, up, boot, gone)
+  end
   res.luci_port = M.luci_port(rd(opt.uhttpd or '/etc/config/uhttpd'))
   return res
 end

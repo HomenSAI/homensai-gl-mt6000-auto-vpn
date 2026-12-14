@@ -53,6 +53,7 @@ import ov_boottl  # noqa: E402
 import ov_codes  # noqa: E402
 import ov_ctl  # noqa: E402
 import ov_jview  # noqa: E402  (a13-119: the journal by time; ov_journal = the transaction journal)
+import ov_state  # noqa: E402  (a13-137 «единое ядро данных»: the ONE state snapshot of the page)
 import ov_dns  # noqa: E402
 import ov_estim  # noqa: E402  (a12-111: the estimate of the time without internet per bridge position)
 import ov_exec  # noqa: E402
@@ -69,6 +70,7 @@ import ov_health  # noqa: E402
 import ov_import  # noqa: E402
 import ov_journal  # noqa: E402
 import ov_judge  # noqa: E402  (a13-130 judge)
+import ov_online  # noqa: E402  (a13-137 stage 5: the readiness map «интернет всегда»)
 import ov_kernel  # noqa: E402
 import ov_lanes  # noqa: E402
 import ov_mode  # noqa: E402
@@ -236,6 +238,12 @@ SETTINGS.update(ov_prov.SETTINGS)
 # a12-112 loss (owner 02.12 15:10): the background WAN loss probe - loss_every s between rounds (0 = off), loss_bad % = «loses» for the walk
 LOSS_KEYS = ov_loss.KEYS
 SETTINGS.update(ov_loss.SETTINGS)
+# a13-137 stage 5 «интернет всегда» (owner 13.12): the readiness map's cadence - the carrier 5 s, the hot reserve 15 s, the circle of the
+# other servers 30 s, a «yes» fresh for a move 120 s (whole seconds, set:<key> and the product UCI; defaults and bounds: ov_online)
+ONLINE_KEYS = ov_online.KEYS
+SETTINGS.update(ov_online.SETTINGS)
+# owner 13.12: online_strict goes to the controller (ov_ctl.online_now: 0 = the LAN moves at once onto a fresh «yes», 1 = the strict wait)
+CTL_KEYS = CTL_KEYS + ('online_strict',)
 # stage A (lesson №22, Mullvad early_boot_firewall): a settings file that cannot be read = the strictest variant
 STRICT = {'local_ifaces': [], 'direct_ifaces': [], 'all_dead': 'killswitch', 'dns': 'tunnel', 'lanes': {}}
 EVENTS_MAX = 64 * 1024
@@ -303,6 +311,8 @@ MIN_SETTING.update({k: v[0] for k, v in ov_prov.BOUNDS.items()})  # a12-111 item
 MAX_SETTING.update({k: v[1] for k, v in ov_prov.BOUNDS.items()})
 MIN_SETTING.update({k: v[0] for k, v in ov_loss.BOUNDS.items()})  # a12-112 loss (ov_loss.BOUNDS)
 MAX_SETTING.update({k: v[1] for k, v in ov_loss.BOUNDS.items()})
+MIN_SETTING.update({k: v[0] for k, v in ov_online.BOUNDS.items()})  # a13-137 stage 5 (ov_online.BOUNDS)
+MAX_SETTING.update({k: v[1] for k, v in ov_online.BOUNDS.items()})
 TPUT_URL = re.compile(r'https://[A-Za-z0-9.-]{1,100}(?::[0-9]{1,5})?(?:/[A-Za-z0-9._~/?=&%-]{0,150})?\Z')  # a12-110: tput_url (HTTPS, no quote)
 NONEMPTY = ('probe_targets', 'dns_servers')
 HOSTPORT = re.compile(r'([0-9]{1,3}(?:\.[0-9]{1,3}){3}):([0-9]{1,5})\Z')
@@ -386,7 +396,7 @@ def status_guard(k, fw=None):
     obs = k.get('observed') if isinstance(k, dict) else None
     if not isinstance(obs, dict):
         return None
-    nft = obs.get('nft_present') is True
+    nft = obs.get('nft_present') is True and obs.get('nft_broken') is not True  # a13-137 C2: an empty / broken table is no guard
     return {'nft': nft, 'ipt': (obs.get('ipt_hooked') is True) if 'ipt_hooked' in obs else None,
             'ok': nft and not (fw == 'ipt' and obs.get('ipt_hooked') is not True)}
 
@@ -407,6 +417,8 @@ def product_map(v):
     account_sessions_limit (1..50, default 10) -> account_sessions; account_sessions_other (0..50, default ov_stops.knob('sessions_others') = 2,
     owner 28.11 - a12-98 AR-07: was 0 here while every controller said 2) -> sessions_others.
     net_freeze_reboot ('1') -> netwd_enabled (the module's network watchdog follows the product option, default off).
+    a13-137 stage 5: online_carrier_s / online_reserve_s / online_sweep_s / online_fresh_s -> online_carrier / ... (ov_online.BOUNDS,
+    a bad value = the default 5 / 15 / 30 / 120); online_strict ('0' / '1', owner 13.12) -> online_strict (a bad value = 0).
     a12-98 AR-06: the bridge is a MODULE-ONLY key (settings.json 'bridge', saved by the page «Свой VPN» through cmd_setting set:bridge) -
     the product has no such setting; the UCI server_bridge is no longer read (an old or hand-made value made the owner's switch bounce).
     Lua twin: ov_main.product_map; shared cases test_ov_p.MAPS."""
@@ -453,6 +465,9 @@ def product_map(v):
         out['sessions_others'] = num('account_sessions_other', S.knob('sessions_others'), 0, 50)  # a12-98 AR-07
     if 'net_freeze_reboot' in v:
         out['netwd_enabled'] = isinstance(v.get('net_freeze_reboot'), str) and v['net_freeze_reboot'].strip() == '1'
+    for k in ov_online.KEYS:  # a13-137 stage 5: the readiness map - UCI ov_online.UCI[k] (<key>_s whole seconds; online_strict 0 / 1)
+        if isinstance(v.get(ov_online.UCI[k]), str):  # only a value the product's UCI really holds wins over the page's saved one
+            out[k] = num(ov_online.UCI[k], ov_online.SETTINGS[k], ov_online.BOUNDS[k][0], ov_online.BOUNDS[k][1])
     return out
 
 
@@ -881,9 +896,10 @@ class App:
         if model is None:
             return None
         o = self.kernel(model).get('observed')
-        if o is None or (o.get('nft_present') and (self.fw_backend() != 'ipt' or o.get('ipt_hooked'))):
+        if o is None or (o.get('nft_present') and o.get('nft_broken') is not True  # a13-137 C2: a broken table is rearmed too
+                         and (self.fw_backend() != 'ipt' or o.get('ipt_hooked'))):
             return None
-        return self.killswitch_rearm()
+        return self.killswitch_rearm(o.get('nft_broken') is True)  # a13-137 R11: a broken one rebuilt
 
     # files ----------------------------------------------------------------------------------------------------------
     def p(self, name):
@@ -1901,6 +1917,20 @@ class App:
         os.replace(tmp, name, src_dir_fd=dfd, dst_dir_fd=dfd)
         os.fsync(dfd)
 
+    _usb_ver_take = None
+
+    def _usb_version(self, dfd, dev):
+        """a13-137 (owner 14.12: «когда роутер ведет запись на флешку статистики, он должен прописывать туда, какая у него версия стоит
+        текущая. Если версия меняется, она прописывается как измененная»): <stick>/version.json names the installed package version,
+        versions.jsonl gets one record per change (the first one on a stick: prev null) and VPN-OWN-714 says it. -> the step or None."""
+        step = ov_usb.version_step(self._usb_read_small(dfd, dev, ov_usb.VERSION, 4096), self._glog_pkg(), self.ctx.wall())
+        if step is None:
+            return None
+        self._usb_append(dfd, dev, ov_usb.VERSIONS, step['line'], ov_usb.VERSIONS_SIZE, 2)
+        self._usb_copy(dfd, dev, ov_usb.VERSION, step['json'])
+        self.usb_say(C('OWN-VERSION-CHANGED'), [['from', step['prev']], ['to', self._glog_pkg()]])
+        return step
+
     def _usb_read_small(self, dfd, dev, name, cap=8 * 1024 * 1024):
         """A small file of the folder fd as text (None = none), never through a link."""
         if self._usb_node(dfd, name, 'reg', dev) is None:
@@ -1986,6 +2016,9 @@ class App:
         try:
             dfd, dev = self.usb_base(cur['dir'], cur['sub'])
             try:
+                if self._usb_ver_take != self._usb_take:  # a13-137 (owner 14.12): once per take of a stick (a restart / an upgrade = a take)
+                    self._usb_version(dfd, dev)
+                    self._usb_ver_take = self._usb_take
                 if isinstance(b.get('ev'), str) and b['ev']:
                     self._usb_append(dfd, dev, ov_usb.EVENTS, b['ev'], ov_usb.EVENTS_SIZE, ov_usb.EVENTS_KEEP)
                 if isinstance(b.get('hist'), str) and b['hist']:
@@ -3749,10 +3782,11 @@ class App:
                 days = x.get('days') if isinstance(x, dict) and isinstance(x.get('days'), list) else []
                 x = self.wear_read()
                 x['days'] = days
-                try:
-                    ov_exec.write_json(self.r(ov_wear.FILE), x, sync=False)
-                except OSError:
-                    pass
+                if not getattr(self, '_state_ro', False):  # a13-137: the state built by a read (mode off) writes nothing
+                    try:
+                        ov_exec.write_json(self.r(ov_wear.FILE), x, sync=False)
+                    except OSError:
+                        pass
             out = {k: x.get(k) for k in ov_wear.VIEW if x.get(k) is not None}
             out.update(ov_wear.day_delta(x.get('days')))
             return out
@@ -3831,10 +3865,11 @@ class App:
                 days = x.get('days') if isinstance(x, dict) and isinstance(x.get('days'), list) else []
                 x = self.wear_read()
                 x['days'] = days
-                try:
-                    ov_exec.write_json(self.r(ov_wear.FILE), x, sync=False)
-                except OSError:
-                    pass
+                if not getattr(self, '_state_ro', False):  # a13-137: the state built by a read (mode off) writes nothing
+                    try:
+                        ov_exec.write_json(self.r(ov_wear.FILE), x, sync=False)
+                    except OSError:
+                        pass
             out = {k: x.get(k) for k in ov_wear.VIEW if x.get(k) is not None}
             out.update(ov_wear.day_delta(x.get('days')))
             return out
@@ -4692,7 +4727,8 @@ class App:
     @staticmethod
     def _ah_of(data, now):
         a = data.get('ah') if isinstance(data.get('ah'), list) else []
-        return [x for x in a if isinstance(x, int) and not isinstance(x, bool) and 0 <= now - x < 3600]
+        # a13-137 R6 (Codex 6.3 r6 №8): an entry a few seconds «in the future» (the wall clock stepped back) still counts for the hour
+        return [x for x in a if isinstance(x, int) and not isinstance(x, bool) and -86400 < now - x < 3600]  # R7: any step back up to a day
 
     def alert_limit(self):
         v = self.settings.get('tg_max_hour')
@@ -4850,7 +4886,9 @@ class App:
         held = self._held_of(data)  # a12-110: the alert limiter
         ah = self._ah_of(data, now)
         hs = data.get('hs') if isinstance(data.get('hs'), int) and not isinstance(data.get('hs'), bool) else None
-        if kind != 'alert-sum' and ((kind not in self.NOTICE_EACH and isinstance(prev, int) and not isinstance(prev, bool) and 0 <= now - prev < self.NOTICE_EVERY)
+        # a13-137 (gate flake 13.12, root cause; Codex r7 №8): the wall clock may step BACK (NTP / VM sync) - the hour holds until the
+        # clock passes the last notice + 1 h, for a step back of up to a day (a mark further «in the future» = a broken clock then: ignored)
+        if kind != 'alert-sum' and ((kind not in self.NOTICE_EACH and isinstance(prev, int) and not isinstance(prev, bool) and -86400 < now - prev < self.NOTICE_EVERY)
                                     or (kind not in self.ALERT_NEVER_HELD and len(ah) >= self.alert_limit())):
             told = None
             k = ov_codes.CODES[code]['key']
@@ -5511,12 +5549,37 @@ class App:
             if isinstance(st.get('nft'), str):
                 texts.append(st['nft'])
             peers = st.get('peers') or []
+        sec = list(texts)
         if isinstance(jr, dict) and isinstance(jr.get('plan'), dict):
+            ph = (jr.get('journal') or {}).get('phase') if isinstance(jr.get('journal'), dict) else None
+            # a13-137 R13 (Codex 6.3 r13 CRITICAL): the security signature trusts a transition's texts only WHILE it runs - after COMMITTED
+            # only its final text, after ROLLED-BACK only the old one (a finished plan's `nft:old` with the exemptions the owner removed
+            # never vouches for a table any more). R14 (Codex 6.3 r14 CRITICAL): a FINISHED plan whose state was not written after it
+            # (state_written, _commit_state) - state.json is stale: only the plan's own text vouches; once written, only state.json
+            done = ph in ('COMMITTED', 'ROLLED-BACK')
+            # R15 (Codex 6.3 r15 MEDIUM): «written» counts only with a READABLE state text - a lost state.json falls back to the plan's
+            # R16 (Codex 6.3 r16 MEDIUM): a state text that is not ours (empty / unparsable) is no reference; written = state.json is
+            # newer than this journal whatever its phase (ROLLBACK-INCOMPLETE too): only state.json vouches
+            if jr.get('state_written') is True and isinstance(st, dict) and ov_kernel.nft_meta_text(st.get('nft')) is not None:
+                trust = ()
+            else:
+                trust = ('nft:final',) if ph == 'COMMITTED' else ('nft:old',) if ph == 'ROLLED-BACK' else ('nft:final', 'nft:union', 'nft:old')
+                pt = jr['plan'].get('texts') if isinstance(jr['plan'].get('texts'), dict) else {}
+                if done and any(ov_kernel.nft_meta_text(pt.get(k)) is not None for k in trust):  # R17 (r17 MEDIUM-2): an own text only
+                    sec = []  # a plan with no nft text (a peer restart): the applied state stays the reference
+                    # R18 (Codex 6.3 r18 HIGH-2): the reference is the applied state the rearm and the repair use (applied_ref) - a
+                    # rollback whose live «old» table was not its prev (a resumed plan) never makes the guard and the rearm disagree
+                    ref = self.applied_ref()
+                    if isinstance(ref, dict):
+                        sec = [ov_plan.after(ref)['nft']]
+                        trust = ()
             for k in ('nft:final', 'nft:union', 'nft:old'):
                 t = jr['plan'].get('texts', {}).get(k)
                 if isinstance(t, str) and t not in texts:
                     texts.append(t)
-        return {'nft_texts': texts, 'peers': peers}
+                if isinstance(t, str) and k in trust and t not in sec:
+                    sec.append(t)
+        return {'nft_texts': texts, 'peers': peers, 'sec_texts': sec}
 
     def killswitch_routes(self, model):
         """Review 26.11: the routing kill switch of every path (early, boot, the tick repair after a firewall reload) covers the
@@ -5531,7 +5594,20 @@ class App:
 
     def kernel(self, model):
         self.fw_backend()  # a72c B7: sets ctx.fw before the kernel is read (the iptables part is read only under that backend)
-        return ov_exec.read_kernel(self.ctx, model, self.idpub(model), self.hint())
+        k = ov_exec.read_kernel(self.ctx, model, self.idpub(model), self.hint())
+        self._klast, self._klast_t = k, self.ctx.clock()  # a13-137: the state of the same tick reuses this read (status_table)
+        self._klast_key = self.kernel_key(model)  # Nano D9: ... only for the same model
+        return k
+
+    @staticmethod
+    def kernel_key(model):
+        """Nano D9: the model a kernel read belongs to (every tunnel: id, device, server, identity; every OpenVPN member: id, device; every
+        channel: id, carrier) - the state reuses the tick's read only for the same model (a switch / a purge in the tick reads again).
+        Lua twin: App.kernel_key"""
+        m = model if isinstance(model, dict) else {}
+        part = lambda xs, ks: ';'.join(':'.join(str(x.get(k)) for k in ks) for x in xs or [] if isinstance(x, dict))  # noqa: E731
+        return '|'.join([part(m.get('tunnels'), ('id', 'dev', 'active', 'identity')), part(m.get('openvpn'), ('id', 'dev')),
+                         part(m.get('channels'), ('id', 'active'))])
 
     def want(self, model, only=None):
         """The desired state with the user settings of Ф2 (LAN-side devices, the DNS redirect, conntrack deletion).
@@ -6023,7 +6099,7 @@ class App:
     def settings_changed(self, model):
         """Only the Ф2 setting parts of a fully committed state (never a closed / half-booted one: the controller's own
         actions bring those up - a re-plan there would wait for a dead carrier every tick)."""
-        c, w = self.committed(), self.want(model)
+        c, w = self.applied_ref(), self.want(model)  # R18 (Codex 6.3 r18 HIGH-1): compared with the trusted applied state
         if not isinstance(c, dict) or c.get('closed'):
             return False
         # stage A (R10): the tunnel MTU follows the WAN - a changed WAN MTU is applied by one diff plan (no break)
@@ -6140,7 +6216,7 @@ class App:
         if not plan['steps']:
             self._commit_state(desired)
             return {'code': plan['code'], 'phase': 'COMMITTED', 'failed': None, 'waited': [], 'steps': 0}
-        res = ov_exec.apply(self.ctx, plan, desired, self.committed(), self.r('journal.json'), kind, fail_closed,
+        res = ov_exec.apply(self.ctx, plan, desired, self.applied_ref(), self.r('journal.json'), kind, fail_closed,  # R16: the trusted prev
                             sync=False, wait_opts={'handshake': hs or self.settings['handshake_wait'], 'async': async_devs or [],
                                                    'ready': list(self._ready if self._ready is not None
                                                                  else self.ready_devs(model, k)) + list(ready_add or [])},
@@ -6213,9 +6289,34 @@ class App:
                 out.append(t['dev'])
         return out
 
+    OPEN_PHASES = ('APPLYING', 'ROLLING-BACK', 'ROLLBACK-INCOMPLETE')
+
     def _commit_state(self, desired):
+        """the applied state written. a13-137 R14..R16 (Codex 6.3 r14/r15/r16): the journal and state.json never disagree in a way that
+        lets an old text vouch: (1) an OPEN plan this commit supersedes (a resume / rollback the kernel already reached: no steps) is
+        closed FIRST - phase COMMITTED, its only text the new one - and a journal that cannot be written is removed (never left open);
+        (2) state.json; (3) the mark state_written (failing it leaves «COMMITTED, the plan's own text» = the same new text)."""
         a = ov_plan.after(desired)
+        path = self.r('journal.json')
+        jr = ov_exec.read_json(path)
+        if isinstance(jr, dict) and isinstance(jr.get('journal'), dict) and jr['journal'].get('phase') in self.OPEN_PHASES:
+            jr = dict(jr, journal=dict(jr['journal'], phase='COMMITTED'), plan={'texts': {'nft:final': a['nft']}, 'steps': []},
+                      target=desired, superseded=True, state_written=False)
+            try:
+                ov_exec.write_json(path, jr, sync=False)
+            except OSError:
+                jr = None
+                try:
+                    os.remove(path)
+                except OSError:
+                    pass
         ov_exec.write_json(self.r('state.json'), {'desired': desired, 'nft': a['nft'], 'peers': a['peers']}, sync=False)
+        if isinstance(jr, dict) and jr.get('state_written') is not True:
+            jr['state_written'] = True
+            try:
+                ov_exec.write_json(path, jr, sync=False)
+            except OSError:
+                pass
 
     # gate -----------------------------------------------------------------------------------------------------------
     def _read(self, path):
@@ -7213,11 +7314,13 @@ class App:
         got = []
         for s in e.get('servers') or []:
             if isinstance(s, dict) and ov_ovprof.host_ok(e, s) and isinstance(fx.get(s.get('host')), dict):
-                x = fx[s['host']]
-                if isinstance(x.get('at'), (int, float)) and 0 <= now - x['at'] <= fresh and isinstance(x.get('alive'), bool):
+                # a13-137 C10 (Codex 12.12): ONE reader of the probe (ov_ovprof.probe_alive): the record counts only for this row's
+                # port + protocol and only while younger than `fresh` (the walk's boundary; was: any port / protocol of the IP, <= fresh)
+                v = ov_ovprof.probe_alive(s, fx[s['host']], now, fresh)
+                if v is not None:
                     fa = ov_ovpn.failed_at(tst, s['host'])
                     void = isinstance(fa, (int, float)) and fa != 0 and 0 <= now - fa < self.HELD_VOID
-                    got.append(x['alive'] and not void)
+                    got.append(v and not void)
         if any(got):
             return True
         return False if got else None
@@ -7349,7 +7452,8 @@ class App:
                         'skip': t.job is not None and (self._ovjob.get(tid) == t.job['gen'] or self._ovref.get(tid) == t.job['gen'])}
             if verdict == 'alive' and code == C('OWN-PASSIVE-ALIVE'):
                 out[tid]['passive'] = True  # walkfix R2: alive by its bytecount only (the probe failed) - capped by ov_ctl (passive_max)
-        for tid in [x for x in self._ov if x not in seen]:  # a member left the model
+        gone = [x for x in self._ov if x not in seen]
+        for tid in gone:  # a member left the model
             t = self._ov.pop(tid)
             self._ovdown(t, now)  # a12-111 sessgap
             self._ovcheck.pop(tid, None)
@@ -7362,8 +7466,8 @@ class App:
             own = {d: e['id'] for e in ov_mode.ovpn_members(model) for d in ov_ovprof.devs(e)}
             self.ovpn_orphans(now, {n: ([['tunnel', own[n]]] if n in own else []) + [['why', 'twin' if n in own else 'tunnel']]
                                     for n in self._ovadopt})
-        if self._ov or seen:  # the status page reads this file (the processes live in this daemon only)
-            ov_exec.write_json(self.r('ovpn.json'), self.ovpn_view(), sync=False)
+        if self._ov or seen or gone:  # the status page reads this file (the processes live in this daemon only); a13-137 O9: the last
+            ov_exec.write_json(self.r('ovpn.json'), self.ovpn_view(), sync=False)  # member gone is written too (no ghost of it)
         return out
 
     # a12-98 (stand -97 28.11: after the package upgrade the daemon ADOPTED two -96 OpenVPN processes that lacked the new --pull-filter /
@@ -9408,7 +9512,8 @@ class App:
     # and the home of the module-only keys (bridge, hold_gl, stops, ovpn, the lanes) - those are never read from the UCI.
     PRODUCT_UCI = ('recovery_return_policy', 'recovery_primary_stable', 'recovery_rescue_stable', 'recovery_priority_member',
                    'server_order', 'server_first', 'server_first_total', 'server_warm', 'server_warm_every', 'server_first_fresh_s',
-                   'lanes_character', 'net_freeze_reboot', 'account_sessions_limit', 'account_sessions_other')
+                   'lanes_character', 'net_freeze_reboot', 'account_sessions_limit', 'account_sessions_other',
+                   'online_carrier_s', 'online_reserve_s', 'online_sweep_s', 'online_fresh_s', 'online_strict')  # a13-137 stage 5
     PRODUCT_EVERY = 60
 
     # owner 23.11 (17:00, «мы забираем на себя всё»): while the mode is on the tunnels have ONE owner. GL's own switching scripts
@@ -9575,7 +9680,7 @@ class App:
     # process) marks <ram>/settings.changed; the other keys of settings.json (lanes, lab keys) still apply at the next start of the mode
     RELOAD_KEYS = ('warm_best', 'fails_needed') + BRIDGE_KEYS + ('hold_gl', 'bridge', 'stops', 'ovpn', 'net_mode', 'direct_ifaces',  # a12-107
                                                               'usb_logs', 'usb_state', 'usb_warn_new', 'news', 'news_channel', 'gl_ui', 'nord_keys',  # a12-111 nordkeys: + nord_keys; a12-111 glui: + gl_ui; a12-111 glog / wear: + 'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles'
-                                                              'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles') + ANALOG_KEYS + ('tput_url', 'test') + TEST_KEYS + PROV_KEYS + LOSS_KEYS  # a12-112 loss: + LOSS_KEYS; a12-107: + usb_logs; a12-108: + usb_state; a12-110: + usb_warn_new, news, news_channel, the analog keys, tput_url
+                                                              'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles') + ANALOG_KEYS + ('tput_url', 'test') + TEST_KEYS + PROV_KEYS + LOSS_KEYS + ONLINE_KEYS  # a13-137: + ONLINE_KEYS; a12-112 loss: + LOSS_KEYS; a12-107: + usb_logs; a12-108: + usb_state; a12-110: + usb_warn_new, news, news_channel, the analog keys, tput_url
     RELOAD_FLAG = 'settings.changed'
 
     def settings_reload(self):
@@ -9631,28 +9736,129 @@ class App:
         o = k['observed']
         if o is None:
             return k, False
-        table = not o.get('nft_present') or (self.fw_backend() == 'ipt' and not o.get('ipt_hooked'))
-        c = self.committed()
+        self.rule_foreign_note(k)
+        if k.get('foreign_routes'):
+            # a13-137 R2-1 (Codex 6.3 re-review №1, CRITICAL): a foreign route in the module's table made converge refuse BEFORE the nft
+            # repair - a broken table + `203.0.113.0/24 via WAN table 5201` (more specific than our blackhole default) stayed a leak behind a
+            # permissive firewall. Our tables (5200..5299) belong to the module: the guard removes the foreign route itself, confirms by the
+            # next read (VPN-OWN-713) and repairs the nft table below whatever the plan says (killswitch_rearm when converge refused)
+            broken0 = not o.get('nft_present') or o.get('nft_broken') is True or (self.fw_backend() == 'ipt' and not o.get('ipt_hooked'))
+            rb0 = o.get('nft_broken') is True  # R11: a damaged table is rebuilt; a missing one / missing hooks: the plain rearm
+            k = self.route_foreign_clear(full, k['foreign_routes'])
+            o = k['observed']
+            if o is None:
+                if broken0:
+                    # a13-137 R3-1 (Codex 6.3 r3 №1): the kernel could not be read again, but the table WAS seen broken - rewrite the nft
+                    # table now (no plan, no read needed), never wait for the 10th unread tick
+                    self.say(C('OWN-BOOT-KILLSWITCH'), [['repair', True], ['broken', True]])
+                    self.killswitch_rearm(rb0)
+                return k, True
+        else:
+            self._route_foreign_said = None
+        # a13-137 C2: our table WITHOUT its LAN-blocking part (an empty `table inet homensai_ov { }`, the forward chain or a drop gone) is
+        # repaired like a missing table (ov_kernel.nft_guard)
+        table = not o.get('nft_present') or o.get('nft_broken') is True or (self.fw_backend() == 'ipt' and not o.get('ipt_hooked'))
+        c = self.applied_ref()  # R18 (Codex 6.3 r18 HIGH-1): the guard repairs to the state it trusts (never a stale state.json)
         ref = c if isinstance(c, dict) else self.want(full)
-        miss = ov_plan.routing_missing(ref, o)
+        live = sorted(set(ov_mode.alive_devs(self._ovcheck).values()))  # a13-137 C1: the working routes on the alive OpenVPN devices too
+        miss = ov_plan.routing_missing(ref, o, live)
         if not table and not miss:
             self._guard_note = None
             return k, False
         if table:
-            self.say(C('OWN-BOOT-KILLSWITCH'), [['repair', True]])
+            self.say(C('OWN-BOOT-KILLSWITCH'), [['repair', True]] + ([['broken', True]] if o.get('nft_present') else []))
         self.killswitch_routes(full)  # review 26.11: the same coverage as at boot (effective inside)
         # a12-83 R82-12: a frozen tick (the copy of GL unreadable / the gate: the controller must not steer) repairs ONLY the guard - the
         # applied state again (its rules, blackholes, nft), never the wanted plan with its tunnels
         self.converge(full, ref if self._frozen else self.want(full), 'repair')
         k = self.kernel(full)
+        if table:
+            # a13-137 F1 (review C1): the repair is confirmed by the next kernel read; a table still missing / broken is said (the next tick
+            # repairs again)
+            done = self._nft_whole(k)
+            if not done:
+                # a13-137 R2-1: converge refused (a foreign route it could not remove, a secret in argv...) or failed - the nft table is
+                # written WITHOUT the plan (ov_plan.rearm_steps: our blackholes + the whole nft text) and read again; R11: a table seen
+                # broken is removed and written anew (one atomic nft -f)
+                self.killswitch_rearm(True)
+                k = self.kernel(full)
+                done = self._nft_whole(k)
+            if not done:
+                self.say(C('OWN-BOOT-KILLSWITCH'), [['repair', True], ['ok', False]])
         if miss:
-            left = ov_plan.routing_missing(ref, k['observed']) if k['observed'] is not None else None
+            left = ov_plan.routing_missing(ref, k['observed'], live) if k['observed'] is not None else None
             note = (tuple(miss), left == [])
             if note != self._guard_note:
                 self.say(C('OWN-ROUTING-REPAIRED'), [['missing', ','.join(miss)], ['ok', left == []]]
                          + ([['left', ','.join(left)]] if left else []))
             self._guard_note = note
         return k, True
+
+    _rule_foreign_said = None
+    _route_foreign_said = None
+    ROUTE_TYPES = ('unicast', 'local', 'broadcast', 'multicast', 'throw', 'unreachable', 'prohibit', 'blackhole', 'nat', 'anycast')
+    _ROUTE_DST = re.compile(r'(default|[0-9A-Fa-f.:]+(/[0-9]{1,3})?)\Z')
+    _ROUTE_DEV = re.compile(r'[A-Za-z0-9_.@-]{1,15}\Z')
+    _ROUTE_PROTO = re.compile(r'[a-z0-9_]{1,16}\Z')  # a13-137 R11: `ip route` proto name / number
+
+    def _nft_whole(self, k):
+        o = k.get('observed') if isinstance(k, dict) else None
+        return (isinstance(o, dict) and o.get('nft_present') is True and o.get('nft_broken') is not True
+                and (self.fw_backend() != 'ipt' or o.get('ipt_hooked') is True))
+
+    @classmethod
+    def route_foreign_argv(cls, f):
+        """a13-137 R2-1: the exact `ip route del` of one foreign route of our table, or None. A unicast route by dst + dev (never one of
+        ours: those are on ovwN / ovoN or proto 199); a typed one (throw / unreachable / ...) by type + dst. A foreign `blackhole default`
+        is left: `del blackhole default` could take OUR blackhole (another metric), and a blackhole never leaks."""
+        dst, dev, t = f.get('dst'), f.get('dev'), f.get('table')
+        if not isinstance(t, int) or not isinstance(dst, str) or not cls._ROUTE_DST.match(dst) or not isinstance(dev, str):
+            return None
+        if dev == '?':
+            # a13-137 R11 (Codex 6.3 r11 CRITICAL): a multipath route (no top-level dev) - by dst + proto (+ metric), only a foreign
+            # proto naming ONE route of the table (ov_kernel.parse_routes 'one'), never ours (proto 199)
+            pr, m = f.get('proto'), f.get('metric')
+            if f.get('one') is not True or not isinstance(pr, str) or not cls._ROUTE_PROTO.match(pr) or pr in ('199', '0', 'unspec'):
+                return None  # R12: proto 0 / unspec names no protocol (a delete by it takes any route of the dst)
+            return ['ip', 'route', 'del', dst, 'table', str(t), 'proto', pr] + \
+                (['metric', str(m)] if isinstance(m, int) and not isinstance(m, bool) and m >= 0 else [])
+        if dev in cls.ROUTE_TYPES:
+            if dev == 'unicast' or (dev == 'blackhole' and dst == 'default'):  # R12: `del unicast <dst>` = any route of the dst
+                return None
+            return ['ip', 'route', 'del', dev, dst, 'table', str(t)]
+        if not cls._ROUTE_DEV.match(dev):
+            return None
+        return ['ip', 'route', 'del', dst, 'dev', dev, 'table', str(t)]
+
+    def route_foreign_clear(self, full, foreign):
+        """a13-137 R2-1 (Codex 6.3 re-review №1): every foreign route of our tables is deleted (route_foreign_argv), the kernel read
+        again; VPN-OWN-713 once per change (count, the first one, removed, left = still there after the read). -> the new kernel read."""
+        removed = 0
+        for f in foreign:
+            argv = self.route_foreign_argv(f)
+            if argv is not None and self.ctx.run(argv)[0] == 0:
+                removed += 1
+        k = self.kernel(full)
+        left = (k.get('foreign_routes') or []) if k.get('observed') is not None else foreign
+        f0 = foreign[0]
+        key = ';'.join('%s/%s/%s' % (x.get('table'), x.get('dst'), x.get('dev')) for x in foreign) + '|%d' % len(left)
+        if key != self._route_foreign_said:
+            self.say(C('OWN-ROUTE-FOREIGN-REMOVED'), [['count', len(foreign)], ['table', f0.get('table')], ['dst', f0.get('dst')],
+                                                       ['dev', f0.get('dev')], ['removed', removed], ['left', len(left)],
+                                                       ['ok', not left]])
+            self._route_foreign_said = key
+        return k
+
+    def rule_foreign_note(self, k):
+        """a13-137 C6/C7 (independent audit 12.12): a rule in the module's priority range 5200..5299 that is not a shape of ours (GL or another
+        package: `priority 5221 iif guest lookup 100`, `from 10.0.0.0/8 lookup 5220`) is never deleted and never planned against
+        (ov_kernel.split_rules) - said once per change (VPN-OWN-711: count + the first one's priority, table and printed keys)."""
+        f = k.get('foreign_rules') or []
+        key = ';'.join('%s/%s/%s' % (x['prio'], x['table'], x['keys']) for x in f)
+        if key != (self._rule_foreign_said or ''):
+            if f:
+                self.say(C('OWN-RULE-FOREIGN'), [['count', len(f)], ['prio', f[0]['prio']], ['table', f[0]['table']], ['keys', f[0]['keys']]])
+            self._rule_foreign_said = key
 
     _direct_said = None
 
@@ -9686,14 +9892,47 @@ class App:
     KERNEL_REARM_EVERY = 10
     _rearm_said = None
 
-    def killswitch_rearm(self):
+    def applied_ref(self):
+        """a13-137 R15: the applied desired state by the same rule as hint(): a finished plan whose state was not written after it (a crash
+        between the journal's end and state.json) -> its target (COMMITTED) / its previous state (ROLLED-BACK); else state.json"""
+        st = ov_exec.read_json(self.r('state.json'))
+        jr = ov_exec.read_json(self.r('journal.json'))
+        written = isinstance(st, dict) and ov_kernel.nft_meta_text(st.get('nft')) is not None
+        if isinstance(jr, dict) and isinstance(jr.get('journal'), dict) and not (jr.get('state_written') is True and written):
+            ph = jr['journal'].get('phase')
+            pt = (jr.get('plan') or {}).get('texts') if isinstance(jr.get('plan'), dict) else None
+            ref = jr.get('target') if ph == 'COMMITTED' else jr.get('prev')
+            if ph in self.OPEN_PHASES and isinstance(ref, dict):
+                return ref  # R17 (Codex 6.3 r17 HIGH-2): an open plan started from its prev - a resume's new plan keeps it, never the stale state
+            x = pt.get('nft:final' if ph == 'COMMITTED' else 'nft:old') if isinstance(pt, dict) else None
+            if ph in ('COMMITTED', 'ROLLED-BACK') and isinstance(ref, dict) and ov_kernel.nft_meta_text(x) is not None:  # R17: an own text
+                return ref
+        return self.committed()
+
+    def restart_journal(self, plan, d):
+        """a13-137 R16/R17 (Codex 6.3 r16 MEDIUM, r17 HIGH-1 / MEDIUM-1): a peer restart touches no table - its journal names the table it
+        runs under (the trusted applied state, applied_ref) as BOTH its final and its old text, and that applied state as its target (never
+        the wanted one: a want not applied yet - an exemption still to come - must never become «applied» by a restart). -> (plan, target)"""
+        if any(ov_kernel.nft_meta_text((plan.get('texts') or {}).get(k)) is not None for k in ('nft:final', 'nft:union', 'nft:old')):
+            return plan, d
+        ref = self.applied_ref()
+        if not isinstance(ref, dict):
+            return plan, d
+        t = ov_plan.after(ref)['nft']
+        return dict(plan, texts=dict(plan.get('texts') or {}, **{'nft:final': t, 'nft:old': t})), ref
+
+    def killswitch_rearm(self, rebuild=False):
         """AR-20: the kill switch of the applied state (state.json; the wanted one when there is none) without a kernel read - every
         channel table's blackhole and our nft table (ov_plan.rearm_steps: idempotent, never an ip rule). VPN-OWN-363 once per streak and
         when its result changes. -> True when every step succeeded."""
         model = self.model()
-        c = self.committed()
+        c = self.applied_ref()  # R15 (Codex 6.3 r15 HIGH): the same applied state the guard trusts (hint), never a stale state.json
         ref = c if isinstance(c, dict) else (self.want(model) if model is not None else None)
-        steps = ov_plan.rearm_steps(ref)
+        steps = ov_plan.rearm_steps(ref, rebuild)  # a13-137 R11: rebuild when the table was seen broken
+        if rebuild:
+            # a13-137 R12 (Codex 6.3 r12 MEDIUM): a rebuilt table lost its lane sets' elements - the next readable tick refills them
+            # (forced, whatever the paths before; a DNS-learned address comes back with its next answer)
+            self._lanes_refill = True
         failed = [' '.join(s['argv'][:2]) for s in steps if self.ctx.run(s['argv'], s.get('stdin'))[0] != 0]
         ok = bool(steps) and not failed
         key = (ok, tuple(failed))
@@ -9762,7 +10001,8 @@ class App:
             self._unread = 0
             self._rearm_said = None  # a12-98 AR-20: a new streak says its rearm again
         t_l = self.ctx.clock()
-        lanes = self.lanes_sync(model, force=repaired)
+        refill = self.__dict__.pop('_lanes_refill', False) is True  # R12: after a rebuild; R13 (Codex r13 LOW): taken whatever `repaired`
+        lanes = self.lanes_sync(model, force=repaired or refill)
         if self._ptrace:  # a12-107 probe
             self.ptrace('lanes ms=%d' % ((self.ctx.clock() - t_l) * 1000))
         self.dns_ensure(model, lanes)
@@ -9815,7 +10055,8 @@ class App:
             hs = (k.get('handshakes') or {}).get(t['dev'], {}).get(s['pub']) if s else None
             xf = (k.get('transfer') or {}).get(t['dev'], {}).get(s['pub']) if s else None
             if s and t['dev'] in devs and hs is not None:
-                kpeers[t['id']] = {'pub': s['pub'], 'hs': hs, 'rx': xf[0] if xf else None, 'tx': xf[1] if xf else None}
+                kpeers[t['id']] = {'pub': s['pub'], 'hs': hs, 'rx': xf[0] if xf else None, 'tx': xf[1] if xf else None,
+                                   'idn': self.judge_idn(t, s, st)}  # a13-137 C8
         synced = self.clock_synced()
         # kernel-lab finding: while / right after the WAN is down the rx/tx baselines start anew (no «tx without rx»)
         h, info = ov_health.track(hf.get('h'), now, wall, synced, kpeers, self.settings['tick'], raw.get('wan') == 'down')
@@ -9841,6 +10082,12 @@ class App:
                                      {c.get('active') for c in model['channels']}, pair_reserves)
         except Exception as e:  # noqa: BLE001 - trio R4 (Nano D2): like the Lua pcall, the judge never breaks the tick
             self._event('judge %s' % type(e).__name__)
+        try:  # a13-137 stage 5: the readiness map - every probe stamped (a LAN move only onto a fresh «yes»); never breaks the tick
+            probes = self.online_tick(probes, items, kpeers, now, raw.get('wan') == 'down', {c.get('active') for c in model['channels']},
+                                      ov_mode.alive_devs(self._ovcheck), model, st)
+        except Exception as e:  # noqa: BLE001
+            self._event('online %s' % type(e).__name__)
+            probes = self.online_failed(probes)
         if self._ptrace:  # a12-107 probe: every probed WireGuard tunnel, a failed one with its route and the load
             for tid, dev, tmo, targets in items:
                 self.ptrace(ov_health.trace_probe(tid, dev, tmo, self._ptms, self._ptp.get(tid), probes.get(tid), window.get(tid),
@@ -10591,21 +10838,22 @@ class App:
         for tid, kp in (kpeers or {}).items():
             h = rxh.get(tid)
             rx = kp.get('rx') if isinstance(kp, dict) else None
-            pub = kp.get('pub') if isinstance(kp, dict) else None
-            if h is None or h['pub'] != pub or not isinstance(rx, (int, float)) or (h['pts'] and rx < h['pts'][-1][1]):
-                h = {'pub': pub, 'pts': []}  # a new peer / a counter reset: the window starts anew
+            idn = self.judge_key_of(kp)  # a13-137 C8: the measurement identity (server, endpoint, connection), not the peer key alone
+            if h is None or h['id'] != idn or not isinstance(rx, (int, float)) or (h['pts'] and rx < h['pts'][-1][1]):
+                h = {'id': idn, 'pts': []}  # a new peer / server / connection, a counter reset: the window starts anew
             if isinstance(rx, (int, float)):
                 h['pts'] = [x for x in h['pts'] if now - x[0] <= 12] + [(now, rx)]
             rxh[tid] = h
         if wan_down:  # trio R5/R6 (Codex, Nano): a result measured across a WAN outage proves nothing afterwards - the running check too
             res.clear()
             jw.clear()
+            rxh.clear()  # a13-137 C9 (Codex 12.12): the RX window too - after the WAN returns only NEW data counts
             for job in jobs.values():
                 self.__dict__.setdefault('_jlate', []).append(job['path'])
             jobs.clear()
         keys = {}
         for tid, dev, _tmo, _targets in items:
-            keys[tid] = [dev, (kpeers.get(tid) or {}).get('pub') if isinstance(kpeers, dict) and isinstance(kpeers.get(tid), dict) else None]
+            keys[tid] = [dev, self.judge_key_of(kpeers.get(tid) if isinstance(kpeers, dict) else None)]  # a13-137 C8
         cache = self.__dict__.setdefault('_jdns', {})
         for tid, entry in list(cache.items()):
             if keys.get(tid) != entry['key']:
@@ -10709,12 +10957,42 @@ class App:
                         out[tid] = dict(q, wait_sites=True)
         return out
 
+    @staticmethod
+    def judge_idn(t, s, st):
+        """a13-137 C8 (Codex 12.12): the identity a liveness measurement belongs to - the peer key, the server id, its endpoint and the
+        tunnel's connection generation (its last restart): two servers sharing one public key never share a site answer or an RX window"""
+        def _rs(d):
+            v = (d.get('restarts') or {}).get(t.get('id')) if isinstance(d, dict) and isinstance(d.get('restarts'), dict) else None
+            return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+        # a13-137 R4-2 (Codex 6.3 r4 №2): the reserve tier restarts its members in its own state (prov.rst.restarts): the generation is
+        # the LATEST restart of either tier, so a «yes» of the reserve's connection before its restart never counts either
+        pv = st.get('prov') if isinstance(st, dict) and isinstance(st.get('prov'), dict) else None
+        rr = [x for x in (_rs(st), _rs(pv.get('rst') if pv else None)) if x is not None]
+        r = max(rr) if rr else None
+        return '|'.join([str(s.get('pub')), str(t.get('active')), str(s.get('host')), str(s.get('port')),
+                         '%.3f' % r if isinstance(r, (int, float)) and not isinstance(r, bool) else '-'])
+
+    @staticmethod
+    def judge_key_of(kp):
+        """the measurement identity of a kernel peer record (judge_idn; an older record without it: its public key)"""
+        if not isinstance(kp, dict):
+            return None
+        return kp.get('idn') if kp.get('idn') is not None else kp.get('pub')
+
     def judge_start(self, tid, dev, key, now, slot='main'):
         """the six-site check of one tunnel in the background: <ram>/judge.<tid> when done (sh -s: the script on stdin)"""
         cached = ov_judge.dns_cached(self.__dict__.get('_jdns', {}).get(tid), key, now)
         script = ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached)
-        if script is None or not TOKEN.match(tid or ''):
+        path = self.judge_spawn(tid, script)
+        if path is None:
             return False
+        self._jjob[tid] = {'key': key, 'start': now, 'path': path, 'slot': slot}
+        return True
+
+    def judge_spawn(self, tid, script):
+        """one site check in the background (sh -s: the script on stdin) -> the path of its result file | None (not started)"""
+        if script is None or not TOKEN.match(tid or ''):
+            return None
         # trio 07.12 (Codex F06): every attempt has its own file (judge.<tid>.<n>) - a late writer of an older attempt never answers a newer
         if '_jsalt' not in self.__dict__:  # the first check of this process: the leftovers of a killed daemon go (trio R4 Nano D4)
             d = os.path.dirname(self.r('judge.x'))
@@ -10729,10 +11007,7 @@ class App:
         path = self.r('judge.%s.%s.%d' % (tid, salt, self._jseq))
         body = '( { %s } > %s.tmp 2>/dev/null; mv -f %s.tmp %s ) >/dev/null 2>&1 &\n' % (script.rstrip().rstrip(';') + ';', path, path, path)
         rc, _o, _e = self.ctx.run(['sh', '-s'], stdin=body, timeout=5)
-        if rc != 0:
-            return False
-        self._jjob[tid] = {'key': key, 'start': now, 'path': path, 'slot': slot}
-        return True
+        return path if rc == 0 else None
 
     def judge_collect(self, now):
         """a finished background check -> _jres[tid] {key, t = when it STARTED, sites (ov_judge.web_parse, None = incomplete), used}; a job
@@ -10773,6 +11048,130 @@ class App:
                 pass
         if self.__dict__.get('_jlate'):
             self._jlate = [p for p in self._jlate if p not in gone][-20:]
+
+    # a13-137 stage 5 «ИНТЕРНЕТ ВСЕГДА» (owner 13.12, DESIGN-ALWAYS-ONLINE-137): the readiness map (ov_online) ---------------------------
+    def judge_rx10(self, tid, now):
+        """the transport bytes of `tid` over the last ~10 s (the judge's RX window) | None (not measured long enough)"""
+        pts = [x for x in ((self.__dict__.get('_jrx') or {}).get(tid) or {}).get('pts', []) if now - x[0] <= 10.5]
+        return pts[-1][1] - pts[0][1] if len(pts) >= 2 and pts[-1][0] - pts[0][0] >= 5 else None
+
+    def online_ovpn_idn(self, tid, dev):
+        """the measurement identity of an OpenVPN member's live device: the device + the host its process talks to"""
+        t = (getattr(self, '_ov', None) or {}).get(tid)
+        host = t.hosts.get(dev) if t is not None and isinstance(getattr(t, 'hosts', None), dict) else None
+        # a13-137 R3-2 (Codex 6.3 r3 №2): + the process's pid = its connection generation (a reconnect = a new process = a new identity)
+        proc = t.procs.get(dev) if t is not None and isinstance(getattr(t, 'procs', None), dict) else None
+        pid = getattr(proc, 'pid', None)
+        if pid is None:
+            pid = getattr(getattr(proc, 'p', None), 'pid', None)
+        return 'ovpn|%s|%s|%s' % (dev, host if isinstance(host, str) else '', pid if isinstance(pid, int) and not isinstance(pid, bool) else '')
+
+    @staticmethod
+    def online_failed(probes):
+        """the readiness map failed this tick: no map = no move (every probe ready False) - Nano D6: a held OpenVPN member keeps
+        ov_online.stamp's form (no `ready`: its move is the login that claims the session, ov_ctl._carry_held), the failed map never makes it
+        unmovable. Lua twin: App.online_failed"""
+        return {tid: (dict(p, ready=False) if isinstance(p, dict) and p.get('held') is not True else p) for tid, p in (probes or {}).items()}
+
+    def online_tick(self, probes, items, kpeers, now, wan_down, carriers, ovdevs, model, st=None):
+        """Every tick, after the judge: (1) the finished checks of the map and the judge's own fresh six-site results go into the map;
+        (2) the due checks start - every kept-up tunnel (the WireGuard items with a measured peer + the live OpenVPN devices): a carrier
+        (any channel's active member) every online_carrier s, any other every online_reserve s, a light check (ONE site, the circle) after a
+        «yes», the full judge first / after a miss / after anything else; at most ov_online.JOBS at once, the urgent and the carriers
+        first; (3) every probe is stamped (ov_online.stamp: `ready`, DEAD_N active failures = dead). Nothing is checked while the WAN is
+        down (the map starts anew). The view goes to <ram>/ready.json for the core state. -> the stamped probes"""
+        m = self.__dict__.setdefault('_omap', ov_online.new())
+        c = ov_online.cfg(self.settings)
+        jobs = self.__dict__.setdefault('_ojob', {})
+        tun = {}
+        tunnels = {t.get('id'): t for t in (model or {}).get('tunnels') or [] if isinstance(t, dict)}
+        servers = {x.get('id'): x for x in (model or {}).get('servers') or [] if isinstance(x, dict)}
+        for tid, dev, _tmo, _targets in items:
+            idn = self.judge_key_of(kpeers.get(tid) if isinstance(kpeers, dict) else None)
+            t = tunnels.get(tid)
+            if idn is None and t is not None and t.get('active') in servers:
+                # no handshake read yet: the identity from the model - with the restart generation (Codex 6.3 r5 №2: else an old «yes»
+                # keeps its identity across a restart)
+                idn = self.judge_idn(t, servers[t['active']], st)  # st = the controller's state (restarts)
+            if idn is not None:
+                tun[tid] = (dev, idn, (tunnels.get(tid) or {}).get('active'))
+        rxh = self.__dict__.setdefault('_jrx', {})
+        for tid in sorted(ovdevs or {}):
+            if tid not in tun:
+                tun[tid] = (ovdevs[tid], self.online_ovpn_idn(tid, ovdevs[tid]), None)
+                if not wan_down:
+                    # a13-137 F2 (review C2): an OpenVPN device's RX window from its own counter (the judge reads WireGuard peers only)
+                    rx = self.dev_rx(ovdevs[tid])
+                    h = rxh.get(tid)
+                    if h is None or h['id'] != tun[tid][1] or rx is None or (h['pts'] and rx < h['pts'][-1][1]):
+                        h = {'id': tun[tid][1], 'pts': []}  # a new device / host, an unread or reset counter: the window starts anew
+                    if rx is not None:
+                        h['pts'] = [x for x in h['pts'] if now - x[0] <= 12] + [(now, rx)]
+                    rxh[tid] = h
+        if wan_down:
+            ov_online.wan_down(m)
+            for job in jobs.values():
+                self.__dict__.setdefault('_jlate', []).append(job['path'])
+            jobs.clear()
+        for tid, job in list(jobs.items()):  # (1) the map's own checks
+            late = now - job['start'] > ov_online.JOB_MAX or now < job['start']
+            cur = tun.get(tid)
+            try:
+                with open(job['path']) as f:
+                    text = f.read()
+            except OSError:
+                if late or cur is None or cur[1] != job['idn']:
+                    del jobs[tid]
+                    self.__dict__.setdefault('_jlate', []).append(job['path'])
+                continue
+            for f in (job['path'], job['path'] + '.tmp'):
+                try:
+                    os.remove(f)
+                except OSError:
+                    pass
+            del jobs[tid]
+            if late or cur is None or cur[1] != job['idn']:
+                continue  # a check of an older device / server proves nothing about the current one
+            sites = ov_judge.web_parse(text, job['only'])
+            ov_online.note(m, tid, tid, cur[2], cur[1], 'light' if job['only'] is not None else 'full', sites,
+                           self.judge_rx10(tid, now), job['start'])
+        for tid, r in (self.__dict__.get('_jres') or {}).items():  # the judge's own six-site results (the ping silent) count too
+            cur = tun.get(tid)
+            if cur is not None and not r.get('omap') and r.get('key') == [cur[0], cur[1]]:
+                r['omap'] = True
+                ov_online.note(m, tid, tid, cur[2], cur[1], 'full', r.get('sites'), self.judge_rx10(tid, now), r.get('t'))
+        ov_online.prune(m, list(tun))
+        if not wan_down:  # (2) the due checks
+            due = []
+            for tid in sorted(tun):
+                dev, idn, _sid = tun[tid]
+                role = 'carrier' if tid in (carriers or ()) else 'reserve'
+                kind = ov_online.due(m, tid, idn, role, now, c)
+                if kind is not None and tid not in jobs:
+                    e = (m['items'].get(tid) or {})
+                    due.append((0 if e.get('urgent') and e.get('idn') == idn else 1, 0 if role == 'carrier' else 1, tid, kind))
+            for _u, _r, tid, kind in sorted(due):
+                if len(jobs) >= ov_online.JOBS:
+                    break
+                dev, idn, sid = tun[tid]
+                only = ov_online.light_site(m, tid) if kind == 'light' else None
+                cached = ov_judge.dns_cached((self.__dict__.get('_jdns') or {}).get(tid), [dev, idn], now)
+                path = self.judge_spawn(tid, ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached, only=only))
+                if path is not None:
+                    jobs[tid] = {'idn': idn, 'start': now, 'path': path, 'only': only}
+                    ov_online.started(m, tid, tid, sid, idn, now, 'carrier' if tid in (carriers or ()) else 'reserve')
+        view = ov_online.view(m, now, c)
+        # a13-137 R11: the settings the map shows (fresh_s, strict, cadences) are part of the signature - a changed limit is written at once
+        sig = [[x['key'], x['state'], x['at']] for x in view['items']] + [[k, c[k]] for k in sorted(c)]
+        if sig != self.__dict__.get('_osig'):
+            view['up'] = now
+            try:
+                ov_exec.write_json(self.r('ready.json'), view, sync=False)
+                self._osig = sig  # a13-137 R5 (Codex 6.3 r5 №3): remembered only once written - a failed write is tried again next tick
+            except OSError as e:
+                self._osig = None
+                self.usb_internal('ready', e)
+        return ov_online.stamp(probes, m, {tid: x[1] for tid, x in tun.items()}, now, c)
 
     def rx_window(self, model, k, failed):
         """Stage A (emergency path): for the tunnels whose probe failed - did rx grow DURING the probe (the kernel read
@@ -10970,8 +11369,13 @@ class App:
         if ov_plan.check_secrets(plan, self.ctx.secrets) is not None:
             self.say(C('OWN-SECRET-IN-ARGV'))
             return False
-        if plan.get('rebuild'):
-            self.say(C('OWN-TUNNEL-REBUILD'), [['tunnel', tid], ['dev', t['dev']]])
+        # a13-137 R18 (Codex 6.3 r18 MEDIUM-1, the normal path): the wanted peer differs from the APPLIED one (a new endpoint / key not
+        # applied yet) - the restart's own steps would set the wanted peer under a journal of the applied state: a full plan instead
+        ref = self.applied_ref()
+        ap = next((p for p in ref.get('peers') or [] if isinstance(p, dict) and p.get('dev') == t['dev']), None) if isinstance(ref, dict) else None
+        if plan.get('rebuild') or (ap is not None and ap != peer):
+            if plan.get('rebuild'):
+                self.say(C('OWN-TUNNEL-REBUILD'), [['tunnel', tid], ['dev', t['dev']]])
             res = self.converge(model, d, 'restart', async_devs=ov_model.others_async(model, tid) + ([t['dev']] if asynchronous else []))
             if not res or res['phase'] != 'COMMITTED':
                 return False
@@ -10979,7 +11383,8 @@ class App:
                 return 'pending'
             w = [x for x in res['waited'] if x[0] == t['dev']]
             return bool(w and w[-1][2])
-        res = ov_exec.apply(self.ctx, plan, d, self.committed(), self.r('journal.json'), 'restart', True, sync=False,
+        plan, target = self.restart_journal(plan, d)
+        res = ov_exec.apply(self.ctx, plan, target, self.applied_ref(), self.r('journal.json'), 'restart', True, sync=False,
                             wait_opts={'handshake': self.settings['restart_wait'],
                                        'async': [t['dev']] if asynchronous else []}, model=model)
         if res['phase'] != 'COMMITTED':
@@ -11551,7 +11956,8 @@ class App:
             self.news_tick()  # a12-110 news: at most every 6 h a separate short process (never inside the tick); never raises
             self.proof_tick()  # a12-111 mt6000fit: the NordVPN proof of the waiting servers (a separate short process); never raises
             ov_autopool.tick(self)  # a12-111 nordpool: the provider auto-pool refresh (`autopool-bg`, a separate short process); never raises
-            self.core_publish()  # a12-108: the ONE published state (page, Telegram, the stick read it)
+            core = self.core_publish()  # a12-108: the ONE published state (page, Telegram, the stick read it)
+            self.state_publish(sig=self.state_sig(core))  # a13-137: the ONE state of the page (ov_state; F15: every TICK_S or on a change)
             self.alive_stamp()  # a12-108 tg: the last sign of life on flash (the power-cut timeline of the next boot)
             self.heartbeat(True)
             if pt is not None:
@@ -11601,6 +12007,14 @@ class App:
         try:
             if self.mode() != 'off' or ov_exec.ro_exists(self.p(self.HOLD_FILE)):
                 return None
+            try:
+                self.off_finish_retire()  # a13-137: the off the page call finished before (the page only reads now)
+            except Exception as e:  # noqa: BLE001 - the retire goes on (the marker stays: off_finish_rpc of ownvpn_status still closes it)
+                self.usb_internal('off-retire', e)
+            try:
+                os.remove(self.r(self.STATE_FILE))  # a13-137 F6: the core state of the run that ends goes with it (the page builds «off»)
+            except OSError:
+                pass
             code = self.say(C('OWN-DAEMON-RETIRED'), [['service', self.SERVICE_NAME], ['why', 'mode-off']])
             if self.root:
                 ov_exec.write_json(os.path.join(self.root, 'daemon-retire.json'), list(self.RETIRE_ARGV), sync=False)
@@ -11779,10 +12193,55 @@ class App:
 
     @staticmethod
     def _lan_stage(code):
-        """round 2 A02: the stage of the LAN move from the answer of cmd_switch."""
+        """round 2 A02: the stage of the LAN move from the answer of cmd_switch (a13-137 F5: the owner walk = REQUESTED)."""
         if code == C('OWN-JOURNAL-COMMITTED'):
             return 'COMMITTED'
-        return 'REQUESTED' if code == C('OWN-PROVIDER-FAILOVER') else 'REFUSED'
+        return 'REQUESTED' if code in (C('OWN-PROVIDER-FAILOVER'), C('OWN-OWNER-WALK')) else 'REFUSED'
+
+    def owner_fresh(self, model, tid):
+        """a13-137 F5: the readiness map's FRESH «yes» of member `tid` as the daemon wrote it last (<ram>/ready.json, the daemon's clock =
+        this process's ctx.clock), for its CURRENT server (a WireGuard tunnel: the entry's server = its active one). No map = no."""
+        v = ov_exec.read_json(self.r('ready.json'))
+        if not isinstance(v, dict) or not isinstance(v.get('items'), list):
+            return False
+        lim = v.get('fresh_s') if isinstance(v.get('fresh_s'), (int, float)) and not isinstance(v.get('fresh_s'), bool) else ov_online.SETTINGS['online_fresh']
+        # a13-137 R11 (Codex 6.3 r11 HIGH): the owner's CURRENT freshness setting too - a map written under a longer limit (120 s, then
+        # lowered to 30 s) never lends a 60 s old «yes»
+        lim = min(lim, ov_online.cfg(self.settings)['online_fresh'], ov_online.FRESH_MAX)
+        now = self.ctx.clock()
+        t = next((x for x in (model or {}).get('tunnels') or [] if isinstance(x, dict) and x.get('id') == tid), None)
+        if t is None:
+            # a13-137 R2-2: an OpenVPN member's measurement identity is the host its process talks to (daemon memory, online_ovpn_idn):
+            # this process cannot check it, so the move is always the daemon's (the wait form; ov_online.stamp compares the whole idn)
+            return False
+        s = next((x for x in (model or {}).get('servers') or [] if isinstance(x, dict) and x.get('id') == t.get('active')), None)
+        if s is None:
+            return False
+        # a13-137 R3-2 (Codex 6.3 r3 №2): the WHOLE identity incl. the connection generation - the controller's restart clock is in
+        # <ram>/ctl.json (ov_ctl state `restarts`, written in the tick of the restart): a «yes» of the connection before a restart never counts
+        ctl = ov_exec.read_json(self.r('ctl.json'))
+        want = self.judge_idn(t, s, ctl if isinstance(ctl, dict) else None)
+        for x in v['items']:
+            if isinstance(x, dict) and x.get('key') == tid and x.get('state') == 'yes' and isinstance(x.get('at'), (int, float)) \
+                    and not isinstance(x.get('at'), bool) and 0 <= now - x['at'] <= lim:
+                # a13-137 R2-2 (Codex 6.3 re-review №2): the «yes» counts only for the SAME measurement identity (peer key, server, host,
+                # port) as the member's current server - an answer of the previous OpenVPN host never moves the LAN onto a new one
+                return x.get('server') == t.get('active') and isinstance(x.get('idn'), str) and x['idn'] == want
+        return False
+
+    def owner_switch_request(self, model, cid, tid):
+        """a13-137 F5: hand the owner's «switch here» to the daemon. A WireGuard member of the pair with other servers = the owner walk
+        (a13-131: its servers in the golden-rule order until one gives a fresh «yes», nothing marked tried yet); anything else (an OpenVPN
+        member, one server, a lane) = the walk's WAIT form: the daemon moves the LAN as soon as THIS member has a fresh «yes» (its device is
+        checked by the map every online_reserve s), the command expires after OWNER_WALK_TTL s (VPN-OWN-710). The LAN stays meanwhile."""
+        t = next((x for x in model.get('tunnels') or [] if isinstance(x, dict) and x.get('id') == tid), None)
+        pair = next((c for c in ov_model.effective(model)['channels'] if c.get('role') == 'pair' and tid in (c.get('members') or [])), None)
+        now = self.ctx.clock()
+        if t is not None and pair is not None and pair['id'] == cid and pair.get('active') != tid and len(t.get('servers') or []) >= 2:
+            ov_exec.write_json(self.r(self.OWNER_WALK), {'tunnel': tid, 'channel': cid, 'tried': [], 't': now}, sync=False)
+        else:
+            ov_exec.write_json(self.r(self.OWNER_WALK), {'tunnel': tid, 'channel': cid, 'tried': [], 't': now, 'wait': True}, sync=False)
+        self.probe_note(C('OWN-OWNER-WALK'), [['tunnel', tid], ['channel', cid], ['phase', 'START'], ['why', 'no-fresh-yes']])
 
     OWNER_WALK = 'owner-walk.json'  # a13-131: the owner's «Переключиться сюда» walk (RAM): {tunnel, tried, t, cur, at}
     OWNER_WALK_TTL = 900  # s: the walk gives up after this (each step is one server change: ~10-15 s)
@@ -11847,6 +12306,27 @@ class App:
             ov_exec.write_json(self.r(self.OWNER_WALK), d, sync=False)
         if not isinstance(tid, str) or not isinstance(t0, (int, float)) or not 0 <= now - t0 <= self.OWNER_WALK_TTL:
             return end(C('OWN-OWNER-WALK-EXHAUSTED'), 'timeout')
+        if raw.get('wait') is True:
+            # a13-137 F5: the WAIT form - no server walk, only the move as soon as the chosen member has a fresh «yes» (owner_switch_request)
+            ch = next((c for c in full.get('channels') or [] if c.get('id') == raw.get('channel') and tid in (c.get('members') or [])), None)
+            if ch is None:
+                return end(C('OWN-OWNER-WALK-EXHAUSTED'), 'gone')
+            if ch.get('active') == tid:
+                self.owner_walk_end()
+                self.set_manual(full, ch['id'], tid)
+                self.probe_note(C('OWN-OWNER-WALK-DONE'), [['tunnel', tid], ['tried', 0], ['why', 'carrier']])
+                return None
+            if raw.get('moving') and 0 <= now - (raw.get('at') or 0) < 3:
+                return None
+            p = probes.get(tid) if isinstance(probes, dict) else None
+            if isinstance(p, dict) and p.get('ok') is True and ov_ctl._fresh_answer(probes, tid) and tid not in (st.get('pending') or {}) \
+                    and not ov_ctl.switch_held(st, tid, now, self.settings):  # a13-137 (Nano a137fix X1): no retry storm after a failed switch
+                put(wait=True, moving=True, at=now)
+                return {'do': 'switch', 'channel': ch['id'], 'tunnel': tid, 'from': ch.get('active'), 'owner': True,
+                        'code': C('OWN-CHANNEL-SWITCH')}
+            if raw.get('moving'):
+                put(wait=True)  # the move was refused: wait for the next fresh «yes»
+            return None
         t = next((x for x in full.get('tunnels') or [] if isinstance(x, dict) and x.get('id') == tid), None)
         pair = next((c for c in full.get('channels') or [] if c.get('role') == 'pair' and tid in (c.get('members') or [])), None)
         if t is None or pair is None:
@@ -11874,7 +12354,7 @@ class App:
                 return None
             tried.append(cur)  # the LAN move onto it was refused: the next server
             cur = None
-        fresh = isinstance(p, dict) and p.get('ok') is True and not p.get('passive') and ov_ctl._fresh_answer(probes, tid)
+        fresh = isinstance(p, dict) and p.get('ok') is True and ov_ctl._fresh_answer(probes, tid)  # a13-137 F4: the one criterion
         if cur is not None and isinstance(p, dict) and (p.get('wait_sites') or (p.get('ok') is True and not fresh)) \
                 and t.get('active') == cur and 0 <= now - (raw.get('at') or 0) < 60:
             return None  # trio R11: an aging / renewing answer of the step's server is waited for (at most 60 s)  # Codex r9: its sites are being checked - no verdict on the server yet (bounded by the judge's WAIT_MAX)
@@ -11966,6 +12446,12 @@ class App:
         refused = ov_mode.switch_refused(model, tid, ov_mode.alive_devs(self._ovcheck))
         if refused:
             return self.say(refused, [['channel', cid], ['to', tid], ['owner', True]])
+        if not self.owner_fresh(model, tid):
+            # a13-137 F5 (review C5, owner 07.12 «Переключиться сюда» = a command): the LAN moves ONLY onto a fresh site «yes» through the
+            # chosen member - without one the daemon takes the command (owner_switch_request: the walk over its servers / the wait for its
+            # check), the LAN stays on its carrier meanwhile and moves as soon as the map says «yes»
+            self.owner_switch_request(model, cid, tid)
+            return self.say(C('OWN-OWNER-WALK'), [['channel', cid], ['to', tid], ['owner', True], ['phase', 'REQUESTED']])
         res = self.converge(m2, self.want(m2), 'switch', async_devs=ov_model.others_async(m2, tid))
         if res and res['phase'] == 'COMMITTED':
             self.save_model(m2)
@@ -12006,8 +12492,12 @@ class App:
             for s in steps:
                 if moved and s.get('kind') == 'cmd' and (s.get('argv') or [''])[0] == 'conntrack' and s['n'] > done:
                     self.ctx.run(s['argv'])
+        # a13-137 R18 (Codex 6.3 r18 MEDIUM-2): a peer restart's resume never requires a handshake (the restart itself does not): a
+        # timeout would roll back and remove the peer it re-added - the tunnel left without a peer; its devices wait asynchronously
+        adevs = [l.get('dev') for l in (target.get('links') or []) if isinstance(l, dict)] \
+            if jr['journal'].get('kind') == 'restart' and isinstance(target, dict) else None
         res = self.converge(jr.get('model') if (not rolling and isinstance(jr.get('model'), dict)) else model, target,
-                            'resume', bool(jr.get('fail_closed')))
+                            'resume', bool(jr.get('fail_closed')), adevs)
         if res and res['phase'] == 'COMMITTED' and not rolling and isinstance(jr.get('model'), dict):
             self.save_model(jr['model'])  # the kill came before the model write: the model follows the kernel
         return self.say(res['code'] if res else C('OWN-STATE-UNKNOWN'), [['phase', res['phase'] if res else None]])
@@ -12897,6 +13387,19 @@ class App:
         self._off_drop()
         return self.say(C('OWN-MODE-OFF-SAVED'), fields)
 
+    def off_finish_retire(self):
+        """a13-137: the retiring daemon (the mode is off, the lock held) finishes a pending off like a page call did: the consent, the
+        extras, the boot service (disabled and removed WITHOUT `stop`: the retire takes the instance out of procd next). -> code | None."""
+        if not self.off_pending() or self.mode() != 'off':
+            return None
+        st = ov_exec.read_json(self.p(self.OFF_PENDING))
+        st = st if isinstance(st, dict) else {}
+        if not st.get('consent_cleared'):
+            self._consent_clear()
+        fields = [['service', self.service_set(False, True)]] + self.extras_set(False)
+        self._off_drop()
+        return self.say(C('OWN-MODE-OFF-SAVED'), fields)
+
     def off_finish_rpc(self):
         """The start of the page's RPC methods (a non-daemon process): a finished return whose marker is still there (the
         daemon's hold ended, a boot return) is closed now; a95 F94-01: a return that ended with the mode on drops the marker (off_settle).
@@ -13224,11 +13727,11 @@ class App:
     # 23.11 (2): the page «Full VPN control» shows and SAVES (only that) the settings of the golden rule; the defaults stay in
     # SETTINGS, the controller reads a saved value when the module starts (the daemon reads settings.json once)
     PAGE_ONOFF = ('warm', 'server_first')
-    PAGE_NUM = ('warm_every', 'warm_fresh', 'warm_best', 'first_total', 'fails_needed') + BRIDGE_KEYS + ANALOG_KEYS + TEST_KEYS + PROV_KEYS + LOSS_KEYS  # a12-110; a12-111; a12-112 loss
+    PAGE_NUM = ('warm_every', 'warm_fresh', 'warm_best', 'first_total', 'fails_needed') + BRIDGE_KEYS + ANALOG_KEYS + TEST_KEYS + PROV_KEYS + LOSS_KEYS + ONLINE_KEYS  # a12-110; a12-111; a12-112 loss; a13-137 online
     # owner 23.11: these are the product's own Settings (Settings -> Detector); the page only SHOWS them. The one module-only value
     # with no product analog is warm_best (and the other protocol of a lane, dormant)
     # a12-82: the bridge's values and fails_needed (ov_stops, owner 02.12: 2) have no product analog either - the page «Настройки» saves them
-    PAGE_SAVE = ('warm_best', 'fails_needed') + BRIDGE_KEYS + ('usb_logs', 'usb_state', 'usb_warn_new', 'news', 'news_channel', 'gl_ui', 'nord_keys', 'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles') + ANALOG_KEYS + TEST_KEYS + PROV_KEYS + LOSS_KEYS  # a12-112 loss: + LOSS_KEYS; a12-111 nordkeys: + nord_keys; a12-111: + glog / wear; a12-107 usb: 0 off / 1 auto / 2 stick only; a12-108 (e) 0 / 1; a12-110 usb_warn_new, news, news_channel + the analog keys
+    PAGE_SAVE = ('warm_best', 'fails_needed') + BRIDGE_KEYS + ('usb_logs', 'usb_state', 'usb_warn_new', 'news', 'news_channel', 'gl_ui', 'nord_keys', 'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles') + ANALOG_KEYS + TEST_KEYS + PROV_KEYS + LOSS_KEYS + ONLINE_KEYS  # a13-137: + ONLINE_KEYS; a12-112 loss: + LOSS_KEYS; a12-111 nordkeys: + nord_keys; a12-111: + glog / wear; a12-107 usb: 0 off / 1 auto / 2 stick only; a12-108 (e) 0 / 1; a12-110 usb_warn_new, news, news_channel + the analog keys
 
     def settings_raw_ovpn(self):
         """a12-82: the ovpn keys of settings.json as written (the validation of a page value needs no more)."""
@@ -13312,6 +13815,66 @@ class App:
         return res
 
     def rpc(self, method, text):
+        """a13-137: the state read (ownvpn_state) and the request id of the one command entry (O15) around rpc_run."""
+        if method == 'ownvpn_state':  # the ONE read of the page
+            lines = []
+            out, self.out = self.out, lines.append
+            try:
+                try:
+                    req = json.loads(text) if text and text.strip() else {}
+                except ValueError:
+                    req = {}
+                return self.state_rpc(req if isinstance(req, dict) else {})
+            finally:
+                self.out = out
+        rid = None
+        if method == 'ownvpn':
+            try:
+                req = json.loads(text) if text and text.strip() else None
+            except ValueError:
+                req = None
+            rid = self.rid_of(req)
+            if rid:
+                seen = self.rid_seen(rid)
+                if seen:
+                    if isinstance(seen.get('ans'), str):
+                        try:
+                            return json.loads(seen['ans'])
+                        except ValueError:
+                            pass
+                    return {'done': False, 'code': C('OWN-GATE-BUSY'), 'why': 'rid', 'rid': rid, 'status': None}
+                if not self.rid_claim(rid):  # claimed before anything runs: a crash after this never runs it again
+                    # a13-137 F9: another call holds the same rid (or the claim could not be written): never a second run
+                    return {'done': False, 'code': C('OWN-GATE-BUSY'), 'why': 'rid', 'rid': rid, 'status': None}
+        try:
+            res = self.rpc_run(method, text)
+        except BaseException:
+            if rid:  # a13-137 R8 (Nano a137r7 X2): the command may have run in part - finished, a repeat refused (and later swept)
+                self._rid_end(rid, getattr(self, '_rid_tok_c', None), 'done')
+            raise
+        if rid and not isinstance(res, dict):
+            self._rid_end(rid, getattr(self, '_rid_tok_c', None), 'done')  # R8: the same for a broken answer
+        if rid and isinstance(res, dict) and res.get('done') is not True and res.get('accepted') is not True:
+            # R9 (Codex 6.3 r9): an ACCEPTED command (server_now: the owner walk / the daemon does it) ran - its answer is kept like a done one
+            # a refusal (busy, revision, form ...): nothing ran, the claim goes - the page sends the SAME rid again (lanes_home, ovservers);
+            # only a done answer is remembered (a repeat of it answers it again, never runs twice)
+            self.rid_put(rid, None, True)
+        elif rid and isinstance(res, dict):  # done or accepted
+            # + rid and seq = the state in which the result is seen (the next one the daemon writes)
+            st = ov_exec.read_json(self.r(self.STATE_FILE))
+            seq = st['meta']['seq'] + 1 if isinstance(st, dict) and isinstance(st.get('meta'), dict) and _numv(st['meta'].get('seq')) else None
+            res = dict({'rid': rid, 'seq': seq}, **{k: v for k, v in res.items() if k not in ('rid', 'seq')})
+            text_ans = json.dumps(res, sort_keys=True, ensure_ascii=False)
+            if len(text_ans.encode('utf-8')) <= 16384:
+                self.rid_put(rid, text_ans)
+            else:
+                # R10 (Codex 6.3 r10): the short answer keeps what a repeat needs (accepted / phase of an accepted command)
+                short = {'done': res.get('done') is True, 'code': res.get('code'), 'rid': rid, 'status': None}
+                short.update({k: res[k] for k in ('accepted', 'phase', 'moves_lan', 'lan_phase', 'server_phase', 'why') if k in res})
+                self.rid_put(rid, json.dumps(short))
+        return res
+
+    def rpc_run(self, method, text):
         """rpcd 'homensai-vpn' methods (dispatcher -> `ov_main rpc <method>` with the request on stdin) -> answer dict.
         ownvpn_status (read ACL): the status object. ownvpn (write ACL) {action: ''|'confirm'|'off'|'enable'|'restore',
         version: int}: '' = status; lane_get:<set> / lane_put:<set> {rev, list} /
@@ -14086,7 +14649,7 @@ class App:
         except OSError:
             return 'error'
 
-    def service_set(self, on):
+    def service_set(self, on, nostop=False):
         """Install / remove the boot service under self.root ('' on the router). -> 'installed' | 'removed' | 'absent' |
         'error'. On the router the rc.d link is made by the init script itself (`enable` / `disable`)."""
         src, dst = self.root + self.SERVICE_SRC, self.root + self.SERVICE_DST
@@ -14104,7 +14667,8 @@ class App:
             if not os.path.exists(dst):
                 return 'absent'
             if not self.root:
-                self.ctx.run([dst, 'stop'])  # owner 23.11: the watchdog instance of the service goes with it
+                if not nostop:  # a13-137: the retiring daemon never stops itself (procd takes the instance out after)
+                    self.ctx.run([dst, 'stop'])  # owner 23.11: the watchdog instance of the service goes with it
                 self.ctx.run([dst, 'disable'])
             os.remove(dst)
             return 'removed'
@@ -14225,9 +14789,12 @@ class App:
         source = 'usb'
         if lines is None:
             lines, source = self.journal_ram_lines(), 'ram'
-        r = ov_jview.select(lines, wall - ov_jview.period_s(period), until, req.get('limit') if isinstance(req.get('limit'), int) else 200)
+        before = req.get('before')  # a13-137 O7: the stable id cursor (the rows of one second never fall between two pages)
+        before = before if isinstance(before, str) and len(before.encode('utf-8')) <= 80 else None
+        r = ov_jview.select(lines, wall - ov_jview.period_s(period), until, req.get('limit') if isinstance(req.get('limit'), int) else 200,
+                            before, 'up' if source == 'ram' else 'wup')
         return {'done': True, 'source': source, 'period': period, 'now': wall, 'since': wall - ov_jview.period_s(period), 'oldest': r['oldest'],
-                'rows': r['rows'], 'more_before': r['more_before']}
+                'rows': r['rows'], 'more_before': r['more_before'], 'cursor': r.get('cursor')}
 
     def events_tail(self, n):
         """owner 25.11: the last `n` event lines -> [[uptime s, code, fields]] (RAM files). Fable a1280 H1: the lines that are no event
@@ -14257,11 +14824,25 @@ class App:
             self._status_only = False
 
     def _cmd_status(self):
+        st = self.status_table()
+        self.out(json.dumps(st, sort_keys=True))
+        return st['code']
+
+    def status_kernel(self, model):
+        """a13-137: the kernel this daemon read in this tick (younger than STATE_KERNEL_AGE s) is reused by the state; else it is read."""
+        kl, kt = getattr(self, '_klast', None), getattr(self, '_klast_t', None)
+        if self._status_only and self._daemon and kl is not None and _numv(kt) and self.ctx.clock() - kt < self.STATE_KERNEL_AGE and \
+                getattr(self, '_klast_key', None) == self.kernel_key(model):  # Nano D9: the same model only
+            return kl
+        return self.kernel(model)
+
+    def status_table(self):
+        """a13-137: the status object (the `detail` of the state; ownvpn_status for the older callers)."""
         if not self._daemon:  # Nano a72-4 X1: the status is a one-shot process - it reads the product Settings itself, like the daemon does
             self.product_apply(True)
         model = self.model() or {'servers': [], 'channels': [], 'tunnels': [], 'identities': []}
         # a95 F94-11: a copy with OpenVPN only is read too (status.guard was «unknown» while the mode ran on OpenVPN)
-        k = self.kernel(model) if model.get('tunnels') or model.get('openvpn') else {'observed': None, 'leak_packets': None}
+        k = self.status_kernel(model) if model.get('tunnels') or model.get('openvpn') else {'observed': None, 'leak_packets': None}
         chans = []
         ov = ov_exec.read_json(self.r('ovpn.json'))
         ov = ov if isinstance(ov, dict) else {}
@@ -14453,8 +15034,503 @@ class App:
             nl = None
         if nl is not None:
             st['netloss'] = nl
-        self.out(json.dumps(st, sort_keys=True))
-        return st['code']
+        return st
+
+    # a13-137 «ЕДИНОЕ ЯДРО ДАННЫХ» (owner 12.12): the daemon builds the ONE state (ov_state) once per state tick and writes it to RAM whole
+    # (atomic rename); the rpc ownvpn_state gives the file back with its age (ov_state.serve) and writes nothing.
+    STATE_FILE = 'core-state.json'  # NOT state.json: that is the APPLIED plan (routing)
+    STATE_KERNEL_AGE = 10
+
+    def state_inputs(self, st, model, source):
+        chans = [{'id': c.get('id'), 'role': c.get('role'), 'active': c.get('active'),
+                  'members': c.get('members') if c.get('members') is not None else []}
+                 for c in model.get('channels') or [] if isinstance(c, dict)]
+        ovh, seen = [], set()
+        for e in ov_import.ov_entries(model):
+            for s in ov_import.ov_hosts(e):
+                if isinstance(s.get('id'), str) and s['id'] not in seen:
+                    seen.add(s['id'])
+                    ovh.append({'id': s['id'], 'entry': e.get('id'), 'name': s.get('label') if s.get('label') is not None else s.get('name'),
+                                'host': s.get('host'), 'port': s.get('port'), 'proto': s.get('proto'), 'country': s.get('country'),
+                                'enabled': ov_ovprof.on(s)})
+        prov = {}
+        for sec in ('tunnels', 'openvpn'):
+            for t in model.get(sec) or []:
+                if isinstance(t, dict) and isinstance(t.get('id'), str):
+                    try:
+                        pn = ov_prov.provider_of_tunnel(model, t['id'])
+                    except Exception:  # noqa: BLE001 - a provider name never stops the state
+                        pn = None
+                    if pn is not None:
+                        prov[t['id']] = pn
+        ps = ov_exec.read_json(self.r(ov_ovprobed.FILE))
+        try:
+            jt = ov_jview.select(self.journal_ram_lines(), None, None, ov_state.TAIL, None, 'up')['rows']
+        except Exception:  # noqa: BLE001
+            jt = []
+        cls = {}
+        for r in jt:
+            row = ov_codes.CODES.get(r[1])
+            if row:
+                cls[r[1]] = row.get('class')
+        try:
+            nv = self.news_view()
+        except Exception:  # noqa: BLE001
+            nv = None
+        w = self.ctx.wall()
+        return {'st': st, 'chans': chans, 'ovh': ovh,
+                'probe': {'hosts': ps['hosts'] if isinstance(ps, dict) and isinstance(ps.get('hosts'), dict) else {}},
+                'loss': ov_lossd.read(self), 'loss_stale': ov_loss.stale_s(ov_loss.every(self.settings.get('loss_every'))), 'prov': prov,
+                'jtail': jt, 'cls': cls, 'news': nv, 'now': self.ctx.clock(), 'wall': w if _numv(w) and w > 0 else None,
+                'ready': ov_exec.read_json(self.r('ready.json')),  # a13-137 stage 5: the readiness map (ov_online.view)
+                'synced': self.clock_synced() is True,
+                'meta': {'seq': getattr(self, '_state_seq', 0), 'boot': self.ctx.boot_id(), 'pid': os.getpid(), 'tick_s': ov_state.TICK_S,
+                         'source': source}}
+
+    def state_build(self, source):
+        model = self.model() or {'servers': [], 'channels': [], 'tunnels': [], 'identities': []}
+        st = self.status_table()
+        return ov_state.build(self.state_inputs(st, model, source))
+
+    @staticmethod
+    def state_sig(core):
+        """a13-137 F15 (review N-7): the cheap change signature of this loop's snapshot (core_build): the mode, the WAN, the bridge, the
+        carriers and servers of every channel and tunnel, the open transitions and the last code said - a change publishes the state at
+        once (MIN_GAP apart), otherwise the heavy build (status_table + the journal + the news) runs every TICK_S only. Lua twin: App.state_sig"""
+        if not isinstance(core, dict):
+            return None
+        ch = ';'.join('%s:%s:%s' % (c.get('id'), c.get('carrier'), c.get('server')) for c in core.get('channels') or [] if isinstance(c, dict))
+        tu = ';'.join('%s:%s' % (t.get('id'), t.get('server')) for t in core.get('tunnels') or [] if isinstance(t, dict))
+        return '|'.join([str(core.get('mode')), str(core.get('wan')), str(core.get('bridge')), ch, tu,
+                         ','.join(str(x) for x in core.get('trans') or []), str(core.get('last'))])
+
+    def state_publish(self, force=False, sig=None):
+        """a13-137 F15 (review N-7): the state is written at most every MIN_GAP s, and between TICK_S writes only when the loop's signature
+        changed (sig, state_sig) - before: every loop once MIN_GAP passed (~3 s, status_table each time). force = at once."""
+        now = self.ctx.clock()
+        last = getattr(self, '_state_t', None)
+        if not force and last is not None and 0 <= now - last:
+            if now - last < ov_state.MIN_GAP:
+                return None
+            if now - last < ov_state.TICK_S and (sig is None or sig == getattr(self, '_state_sig', None)):
+                return None
+        self._state_t = now
+        if sig is not None:
+            self._state_sig = sig
+        try:
+            self._state_seq = getattr(self, '_state_seq', 0) + 1
+            was = self._status_only
+            self._status_only = True  # the status part only reads
+            try:
+                s = self.state_build('daemon')
+            finally:
+                self._status_only = was
+            ov_exec.write_json(self.r(self.STATE_FILE), s, sync=False)
+            return True
+        except Exception as e:  # noqa: BLE001 - the state never stops the daemon
+            self._state_sig = None  # a13-137 (Nano a137fix X2): a failed write is no publication - the next loop past MIN_GAP writes again
+            self.usb_internal('state', e)
+            return False
+
+    def state_daemon_alive(self):
+        """The pid the daemon wrote is a live module daemon (daemon_alive: its cmdline, never a reused pid)."""
+        return self.daemon_alive(ov_exec.read_json(self.r('daemon.pid')))
+
+    def state_rpc(self, req):
+        """The rpc method ownvpn_state (read ACL): the written state + age_s (ov_state.serve); part = journal | servers | lane:<set> | news |
+        shadow: the longer reads of the same module (read only). Nothing is written here: the mode off (no daemon) answers a state built
+        now, read only."""
+        req = req if isinstance(req, dict) else {}
+        was = self._status_only
+        self._status_only = True
+        try:
+            return self._state_rpc(req)
+        finally:
+            self._status_only = was  # Nano D8: the read's fast path never outlives this call (fw_backend / the kernel cache)
+
+    def _state_rpc(self, req):
+        part = req.get('part') if isinstance(req.get('part'), str) else ''
+        if part == 'journal':
+            return self.journal_view(req)
+        if part == 'servers':
+            return self.servers_view()
+        if part == 'news':
+            return {'done': True, 'code': None, 'why': None, 'news': self.news_view()}
+        if part == 'shadow':
+            return ov_shadowd.get(self)
+        if part.startswith('lane:'):
+            v = self.lane_view(part[5:])
+            if v is None:
+                return {'done': False, 'code': C('OWN-LANE-LIST-REFUSED'), 'why': 'lane', 'lane': None}
+            v.pop('targets', None)
+            return {'done': True, 'code': None, 'why': None, 'lane': v}
+        mode = self.mode()
+        alive = self.state_daemon_alive()
+        s = ov_exec.read_json(self.r(self.STATE_FILE))
+        s = s if isinstance(s, dict) else None
+        boot = self.ctx.boot_id()
+        # a13-137 F6 (review C6 / P2): the mode off without a daemon = the state built NOW, always - a file the daemon left behind (its last
+        # «on», then «no fresh data» forever) is never served for it
+        if not alive and mode not in ('on', 'enabling', 'restoring'):
+            self._state_ro = True  # the mode is off: no daemon writes a state; this one is built now and written nowhere
+            try:
+                s = self.state_build('rpc')
+            except Exception:  # noqa: BLE001 - the old file (or none) is served with its age
+                pass
+            finally:
+                self._state_ro = False
+        return ov_state.serve(s, self.ctx.clock(), boot, alive, mode)
+
+    # a13-137 O15: one command entry with a request id - a repeated rid (the Python fallback of a Lua failure, a resent click) never runs twice
+    RID_FILE = 'rid.json'
+    RID_TTL = 120
+    RID_KEEP = 32
+    RID_RE = re.compile(r'[^A-Za-z0-9_.:-]')
+
+    def rid_of(self, req):
+        rid = req.get('rid') if isinstance(req, dict) else None
+        if not isinstance(rid, str) or rid == '' or len(rid) > 64 or self.RID_RE.search(rid):
+            return None
+        return rid
+
+    def rid_read(self):
+        x = ov_exec.read_json(self.r(self.RID_FILE))
+        return x if isinstance(x, dict) else {}
+
+    def rid_seen(self, rid):
+        x = self.rid_read().get(rid)
+        now = self.ctx.clock()
+        if not isinstance(x, dict) or not _numv(x.get('t')) or not 0 <= now - x['t'] < self.RID_TTL:
+            return None
+        return x
+
+    RID_LOCK = 'rid.lock'
+    RID_LOCK_WAIT = 3  # s
+    RID_LOCK_STALE = 5  # s: a holder this old died (a claim / a put takes milliseconds)
+
+    def rid_lock(self, wait=None):
+        """a13-137 F9 (review C9, Nano X1): the short lock of rid.json between the rpc processes (mkdir is atomic) -> True | False (busy).
+        Never the module lock: the command itself takes that one. wait = how long to wait (default RID_LOCK_WAIT s)."""
+        path = self.r(self.RID_LOCK)
+        t0 = self.ctx.clock()
+        wait = self.RID_LOCK_WAIT if wait is None else wait
+        tok = '%d-%.6f' % (os.getpid(), time.time())
+        while True:
+            try:
+                os.mkdir(path, 0o700)
+            except FileExistsError:
+                if self._age(path) > self.RID_LOCK_STALE:
+                    # R2-5: a dead holder's lock is moved aside atomically (one breaker wins), then removed. R3-5 (Codex 6.3 r3 №5): when
+                    # the moved lock turns out young (another breaker took the path in between), it is put back - never a live one lost
+                    side = '%s.stale.%s' % (path, tok)
+                    try:
+                        os.rename(path, side)
+                    except OSError:
+                        continue
+                    if self._age(os.path.join(side, 'owner')) <= self.RID_LOCK_STALE and os.path.exists(os.path.join(side, 'owner')):
+                        try:
+                            os.rename(side, path)
+                        except OSError:
+                            # a13-137 R4-5 (Codex 6.3 r4 new №1): the path is taken again - the aside copy never stays as an orphan (its
+                            # holder checks its own token at the path before every write, _rid_mine, and stops)
+                            self._rid_rmside(side)
+                    else:
+                        self._rid_rmside(side)
+                    continue
+                if self.ctx.clock() - t0 >= wait:
+                    return False
+                self.ctx.sleep(0.05)
+                continue
+            except OSError:
+                return False
+            # a13-137 R2-5: the holder's token - rid_unlock removes only its own lock; R3-5: a token not written = no lock (never a claim
+            # that can not be released)
+            try:
+                with open(os.path.join(path, 'owner'), 'w') as f:
+                    f.write(tok)
+            except OSError:
+                try:
+                    if os.path.exists(os.path.join(path, 'owner')):
+                        os.remove(os.path.join(path, 'owner'))  # a13-137 R5 (Codex 6.3 r5 №5 low): as the Lua twin
+                    os.rmdir(path)
+                except OSError:
+                    pass
+                return False
+            self._rid_tok = tok
+            return True
+
+    @staticmethod
+    def _rid_rmside(side):
+        try:
+            for x in os.listdir(side):
+                os.remove(os.path.join(side, x))
+            os.rmdir(side)
+        except OSError:
+            pass
+
+    def _rid_mine(self):
+        """a13-137 R4-5 (Codex 6.3 r4 №5): the lock at the path is still this holder's (its token) - checked right before a write of
+        rid.json, so a holder whose lock was broken in between never writes over the next holder"""
+        try:
+            with open(os.path.join(self.r(self.RID_LOCK), 'owner')) as f:
+                return f.read() == getattr(self, '_rid_tok', None) and self._rid_tok is not None
+        except OSError:
+            return False
+
+    def rid_unlock(self):
+        """a13-137 R2-5: only the holder's own lock goes (a holder slower than RID_LOCK_STALE never removes the next one's)"""
+        path = self.r(self.RID_LOCK)
+        try:
+            with open(os.path.join(path, 'owner')) as f:
+                mine = f.read() == getattr(self, '_rid_tok', None)
+        except OSError:
+            mine = False
+        if mine:
+            try:
+                os.remove(os.path.join(path, 'owner'))
+                os.rmdir(path)
+            except OSError:
+                pass
+        self._rid_tok = None
+
+    def rid_claim(self, rid):
+        """a13-137 F9: the check and the claim of rid in ONE step under rid_lock -> True (this call runs it) | False (another call holds or
+        answered it meanwhile, or the claim was not written: never run twice)"""
+        if not self.rid_lock():
+            return False
+        try:
+            if self.rid_seen(rid) is not None or not self._rid_mine():
+                return False
+            # a13-137 R5-R7 (Codex 6.3 r5-r7): the claim itself is an ATOMIC per-rid marker <ram>/rid.d/<rid>/ whose state changes ONLY
+            # by atomic operations: mkdir (the first claim) or rename released -> taken.<tok> (a claim after a refusal): exactly one caller
+            # wins, wherever any caller pauses. The holder ends it by rename taken.<tok> -> done | released (a late caller without its
+            # taken.<tok> changes nothing). The sweep retires only a FINISHED marker and takes its state file by rename first, so it never
+            # races a claim. No time decides who runs; rid.json keeps only the answers to repeat.
+            tok = self._rid_mark(rid)
+            if tok is None:
+                return False
+            self._rid_tok_c = tok
+            try:
+                self._rid_write(rid, None, False)  # the «running» note (its loss changes nothing: the marker refuses a repeat)
+            except OSError:  # Nano a137r5 X2: as the Lua twin (pcall)
+                pass
+            return True
+        finally:
+            self.rid_unlock()
+
+    RID_DIR = 'rid.d'
+    RID_SWEEP = 1200  # s after its end (the time written in its state file): a finished marker goes
+
+    def _rid_path(self, rid):
+        """a13-137 R8 (Codex 6.3 r8): the marker of rid is 'r-<rid>' - no rid ('.', '..', 'released', ...) can name the base, another
+        marker's state file or a parent directory"""
+        return os.path.join(self.r(self.RID_DIR), 'r-' + rid)
+
+    def _rid_mark(self, rid):
+        """a13-137 R7: the atomic claim of rid -> its token (this call won) | None (held / finished / not written)"""
+        base = self.r(self.RID_DIR)
+        p = self._rid_path(rid)
+        tok = '%d-%.6f' % (os.getpid(), time.time())
+        mine = os.path.join(p, 'taken.' + tok)
+        try:
+            os.makedirs(base, mode=0o700, exist_ok=True)
+        except OSError:
+            return None
+        self._rid_sweep(base, 'r-' + rid)
+        # R12 (Codex 6.3 r12 HIGH): the first claim is ONE atomic step - a private directory WITH the token inside (.t-<tok>/taken.<tok>)
+        # renamed onto r-<rid>: rename(2) succeeds onto a missing name or an EMPTY directory (one left by a crash or a sweep in progress)
+        # and fails onto one holding any state file - two claimers can never both own it (the old mkdir + a later token write could:
+        # an empty marker swept between them and made anew by another claimer took the late write too)
+        tmp = os.path.join(base, '.t-' + tok)
+        try:
+            os.mkdir(tmp, 0o700)
+        except OSError:
+            return None
+        try:
+            with open(os.path.join(tmp, 'taken.' + tok), 'w') as f:
+                f.write(tok)
+            os.rename(tmp, p)
+            return tok
+        except OSError:
+            self._rid_drop_tmp(tmp, tok)
+        try:
+            os.rename(os.path.join(p, 'released'), mine)  # a claim after a refusal: one renamer wins
+            return tok
+        except OSError:
+            return None  # held (taken.*), finished (done) or being retired
+
+    @staticmethod
+    def _rid_drop_tmp(tmp, tok):
+        """our own private claim directory (never renamed onto the marker) goes"""
+        try:
+            os.remove(os.path.join(tmp, 'taken.' + tok))
+        except OSError:
+            pass
+        try:
+            os.rmdir(tmp)
+        except OSError:
+            pass
+
+    def _rid_end(self, rid, tok, state):
+        """a13-137 R7: the holder ends its claim: taken.<tok> -> done | released (the time of the end inside, for the sweep)"""
+        if tok is None:
+            return
+        p = self._rid_path(rid)
+        mine = os.path.join(p, 'taken.' + tok)
+        # R9 (Codex 6.3 r9): rename FIRST (atomic, only the holder has taken.<tok>), THEN the end time (the monotonic clock: no wall
+        # step retires a young marker); until the time is in, the state file holds the token - an unknown age the sweep never touches
+        f = os.path.join(p, state)
+        try:
+            # R10 (Codex 6.3 r10): the token goes in BEFORE the rename - a claim after a refusal took the old «released» file with its old
+            # end time inside; renamed as it is, a sweep would read that old time on the fresh done (never create: O_WRONLY only)
+            fd = os.open(mine, os.O_WRONLY | os.O_TRUNC)
+            try:
+                os.write(fd, tok.encode())
+            finally:
+                os.close(fd)
+            os.rename(mine, f)
+        except OSError:
+            return  # not its claim any more (or gone): nothing changes
+        try:
+            fd = os.open(f, os.O_WRONLY | os.O_TRUNC)  # never O_CREAT
+            try:
+                os.write(fd, ('%.3f' % self.ctx.clock()).encode())
+            finally:
+                os.close(fd)
+        except OSError:
+            pass  # no end time: never swept (busy until reboot - the safe side)
+
+    def _rid_sweep(self, base, skip):
+        """a13-137 R7: finished markers (done / released) RID_SWEEP s after their end go; the state file is taken by rename first (an
+        atomic race with a claim's rename: one wins), then the empty directory. A running one (taken.*) is never touched."""
+        now = self.ctx.clock()  # R9: the monotonic clock (the end time is written with it)
+        try:
+            names = os.listdir(base)
+        except OSError:
+            return
+        old = lambda t: now - t > self.RID_SWEEP  # noqa: E731
+        for x in names:
+            if x.startswith('.t-'):
+                self._rid_tmp_sweep(base, x)  # R12: a claimer's private directory a crash left
+                continue
+            if x.startswith('.x-'):
+                self._rid_gone(os.path.join(base, x))  # R12: a swept private directory (nobody's claim any more)
+                continue
+            if not x.startswith('r-'):  # R9 (Codex 6.3 r9): its own old marker too (a rid repeated alone is never busy for ever)
+                continue
+            q = os.path.join(base, x)
+            for st in ('done', 'released'):
+                f = os.path.join(q, st)
+                t = self._rid_time(f)
+                if t is None:
+                    continue
+                if not old(t):
+                    break
+                gone = os.path.join(q, 'swept')
+                try:
+                    os.rename(f, gone)
+                except OSError:
+                    break  # a claim (or another sweeper) took it first
+                # R8 (Codex 6.3 r8): re-read what was TAKEN - between the read above and the rename the marker may have been retired
+                # and claimed anew; a young end goes back (nobody else can act on the directory meanwhile: no state file in it)
+                t2 = self._rid_time(gone)
+                if t2 is None or not old(t2):  # R9: an unreadable age = keep it
+                    try:
+                        os.rename(gone, f)
+                    except OSError:
+                        pass
+                    break
+                try:
+                    os.remove(gone)
+                    os.rmdir(q)
+                except OSError:
+                    pass
+                break
+            else:
+                self._rid_orphan(q, old)
+
+    def _rid_tmp_sweep(self, base, x):
+        """a13-137 R12: `.t-<tok>` older than RID_SWEEP (wall mtime) - first renamed away to a name of ours (atomic against its claimer's
+        rename onto the marker: one wins; a claimer that lost returns no token), then emptied and removed"""
+        q = os.path.join(base, x)
+        try:
+            if time.time() - os.stat(q).st_mtime <= self.RID_SWEEP:
+                return
+            g = os.path.join(base, '.x-%d-%.6f' % (os.getpid(), time.time()))
+            os.rename(q, g)
+        except OSError:
+            return
+        self._rid_gone(g)
+
+    @staticmethod
+    def _rid_gone(g):
+        try:
+            for f in os.listdir(g):
+                os.remove(os.path.join(g, f))
+            os.rmdir(g)
+        except OSError:
+            pass
+
+    def _rid_orphan(self, q, old):
+        """a13-137 R11 (Nano a137r10 X1): a marker left by a crash - between mkdir and the token write (an EMPTY directory) or in the
+        middle of a sweep (only `swept`) - is no claim at all: it goes once old, else the rid would be busy until the reboot. `swept` by its
+        numeric end time (monotonic); an empty directory by its wall mtime (a claimer writes its token microseconds after mkdir; one whose
+        directory went meanwhile fails its write and returns no token). A running claim (taken.*) is never touched."""
+        try:
+            have = os.listdir(q)
+        except OSError:
+            return
+        if have == ['swept']:
+            t = self._rid_time(os.path.join(q, 'swept'))
+            if t is None or not old(t):
+                return
+            try:
+                os.remove(os.path.join(q, 'swept'))
+                os.rmdir(q)
+            except OSError:
+                pass
+        elif not have:
+            try:
+                if time.time() - os.stat(q).st_mtime > self.RID_SWEEP:
+                    os.rmdir(q)
+            except OSError:
+                pass
+
+    @staticmethod
+    def _rid_time(f):
+        """the end time in a state file -> number | None (no file, or the token still there: the age is unknown)"""
+        try:
+            with open(f) as h:
+                v = h.read().strip()
+        except OSError:
+            return None
+        return float(v) if re.fullmatch(r'\d+(\.\d+)?', v) else None
+
+    def rid_put(self, rid, ans, drop=False):
+        """Remember the answer of rid (None = claimed, running); drop = the claim of rid goes. At most RID_KEEP, each RID_TTL s.
+        a13-137 F9: under rid_lock (a parallel put of another rid never loses this one) -> True when written. R7: the marker ends first
+        (done / released) - the answer in rid.json is only for a repeat (its loss: the repeat is refused, never run again)."""
+        self._rid_end(rid, getattr(self, '_rid_tok_c', None), 'released' if drop else 'done')
+        if not self.rid_lock(self.RID_LOCK_STALE + 1):
+            return False
+        try:
+            return self._rid_mine() and self._rid_write(rid, ans, drop)
+        finally:
+            self.rid_unlock()
+
+    def _rid_write(self, rid, ans, drop):
+        now = self.ctx.clock()
+        keep = [(k, v) for k, v in self.rid_read().items() if k != rid and isinstance(v, dict) and _numv(v.get('t')) and 0 <= now - v['t'] < self.RID_TTL]
+        keep.sort(key=lambda kv: (-kv[1]['t'], kv[0]))
+        out = dict(keep[:self.RID_KEEP - 1])
+        if not drop:
+            out[rid] = {'t': now, 'ans': ans}
+        try:
+            ov_exec.write_json(self.r(self.RID_FILE), out, sync=False)
+        except OSError:
+            return False
+        got = self.rid_read()
+        return (rid not in got) if drop else (isinstance(got.get(rid), dict) and _numv(got[rid].get('t')) and abs(got[rid]['t'] - now) < 0.01)
 
 
 # a12-111 shadow: the two settings of the detector science shadow (ov_shadowd), their bounds, the page's save / reload lists
@@ -14501,7 +15577,7 @@ def main(argv):
     app.root = root
     cmd, rest = args[0], args[1:]
     if cmd == 'rpc':  # stage Б part 4: rpcd methods ownvpn / ownvpn_status, one JSON answer on stdout
-        if not rest or rest[0] not in ('ownvpn', 'ownvpn_status', 'ownvpn_view'):
+        if not rest or rest[0] not in ('ownvpn', 'ownvpn_status', 'ownvpn_view', 'ownvpn_state'):
             print(__doc__)
             return 2
         text = sys.stdin.read(65537) if rest[0] != 'ownvpn_status' else ''  # a94 B7: ownvpn_view carries a request too

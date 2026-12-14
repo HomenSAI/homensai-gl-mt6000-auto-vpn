@@ -21,7 +21,7 @@ const view=(x)=>Object.assign({set:'dst_net7',source:'gl',rev:'gl:1',items:['a.e
     const t=(ru,en)=>lang==='ru'?ru:en;
     let mb=null,calls=[],answer=null,lane=view(),saved=0;
     const ov=box.ovCreate({t,esc,modal:o=>(mb=fake(o)),rpcCall:(m,p)=>(...a)=>{calls.push([m,p,a]);
-      if(a[0].startsWith('lane_get:'))return Promise.resolve({done:true,code:null,why:null,lane});
+      if(a[0].startsWith('lane_get:')||a[0].startsWith('lane:'))return Promise.resolve({done:true,code:null,why:null,lane});
       return answer instanceof Error?Promise.reject(answer):Promise.resolve(answer);}});
     // the check: the same verdicts as ov_lanes.check_list (router/ownvpn/tests/test_ov_lane_addr.py)
     const ck=s=>J(ov.laneCheck(s)),why=s=>ck(s).rows.map(r=>r.why||'');
@@ -35,7 +35,7 @@ const view=(x)=>Object.assign({set:'dst_net7',source:'gl',rev:'gl:1',items:['a.e
     assert(many.domains===512&&many.bad===2);
     // open: only reads; the lane's text is escaped
     const w=ov.open({ovLane:'dst_net7'});await flush();
-    assert.deepStrictEqual(J(calls),[['ownvpn_view',['action'],['lane_get:dst_net7']]]);
+    assert.deepStrictEqual(J(calls),[['ownvpn_state',['part'],['lane:dst_net7']]]);
     assert(mb.title.includes(t('Адреса для полосы','Addresses of the lane')));
     assert(mb.html.includes('&lt;b&gt;x&lt;/b&gt;')&&!mb.html.includes('<b>x</b>'),'escaped');
     assert(mb.html.includes('data-la-source="gl"')&&mb.html.includes(t('Сохранить','Save')));

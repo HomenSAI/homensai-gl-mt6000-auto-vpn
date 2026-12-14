@@ -38,13 +38,39 @@ local function mem(app)
   return m
 end
 local function save(app,m) E.write_json(app:r(M.FILE),m.ps,false) end
-local function files(app)
+-- O20 (136 review): each run has its own spec/out (the run id = the start time in ms) and helper.pid {pid,spec,out} names the running
+-- helper: after a daemon restart (m.run=nil) a helper of the old daemon (up to RUN_MAX) is killed and its files removed (orphan) before
+-- a new one starts - never two helpers writing one out.jsonl, never a double probe stream
+local function files(app,id)
   local d=app:r(M.DIR)
-  return d,d..'/spec.json',d..'/out.jsonl'
+  local x=id and ('.'..id) or ''
+  return d,d..'/spec'..x..'.json',d..'/out'..x..'.jsonl',d..'/helper.pid'
+end
+local function run_id(now) return string.format('%.0f',math.floor(math.max(0,tonumber(now) or 0)*1000)) end
+
+local function orphan(app,m)
+  if m.orphan then return end
+  m.orphan=true
+  local d,_sp,_out,pf=files(app)
+  local o=E.read_json(pf)
+  if type(o)=='table' then
+    local pid,spec=tonumber(o.pid),o.spec
+    if pid and pid>1 and pid==math.floor(pid) and type(spec)=='string' and spec~='' then
+      local f=io.open('/proc/'..string.format('%d',pid)..'/cmdline','rb')
+      local c=''
+      if f then c=f:read('*a') or '';f:close() end
+      if string.find(c,spec,1,true) then  -- only our helper (its --spec path), never a recycled pid
+        os.execute('kill -9 '..string.format('%d',pid)..' >/dev/null 2>&1')
+        app:event('ovprobe-orphan killed '..string.format('%d',pid))
+      end
+    end
+    for _,p in ipairs({o.spec,o.out}) do if type(p)=='string' and string.sub(p,1,#d+1)==d..'/' then os.remove(p) end end
+  end
+  os.remove(pf)
 end
 
-local function spawn(app,spec)
-  local d,sp,out=files(app)
+local function spawn(app,spec,id)
+  local d,sp,out,pf=files(app,id)
   if not sh('umask 077 && mkdir -p '..shq(d)..' && chmod 700 '..shq(d)..' && rm -f '..shq(sp)..' && : > '..shq(sp)..' && chmod 600 '..shq(sp)) then
     os.remove(sp);return nil,'write'
   end
@@ -60,6 +86,7 @@ local function spawn(app,spec)
   p:close()
   local pid=tonumber(s:match('(%d+)'))
   if not pid or pid<=1 then os.remove(sp);return nil,'start' end
+  pcall(E.write_json,pf,{pid=pid,spec=sp,out=out},false)
   return {pid=pid},nil
 end
 
@@ -72,8 +99,8 @@ local function running(run)  -- the helper's process is gone = ended (its parent
 end
 local function kill(run) os.execute('kill '..tostring(math.floor(run.h.pid))..' >/dev/null 2>&1') end
 
-local function lines(app)
-  local _d,_sp,out=files(app)
+local function lines(app,id)
+  local _d,_sp,out=files(app,id)
   local res,done={},false
   local f=io.open(out,'rb')
   if not f then return res,done end
@@ -92,9 +119,9 @@ end
 local function finish(app,m,now,why,rc)
   local run=m.run
   m.run=nil
-  local res,done=lines(app)
-  local _d,sp,out=files(app)
-  os.remove(sp);os.remove(out)
+  local res,done=lines(app,run.id)
+  local _d,sp,out,pf=files(app,run.id)
+  os.remove(sp);os.remove(out);os.remove(pf)
   local ps,sm=OP.absorb(m.ps,res,run.t0,now)
   if done and why==nil then
     ps.fail={}
@@ -143,7 +170,7 @@ function M.facts(app,model,facts,now)
   facts.ovprobe_req={}
   local ok,err=pcall(function()
     local m=mem(app)
-    if app.daemon then reap(app,m,now) end
+    if app.daemon then orphan(app,m);reap(app,m,now) end
     local f,on,cal=OP.facts_of(m.ps,OP.targets(model),app.settings)
     facts.ovprobe,facts.ovprobe_on,facts.ovprobe_cal=f,on,cal
   end)
@@ -174,6 +201,7 @@ local function step(app,model,facts,wan,now)
   while #req>M.REQ_MAX do table.remove(req,1) end
   m.req=req
   if not app.daemon or m.run~=nil or wan==false then return end
+  orphan(app,m)
   local busy,connecting=busy_of(app)
   local jobs,ps=OP.plan(m.ps,tg,m.req,busy,now,app.settings,not connecting)
   if #jobs==0 then return end
@@ -194,7 +222,8 @@ local function step(app,model,facts,wan,now)
   local seen,why={},{}
   for _,j in ipairs(spec.jobs) do if not seen[j.why] then seen[j.why]=true;why[#why+1]=j.why end end
   table.sort(why)
-  local h,bad=spawn(app,spec)
+  local id=run_id(now)
+  local h,bad=spawn(app,spec,id)
   spec.keys=nil  -- the static keys leave this table (the helper has its own copy)
   if h==nil then
     local first
@@ -203,7 +232,7 @@ local function step(app,model,facts,wan,now)
     save(app,m)
     return
   end
-  m.run={h=h,t0=now,why=why}
+  m.run={h=h,t0=now,why=why,id=id}
   save(app,m)
 end
 
@@ -224,9 +253,10 @@ function M.stop(app)
   local m=app.ovprobe_mem
   if type(m)~='table' or m.run==nil then return end
   if m.run.h.kill then m.run.h.kill() elseif m.run.h.pid then kill(m.run) end
+  local id=m.run.id
   m.run=nil
-  local _d,sp,out=files(app)
-  os.remove(sp);os.remove(out)
+  local _d,sp,out,pf=files(app,id)
+  os.remove(sp);os.remove(out);os.remove(pf)
 end
 
 function M.status(app,st,model)

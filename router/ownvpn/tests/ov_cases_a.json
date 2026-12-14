@@ -9705,6 +9705,12 @@
     "udp/hv_ov_dns6"
    ],
    "dns": null,
+   "fsec": [
+    "l6:::v6",
+    "pass:br-lan:ovw1,ovw2:accept",
+    "leak:br-lan",
+    "out::!br-lan,ovw1,ovw2"
+   ],
    "hosts": [
     "198.51.100.21",
     "203.0.113.54"
@@ -9732,11 +9738,17 @@
     {
      "dev": "eth0",
      "dst": "10.0.0.0/8",
+     "metric": null,
+     "one": true,
+     "proto": "static",
      "table": 5201
     },
     {
      "dev": "blackhole",
      "dst": "default",
+     "metric": 10,
+     "one": true,
+     "proto": null,
      "table": 5203
     }
    ],
@@ -9819,11 +9831,17 @@
     {
      "dev": "eth0",
      "dst": "10.0.0.0/8",
+     "metric": null,
+     "one": true,
+     "proto": "static",
      "table": 5201
     },
     {
      "dev": "blackhole",
      "dst": "default",
+     "metric": 10,
+     "one": true,
+     "proto": null,
      "table": 5203
     }
    ]

@@ -195,7 +195,7 @@ function M.feed(s,now,t,code,fields)
     end
     return recs
   end
-  if code==C('OWN-CHANNEL-SWITCH') or code==C('OWN-BRIDGE') or code==C('OWN-RETURN-PRIMARY') or code==C('OWN-LANE-HOME') then
+  if code==C('OWN-CHANNEL-SWITCH') or code==C('OWN-BRIDGE') or code==C('OWN-ONLINE-MOVE') or code==C('OWN-RETURN-PRIMARY') or code==C('OWN-LANE-HOME') then
     local to,frm=str(f.to),str(f.from)
     if f.phase~='COMMITTED' or to==nil then return recs end
     local ch=str(f.channel)
@@ -208,7 +208,7 @@ function M.feed(s,now,t,code,fields)
     local o=s.open[ch]
     if (code==C('OWN-RETURN-PRIMARY') or code==C('OWN-LANE-HOME')) and o==nil then
       if not c.taint then recs[#recs+1]=close(s,open(s,now,frm,false),ch,'return-primary',t,to) end
-    elseif code==C('OWN-BRIDGE') then
+    elseif code==C('OWN-BRIDGE') or code==C('OWN-ONLINE-MOVE') then  -- a13-137 F11
       if o==nil and not c.taint then
         o=open(s,now,frm,f.leave==true)
         s.open[ch]=o
@@ -386,15 +386,16 @@ end
 M.DAY=86400
 local NO_GAP={['bridge-back']=true,['return-primary']=true,['provider-return']=true}  -- a12-111
 function M.day(sm,now)
-  local n,sum,gap=0,0,0
+  local n,sum,gap,mx=0,0,0,0
   for _,r in ipairs(sm.recent) do
     if r.w~=nil and now-r.w<M.DAY then
       n=n+1;sum=sum+r.ds
+      if r.ds>mx then mx=r.ds end  -- a13-137: the longest of the day (the core state's transitions.max_s; see py)
       if (r.b~=1 or r.k=='bridge-start' or r.k=='provider-bridge') and not NO_GAP[r.k] then gap=gap+r.ds end  -- a12-111: + provider-bridge  -- a12-110 golden3 X5: the bridge-start's dark time (see py gap_of)
     end
   end
   local old=sm.recent[1]
-  return {n=n,sum_ds=math.min(sum,INT_MAX),gap_ds=math.min(gap,INT_MAX),
+  return {n=n,sum_ds=math.min(sum,INT_MAX),gap_ds=math.min(gap,INT_MAX),max_ds=math.min(mx,INT_MAX),
     partial=#sm.recent>=M.KEEP and not (old.w~=nil and now-old.w>=M.DAY)}
 end
 

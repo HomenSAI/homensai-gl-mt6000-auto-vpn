@@ -114,6 +114,30 @@ function shLanes(){
   return '<section class="card lhcard mt13" data-lh-card data-lh-view="'+v+'"><div class="lhhead"><div class="lbl">'+t('Полосы','Lanes')+'</div>'+lhSwitch(v)+'</div>'+lhSummary(x)+body+
     '<div class="tiny mute mt8">'+t('Порядок: рабочие сверху (по задержке), проблемные и выключенные внизу. ','Order: working on top (by latency), problem and switched-off lanes at the bottom. ')+add+'</div></section>';}
 B['sh.lanes']=shLanes;
+/* a13-137 (owner 12.12, mockup private/design-lanes-main-20261212): «Работающие линии · N» - green tiles of the lanes the ROUTER says are alive
+   (state.lanes[].state 'alive'): name, server, WG/OVPN, ms · loss (the tunnel facts), N сайтов (the lane's domains), «Все линии →». And the OpenVPN card
+   «N · отвечают A · не отвечают B» with the names of the silent hosts and the red «ни один сервер не ответил» (state.ovpn_hosts). A state that is not
+   fresh shows no green tile (nothing is claimed alive). */
+function lhSites(n){return lhPl(n,'сайт','сайта','сайтов','site','sites');}
+function shWork(){
+  var x=typeof ovState==='function'?ovState():null;if(!x||S0().src!=='own')return '';
+  var stale=typeof ovStale==='function'&&ovStale(),out='';
+  var al=stale?[]:(Array.isArray(x.lanes)?x.lanes:[]).filter(function(l){return l&&l.state==='alive'&&l.enabled!==false;});
+  if(al.length)out+='<section class="card lhwork mt13" data-lh-work="'+al.length+'"><div class="lhwhead"><b>'+t('Работающие линии','Working lanes')+' <i>· '+al.length+'</i></b>'+
+    '<button type="button" class="btn sm ghost" data-act="lhgo" data-l="">'+t('Все линии →','All lanes →')+'</button></div><div class="lhwgrid">'+al.map(function(l){
+      var v=l.via&&typeof l.via==='object'?l.via:{},f=l.facts&&l.facts.tunnel&&typeof l.facts.tunnel==='object'?l.facts.tunnel:{},d=l.targets&&typeof l.targets.domains==='number'?l.targets.domains:0;
+      var nm=l.name&&!infoTechName(l.name)?l.name:t('Полоса ','Lane ')+l.n+(l.country?' · '+(infoCountry(l.country)||l.country):'');
+      return '<div class="lhwtile" data-lh-w="'+esc(String(l.id))+'"><div class="lhw1"><i class="lamp g"></i><span>'+esc(nm)+'</span></div><div class="lhw2 mono">'+esc(String(v.name||v.server||'—'))+'</div>'+
+        '<div class="lhw3"><span><span class="lhwp">'+(v.proto==='ovpn'?'OVPN':'WG')+'</span> '+(typeof f.ms==='number'?Math.round(f.ms)+' '+t('мс','ms'):'—')+' · '+(typeof f.loss==='number'?f.loss+' %':'—')+'</span><span>'+esc(lhSites(d))+'</span></div></div>';}).join('')+'</div></section>';
+  var oh=x.ovpn_hosts&&typeof x.ovpn_hosts==='object'?x.ovpn_hosts:null;
+  if(oh&&oh.total>0){var names=Array.isArray(oh.silent_names)?oh.silent_names:[];
+    out+='<section class="card lhovpn mt13" data-ov-hosts="'+oh.total+'"><div class="lbl">OpenVPN</div><p data-ov-hosts-sum><b>'+oh.total+'</b> · '+t('отвечают ','answer ')+'<b>'+(stale?'—':oh.answer)+'</b> · '+t('не отвечают ','do not answer ')+'<b>'+(stale?'—':oh.silent)+'</b>'+
+      (oh.unchecked?' · '+t('не проверены ','not checked ')+oh.unchecked:'')+(stale&&typeof infoAsOf==='function'?'<span class="tiny mute">'+esc(infoAsOf(x))+'</span>':'')+'</p>'+
+      (!stale&&oh.none_answered?'<p class="bad" data-ov-none><b>'+t('Ни один сервер OpenVPN не ответил','No OpenVPN server answered')+'</b></p>':'')+
+      (!stale&&names.length?'<p class="small" data-ov-silent>'+t('Не отвечают: ','Do not answer: ')+names.map(function(n){return '<span class="mono">'+esc(String(n))+'</span>';}).join(', ')+(oh.silent>names.length?' …':'')+'</p>':'')+
+      (typeof oh.checked_at==='number'&&typeof fmtTime==='function'?'<p class="tiny mute">'+t('Проверка без входа: ','The check without a login: ')+esc(fmtTime(oh.checked_at))+'</p>':'')+'</section>';}
+  return out;}
+B['sh.work']=shWork;
 
 /* ---------- actions ---------- */
 function lhSetView(v){if(!LH_VIEWS.some(function(x){return x[0]===v;}))return;store.set(LH_KEY,v);paintLive();}
@@ -150,14 +174,14 @@ function lhWrite(x,on){
      already as wanted = done; otherwise the SAME request (same rid, applied at most once by the router) is sent once more, then read again */
   var wait=function(ms){return new Promise(function(ok){later(ok,ms);});};
   var done=function(code){LH.busy=false;toast(codeText(code||'VPN-OWN-191'));again();};
-  var asWanted=function(){return Promise.resolve(rpcCall('ownvpn_view',['action'])('servers_get')).then(function(v){
+  var asWanted=function(){return Promise.resolve(rpcCall('ownvpn_state',['part'])('servers')).then(function(v){
     var l=v&&Array.isArray(v.lines)?v.lines.filter(function(y){return y&&y.line===x.id;})[0]:null;return !!l&&(l.enabled!==false)===!!on;  /* a13-127 (Nano a126 note): a lane without the field is on (as ovservers normLine) */});};
   function edit(rev,n,lost){return Promise.resolve(rpcCall('ownvpn',['action','base','rid','ops'])('edit',rev,rid,[{op:'lane',line:x.id,on:!!on}])).then(function(r){
       if(r&&r.done!==true&&r.code==='VPN-OWN-048'&&n<3){toast(t('Модуль занят, повтор ','The module is busy, repeat ')+(n+1)+'/3');return wait(2000).then(function(){return send(n+1);});}
       if(!r||r.done!==true)return fail(r&&r.code||'VPN-OWN-193',r);
       done(r.code);},
     function(){return wait(LH.lostMs||2000).then(asWanted).then(function(y){if(y)return done();if(lost)return fail(null);return edit(rev,n,true);},function(){fail(null);});});}
-  function send(n){return Promise.resolve(rpcCall('ownvpn_view',['action'])('servers_get')).then(function(v){
+  function send(n){return Promise.resolve(rpcCall('ownvpn_state',['part'])('servers')).then(function(v){
     var rev=v&&typeof v==='object'?v.rev:null;if(typeof rev!=='number')return fail(v&&v.code,v);
     return edit(rev,n,false);});}
   return send(0).catch(function(){fail(null);});}

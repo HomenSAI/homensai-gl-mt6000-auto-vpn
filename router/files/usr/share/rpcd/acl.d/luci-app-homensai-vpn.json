@@ -20,7 +20,8 @@
           "boot_timeline",
           "lane_stats",
           "ownvpn_status",
-          "ownvpn_view"
+          "ownvpn_view",
+          "ownvpn_state"
         ]
       }
     },

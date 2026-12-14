@@ -3448,6 +3448,9 @@
    {
     "dev": "tun0",
     "dst": "default",
+    "metric": null,
+    "one": true,
+    "proto": null,
     "table": 5203
    }
   ]

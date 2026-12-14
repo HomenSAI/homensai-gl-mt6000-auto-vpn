@@ -101,6 +101,7 @@ function M.line(code,fields)
     elseif value==true then v='true'
     elseif value==false then v='false'
     elseif int(value) then v=(value>=2^31 or value<-2^31) and string.format('%.0f',value) or string.format('%d',value)  -- Fable FR73 #6: LNUM int32
+    elseif type(value)=='number' then v=value~=value and 'nan' or string.format('%.14g',value)  -- O21: the py twin writes '%.14g' too
     else v=string.sub(string.gsub(tostring(value),'[^A-Za-z0-9_.:/@+=,-]','_'),1,96) end
     parts[#parts+1]=name..'='..v
   end

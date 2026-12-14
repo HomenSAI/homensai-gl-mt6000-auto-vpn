@@ -4,7 +4,8 @@
 the owner's setting telegram_layout): the «Own VPN» part of the Telegram messages. Lua twin: lua/tg_own.lua (the same constants, texts and
 decisions; shared cases router/tests/tg_own_cases.json written by router/tests/gen_tg_own_cases.py).
 
-Only files the module already keeps are read (one data core, owner 29.11 13:48): the module's published snapshot <ram>/core.json ('bt' = the
+Only files the module already keeps are read (one data core, owner 29.11 13:48; a13-137 F13: every verdict - fresh, the carriers, their lamps,
+RTT / loss - from the page's core state <ram>/core-state.json and its own freshness bound): the module's published snapshot <ram>/core.json ('bt' = the
 boot timeline of this boot, ov_boottl; 'q' = the probe RTT / loss of every tunnel; 'channels' = the carriers now; 'synced' = the clock), the
 transition statistics <ram>/transitions.json (else the flash copy), the transition journal on flash <conf>/trans-log.json (the transitions a
 power cut interrupted), the module's journal <ram>/events.log(.1) (the codes) and its code table (/usr/lib/homensai-ov/lua/ov_codes.lua: the
@@ -30,6 +31,10 @@ PLACES = '/usr/lib/homensai-vpn/places.json'
 BOARD = '/tmp/sysinfo/board_name'
 LAYOUTS = ('compact', 'lamps', 'timeline')
 CORE_FRESH = 30  # s: an older snapshot is not the current state (the daemon does not run)
+# a13-137 F13 (review N-3, owner rule «one core state for every reading»): the verdicts (fresh, carriers, their lamps) come from the
+# page's own core state <ram>/core-state.json (ov_state.build) with ITS freshness bound meta.stale_after_s (= ov_state.stale_after_s);
+# core.json stays only for the boot timeline 'bt' and the clock 'synced' (history, no verdict)
+STATE_FILE = '/core-state.json'
 BOOT_WAIT = 600  # s of uptime: a timeline notice of this boot waits at most this long for the internet milestone
 WINDOW = 600  # = ov_boottl.WINDOW: a daemon first started later than this after the power-on is no boot
 ERR_SHOW = 6
@@ -244,19 +249,61 @@ def state(read, d):
     core = _dict(_json(read, RAM + '/core.json'))
     if core is not None and (boot is None or core.get('boot') != boot):
         core = None
-    fresh = core is not None and up is not None and _num(core.get('up')) is not None and -5 <= up - core['up'] <= CORE_FRESH
     bt = _dict(core.get('bt')) if core is not None else None
     if bt is not None and (bt.get('b') != boot or _int(bt.get('start')) is None):
         bt = None
     bw = int(math.floor(d['now'] - up)) if core is not None and core.get('synced') is True and up is not None else None
+    cs = _dict(_json(read, RAM + STATE_FILE))
+    cm = _dict(cs.get('meta')) if cs is not None else None
+    if cm is None or boot is None or cm.get('boot') != boot or _num(cm.get('up')) is None:
+        cs = cm = None
+    lim = _num(cm.get('stale_after_s')) if cm is not None else None
+    fresh = cs is not None and up is not None and -5 <= up - cm['up'] <= (lim if lim is not None else CORE_FRESH)
+    if fresh and cm.get('source') != 'rpc' and daemon_gone(read):
+        fresh = False  # a13-137 R2-7 (Codex 6.3 re-review №7): the rpc's rule - a daemon state is never fresh without the daemon
     trans = _dict(_json(read, RAM + '/transitions.json')) or _dict(_json(read, CONF + '/transitions.json')) or {}
     tlog = _dict(_json(read, CONF + '/trans-log.json')) or {}
     places = _dict((_dict(_json(read, PLACES)) or {}).get('countries')) or {}
-    return {'core': core, 'fresh': fresh, 'bt': bt, 'bw': bw, 'up': up, 'model': _dict(_json(read, CONF + '/model.json')) or {},
+    lives = live(cs)
+    return {'core': core, 'cs': cs, 'lives': lives, 'live': {c['id']: c for c in lives}, 'fresh': fresh, 'bt': bt, 'bw': bw, 'up': up, 'model': _dict(_json(read, CONF + '/model.json')) or {},
             'ovpn': _dict(_json(read, RAM + '/ovpn.json')) or {}, 'places': places, 'host': host(read),
             'recent': [r for r in _list(trans.get('recent')) if isinstance(r, dict)],
             'cuts': [r for r in _list(tlog.get('done')) if isinstance(r, dict) and r.get('i') == 1 and r.get('k') == 'switch'],
             'ev': events(read), 'codes': codes(read)}
+
+
+def daemon_gone(read):
+    """a13-137 R2-7: the daemon that wrote the core state is known gone - its pid file names a process that is not a module daemon
+    (ov_main daemon_alive: the cmdline names ov_main and daemon). No / a broken pid file = gone (R3-7: the rpc's rule)."""
+    pid = _json(read, RAM + '/daemon.pid')
+    if not isinstance(pid, int) or isinstance(pid, bool):
+        return True  # R3-7 (Codex 6.3 r3 №7): a missing / broken pid file is gone too - exactly the rpc's rule (daemon_alive(None) False)
+    cmd = _text(read, '/proc/%d/cmdline' % pid)
+    return not (isinstance(cmd, str) and 'ov_main' in cmd and 'daemon' in cmd)
+
+
+def live(cs):
+    """a13-137 F13: the carriers now by the core state -> [{id, carrier, server, state, rtt, loss}] (the pair first, then every lane)"""
+    out = []
+    if cs is None:
+        return out
+    pair = _dict(cs.get('pair'))
+    if pair is not None and isinstance(pair.get('channel'), str):
+        c = _dict(pair.get('carrier')) or {}
+        out.append(_live_row(pair['channel'], c.get('tunnel'), c.get('server'), c.get('state'), c.get('facts')))
+    for ln in _list(cs.get('lanes')):
+        if isinstance(ln, dict) and isinstance(ln.get('id'), str):
+            v = _dict(ln.get('via')) or {}
+            out.append(_live_row(ln['id'], v.get('tunnel'), v.get('server'), ln.get('state'), ln.get('facts')))
+    return out
+
+
+def _live_row(cid, tid, sid, state, facts):
+    f = _dict((_dict(facts) or {}).get('tunnel')) or {}
+    ms, loss = _num(f.get('ms')), _num(f.get('loss'))
+    return {'id': cid, 'carrier': tid if isinstance(tid, str) else None, 'server': sid if isinstance(sid, str) else None,
+            'state': state if isinstance(state, str) else None,
+            'rtt': int(math.floor(ms + 0.5)) if ms is not None else None, 'loss': int(math.floor(loss + 0.5)) if loss is not None else None}
 
 
 def _by(items, key, value):
@@ -328,19 +375,22 @@ def short_which(s, tid, sid, p):
     return ' '.join(x for x in (PS.get(p), name, cc) if x)
 
 
-def quality(s, tid):
-    """-> (lamp, rtt | None, loss | None) of a carrier by the module's probes: g = answers (loss < 20 %, RTT < 300 ms), y = degraded, r = a
-    failing carrier (loss >= 50 %) or no probe data."""
-    core = s['core'] or {}
-    x = _dict((_dict(core.get('q')) or {}).get(tid)) if tid is not None else None
-    x = x or {}
-    rtt, loss = _int(x.get('rtt')), _int(x.get('loss'))
-    if loss is None or loss >= 50:
-        lamp = 'r'
-    elif loss >= 20 or (rtt is not None and rtt >= 300):
+def quality(s, cid):
+    """-> (lamp, rtt | None, loss | None) of a carrier by the core state's verdict (a13-137 F13: the page's verdict, not a lamp of its own):
+    alive = g, or y when its probe is degraded (loss >= 20 %, RTT >= 300 ms); checking / waiting for the sites / not checked yet / paused = y;
+    dead / no data = r."""
+    x = {}
+    for c in s['lives']:  # a13-137 R2-6 (Codex 6.3 re-review №6): the row of THIS channel (a lane through the pair's tunnel has its own)
+        if cid is not None and c['id'] == cid:
+            x = c
+            break
+    rtt, loss, st = x.get('rtt'), x.get('loss'), x.get('state')
+    if st == 'alive':
+        lamp = 'y' if (loss is not None and loss >= 20) or (rtt is not None and rtt >= 300) else 'g'
+    elif st in ('checking', 'wait_sites', 'unchecked', 'paused'):
         lamp = 'y'
     else:
-        lamp = 'g'
+        lamp = 'r'
     return lamp, rtt, loss
 
 
@@ -480,8 +530,7 @@ def _notice(s, d, lang, layout, line, code_key, extra):
             if r is None:
                 out += ['%s %s' % (LAMP['r'], head), where, t('not_up_b', lang)]
                 continue
-            lamp = quality(s, (_by(_list((s['core'] or {}).get('channels')), 'id', cid) or {}).get('carrier') or tid)[0] \
-                if s['fresh'] else 'g'
+            lamp = quality(s, cid)[0] if s['fresh'] else 'g'
             out += ['%s %s' % (LAMP['g' if lamp == 'g' else 'y'], head), where,
                     t('up_b', lang) % (_at(s, d, r['u']) or t('noclock', lang), dur(r['u'], lang))]
         out.append(t('sec_err', lang))
@@ -586,14 +635,15 @@ def _report(s, d, lang, layout, line, minutes):
     total, off, exact = boot_total(s) if boot_in else (None, None, False)
     # the channels: when each came up, which, how fast (owner 29.11 22:05)
     chans = []  # {cid, role, tid, p, name, cc, lamp, rtt, loss, how, at}
-    if core is not None and s['fresh']:
-        cur = {c.get('id'): c for c in _list(core.get('channels')) if isinstance(c, dict)}
+    if s['fresh']:
+        cur = s['live']
         for cid, role in chan_order(s):
             c = _dict(cur.get(cid)) or {}
             tid = c.get('carrier') if isinstance(c.get('carrier'), str) else None
             p = proto(s, tid)
-            name, cc = server(s, tid, None if p == 'ovpn' else c.get('server'), p)
-            lamp, rtt, loss = quality(s, tid)
+            # R2-7: the server of the core state (an OpenVPN carrier's host id too), never ovpn.json beside it
+            name, cc = server(s, tid, c.get('server'), p) if isinstance(c.get('server'), str) else (None, None)
+            lamp, rtt, loss = quality(s, cid)
             last = None
             for r in recs:
                 if r.get('ch') == cid and (last is None or r['w'] >= last['w']):
@@ -651,10 +701,10 @@ def _report(s, d, lang, layout, line, minutes):
         rows.append((s['bw'], len(rows), t('boot_row', lang) % _gap_text(s, lang, short), '⚡'))
     rows.sort(key=lambda x: (-x[0], x[1]))
     out = []
-    if core is None:
+    if s['cs'] is None:
         bad = t('nocore', lang)
     elif not s['fresh']:
-        bad = t('stale', lang) % dur(max(0, up - (_num(core.get('up')) or 0)), lang, short)
+        bad = t('stale', lang) % dur(max(0, up - (_num(s['cs']['meta'].get('up')) or 0)), lang, short)
     else:
         bad = None
     if layout == 'compact':
@@ -794,6 +844,7 @@ NL_STEP = {
     '124': ('OpenVPN server change', 'смена сервера OpenVPN', True),
     '159': ('the walk of the failed channel is over', 'перебор упавшего канала закончен', False),
     '175': ('bridge on', 'мост включён', False),
+    '712': ('online move', 'переход на свежее «да»', False),  # a13-137 F11
     '055': ('no server of either tunnel answers', 'не отвечает ни один сервер обоих туннелей', False),
     '060': ('WAN down', 'WAN пропал', False),
     '061': ('WAN back', 'WAN вернулся', False),

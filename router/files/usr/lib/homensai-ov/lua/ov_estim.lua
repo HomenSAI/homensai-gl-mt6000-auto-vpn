@@ -121,7 +121,13 @@ function M.estimate(model,settings,summary)
   local wg_s=math.min(w*sp.wg.s,INT_MAX)
   local off_s=math.min(ov_s+wg_s,INT_MAX)
   local possible=h>0 and w>0
-  return {v=M.V,bridge=st.bridge=='off' and 'off' or 'on',possible=possible,hosts=h,wg=w,gap=gap,pace=pace,window=window,sgap=sgap,
-    hold=hold,outage=outage,min_n=M.MIN_N,step=sp,ov_s=ov_s,wg_s=wg_s,off_s=off_s,on_s=possible and sp.br.s or off_s}
+  local bridge=st.bridge=='off' and 'off' or 'on'
+  local on_s=possible and sp.br.s or off_s
+  local strict=(int(st.online_strict)==1) and 1 or 0  -- a13-137 F12 (see py)
+  local online=strict==0 and st.server_first~='off' and possible
+  local now_s=on_s
+  if bridge=='off' and not online then now_s=off_s end
+  return {v=M.V,bridge=bridge,possible=possible,hosts=h,wg=w,gap=gap,pace=pace,window=window,sgap=sgap,
+    hold=hold,outage=outage,min_n=M.MIN_N,step=sp,ov_s=ov_s,wg_s=wg_s,off_s=off_s,on_s=on_s,strict=strict,online=online,now_s=now_s}
 end
 return M

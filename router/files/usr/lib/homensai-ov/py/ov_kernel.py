@@ -5,7 +5,7 @@ The executor reads (each one child process, argv lists, read-only):
   'wg'     `wg show all dump`              (the private key column of an interface line is dropped HERE, never kept)
   'addr'   `ip -j addr show`               (links: name, mtu, UP flag, IPv4 addresses)
   'routes' `ip -j -4 route show table all` (only our tables 5200..5299: device default routes and blackholes)
-  'rules'  `ip -j -4 rule show`            (only our priorities 5200..5299)
+  'rules'  `ip -j -4 rule show`            (only our priorities 5200..5299; a13-137: only the shapes of ours, a foreign rule apart)
   'nft'    `nft list table inet homensai_ov` (None = the table does not exist). a72c B5: the PLAIN text listing (GL 4.11.0
            ships nftables-nojson: `nft -j` fails with "JSON support not compiled-in"); the old JSON form is still read when
            the text starts with `{` (the shared cases of the earlier stages)
@@ -164,6 +164,13 @@ def parse_routes(text):
     if not isinstance(v, list):
         return None
     routes, holes, foreign = [], [], []
+    # a13-137 R11 (Codex 6.3 r11 CRITICAL): a foreign MULTIPATH route has no top-level dev - it is deleted by dst + proto (+ metric),
+    # only when dst + proto name ONE route of the table, whatever its metric (never one of ours by the same key)
+    keys = {}
+    for x in v:
+        if isinstance(x, dict) and _table(x.get('table')) is not None:
+            kk = (_table(x.get('table')), x.get('dst'), str(x.get('protocol')))  # any metric: `del` without one takes the first
+            keys[kk] = keys.get(kk, 0) + 1
     for x in v:
         if not isinstance(x, dict):
             return None
@@ -176,8 +183,13 @@ def parse_routes(text):
             (DEV.match(x['dev']) is not None or OVPN_DEV.match(x['dev']) is not None)
         if not (ours or hole or dev_ours):
             foreign.append({'table': t, 'dst': x['dst'] if isinstance(x.get('dst'), str) else '?',
+                            # R12 (Codex 6.3 r12 CRITICAL): a unicast route without a top-level dev is a multipath one ('?': by proto),
+                            # never `del unicast <dst>` (that takes the first route of the dst - ours too)
                             'dev': x['dev'] if isinstance(x.get('dev'), str) else
-                            (x['type'] if isinstance(x.get('type'), str) else '?')})
+                            (x['type'] if isinstance(x.get('type'), str) and x['type'] != 'unicast' else '?'),
+                            'proto': str(x['protocol']) if isinstance(x.get('protocol'), (str, int)) and
+                            not isinstance(x.get('protocol'), bool) else None, 'metric': _int(x.get('metric')),
+                            'one': keys.get((t, x.get('dst'), str(x.get('protocol')))) == 1})
         if x.get('dst') != 'default':
             continue
         if x.get('type') == 'blackhole':
@@ -225,33 +237,74 @@ def _mark(v, marks):
     return '0x%08x' % n
 
 
-def parse_rules(text, marks=()):
-    """-> [{prio, table, iif} | {prio, table, mark, mask}] of our priorities (sorted), or None. A mark is written like
-    the model writes it ('0x00010000', mask '0x00ff0000'); the kernel prints '0x10000'/'0xff0000'."""
+# a13-137 C6/C7 (independent audit 12.12): the keys `ip -j rule show` prints for the rule shapes the module adds (iproute2 print_rule):
+# a rule with any other key (from/to/not/tos/oif/uidrange/ipproto/ports/goto/action/realms ...) is not a rule of ours - it was read
+# as ours (`from 10.0.0.0/8 lookup 5220`: no selector -> the Lua twin crashed on a nil mark, Python KeyError 'mark') and deleted
+RULE_KEYS = frozenset(('priority', 'src', 'table', 'iif', 'iif_detached', 'fwmark', 'fwmask', 'suppress_prefixlen', 'protocol'))
+
+
+def _rule_own(x, p, marks):
+    """C6/C7: one `ip -j rule show` record at priority p (inside 5200..5299) -> the rule dict of ours, or None (foreign). Ours = exactly
+    a shape the module adds (ov_model.desired): `iif DEV lookup T` / `fwmark M/MASK lookup T` with T one of the module's tables (5200..5299),
+    or the suppress rule `iif DEV lookup main suppress_prefixlength 0` at SUPPRESS_PRIO. Ownership by the full rule, never by the priority:
+    GL or another package may put a rule in the range (`priority 5221 iif guest lookup 100`) - it is never deleted (VPN-OWN-711)."""
+    if any(k not in RULE_KEYS for k in x) or x.get('src', 'all') != 'all':
+        return None
+    iif, fwm = x.get('iif'), x.get('fwmark')
+    if isinstance(iif, str) == (fwm is not None):  # exactly one selector
+        return None
+    t = _table(x.get('table'))
+    sup = x.get('suppress_prefixlen')
+    if x.get('table') == 'main':  # Ф2: the suppress rule looks up main
+        if not isinstance(iif, str) or p != ov_import.SUPPRESS_PRIO or _int(sup) != 0:
+            return None
+        return {'prio': p, 'table': 'main', 'iif': iif, 'suppress': 0}
+    if t is None or sup is not None:
+        return None
+    if isinstance(iif, str):
+        return {'prio': p, 'table': t, 'iif': iif}
+    mark = _mark(fwm, marks)
+    mask = _mark(x.get('fwmask', '0xffffffff'), (ov_import.MARK_MASK,))
+    if mark is None or mask is None:
+        return None
+    return {'prio': p, 'table': t, 'mark': mark, 'mask': mask}
+
+
+def _rule_key(r):
+    return (r['prio'], r.get('iif') or '', r.get('mark') or '', r.get('suppress', -1), str(r['table']))
+
+
+def split_rules(text, marks=()):
+    """C6/C7: -> (ours, foreign) of our priority range, or None (unreadable). ours = parse_rules; foreign = [{prio, table, keys}] of the
+    rules in 5200..5299 that are not a shape of ours (table = the printed table or '?', keys = the sorted printed keys) - never planned
+    against, never deleted, said once per change (VPN-OWN-711, App.tick_guard)."""
     v = _json(text)
     if not isinstance(v, list):
         return None
-    out = []
+    out, foreign = [], []
     for x in v:
         if not isinstance(x, dict):
             return None
         p = _int(x.get('priority'))
         if p is None or not (TABLE_MIN <= p <= TABLE_MAX):
             continue
-        t = _int(x.get('table'))
-        if t is None and x.get('table') == 'main':  # Ф2: the suppress rule looks up main
-            t = 'main'
-        r = {'prio': p, 'table': t}
-        if isinstance(x.get('iif'), str):
-            r['iif'] = x['iif']
-            if _int(x.get('suppress_prefixlen')) is not None:
-                r['suppress'] = _int(x['suppress_prefixlen'])
-        elif x.get('fwmark') is not None:
-            r['mark'] = _mark(x['fwmark'], marks)
-            mask = _mark(x.get('fwmask', '0xffffffff'), (ov_import.MARK_MASK,))
-            r['mask'] = mask
-        out.append(r)
-    return sorted(out, key=lambda r: (r['prio'], r.get('iif') or '', r.get('mark') or '', r.get('suppress', -1)))
+        r = _rule_own(x, p, marks)
+        if r is not None:
+            out.append(r)
+            continue
+        t = x.get('table')
+        foreign.append({'prio': p, 'table': t if isinstance(t, str) else (str(t) if _int(t) is not None else '?'),
+                        'keys': ','.join(sorted(k for k in x if isinstance(k, str)))})
+    return (sorted(out, key=_rule_key),
+            sorted(foreign, key=lambda r: (r['prio'], r['table'], r['keys'])))
+
+
+def parse_rules(text, marks=()):
+    """-> [{prio, table, iif} | {prio, table, mark, mask}] of our rules (sorted), or None. A mark is written like
+    the model writes it ('0x00010000', mask '0x00ff0000'); the kernel prints '0x10000'/'0xff0000'. a13-137 C6/C7: only the rules of
+    ours (_rule_own); a foreign rule in the range is in split_rules' second list. Two identical rules (C13) are both listed."""
+    s = split_rules(text, marks)
+    return None if s is None else s[0]
 
 
 def nft_meta_text(text):
@@ -272,7 +325,8 @@ def nft_meta_text(text):
             'spoof': sp, 'deny': sorted(['%s/%s' % x for x in DENY_LINE.findall(text)] + ['fwd/' + x for x in FWD_GUARD_LINE.findall(text)]
                                  + ['ct/' + x for x in DENYO_LINE.findall(text)]),
             'carry': sorted(set(CARRY_LINE.findall(text))),  # a12-107
-            'carry_dns': sorted(set(x for x in CDNS_LINE.findall(text) if x != ov_import.LAN))}
+            'carry_dns': sorted(set(x for x in CDNS_LINE.findall(text) if x != ov_import.LAN)),
+            'fsec': fwd_sec([x[len(FWD_RULE):] for x in text.split('\n') if x.startswith(FWD_RULE)])}  # a13-137 R12
 
 
 def _names(group):
@@ -290,6 +344,7 @@ def nft_meta_list(text):
     owned, lanes, local, dns, leak, packets = [], [], [], None, False, 0
     sports, marked, hosts, masq, spoof, deny = [], [], [], [], [], []
     carry, cdns = set(), set()  # a12-107
+    fwd = []  # a13-137 R12: the forward chain's rules (fwd_sec)
     chain = None
     for raw in text.split('\n'):
         m = T_SET.match(raw)
@@ -302,6 +357,7 @@ def nft_meta_list(text):
             continue
         line = raw.strip()
         if chain == 'forward':
+            fwd.append(line)
             m = T_ACCEPT.match(line)
             if m:
                 if m.group(2) == 'hv_ov_local':
@@ -359,7 +415,114 @@ def nft_meta_list(text):
                 deny.append('ct/' + m.group(1))
     return {'owned': sorted(owned), 'lanes': sorted(lanes), 'local': sorted(local), 'dns': dns, 'leak': leak,
             'leak_packets': packets, 'sports': sorted(sports), 'marked': sorted(marked), 'hosts': sorted(hosts),
-            'masq': sorted(masq), 'spoof': sorted(spoof), 'deny': sorted(deny), 'carry': sorted(carry), 'carry_dns': sorted(cdns)}
+            'masq': sorted(masq), 'spoof': sorted(spoof), 'deny': sorted(deny), 'carry': sorted(carry), 'carry_dns': sorted(cdns),
+            'fsec': fwd_sec(fwd)}
+
+
+T_FWD_HOOK = re.compile(r'^type filter hook forward priority ')
+# a13-137 R11 (Codex 6.3 r11 CRITICAL): a forward rule that ENDS the packet's walk with a pass (accept / return in a base chain = the
+# policy accept / a jump or goto elsewhere) and the device names of an `oifname` match (a set or one name)
+T_FWD_PASS = re.compile(r'(?:^| )(?:accept|return)$|(?:^| )(?:jump|goto|queue|vmap|fwd)(?: |$)')  # + a userspace queue / a verdict map
+T_OIF = re.compile(r'(?:^| )oifname (!= )?(\{ [^}]* \}|"[^"]*"|[^ {}"]+)')
+T_COMMENT = re.compile(r' comment "[^"]*"$')
+
+
+def _oif_names(v):
+    return set(re.findall(r'"([^"]*)"', v)) if v.startswith('{') or v.startswith('"') else {v}
+
+
+T_IIF = re.compile(r'(?:^| )iifname (!= )?(\{ [^}]* \}|"[^"]*"|[^ {}"]+)')
+T_CMT = re.compile(r' comment "([^"]*)"$')
+FWD_RULE = 'add rule inet ' + NFT_TABLE + ' forward '
+# a13-137 R12 (Codex 6.3 r12 CRITICAL): the exact shapes of the two all-network drops (an exemption prefix of direct devices only)
+T_L6_OK = re.compile(r'^(?:iifname != (?:\{ [^}]* \}|"[^"]*") oifname != (?:\{ [^}]* \}|"[^"]*") )?meta nfproto ipv6 '
+                     r'(?:counter (?:packets [0-9]+ bytes [0-9]+ )?)?drop comment "hv_ov_leak6"$')
+T_OUT_OK = re.compile(r'^(?:iifname != (?:\{ [^}]* \}|"[^"]*") )?oifname != (?:\{ [^}]* \}|"[^"]*") '
+                      r'(?:counter (?:packets [0-9]+ bytes [0-9]+ )?)?drop comment "hv_ov_out"$')
+
+
+def _fld(rx, body):
+    """the `iifname` / `oifname` matches of a rule -> '' (none) | '!a,b' (negative) | 'a,b' | '?' (more than one)"""
+    o = rx.findall(body)
+    if not o:
+        return ''
+    if len(o) > 1:
+        return '?'
+    return ('!' if o[0][0] else '') + ','.join(sorted(_oif_names(o[0][1])))
+
+
+def fwd_sec(bodies):
+    """a13-137 R12 (Codex 6.3 r12 CRITICAL): the security signature of the forward chain - its two all-network drops (their device
+    exemptions, the IPv6 match) and every pass (accept / return / jump / goto / queue / vmap / fwd: its in and out devices), in the same
+    form from our own text and from the kernel's listing (device names only: the printed form of a set differs between nft releases).
+    A table whose signature is none of the texts we wrote is NOT our kill switch, whatever its comments say."""
+    out = []
+    for b in bodies:
+        b = b.strip()
+        m = T_CMT.search(b)
+        c = m.group(1) if m else None
+        body = T_CMT.sub('', b)
+        if c == 'hv_ov_out':
+            out.append('out:%s:%s' % (_fld(T_IIF, body), _fld(T_OIF, body)))
+        elif c == 'hv_ov_leak':  # R13: its place among the passes is part of the chain
+            out.append('leak:%s' % _fld(T_IIF, body))
+        elif c == 'hv_ov_leak6':
+            out.append('l6:%s:%s:%s' % (_fld(T_IIF, body), _fld(T_OIF, body), 'v6' if ' meta nfproto ipv6 ' in ' ' + body + ' ' else '?'))
+        elif T_FWD_PASS.search(body):
+            out.append('pass:%s:%s:%s' % (_fld(T_IIF, body), _fld(T_OIF, body), body.split(' ')[-1] if body else ''))
+    return out  # R13 (Codex 6.3 r13 HIGH): IN ORDER - a drop moved below an accept is another chain
+
+
+def nft_guard(text):
+    """a13-137 C2 (independent audit 12.12): an EMPTY `table inet homensai_ov { }` (or one that lost its forward chain / drops) was read
+    as «our table present» - the guard (tick_guard, the status) was green while nothing blocked the LAN. -> True when the PLAIN listing
+    holds the LAN-blocking part of the kill switch: the chain `forward` hooked at forward with the LAN drop hv_ov_leak, the all-network
+    drop hv_ov_out and the IPv6 drop hv_ov_leak6 (ov_plan.nft_text writes them in every state, also fw_nft_text under the iptables
+    backend); False when one is missing; None = not a plain listing of our table (the JSON form of the earlier stages: not judged)."""
+    if not isinstance(text, str) or not re.match(r'\s*table inet ' + NFT_TABLE + r' \{', text):
+        return None
+    chain, hooked, leak, guard = None, False, False, set()
+    out_ok, passes, l6_seen = None, [], False
+    if re.search(r'(?m)^\s*flags (?:[a-z]+, )*dormant\b', text):
+        return False  # a13-137 R12 (Codex 6.3 r12): a DORMANT table filters nothing
+    for raw in text.split('\n'):
+        m = T_CHAIN.match(raw)
+        if m:
+            chain = m.group(1)
+            continue
+        if chain != 'forward':
+            continue
+        line = raw.strip()
+        if T_FWD_HOOK.match(line):
+            hooked = True
+        elif T_LEAK.match(line):
+            leak = True
+        else:
+            m = T_FWD_GUARD.search(line)
+            if m:
+                # a13-137 R12 (Codex 6.3 r12): only the EXACT shape counts (IPv6 replaced by IPv4, a narrowing match = not our drop)
+                if (T_L6_OK if m.group(1) == 'hv_ov_leak6' else T_OUT_OK).match(line):
+                    guard.add(m.group(1))
+                if m.group(1) == 'hv_ov_leak6' and T_L6_OK.match(line):
+                    l6_seen = True  # R14 (Codex 6.3 r14 HIGH): only a CORRECT IPv6 drop opens the passes
+                if m.group(1) == 'hv_ov_out':
+                    o = T_OIF.findall(line)
+                    out_ok = _oif_names(o[0][1]) if len(o) == 1 and o[0][0] else set()
+            else:
+                body = T_COMMENT.sub('', line)
+                if T_FWD_PASS.search(body):
+                    passes.append(body)
+                    if not l6_seen:
+                        return False  # R13 (Codex 6.3 r13 HIGH): the IPv6 drop comes before every pass (ov_plan.nft_text order)
+    if not (hooked and leak and guard == {'hv_ov_leak6', 'hv_ov_out'}):
+        return False
+    # a13-137 R11: every pass of the forward chain names its out devices (a positive `oifname`) and only those the all-network drop
+    # hv_ov_out lets through - `iifname "br-lan" accept` (no device) or an accept to the WAN before the drops is a hole, not our table
+    for body in passes:
+        o = T_OIF.findall(body)
+        if len(o) != 1 or o[0][0] or not _oif_names(o[0][1]) or not _oif_names(o[0][1]) <= (out_ok or set()):
+            return False
+    return True
 
 
 def nft_meta(text):
@@ -557,7 +720,8 @@ def observe(raw, model, idpub=None, hint=None):
     addr = parse_addr(raw.get('addr'))
     rt = parse_routes(raw.get('routes'))
     marks = [c['mark'] for c in model.get('channels', []) if c.get('mark')]
-    rules = parse_rules(raw.get('rules'), marks)
+    sr = split_rules(raw.get('rules'), marks)  # a13-137 C6/C7: our rules + the foreign ones of the range (never planned against)
+    rules = sr[0] if sr is not None else None
     meta = None
     if raw.get('nft') is not None:
         meta = nft_meta(raw['nft'])  # a72c B5: the plain text listing (or the JSON of the earlier stages)
@@ -604,18 +768,32 @@ def observe(raw, model, idpub=None, hint=None):
             mt = nft_meta_text(t)
             if mt is not None and ipt_ok and meta['leak'] and all(
                     mt[x] == meta[x] for x in ('owned', 'lanes', 'local', 'dns', 'sports', 'marked', 'hosts', 'masq', 'spoof', 'deny',
-                                               'carry', 'carry_dns')
+                                               'carry', 'carry_dns', 'fsec')
                     if x in meta):  # the JSON reader of the earlier stages knows no masq/spoof: they are compared when read
                 nft = t
                 break
     routes, holes, foreign = rt
     observed = {'links': links, 'peers': peers, 'routes': routes, 'blackholes': holes, 'rules': rules,
                 'nft': nft, 'nft_present': meta is not None}
+    # a13-137 R12 (Codex 6.3 r12 CRITICAL): a forward chain whose security signature (fwd_sec: the drops' exemptions, every pass) is
+    # none of the texts we wrote or were writing - a device added to the exemption + an early accept - is a broken kill switch
+    # R13: the texts that may vouch (ov_main.hint sec_texts: a finished transition's other texts never); the recognition list otherwise
+    sec = [nft_meta_text(t) for t in (hint['sec_texts'] if isinstance(hint.get('sec_texts'), list) else hint.get('nft_texts') or [])]
+    sec = [x['fsec'] for x in sec if x is not None]
+    sec_bad = meta is not None and 'fsec' in meta and bool(sec) and meta['fsec'] not in sec
+    if meta is not None and (nft_guard(raw['nft']) is False or sec_bad):  # a13-137 C2: our table without its LAN-blocking part
+        observed['nft_broken'] = True
+        # a13-137 F1 (review C1): a broken table is NEVER «the text we wrote» - its metadata comments can still match (a forward chain
+        # that kept its rules but lost its hook), and a recognised text made the plan skip the nft write; unknown text = rewritten
+        observed['nft'] = None
     if ipt is not None:  # a72c B7: only under the iptables backend (the other observed records stay as they were)
         ok = ipt['hooked'] and ipt_ok
         observed.update({'ipt_present': ipt['present'], 'ipt_hooked': ok})
-    return {'code': C('OWN-PLAN-NOOP'), 'observed': observed,
-            'handshakes': hs, 'transfer': xfer, 'foreign_routes': foreign, 'leak_packets': leak}
+    out = {'code': C('OWN-PLAN-NOOP'), 'observed': observed,
+           'handshakes': hs, 'transfer': xfer, 'foreign_routes': foreign, 'leak_packets': leak}
+    if sr[1]:  # a13-137 C6/C7: only when there is one (VPN-OWN-711)
+        out['foreign_rules'] = sr[1]
+    return out
 
 
 def rx_of(text, dev, pub):

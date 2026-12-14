@@ -12,6 +12,7 @@ local E=require('ov_exec')
 local G=require('ov_gate')
 local H=require('ov_health')
 local Judge=require('ov_judge')  -- a13-130 judge (see py)
+local OL=require('ov_online')  -- a13-137 stage 5: the readiness map «интернет всегда» (see py)
 local I=require('ov_import')
 local J=require('ov_journal')
 local K=require('ov_kernel')
@@ -44,6 +45,7 @@ local SK=require('ov_stick')  -- a12-111: the stick trust, the PIN, the Telegram
 local TLN=require('ov_tline')  -- a12-112 stats: the 24-hour timeline of the LAN carrier
 local TRF=require('ov_traffic')  -- a12-117 stats: the 24-hour traffic / speed (see py)
 local JR=require('ov_jview')  -- a13-119: the journal by time (ov_journal = the transaction journal)
+local ST=require('ov_state')  -- a13-137 «единое ядро данных»: the ONE state snapshot (see py)
 local SHD=require('ov_shadowd')  -- a12-111 shadow: the detector science shadow (read only)
 local LD=require('ov_lossd')  -- a12-112 loss: the background WAN loss probe (the daemon side, see py)
 local LS=require('ov_loss')
@@ -136,6 +138,9 @@ local PC=require('ov_provctl')  -- a12-111 item 31 stage D: the decision of the 
 local PROV_KEYS=PV.KEYS
 for k,v in pairs(PV.SETTINGS) do SETTINGS[k]=v end
 local LOSS_KEYS=LS.KEYS  -- a12-112 loss (see py LOSS_KEYS)
+local ONLINE_KEYS=OL.KEYS  -- a13-137 stage 5: the readiness map's cadence (see py ONLINE_KEYS)
+for k,v in pairs(OL.SETTINGS) do SETTINGS[k]=v end
+CTL_KEYS[#CTL_KEYS+1]='online_strict'  -- owner 13.12 (see py)
 for k,v in pairs(LS.SETTINGS) do SETTINGS[k]=v end
 local EVENTS_MAX=64*1024
 local GATE_CONFIRM=S.val('gate_confirm')  -- Fable F-M3: consecutive confirmed gate refusals before the return to GL (tick-gate)
@@ -187,6 +192,7 @@ local MAX_SETTING={dns_port=65535,lane_dns_port=65535,warm_fresh=900,warm_best=2
   test_window=60,test_batch=16}  -- a12-110 (see py)
 for k,b in pairs(PV.BOUNDS) do MIN_SETTING[k]=b[1];MAX_SETTING[k]=b[2] end  -- a12-111 (see py)
 for k,b in pairs(LS.BOUNDS) do MIN_SETTING[k]=b[1];MAX_SETTING[k]=b[2] end  -- a12-112 loss (see py)
+for k,b in pairs(OL.BOUNDS) do MIN_SETTING[k]=b[1];MAX_SETTING[k]=b[2] end  -- a13-137 stage 5 (see py)
 -- a12-110: tput_url = an HTTPS address of safe characters, no quote (see py TPUT_URL)
 local function tput_url_ok(v)
   if type(v)~='string' or #v>270 then return false end
@@ -339,6 +345,10 @@ local function product_map(v)
   if v.net_freeze_reboot~=nil then
     local x=str('net_freeze_reboot')
     out.netwd_enabled=(x~=nil and string.match(x,'^%s*(.-)%s*$')=='1')
+  end
+  for _,k in ipairs(OL.KEYS) do  -- a13-137 stage 5 (see py)
+    local u=OL.UCI[k]
+    if type(v[u])=='string' then out[k]=num(u,OL.SETTINGS[k],OL.BOUNDS[k][1],OL.BOUNDS[k][2]) end
   end
   return out
 end
@@ -545,8 +555,8 @@ function App:flash_ro_guard()
   local model=self:model()
   if model==nil then return nil end
   local o=self:kernel(model).observed
-  if o==nil or (o.nft_present and (self:fw_backend()~='ipt' or o.ipt_hooked)) then return nil end
-  return self:killswitch_rearm()
+  if o==nil or (o.nft_present and o.nft_broken~=true and (self:fw_backend()~='ipt' or o.ipt_hooked)) then return nil end  -- a13-137 C2
+  return self:killswitch_rearm(o.nft_broken==true)  -- a13-137 R11: a broken one rebuilt
 end
 function App:flash_ro_idle()  -- alive, never a procd crash loop; the RAM-only end of the return when GL's VPN answers (see py)
   while true do
@@ -1220,6 +1230,14 @@ function App:usb_rec_trim(cur,dev)  -- see py _usb_rec_trim
   for _,f in ipairs(files) do if not gs[f[1]] then total=total+f[2] end end
   return total
 end
+function App:usb_version(base,dev)  -- a13-137 (owner 14.12): see py _usb_version
+  local step=UB.version_step(self:usb_read_small(base..'/'..UB.VERSION,dev),self:glog_pkg(),self.ctx:wall())
+  if step==nil then return nil end
+  self:usb_append(base,dev,UB.VERSIONS,step.line,UB.VERSIONS_SIZE,2)
+  self:usb_copy(base,dev,UB.VERSION,step.json)
+  self:usb_say(C('OWN-VERSION-CHANGED'),{{'from',step.prev},{'to',self:glog_pkg()}})
+  return step
+end
 function App:usb_read_small(path,dev)  -- see py _usb_read_small
   if self:usb_node(path,'reg',dev)==nil then return nil end
   local s=usb_fread(self:usb_fopen(path,dev,'read'),8*1024*1024) or ''  -- Nano X1 / X3
@@ -1292,6 +1310,10 @@ function App:usb_write_batch(b,now)  -- see py usb_write_batch (M-060: 2 of the 
   local t0=self:usb_timer()
   local ok,e=pcall(function()
     local base,dev=self:usb_base(cur.dir,cur.sub)
+    if self.usb_ver_take~=self.usb_take then  -- a13-137 (owner 14.12): see py usb_write_batch / _usb_version
+      self:usb_version(base,dev)
+      self.usb_ver_take=self.usb_take
+    end
     if type(b.ev)=='string' and b.ev~='' then self:usb_append(base,dev,UB.EVENTS,b.ev,UB.EVENTS_SIZE,UB.EVENTS_KEEP) end
     if type(b.hist)=='string' and b.hist~='' then self:usb_append(base,dev,UB.HIST,b.hist,UB.HIST_SIZE,2) end
     local cp=type(b.copies)=='table' and b.copies or {}
@@ -2800,7 +2822,7 @@ function App:wear_view()  -- see py wear_view
       local days=(type(x)=='table' and type(x.days)=='table') and x.days or {}
       x=self:wear_read()
       x.days=days
-      pcall(E.write_json,self:r(WR.FILE),x,false)
+      if not self.state_ro then pcall(E.write_json,self:r(WR.FILE),x,false) end  -- a13-137: a read never writes (see py)
     end
     local out={}
     for _,k in ipairs(WR.VIEW) do if x[k]~=nil then out[k]=x[k] end end
@@ -3709,7 +3731,7 @@ local function held_of(data)
 end
 local function ah_of(data,now)
   local o={}
-  for _,x in ipairs(type(data.ah)=='table' and data.ah or {}) do if int_ok(x) and now-x>=0 and now-x<3600 then o[#o+1]=x end end
+  for _,x in ipairs(type(data.ah)=='table' and data.ah or {}) do if int_ok(x) and now-x> -86400 and now-x<3600 then o[#o+1]=x end end  -- a13-137 R6/R7 (see py)
   return o
 end
 local function sorted_keys(t) local o={};for k in pairs(t) do o[#o+1]=k end;table.sort(o);return o end
@@ -3877,7 +3899,7 @@ function App:notice(code,fields)
   local held=held_of(data)
   local ah=ah_of(data,now)
   local hs=int_ok(data.hs) and data.hs or nil
-  if kind~='alert-sum' and ((not App.NOTICE_EACH[kind] and int_ok(prev) and now-prev>=0 and now-prev<App.NOTICE_EVERY)  -- a12-110 news: an update is once per version (see py)
+  if kind~='alert-sum' and ((not App.NOTICE_EACH[kind] and int_ok(prev) and now-prev> -86400 and now-prev<App.NOTICE_EVERY)  -- a12-110 news: an update is once per version (see py)
       or (not App.ALERT_NEVER_HELD[kind] and #ah>=self:alert_limit())) then
     told=nil
     local k=codes.CODES[code].key
@@ -4062,21 +4084,62 @@ function App:hint()
     if type(st.nft)=='string' then texts[#texts+1]=st.nft end
     peers=type(st.peers)=='table' and st.peers or {}
   end
+  local sec={}
+  for i,t in ipairs(texts) do sec[i]=t end
   if type(jr)=='table' and type(jr.plan)=='table' then
+    local ph=type(jr.journal)=='table' and jr.journal.phase or nil
+    -- a13-137 R13/R14: a transition's texts vouch only while it runs; a finished plan without the state written after it: only its
+    -- own text (state.json stale); with it: only state.json (see py hint)
+    local done=ph=='COMMITTED' or ph=='ROLLED-BACK'
+    local all={['nft:final']=true,['nft:union']=true,['nft:old']=true}
+    local trust
+    if jr.state_written==true and type(st)=='table' and K.nft_meta_text(st.nft)~=nil then trust={}  -- R15/R16: an own state text only (see py)
+    else
+      trust=ph=='COMMITTED' and {['nft:final']=true} or ph=='ROLLED-BACK' and {['nft:old']=true} or all
+      local pt=type(jr.plan.texts)=='table' and jr.plan.texts or {}
+      local has=false
+      for k in pairs(trust) do if K.nft_meta_text(pt[k])~=nil then has=true end end  -- R17: an own text only (see py)
+      if done and has then
+        sec={}  -- a plan with no nft text (a peer restart): state.json stays the reference (see py)
+        local ref=self:applied_ref()  -- R18: the reference = the applied state of the rearm / repair (see py)
+        if type(ref)=='table' then sec={P.after(ref).nft};trust={} end
+      end
+    end
     for _,k in ipairs({'nft:final','nft:union','nft:old'}) do
       local t=(jr.plan.texts or {})[k]
       if type(t)=='string' and not contains(texts,t) then texts[#texts+1]=t end
+      if type(t)=='string' and trust[k] and not contains(sec,t) then sec[#sec+1]=t end
     end
   end
-  return {nft_texts=texts,peers=peers}
+  return {nft_texts=texts,peers=peers,sec_texts=sec}
 end
 
 -- review 26.11: the routing kill switch of early, boot and the tick repair covers the EFFECTIVE model (see py App.killswitch_routes)
 function App:killswitch_routes(model) return E.routing_killswitch(self.ctx,Mo.effective(model),self:net_plan().carry) end  -- a12-107: + carry
 
 function App:kernel(model)
+  -- a13-137: the status of the state reuses the kernel this daemon read in this tick (younger than STATE_KERNEL_AGE s; see py status_kernel)
+  if self.status_only and self.daemon and self.klast~=nil and self.ctx:clock()-(self.klast_t or -1e9)<App.STATE_KERNEL_AGE
+    and self.klast_key==App.kernel_key(model) then return self.klast end  -- Nano D9: the same model only (see py kernel_key)
   self:fw_backend()  -- a72c B7: sets ctx.fw before the kernel is read (the iptables part is read only under that backend)
-  return E.read_kernel(self.ctx,model,self:idpub(model),self:hint())
+  local k=E.read_kernel(self.ctx,model,self:idpub(model),self:hint())
+  self.klast,self.klast_t,self.klast_key=k,self.ctx:clock(),App.kernel_key(model)  -- a13-137: the state of the same tick reuses this read (see py)
+  return k
+end
+function App.kernel_key(model)  -- Nano D9: the model a kernel read belongs to (see py kernel_key)
+  local m=type(model)=='table' and model or {}
+  local function part(xs,ks)
+    local o={}
+    for _,x in ipairs(type(xs)=='table' and xs or {}) do
+      if type(x)=='table' then
+        local f={}
+        for i,k in ipairs(ks) do local v=x[k];f[i]=(v==nil) and 'None' or tostring(v) end
+        o[#o+1]=table.concat(f,':')
+      end
+    end
+    return table.concat(o,';')
+  end
+  return table.concat({part(m.tunnels,{'id','dev','active','identity'}),part(m.openvpn,{'id','dev'}),part(m.channels,{'id','active'})},'|')
 end
 
 -- the desired state with the Ф2 user settings (see py/ov_main.App.want)
@@ -4705,7 +4768,7 @@ function App:ovpn_probe(model,now)
     end
     self:ovpn_orphans(now,why)
   end
-  if next(self.ov)~=nil or next(seen)~=nil then E.write_json(self:r('ovpn.json'),self:ovpn_view(),false) end
+  if next(self.ov)~=nil or next(seen)~=nil or #gone>0 then E.write_json(self:r('ovpn.json'),self:ovpn_view(),false) end  -- a13-137 O9: the last member gone is written too (see py)
   return out
 end
 
@@ -5079,11 +5142,13 @@ function App:ovpn_held(tid,e,now)
   local any,alive=false,false
   for _,s in ipairs(e.servers or {}) do
     local x=type(s)=='table' and PF.host_ok(e,s) and fx[s.host] or nil
-    if type(x)=='table' and type(x.at)=='number' and now-x.at>=0 and now-x.at<=fresh and type(x.alive)=='boolean' then
+    local v=nil
+    if type(x)=='table' then v=PF.probe_alive(s,x,now,fresh) end  -- a13-137 C10: one reader of the probe (see py)
+    if v~=nil then
       any=true
       local fa=OV.failed_at(tst,s.host)
       local void=type(fa)=='number' and fa~=0 and now-fa>=0 and now-fa<App.HELD_VOID
-      if x.alive and not void then alive=true end
+      if v and not void then alive=true end
     end
   end
   if alive then return true end
@@ -5809,7 +5874,7 @@ end
 
 -- only the Ф2 setting parts of a fully committed state (see py/ov_main.App.settings_changed)
 function App:settings_changed(model)
-  local c,w=self:committed(),self:want(model)
+  local c,w=self:applied_ref(),self:want(model)  -- R18 (see py)
   if type(c)~='table' or c.closed then return false end
   -- stage A (R10): a changed WAN MTU is applied by one diff plan
   local cl=type(c.links)=='table' and c.links or {}
@@ -5838,9 +5903,27 @@ function App:own_async(model)
   return out
 end
 
-function App:commit_state(desired)
+App.OPEN_PHASES={APPLYING=true,['ROLLING-BACK']=true,['ROLLBACK-INCOMPLETE']=true}
+function App:commit_state(desired)  -- a13-137 R14..R16: close a superseded open plan FIRST, then the state, then the mark (see py)
   local a=P.after(desired)
+  local path=self:r('journal.json')
+  local jr=E.read_json(path)
+  if type(jr)=='table' and type(jr.journal)=='table' and App.OPEN_PHASES[jr.journal.phase] then
+    local j2={}
+    for k,v in pairs(jr.journal) do j2[k]=v end
+    j2.phase='COMMITTED'
+    jr.journal=j2
+    jr.plan={texts={['nft:final']=a.nft},steps={}}
+    jr.target=desired
+    jr.superseded=true
+    jr.state_written=false
+    if not pcall(E.write_json,path,jr,false) then jr=nil;os.remove(path) end
+  end
   E.write_json(self:r('state.json'),{desired=desired,nft=a.nft,peers=a.peers},false)
+  if type(jr)=='table' and jr.state_written~=true then
+    jr.state_written=true
+    pcall(E.write_json,path,jr,false)
+  end
 end
 
 -- one process at a time changes the kernel (see py/ov_main.App.lock)
@@ -5933,7 +6016,7 @@ function App:converge(model,desired,kind,fail_closed,async_devs,hs,ready_add)  -
     self:commit_state(desired)
     return {code=plan.code,phase='COMMITTED',waited={},steps=0}
   end
-  local res=E.apply(self.ctx,plan,desired,self:committed(),self:r('journal.json'),kind,fail_closed,false,
+  local res=E.apply(self.ctx,plan,desired,self:applied_ref(),self:r('journal.json'),kind,fail_closed,false,  -- R16: the trusted prev
     {handshake=hs or self.settings.handshake_wait,async=async_devs or {},ready=self:ready_plus(self.ready or self:ready_devs(model,k),ready_add)},model)
   res.steps=#plan.steps
   local ld={};for i,x in ipairs(desired.links) do ld[i]=x.dev end
@@ -6520,9 +6603,9 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
   for k,v in pairs(probes) do out[k]=v end
   for tid,kp in pairs(kpeers or {}) do
     local h=self.jrx[tid]
-    local pub=type(kp)=='table' and kp.pub or nil
+    local idn=App.judge_key_of(kp)  -- a13-137 C8: the measurement identity (see py)
     local rx=type(kp)=='table' and kp.rx or nil
-    if h==nil or h.pub~=pub or type(rx)~='number' or (#h.pts>0 and rx<h.pts[#h.pts][2]) then h={pub=pub,pts={}} end
+    if h==nil or h.id~=idn or type(rx)~='number' or (#h.pts>0 and rx<h.pts[#h.pts][2]) then h={id=idn,pts={}} end
     if type(rx)=='number' then
       local keep={}
       for _,x in ipairs(h.pts) do if now-x[1]<=12 then keep[#keep+1]=x end end
@@ -6533,13 +6616,14 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
   end
   if wan_down then  -- trio R5/R6: a result across a WAN outage proves nothing, the running check too (see py)
     self.jres={};self.jwait={}
+    self.jrx={}  -- a13-137 C9: the RX window too (see py)
     for _,job in pairs(self.jjob) do self.jlate[#self.jlate+1]=job.path end
     self.jjob={}
   end
   local keys={}
   for _,it in ipairs(items) do
     local kp=type(kpeers)=='table' and kpeers[it[1]] or nil
-    keys[it[1]]=tostring(it[2])..'#'..tostring(type(kp)=='table' and kp.pub or nil)
+    keys[it[1]]=tostring(it[2])..'#'..tostring(App.judge_key_of(kp))  -- a13-137 C8 (see py)
   end
   self.jdns=self.jdns or {}
   for tid,entry in pairs(self.jdns) do if keys[tid]~=entry.key then self.jdns[tid]=nil end end
@@ -6635,10 +6719,35 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
   return out
 end
 
+function App.judge_idn(t,s,st)  -- a13-137 C8: peer key + server + endpoint + connection generation (see py judge_idn)
+  local function rs(d)
+    local v=type(d)=='table' and type(d.restarts)=='table' and d.restarts[t.id] or nil
+    return type(v)=='number' and v or nil
+  end
+  -- a13-137 R4-2: the LATEST restart of the main tier and the reserve tier (prov.rst.restarts) (see py)
+  local pv=type(st)=='table' and type(st.prov)=='table' and st.prov or nil
+  local a,b=rs(st),rs(pv and pv.rst or nil)
+  local r=(a and b) and math.max(a,b) or a or b
+  return table.concat({tostring(s.pub),tostring(t.active),tostring(s.host),tostring(s.port),
+    type(r)=='number' and string.format('%.3f',r) or '-'},'|')
+end
+function App.judge_key_of(kp)  -- (see py judge_key_of)
+  if type(kp)~='table' then return nil end
+  if kp.idn~=nil then return kp.idn end
+  return kp.pub
+end
+
 function App:judge_start(tid,dev,key,now,slot)
   local cached=Judge.dns_cached((self.jdns or {})[tid],key,now)
   local script=Judge.web_script(dev,self.settings.dns_port,nil,cached)
-  if script==nil or not string.match(tostring(tid),'^[A-Za-z0-9_.-]+$') or #tostring(tid)>31 then return false end
+  local path=self:judge_spawn(tid,script)
+  if path==nil then return false end
+  self.jjob[tid]={key=key,start=now,path=path,slot=slot or 'main'}
+  return true
+end
+
+function App:judge_spawn(tid,script)  -- one site check in the background -> the path of its result file | nil (see py judge_spawn)
+  if script==nil or not string.match(tostring(tid),'^[A-Za-z0-9_.-]+$') or #tostring(tid)>31 then return nil end
   self.jseq=(self.jseq or 0)%999999+1  -- trio 07.12: every attempt has its own file (see py)
   if self.jsalt==nil then  -- the first check of this process: the leftovers of a killed daemon go (see py)
     local d=string.match(self:r('judge.x'),'^(.*)/[^/]*$')
@@ -6650,9 +6759,8 @@ function App:judge_start(tid,dev,key,now,slot)
   local inner=string.gsub(string.gsub(script,'%s+$',''),';$','')
   local body='( { '..inner..'; } > '..path..'.tmp 2>/dev/null; mv -f '..path..'.tmp '..path..' ) >/dev/null 2>&1 &\n'
   local rc=self.ctx:run({'sh','-s'},body,nil,5)
-  if rc~=0 then return false end
-  self.jjob[tid]={key=key,start=now,path=path,slot=slot or 'main'}
-  return true
+  if rc~=0 then return nil end
+  return path
 end
 
 function App:judge_collect(now)
@@ -6684,6 +6792,144 @@ function App:judge_collect(now)
   for _,p in ipairs(self.jlate) do if not os.remove(p) then keep[#keep+1]=p end end
   while #keep>20 do table.remove(keep,1) end
   self.jlate=keep
+end
+
+-- a13-137 stage 5 «ИНТЕРНЕТ ВСЕГДА»: the readiness map (see py online_tick / ov_online) ---------------------------------------------------
+function App:judge_rx10(tid,now)  -- (see py judge_rx10)
+  local pts={}
+  for _,x in ipairs(((self.jrx or {})[tid] or {}).pts or {}) do if now-x[1]<=10.5 then pts[#pts+1]=x end end
+  if #pts>=2 and pts[#pts][1]-pts[1][1]>=5 then return pts[#pts][2]-pts[1][2] end
+  return nil
+end
+
+function App:online_ovpn_idn(tid,dev)  -- (see py)
+  local t=(self.ov or {})[tid]
+  local host=t~=nil and type(t.hosts)=='table' and t.hosts[dev] or nil
+  local proc=t~=nil and type(t.procs)=='table' and t.procs[dev] or nil  -- a13-137 R3-2: + the process's pid (see py)
+  local pid=type(proc)=='table' and (proc.pid or (type(proc.p)=='table' and proc.p.pid)) or nil
+  return 'ovpn|'..tostring(dev)..'|'..(type(host)=='string' and host or '')..'|'..(type(pid)=='number' and string.format('%d',pid) or '')
+end
+
+function App.online_failed(probes)  -- the map failed this tick: no map = no move; Nano D6: a held member keeps stamp's form (see py)
+  for _,p in pairs(probes or {}) do if type(p)=='table' and p.held~=true then p.ready=false end end
+  return probes
+end
+function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,st)  -- (see py online_tick)
+  self.omap=self.omap or OL.new()
+  self.ojob=self.ojob or {}
+  self.jlate=self.jlate or {}
+  local m,c,jobs=self.omap,OL.cfg(self.settings),self.ojob
+  local tunnels={}
+  for _,t in ipairs(type(model)=='table' and model.tunnels or {}) do if type(t)=='table' and t.id~=nil then tunnels[t.id]=t end end
+  local servers={}
+  for _,x in ipairs(type(model)=='table' and model.servers or {}) do if type(x)=='table' and x.id~=nil then servers[x.id]=x end end
+  local tun,tids={},{}
+  for _,it in ipairs(items) do
+    local idn=App.judge_key_of(type(kpeers)=='table' and kpeers[it[1]] or nil)
+    local t=tunnels[it[1]]
+    if idn==nil and t~=nil and t.active~=nil and servers[t.active]~=nil then
+      idn=App.judge_idn(t,servers[t.active],st)  -- no handshake read yet: the identity from the model + the restart generation (see py)
+    end
+    if idn~=nil then tun[it[1]]={it[2],idn,(tunnels[it[1]] or {}).active};tids[#tids+1]=it[1] end
+  end
+  local ov={}
+  for tid in pairs(ovdevs or {}) do ov[#ov+1]=tid end
+  table.sort(ov)
+  self.jrx=self.jrx or {}
+  for _,tid in ipairs(ov) do
+    if tun[tid]==nil then
+      tun[tid]={ovdevs[tid],self:online_ovpn_idn(tid,ovdevs[tid]),nil};tids[#tids+1]=tid
+      if not wan_down then  -- a13-137 F2: the OpenVPN device's RX window from its own counter (see py)
+        local rx=self:dev_rx(ovdevs[tid])
+        local h=self.jrx[tid]
+        if h==nil or h.id~=tun[tid][2] or rx==nil or (#h.pts>0 and rx<h.pts[#h.pts][2]) then h={id=tun[tid][2],pts={}} end
+        if rx~=nil then
+          local keep={}
+          for _,x in ipairs(h.pts) do if now-x[1]<=12 then keep[#keep+1]=x end end
+          keep[#keep+1]={now,rx}
+          h.pts=keep
+        end
+        self.jrx[tid]=h
+      end
+    end
+  end
+  table.sort(tids)
+  if wan_down then
+    OL.wan_down(m)
+    for _,job in pairs(jobs) do self.jlate[#self.jlate+1]=job.path end
+    self.ojob={};jobs=self.ojob
+  end
+  for tid,job in pairs(jobs) do  -- (1) the map's own checks
+    local late=now-job.start>OL.JOB_MAX or now<job.start
+    local cur=tun[tid]
+    local text=E.read_file(job.path)
+    if text==nil then
+      if late or cur==nil or cur[2]~=job.idn then jobs[tid]=nil;self.jlate[#self.jlate+1]=job.path end
+    else
+      os.remove(job.path);os.remove(job.path..'.tmp')
+      jobs[tid]=nil
+      if not (late or cur==nil or cur[2]~=job.idn) then
+        local sites=Judge.web_parse(text,job.only)
+        OL.note(m,tid,tid,cur[3],cur[2],job.only~=nil and 'light' or 'full',sites,self:judge_rx10(tid,now),job.start)
+      end
+    end
+  end
+  for tid,r in pairs(self.jres or {}) do  -- the judge's own six-site results count too (see py)
+    local cur=tun[tid]
+    if cur~=nil and not r.omap and r.key==tostring(cur[1])..'#'..tostring(cur[2]) then
+      r.omap=true
+      OL.note(m,tid,tid,cur[3],cur[2],'full',r.sites,self:judge_rx10(tid,now),r.t)
+    end
+  end
+  OL.prune(m,tids)
+  if not wan_down then  -- (2) the due checks (see py)
+    local due={}
+    for _,tid in ipairs(tids) do
+      local x=tun[tid]
+      local role=carriers[tid] and 'carrier' or 'reserve'
+      local kind=OL.due(m,tid,x[2],role,now,c)
+      if kind~=nil and jobs[tid]==nil then
+        local e=m.items[tid] or {}
+        due[#due+1]={(e.urgent and e.idn==x[2]) and 0 or 1,role=='carrier' and 0 or 1,tid,kind}
+      end
+    end
+    table.sort(due,function(a,b)
+      if a[1]~=b[1] then return a[1]<b[1] end
+      if a[2]~=b[2] then return a[2]<b[2] end
+      if a[3]~=b[3] then return a[3]<b[3] end
+      return a[4]<b[4]
+    end)
+    local n=0
+    for _ in pairs(jobs) do n=n+1 end
+    for _,d in ipairs(due) do
+      if n>=OL.JOBS then break end
+      local tid,kind=d[3],d[4]
+      local x=tun[tid]
+      local only=nil
+      if kind=='light' then only=OL.light_site(m,tid) end
+      local cached=Judge.dns_cached((self.jdns or {})[tid],tostring(x[1])..'#'..tostring(x[2]),now)
+      local path=self:judge_spawn(tid,Judge.web_script(x[1],self.settings.dns_port,nil,cached,only))
+      if path~=nil then
+        jobs[tid]={idn=x[2],start=now,path=path,only=only}
+        n=n+1
+        OL.started(m,tid,tid,x[3],x[2],now,carriers[tid] and 'carrier' or 'reserve')
+      end
+    end
+  end
+  local view=OL.view(m,now,c)
+  local sig={}
+  for _,x in ipairs(view.items) do sig[#sig+1]=tostring(x.key)..'|'..tostring(x.state)..'|'..tostring(x.at) end
+  for _,k in ipairs(OL.KEYS) do sig[#sig+1]=k..'='..tostring(c[k]) end  -- a13-137 R11: the shown settings too (see py)
+  sig=table.concat(sig,';')
+  if sig~=self.osig then
+    view.up=now
+    local okw,errw=pcall(E.write_json,self:r('ready.json'),view,false)
+    if okw then self.osig=sig  -- a13-137 R5: remembered only once written (see py)
+    else self.osig=nil;self:usb_internal('ready',errw) end
+  end
+  local idns={}
+  for tid,x in pairs(tun) do idns[tid]=x[2] end
+  return OL.stamp(probes,m,idns,now,c)
 end
 
 function App:rx_window(model,k,failed)
@@ -8581,7 +8827,8 @@ end
 
 -- owner 23.11 (stage V behaves LIKE THE PRODUCT): see py/ov_main.product_apply
 local PRODUCT_UCI={'recovery_return_policy','recovery_primary_stable','recovery_rescue_stable','recovery_priority_member','server_order',
-  'server_first','server_first_total','server_warm','server_warm_every','server_first_fresh_s','lanes_character','net_freeze_reboot','account_sessions_limit','account_sessions_other'}  -- a12-98 AR-06: no server_bridge (see py)
+  'server_first','server_first_total','server_warm','server_warm_every','server_first_fresh_s','lanes_character','net_freeze_reboot','account_sessions_limit','account_sessions_other',
+  'online_carrier_s','online_reserve_s','online_sweep_s','online_fresh_s','online_strict'}  -- a12-98 AR-06: no server_bridge (see py); a13-137 stage 5
 local PRODUCT_EVERY=60
 
 -- owner 23.11 (17:00): ONE owner of the tunnels while the mode is on, see py/ov_main.gl_failover / gl_watch
@@ -8726,6 +8973,7 @@ App.RELOAD_KEYS[#App.RELOAD_KEYS+1]='test'  -- a12-110 integ (see py)
 for _,k in ipairs(TEST_KEYS) do App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end
 for _,k in ipairs(PROV_KEYS) do App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end  -- a12-111 (see py)
 for _,k in ipairs(LOSS_KEYS) do App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end  -- a12-112 loss (see py)
+for _,k in ipairs(ONLINE_KEYS) do App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end  -- a13-137 stage 5 (see py)
 App.RELOAD_FLAG='settings.changed'
 function App:settings_reload()
   local f=self:r(App.RELOAD_FLAG)
@@ -8877,17 +9125,54 @@ function App:tick_guard(full)
   local k=self:kernel(full)
   local o=k.observed
   if o==nil then return k,false end
-  local tbl=(not o.nft_present) or (self:fw_backend()=='ipt' and not o.ipt_hooked)
-  local c=self:committed()
+  self:rule_foreign_note(k)
+  if type(k.foreign_routes)=='table' and #k.foreign_routes>0 then
+    -- a13-137 R2-1 (Codex 6.3 re-review №1, CRITICAL): the guard removes a foreign route of our tables itself, reads again, VPN-OWN-713,
+    -- and repairs the nft table below whatever the plan says (see py)
+    local broken0=(not o.nft_present) or o.nft_broken==true or (self:fw_backend()=='ipt' and not o.ipt_hooked)
+    local rb0=o.nft_broken==true  -- R11 (see py)
+    k=self:route_foreign_clear(full,k.foreign_routes)
+    o=k.observed
+    if o==nil then
+      if broken0 then  -- a13-137 R3-1: seen broken, the read failed - rewrite the nft table now (see py)
+        self:say(C('OWN-BOOT-KILLSWITCH'),{{'repair',true},{'broken',true}})
+        self:killswitch_rearm(rb0)
+      end
+      return k,true
+    end
+  else
+    self.route_foreign_said=nil
+  end
+  -- a13-137 C2: our table without its LAN-blocking part is repaired like a missing one (see py)
+  local tbl=(not o.nft_present) or o.nft_broken==true or (self:fw_backend()=='ipt' and not o.ipt_hooked)
+  local c=self:applied_ref()  -- R18: the trusted applied state (see py)
   local ref=type(c)=='table' and c or self:want(full)
-  local miss=P.routing_missing(ref,o)
+  local live,lseen={},{}  -- a13-137 C1: the alive OpenVPN devices (see py)
+  for _,d in pairs(Mode.alive_devs(self.ovcheck)) do if not lseen[d] then lseen[d]=true;live[#live+1]=d end end
+  table.sort(live)
+  local miss=P.routing_missing(ref,o,live)
   if not tbl and #miss==0 then self.guard_note=nil;return k,false end
-  if tbl then self:say(C('OWN-BOOT-KILLSWITCH'),{{'repair',true}}) end
+  if tbl then
+    local f={{'repair',true}}
+    if o.nft_present then f[#f+1]={'broken',true} end
+    self:say(C('OWN-BOOT-KILLSWITCH'),f)
+  end
   self:killswitch_routes(full)  -- review 26.11: the same coverage as at boot (effective inside)
   self:converge(full,self.frozen and ref or self:want(full),'repair')  -- a12-83 R82-12: frozen = the guard only (see py)
   k=self:kernel(full)
+  if tbl then  -- a13-137 F1 (review C1): the repair confirmed by the next read (see py)
+    local done=self:nft_whole(k)
+    if not done then
+      -- a13-137 R2-1: converge refused or failed - the nft table written WITHOUT the plan and read again (see py); R11: removed and
+      -- written anew (one atomic nft -f)
+      self:killswitch_rearm(true)
+      k=self:kernel(full)
+      done=self:nft_whole(k)
+    end
+    if not done then self:say(C('OWN-BOOT-KILLSWITCH'),{{'repair',true},{'ok',false}}) end
+  end
   if #miss>0 then
-    local left=k.observed~=nil and P.routing_missing(ref,k.observed) or nil
+    local left=k.observed~=nil and P.routing_missing(ref,k.observed,live) or nil
     local ok=left~=nil and #left==0
     local note=table.concat(miss,',')..'|'..tostring(ok)
     if note~=self.guard_note then
@@ -8898,6 +9183,68 @@ function App:tick_guard(full)
     self.guard_note=note
   end
   return k,true
+end
+
+function App:nft_whole(k)  -- a13-137 R2-1 (see py App._nft_whole)
+  local o=type(k)=='table' and k.observed or nil
+  return type(o)=='table' and o.nft_present==true and o.nft_broken~=true and (self:fw_backend()~='ipt' or o.ipt_hooked==true)
+end
+
+App.ROUTE_TYPES={unicast=true,['local']=true,broadcast=true,multicast=true,throw=true,unreachable=true,prohibit=true,blackhole=true,nat=true,anycast=true}
+-- a13-137 R2-1: the exact `ip route del` of one foreign route of our table, or nil (see py App.route_foreign_argv)
+function App.route_foreign_argv(f)
+  local dst,dev,t=f.dst,f.dev,f.table
+  if type(t)~='number' or t~=math.floor(t) or type(dst)~='string' or type(dev)~='string' then return nil end
+  if not (dst=='default' or dst:match('^[%x.:]+$') or dst:match('^[%x.:]+/%d%d?%d?$')) then return nil end
+  if dev=='?' then  -- a13-137 R11: a multipath route - by dst + proto (+ metric), one route of the table, never ours (see py)
+    local pr,m=f.proto,f.metric
+    if f.one~=true or type(pr)~='string' or #pr<1 or #pr>16 or not pr:match('^[a-z0-9_]+$') or pr=='199' or pr=='0' or pr=='unspec' then
+      return nil  -- R12: proto 0 / unspec names no protocol (see py)
+    end
+    local a={'ip','route','del',dst,'table',tostring(t),'proto',pr}
+    if type(m)=='number' and m>=0 and m==math.floor(m) then a[#a+1]='metric'; a[#a+1]=string.format('%d',m) end
+    return a
+  end
+  if App.ROUTE_TYPES[dev] then
+    if dev=='unicast' or (dev=='blackhole' and dst=='default') then return nil end  -- R12: `del unicast <dst>` = any route (see py)
+    return {'ip','route','del',dev,dst,'table',tostring(t)}
+  end
+  if #dev<1 or #dev>15 or not dev:match('^[%w_.@-]+$') then return nil end
+  return {'ip','route','del',dst,'dev',dev,'table',tostring(t)}
+end
+
+-- a13-137 R2-1 (Codex 6.3 re-review №1): every foreign route deleted, the kernel read again, VPN-OWN-713 once per change (see py)
+function App:route_foreign_clear(full,foreign)
+  local removed=0
+  for _,f in ipairs(foreign) do
+    local argv=App.route_foreign_argv(f)
+    if argv~=nil and self.ctx:run(argv)==0 then removed=removed+1 end
+  end
+  local k=self:kernel(full)
+  local left=foreign
+  if k.observed~=nil then left=type(k.foreign_routes)=='table' and k.foreign_routes or {} end
+  local parts={}
+  for i,x in ipairs(foreign) do parts[i]=string.format('%s/%s/%s',tostring(x.table),tostring(x.dst),tostring(x.dev)) end
+  local key=table.concat(parts,';')..'|'..#left
+  if key~=self.route_foreign_said then
+    local f0=foreign[1]
+    self:say(C('OWN-ROUTE-FOREIGN-REMOVED'),{{'count',#foreign},{'table',f0.table},{'dst',f0.dst},{'dev',f0.dev},{'removed',removed},
+                                             {'left',#left},{'ok',#left==0}})
+    self.route_foreign_said=key
+  end
+  return k
+end
+
+-- a13-137 C6/C7: a foreign rule in the module's priority range - never deleted, said once per change, VPN-OWN-711 (see py App.rule_foreign_note)
+function App:rule_foreign_note(k)
+  local f=type(k.foreign_rules)=='table' and k.foreign_rules or {}
+  local parts={}
+  for i,x in ipairs(f) do parts[i]=string.format('%d/%s/%s',x.prio,x.table,x.keys) end
+  local key=table.concat(parts,';')
+  if key~=(self.rule_foreign_said or '') then
+    if #f>0 then self:say(C('OWN-RULE-FOREIGN'),{{'count',#f},{'prio',f[1].prio},{'table',f[1].table},{'keys',f[1].keys}}) end
+    self.rule_foreign_said=key
+  end
 end
 
 -- A81-02: the networks the owner set to «напрямую» are left to GL's firewall - said once per change (see py App.direct_note)
@@ -8919,11 +9266,41 @@ function App:kernel_unread(k)
   return k.code or C('OWN-STATE-UNKNOWN')
 end
 App.KERNEL_REARM_EVERY=10  -- a12-98 (review ARCH-96 AR-20): see py
-function App:killswitch_rearm()  -- the kill switch of the applied state without a kernel read, VPN-OWN-363 (see py)
+function App:applied_ref()  -- a13-137 R15: the applied desired state by the rule of hint() (see py applied_ref)
+  local st=E.read_json(self:r('state.json'))
+  local jr=E.read_json(self:r('journal.json'))
+  local written=type(st)=='table' and K.nft_meta_text(st.nft)~=nil  -- R16 (see py)
+  if type(jr)=='table' and type(jr.journal)=='table' and not (jr.state_written==true and written) then
+    local ph=jr.journal.phase
+    local pt=type(jr.plan)=='table' and jr.plan.texts or nil
+    local ref=(ph=='COMMITTED' and jr.target) or (ph~='COMMITTED' and jr.prev) or nil
+    if App.OPEN_PHASES[ph] and type(ref)=='table' then return ref end  -- R17: an open plan started from its prev (see py)
+    local x=type(pt)=='table' and pt[ph=='COMMITTED' and 'nft:final' or 'nft:old'] or nil
+    if (ph=='COMMITTED' or ph=='ROLLED-BACK') and type(ref)=='table' and K.nft_meta_text(x)~=nil then return ref end  -- R17: own text
+  end
+  return self:committed()
+end
+function App:restart_journal(plan,d)  -- a13-137 R16/R17: the applied table as final + old, the applied state as target (see py)
+  local tx=type(plan.texts)=='table' and plan.texts or {}
+  for _,k in ipairs({'nft:final','nft:union','nft:old'}) do if K.nft_meta_text(tx[k])~=nil then return plan,d end end
+  local ref=self:applied_ref()
+  if type(ref)~='table' then return plan,d end
+  local t=P.after(ref).nft
+  local t2={}
+  for k,v in pairs(tx) do t2[k]=v end
+  t2['nft:final']=t
+  t2['nft:old']=t
+  local p2={}
+  for k,v in pairs(plan) do p2[k]=v end
+  p2.texts=t2
+  return p2,ref
+end
+function App:killswitch_rearm(rebuild)  -- the kill switch of the applied state without a kernel read, VPN-OWN-363 (see py)
   local model=self:model()
-  local c=self:committed()
+  local c=self:applied_ref()  -- R15: the same applied state the guard trusts (see py)
   local ref=type(c)=='table' and c or (model~=nil and self:want(model) or nil)
-  local steps=P.rearm_steps(ref)
+  local steps=P.rearm_steps(ref,rebuild)
+  if rebuild then self.lanes_refill=true end  -- a13-137 R12: the next readable tick refills the lane sets (see py)
   local failed={}
   for _,s in ipairs(steps) do
     if self.ctx:run(s.argv,s.stdin)~=0 then failed[#failed+1]=s.argv[1]..' '..s.argv[2] end
@@ -8994,7 +9371,9 @@ function App:cmd_tick()
   if (self.unread or 0)>0 then self.rearm_said=nil end  -- a12-98 AR-20: a new streak says its rearm again
   self.unread=0
   local t_l=self.ctx:clock()
-  local lanes=self:lanes_sync(model,repaired)
+  local refill=self.lanes_refill==true
+  self.lanes_refill=nil
+  local lanes=self:lanes_sync(model,repaired or refill)  -- a13-137 R12: forced after a rebuild (see py)
   if self.ptr then self:ptrace(string.format('lanes ms=%d',math.floor((self.ctx:clock()-t_l)*1000))) end  -- a12-107 probe
   self:dns_ensure(model,lanes)
   local devs={}
@@ -9055,7 +9434,7 @@ function App:cmd_tick()
     local hs=s and ((k.handshakes or {})[t.dev] or {})[s.pub] or nil
     local xf=s and ((k.transfer or {})[t.dev] or {})[s.pub] or nil
     if s and contains(devs,t.dev) and hs~=nil then
-      kpeers[t.id]={pub=s.pub,hs=hs,rx=xf and xf[1] or nil,tx=xf and xf[2] or nil}
+      kpeers[t.id]={pub=s.pub,hs=hs,rx=xf and xf[1] or nil,tx=xf and xf[2] or nil,idn=App.judge_idn(t,s,st)}  -- a13-137 C8 (see py)
       nk=nk+1
     end
   end
@@ -9083,6 +9462,11 @@ function App:cmd_tick()
     for _,c in ipairs(model.channels or {}) do if c.active then carriers[c.active]=true end end
     local okj,res=pcall(function() return self:judge_tick(probes,items,info,kpeers,now,raw.wan=='down',carriers,pair_reserves) end)
     if okj and type(res)=='table' then probes=res else self:event('judge '..tostring(res)) end
+    local oko,ores=pcall(function() return self:online_tick(probes,items,kpeers,now,raw.wan=='down',carriers,Mode.alive_devs(self.ovcheck),model,st) end)
+    if oko and type(ores)=='table' then probes=ores else  -- a13-137 stage 5: no map = no move (see py)
+      self:event('online '..tostring(ores))
+      probes=App.online_failed(probes)
+    end
   end
   if self.ptr then  -- a12-107 probe: every probed WireGuard tunnel, a failed one with its route and the load (see py)
     for _,it in ipairs(items) do
@@ -9482,8 +9866,13 @@ function App:restart(model,tid,async)
   -- a12-102 (stand -101 c3: «No such device»): the device gone from the kernel = the full build (see py/ov_main.restart)
   local plan=P.restart_plan(peer,self.settings.restart_wait,d,self:kernel(model).observed)
   if P.check_secrets(plan,self.ctx.secrets)~=nil then self:say(C('OWN-SECRET-IN-ARGV'));return false end
-  if plan.rebuild then
-    self:say(C('OWN-TUNNEL-REBUILD'),{{'tunnel',tid},{'dev',t.dev}})
+  local ref=self:applied_ref()  -- a13-137 R18: a wanted peer that differs from the applied one = a full plan (see py)
+  local ap=nil
+  if type(ref)=='table' then
+    for _,p in ipairs(type(ref.peers)=='table' and ref.peers or {}) do if type(p)=='table' and p.dev==t.dev then ap=p;break end end
+  end
+  if plan.rebuild or (ap~=nil and not deep_eq(ap,peer)) then
+    if plan.rebuild then self:say(C('OWN-TUNNEL-REBUILD'),{{'tunnel',tid},{'dev',t.dev}}) end
     local adevs=Mo.others_async(model,tid)
     if async then adevs[#adevs+1]=t.dev end
     local res=self:converge(model,d,'restart',nil,adevs)
@@ -9493,7 +9882,9 @@ function App:restart(model,tid,async)
     for _,w in ipairs(res.waited or {}) do if w[1]==t.dev then live=w[3] end end
     return live==true
   end
-  local res=E.apply(self.ctx,plan,d,self:committed(),self:r('journal.json'),'restart',true,false,
+  local target
+  plan,target=self:restart_journal(plan,d)
+  local res=E.apply(self.ctx,plan,target,self:applied_ref(),self:r('journal.json'),'restart',true,false,
     {handshake=self.settings.restart_wait,async=async and {t.dev} or {}},model)
   if res.phase~='COMMITTED' then return false end
   if async then return 'pending' end
@@ -10185,7 +10576,8 @@ function App:cmd_daemon()
     self:news_tick()  -- a12-110 news: a separate short process when due (see py); never raises
     self:proof_tick()  -- a12-111 mt6000fit: the NordVPN proof of the waiting servers (a separate short process, see py); never raises
     AP.tick(self)  -- a12-111 nordpool: the provider auto-pool refresh (`autopool-bg`, see py); never raises
-    self:core_publish()  -- a12-108: the ONE published state (see py)
+    local core=self:core_publish()  -- a12-108: the ONE published state (see py)
+    self:state_publish(false,App.state_sig(core))  -- a13-137: the ONE state of the page (ov_state; F15: every TICK_S or on a change, see py)
     self:alive_stamp()  -- a12-108 tg: the last sign of life on flash (see py)
     self:heartbeat(true)
     if pt then self:ptrace(App.ptrace_loop(t0,pt,self.ctx:clock())) end
@@ -10218,6 +10610,8 @@ function App:daemon_retire()
   end
   local ok,res=pcall(function()
     if self:mode()~='off' or file_there(self:p(App.HOLD_FILE)) then return nil end
+    pcall(App.off_finish_retire,self)  -- a13-137 (see py)
+    os.remove(self:r(App.STATE_FILE))  -- a13-137 F6 (see py)
     local code=self:say(C('OWN-DAEMON-RETIRED'),{{'service',App.SERVICE_NAME},{'why','mode-off'}})
     local argv={}
     for i,a in ipairs(App.RETIRE_ARGV) do argv[i]=a end
@@ -10280,7 +10674,7 @@ App.OWNER_PICK='owner-pick.json'
 App.OWNER_PICK_TTL=120
 local function lan_stage(code)  -- round 2 A02 (see py _lan_stage)
   if code==C('OWN-JOURNAL-COMMITTED') then return 'COMMITTED' end
-  if code==C('OWN-PROVIDER-FAILOVER') then return 'REQUESTED' end
+  if code==C('OWN-PROVIDER-FAILOVER') or code==C('OWN-OWNER-WALK') then return 'REQUESTED' end  -- a13-137 F5 (see py)
   return 'REFUSED'
 end
 function App:server_now(tid,sid)
@@ -10390,6 +10784,40 @@ end
 
 function App:owner_walk_end() os.remove(self:r(App.OWNER_WALK)) end  -- (see py)
 
+function App:owner_fresh(model,tid)  -- a13-137 F5: the map's fresh «yes» of `tid` from <ram>/ready.json (see py owner_fresh)
+  local v=E.read_json(self:r('ready.json'))
+  if type(v)~='table' or type(v.items)~='table' then return false end
+  local lim=type(v.fresh_s)=='number' and v.fresh_s or OL.SETTINGS.online_fresh
+  lim=math.min(lim,OL.cfg(self.settings).online_fresh,OL.FRESH_MAX)  -- a13-137 R11: the owner's current setting too (see py)
+  local now=self.ctx:clock()
+  local t=by_id((model or {}).tunnels or {},tid)
+  if t==nil then return false end  -- a13-137 R2-2: an OpenVPN member: the move is always the daemon's (see py)
+  local s=by_id((model or {}).servers or {},t.active)
+  if s==nil then return false end
+  local ctl=E.read_json(self:r('ctl.json'))  -- a13-137 R3-2: the whole identity incl. the restart clock (see py)
+  local want=App.judge_idn(t,s,type(ctl)=='table' and ctl or nil)
+  for _,x in ipairs(v.items) do
+    if type(x)=='table' and x.key==tid and x.state=='yes' and type(x.at)=='number' and now-x.at>=0 and now-x.at<=lim then
+      -- a13-137 R2-2: only the SAME measurement identity as the current server (see py)
+      return x.server==t.active and type(x.idn)=='string' and x.idn==want
+    end
+  end
+  return false
+end
+
+function App:owner_switch_request(model,cid,tid)  -- a13-137 F5: the walk / its wait form (see py owner_switch_request)
+  local t=by_id((model or {}).tunnels or {},tid)
+  local pair
+  for _,c in ipairs(Mo.effective(model or {}).channels or {}) do if c.role=='pair' and contains(c.members or {},tid) then pair=c;break end end
+  local now=self.ctx:clock()
+  if t~=nil and pair~=nil and pair.id==cid and pair.active~=tid and #(t.servers or {})>=2 then
+    E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=cid,tried={},t=now},false)
+  else
+    E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=cid,tried={},t=now,wait=true},false)
+  end
+  self:probe_note(C('OWN-OWNER-WALK'),{{'tunnel',tid},{'channel',cid},{'phase','START'},{'why','no-fresh-yes'}})
+end
+
 function App:owner_walk_allowed(model,t,st,now)  -- (see py owner_walk_allowed)
   local out={}
   for _,sid in ipairs(t.servers or {}) do
@@ -10417,6 +10845,27 @@ function App:owner_walk_step(full,model,st,probes,now,wan_down)  -- (see py owne
     E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=raw.channel,tried=tried,t=t0,cur=cur,at=at,moving=moving},false)
   end
   if type(tid)~='string' or type(t0)~='number' or now-t0<0 or now-t0>App.OWNER_WALK_TTL then return finish(C('OWN-OWNER-WALK-EXHAUSTED'),'timeout') end
+  if raw.wait==true then  -- a13-137 F5: the WAIT form (see py)
+    local ch
+    for _,c in ipairs(full.channels or {}) do if c.id==raw.channel and contains(c.members or {},tid) then ch=c;break end end
+    if ch==nil then return finish(C('OWN-OWNER-WALK-EXHAUSTED'),'gone') end
+    if ch.active==tid then
+      self:owner_walk_end()
+      self:set_manual(full,ch.id,tid)
+      self:probe_note(C('OWN-OWNER-WALK-DONE'),{{'tunnel',tid},{'tried',0},{'why','carrier'}})
+      return nil
+    end
+    local wat=type(raw.at)=='number' and raw.at or 0
+    if raw.moving and now-wat>=0 and now-wat<3 then return nil end
+    local p=type(probes)=='table' and probes[tid] or nil
+    if type(p)=='table' and p.ok==true and Ctl._fresh_answer(probes,tid) and not (type(st.pending)=='table' and st.pending[tid]~=nil)
+        and not Ctl.switch_held(st,tid,now,self.settings) then  -- a13-137 (Nano X1): no retry storm after a failed switch (see py)
+      E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=raw.channel,tried=tried,t=t0,wait=true,moving=true,at=now},false)
+      return {['do']='switch',channel=ch.id,tunnel=tid,from=ch.active,owner=true,code=C('OWN-CHANNEL-SWITCH')}
+    end
+    if raw.moving then E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=raw.channel,tried=tried,t=t0,wait=true},false) end
+    return nil
+  end
   local t=by_id(full.tunnels or {},tid)
   local pair
   for _,c in ipairs(full.channels or {}) do if c.role=='pair' and contains(c.members or {},tid) then pair=c;break end end
@@ -10449,7 +10898,7 @@ function App:owner_walk_step(full,model,st,probes,now,wan_down)  -- (see py owne
     tried[#tried+1]=cur
     cur=nil
   end
-  local fresh=type(p)=='table' and p.ok==true and not p.passive and Ctl._fresh_answer(probes,tid)
+  local fresh=type(p)=='table' and p.ok==true and Ctl._fresh_answer(probes,tid)  -- a13-137 F4: the one criterion (see py)
   if cur~=nil and type(p)=='table' and (p.wait_sites or (p.ok==true and not fresh)) and t.active==cur and now-at>=0 and now-at<60 then return nil end  -- R11 (see py)
   if cur~=nil then
     if t.active==cur and fresh and oks[cur] then return switch(cur) end  -- (see py: still allowed)
@@ -10525,6 +10974,10 @@ function App:cmd_switch(cid,tid)
   end
   local refused=Mode.switch_refused(model,tid,Mode.alive_devs(self.ovcheck))
   if refused then return self:say(refused,{{'channel',cid},{'to',tid},{'owner',true}}) end
+  if not self:owner_fresh(model,tid) then  -- a13-137 F5: only onto a fresh site «yes», else the daemon takes the command (see py)
+    self:owner_switch_request(model,cid,tid)
+    return self:say(C('OWN-OWNER-WALK'),{{'channel',cid},{'to',tid},{'owner',true},{'phase','REQUESTED'}})
+  end
   local res=self:converge(m2,self:want(m2),'switch',nil,Mo.others_async(m2,tid))
   if res and res.phase=='COMMITTED' then self:save_model(m2);self:set_manual(m2,cid,tid);self:owner_walk_end() end  -- a13-131 (see py)
   return self:say(res and res.code or C('OWN-STATE-UNKNOWN'),{{'channel',cid},{'to',tid}})
@@ -10563,7 +11016,12 @@ function App:cmd_resume()
     end
   end
   local fwd_model=(not rolling and type(jr.model)=='table') and jr.model or nil
-  local res=self:converge(fwd_model or model,target,'resume',jr.fail_closed==true)
+  local adevs=nil  -- a13-137 R18: a peer restart's resume waits asynchronously (see py)
+  if jr.journal.kind=='restart' and type(target)=='table' then
+    adevs={}
+    for _,l in ipairs(type(target.links)=='table' and target.links or {}) do if type(l)=='table' then adevs[#adevs+1]=l.dev end end
+  end
+  local res=self:converge(fwd_model or model,target,'resume',jr.fail_closed==true,adevs)
   if res and res.phase=='COMMITTED' and fwd_model then self:save_model(fwd_model) end
   return self:say(res and res.code or C('OWN-STATE-UNKNOWN'),{{'phase',res and res.phase or nil}})
 end
@@ -11140,7 +11598,7 @@ function App:service_refresh()
   return 'refreshed'
 end
 
-function App:service_set(on)
+function App:service_set(on,nostop)
   local root=self.root or ''
   local src,dst=root..App.SERVICE_SRC,root..App.SERVICE_DST
   if on then
@@ -11155,7 +11613,10 @@ function App:service_set(on)
   local f=io.open(dst,'rb')
   if not f then return 'absent' end
   f:close()
-  if root=='' then self.ctx:run({dst,'stop'});self.ctx:run({dst,'disable'}) end  -- Nano a72-5 X2: the watchdog instance goes with it (py twin)
+  if root=='' then
+    if not nostop then self.ctx:run({dst,'stop'}) end  -- a13-137: the retiring daemon never stops itself (see py)
+    self.ctx:run({dst,'disable'})
+  end  -- Nano a72-5 X2: the watchdog instance goes with it (py twin)
   if not os.remove(dst) then return 'error' end
   return 'removed'
 end
@@ -11761,6 +12222,18 @@ function App:off_finish()
   self:off_drop()
   return self:say(C('OWN-MODE-OFF-SAVED'),f)
 end
+-- a13-137: the retiring daemon (the mode is off, the lock held) finishes a pending off like a page call did: the consent, the extras, the boot
+-- service (disabled and removed WITHOUT `stop`: the retire takes the instance out of procd next) - see py off_finish_retire
+function App:off_finish_retire()
+  if not self:off_pending() or self:mode()~='off' then return nil end
+  local st=E.read_json(self:p(App.OFF_PENDING))
+  st=type(st)=='table' and st or {}
+  if not st.consent_cleared then self:consent_clear() end
+  local f={{'service',self:service_set(false,true)}}
+  for _,x in ipairs(self:extras_set(false)) do f[#f+1]=x end
+  self:off_drop()
+  return self:say(C('OWN-MODE-OFF-SAVED'),f)
+end
 function App:off_finish_rpc()  -- a95 F94-01 / F94-07 (see py off_finish_rpc): settle, a failure is said, the status always answers
   if self.daemon or not self:off_pending() then return end
   local m=self:mode()
@@ -11782,6 +12255,7 @@ for _,k in ipairs(ANALOG_KEYS) do App.PAGE_NUM[#App.PAGE_NUM+1]=k end  -- a12-11
 for _,k in ipairs(TEST_KEYS) do App.PAGE_NUM[#App.PAGE_NUM+1]=k end  -- a12-110 integ (see py)
 for _,k in ipairs(PROV_KEYS) do App.PAGE_NUM[#App.PAGE_NUM+1]=k end  -- a12-111 (see py)
 for _,k in ipairs(LOSS_KEYS) do App.PAGE_NUM[#App.PAGE_NUM+1]=k end  -- a12-112 loss (see py)
+for _,k in ipairs(ONLINE_KEYS) do App.PAGE_NUM[#App.PAGE_NUM+1]=k end  -- a13-137 stage 5 (see py)
 -- owner 23.11: those are the product's own Settings (Settings -> Detector); the page only SHOWS them. warm_best has no product analog
 App.PAGE_SAVE={'warm_best','fails_needed'}  -- a12-82: + fails_needed (see py)
 for _,k in ipairs(BRIDGE_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a12-82 (see py)
@@ -11797,6 +12271,7 @@ for _,k in ipairs(ANALOG_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a12-
 for _,k in ipairs(TEST_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a12-110 integ (see py)
 for _,k in ipairs(PROV_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a12-111 (see py)
 for _,k in ipairs(LOSS_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a12-112 loss (see py)
+for _,k in ipairs(ONLINE_KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k end  -- a13-137 stage 5 (see py)
 local function in_list(l,x) for _,v in ipairs(l) do if v==x then return true end end return false end
 -- a12-111 shadow: the two settings of the detector science shadow, their bounds, the page's save / reload lists (see py)
 for k,v in pairs(SHD.SETTINGS) do SETTINGS[k]=v end
@@ -12167,7 +12642,30 @@ function App:rpc(method,text)
   local lines={}
   local out=self.out
   self.out=function(l) lines[#lines+1]=l end
+  local rid=nil
   local ok,res=pcall(function()
+    if method=='ownvpn_state' then  -- a13-137: the ONE read of the page (see py)
+      local good,req=pcall(json.decode,text or '')
+      if not good or type(req)~='table' then req={} end
+      return json.encode(self:state_rpc(req))
+    end
+    if method=='ownvpn' then  -- a13-137 O15: the request id of the one command entry (see py)
+      local good,req=pcall(json.decode,text or '')
+      rid=good and self:rid_of(req) or nil
+      if rid then
+        local seen=self:rid_seen(rid)
+        if seen then
+          rid=nil
+          if type(seen.ans)=='string' then return seen.ans end
+          return json.encode({done=false,code=C('OWN-GATE-BUSY'),why='rid',rid=good and req.rid or json.null,status=json.null})
+        end
+        if not self:rid_claim(rid) then  -- claimed before anything runs; a13-137 F9: never a second run (see py)
+          local r0=rid
+          rid=nil
+          return json.encode({done=false,code=C('OWN-GATE-BUSY'),why='rid',rid=r0,status=json.null})
+        end
+      end
+    end
     if method=='ownvpn' or method=='ownvpn_status' then self:off_finish_rpc() end  -- a94 B2 (see py)
     if method=='ownvpn_view' then  -- a94 B7 (B-11): the READ ACL serves ONLY the server list and one lane's address list (see py)
       local good,req=pcall(json.decode,text or '')
@@ -12388,6 +12886,30 @@ function App:rpc(method,text)
     return lines[#lines]
   end)
   if method=='ownvpn' then self:rpc_sweep('rpc') end  -- security review 111 L-4: after every write call, its line still captured (see py)
+  if ok and rid and type(res)=='string' and string.match(res,'^%s*{%s*"') then
+    local okd,ans=pcall(json.decode,res)
+    if not okd or type(ans)~='table' then ans={done=true,broken=true} end  -- a13-137 R9: an undecodable answer = it may have run (see py)
+    if ans.broken then
+      self:rid_end(rid,self.rid_tok_c,'done')
+    elseif ans.done~=true and ans.accepted~=true then  -- a13-137 R9: an ACCEPTED command ran (server_now) - kept like a done one (see py)
+      self:rid_put(rid,nil,true)  -- a refusal (busy, revision, form...): nothing ran, the claim goes - the SAME rid may be sent again (see py)
+    else
+      -- a13-137: + rid and seq = the state in which the result is seen (the next one the daemon writes); spliced, the embedded status text
+      -- stays as it is (no encode round)
+      local st=E.read_json(self:r(App.STATE_FILE))
+      local seq=(type(st)=='table' and type(st.meta)=='table' and type(st.meta.seq)=='number') and string.format('%d',st.meta.seq+1) or 'null'
+      res='{"rid":'..json.encode(rid)..',"seq":'..seq..','..string.gsub(res,'^%s*{','',1)
+      if #res<=16384 then self:rid_put(rid,res)
+      else
+        local short={done=ans.done==true,code=ans.code==nil and json.null or ans.code,rid=rid,status=json.null}
+        for _,k in ipairs({'accepted','phase','moves_lan','lan_phase','server_phase','why'}) do if ans[k]~=nil then short[k]=ans[k] end end  -- a13-137 R10 (see py)
+        self:rid_put(rid,json.encode(short))
+      end
+    end
+  end
+  if rid and not (ok and type(res)=='string' and string.match(res,'^%s*{%s*"')) then
+    self:rid_end(rid,self.rid_tok_c,'done')  -- a13-137 R8 (Nano X2): an error / a broken answer - finished, a repeat refused (see py)
+  end
   self.out=out
   if not ok then error(res,0) end
   return res
@@ -12448,9 +12970,11 @@ function App:journal_view(req)
   local lines=self:journal_stick_lines()
   local source='usb'
   if lines==nil then lines,source=self:journal_ram_lines(),'ram' end
-  local r=JR.select(lines,wall-JR.period_s(period),upto,type(req.limit)=='number' and req.limit or 200)
+  local before=(type(req.before)=='string' and #req.before<=80) and req.before or nil  -- a13-137 O7: the stable id cursor (see py)
+  local r=JR.select(lines,wall-JR.period_s(period),upto,type(req.limit)=='number' and req.limit or 200,before,source=='ram' and 'up' or 'wup')
   return {done=true,source=source,period=period,now=wall,since=wall-JR.period_s(period),oldest=r.oldest==nil and json.null or r.oldest,
-          rows=#r.rows>0 and r.rows or setmetatable({},{__jsontype='array'}),more_before=r.more_before==nil and json.null or r.more_before}
+          rows=#r.rows>0 and r.rows or setmetatable({},{__jsontype='array'}),more_before=r.more_before==nil and json.null or r.more_before,
+          cursor=r.cursor==nil and json.null or r.cursor}
 end
 function App:events_tail(n)  -- owner 25.11, Fable a1280 H1/L4 (see py events_tail)
   local out={}
@@ -12494,13 +13018,20 @@ local function status_guard(k,fw)  -- a95 F94-05: + ok, the rule tick_guard repa
   if type(obs)~='table' then return json.null end
   local ipt=json.null
   if obs.ipt_hooked~=nil then ipt=obs.ipt_hooked==true end
-  local nft=obs.nft_present==true
+  local nft=obs.nft_present==true and obs.nft_broken~=true  -- a13-137 C2 (see py)
   return {nft=nft,ipt=ipt,ok=nft and not (fw=='ipt' and obs.ipt_hooked~=true)}
 end
 
 function App:status_guard_of(k,fw) return status_guard(k,fw or self:fw_backend()) end  -- a12-94 B-06 (see py)
 
 function App:cmd_status_run()
+  local st=self:status_table()
+  self.out(json.encode(st))
+  return st.code
+end
+
+-- a13-137: the status object (the `detail` of the state; ownvpn_status for the older callers) - see py status_table
+function App:status_table()
   if not self.daemon then self:product_apply(true) end  -- Nano a72-4 X1: the status is a one-shot process (see py cmd_status)
   local model=self:model() or {servers={},channels={},tunnels={},identities={}}
   local k={leak_packets=nil}
@@ -12661,6 +13192,7 @@ function App:cmd_status_run()
   for _,k in ipairs(TEST_KEYS) do st.settings[k]=self.settings[k] end  -- a12-110 integ (see py PAGE_NUM)
   for _,k in ipairs(PROV_KEYS) do st.settings[k]=self.settings[k] end  -- a12-111 (see py PAGE_NUM)
   for _,k in ipairs(LOSS_KEYS) do st.settings[k]=self.settings[k] end  -- a12-112 loss (see py PAGE_NUM)
+  for _,k in ipairs(ONLINE_KEYS) do st.settings[k]=self.settings[k] end  -- a13-137 stage 5 (see py PAGE_NUM)
   st.settings.test=self.settings.test  -- a12-110 integ (see py)
   for k,v in pairs(require('ov_ovpn').page_view(self.settings.ovpn)) do st.settings[k]=v end  -- a12-82: the OpenVPN login values (see py)
   st.settings.stops_now=stops_now(self.settings)  -- a94 B5: what each rule acts with now (see py)
@@ -12688,8 +13220,351 @@ function App:cmd_status_run()
   if type(st.settings)=='table' then st.settings.dns_watch=self.settings.dns_watch==0 and 0 or 1 end  -- a12-111 rc4 (see py)
   local okn,nl=pcall(function() return NL.status_view(E.read_json(self:r(NL.FILE)),E.read_json(self:p(NL.HIST_FILE)),self.ctx:wall()) end)
   if okn and nl~=nil then st.netloss=nl end  -- integ -111: the internet-loss recorder (see py)
-  self.out(json.encode(st))
-  return st.code
+  return st
+end
+
+-- a13-137 «ЕДИНОЕ ЯДРО ДАННЫХ» (owner 12.12): the daemon builds the ONE state (ov_state) once per state tick and writes it to RAM whole
+-- (atomic rename); the rpc ownvpn_state gives the file back with its age (ST.serve) and writes nothing. See py state_inputs / state_publish.
+App.STATE_FILE='core-state.json'  -- NOT state.json: that is the APPLIED plan (routing)
+App.STATE_KERNEL_AGE=10
+function App:state_inputs(st,model,source)
+  local chans={}
+  for _,c in ipairs(model.channels or {}) do
+    if type(c)=='table' then chans[#chans+1]={id=c.id,role=c.role,active=c.active,members=c.members or {}} end
+  end
+  local ovh,seen={},{}
+  for _,e in ipairs(I.ov_entries(model)) do
+    for _,s in ipairs(I.ov_hosts(e)) do
+      if type(s.id)=='string' and not seen[s.id] then
+        seen[s.id]=true
+        ovh[#ovh+1]={id=s.id,entry=e.id,name=s.label or s.name,host=s.host,port=s.port,proto=s.proto,country=s.country,enabled=PF.on(s)}
+      end
+    end
+  end
+  local prov={}
+  for _,sec in ipairs({'tunnels','openvpn'}) do
+    for _,t in ipairs(model[sec] or {}) do
+      if type(t)=='table' and type(t.id)=='string' then
+        local okp,pn=pcall(PV.provider_of_tunnel,model,t.id)
+        if okp and pn~=nil then prov[t.id]=pn end
+      end
+    end
+  end
+  local ps=E.read_json(self:r(OPD.FILE))
+  local jt={}
+  local okj,jr=pcall(function() return JR.select(self:journal_ram_lines(),nil,nil,ST.TAIL,nil,'up') end)
+  if okj and type(jr)=='table' then jt=jr.rows end
+  local cls={}
+  for _,r in ipairs(jt) do local row=codes.CODES[r[2]];if row then cls[r[2]]=row.class end end
+  local okn,nv=pcall(self.news_view,self)
+  local w=self.ctx:wall()
+  return {st=st,chans=chans,ovh=ovh,probe={hosts=type(ps)=='table' and type(ps.hosts)=='table' and ps.hosts or {}},
+    loss=LD.read(self),loss_stale=LS.stale_s(LS.every(self.settings.loss_every)),prov=prov,jtail=jt,cls=cls,news=okn and nv or nil,
+    ready=E.read_json(self:r('ready.json')),  -- a13-137 stage 5: the readiness map (see py)
+    now=self.ctx:clock(),wall=(type(w)=='number' and w>0) and w or nil,synced=self:clock_synced()==true,
+    meta={seq=self.state_seq or 0,boot=self.ctx:boot_id(),pid=self_pid(),tick_s=ST.TICK_S,source=source}}
+end
+function App:state_build(source)
+  local model=self:model() or {servers={},channels={},tunnels={},identities={}}
+  local st=self:status_table()
+  return ST.build(self:state_inputs(st,model,source))
+end
+function App.state_sig(core)  -- a13-137 F15: the cheap change signature of the loop's snapshot (see py state_sig)
+  if type(core)~='table' then return nil end
+  local ch,tu,tr={},{},{}
+  for _,c in ipairs(type(core.channels)=='table' and core.channels or {}) do
+    if type(c)=='table' then ch[#ch+1]=tostring(c.id)..':'..tostring(c.carrier)..':'..tostring(c.server) end
+  end
+  for _,t in ipairs(type(core.tunnels)=='table' and core.tunnels or {}) do
+    if type(t)=='table' then tu[#tu+1]=tostring(t.id)..':'..tostring(t.server) end
+  end
+  for _,x in ipairs(type(core.trans)=='table' and core.trans or {}) do tr[#tr+1]=tostring(x) end
+  return table.concat({tostring(core.mode),tostring(core.wan),tostring(core.bridge),table.concat(ch,';'),table.concat(tu,';'),
+    table.concat(tr,','),tostring(core.last)},'|')
+end
+function App:state_publish(force,sig)  -- F15: at most every MIN_GAP s; between TICK_S writes only on a changed signature (see py)
+  local now=self.ctx:clock()
+  if not force and self.state_t~=nil and now-self.state_t>=0 then
+    if now-self.state_t<ST.MIN_GAP then return nil end
+    if now-self.state_t<ST.TICK_S and (sig==nil or sig==self.state_sig_last) then return nil end
+  end
+  self.state_t=now
+  if sig~=nil then self.state_sig_last=sig end
+  local ok,err=pcall(function()
+    self.state_seq=(self.state_seq or 0)+1
+    self.status_only=true  -- the status part only reads (see py)
+    local okb,s=pcall(self.state_build,self,'daemon')
+    self.status_only=false
+    if not okb then error(s,0) end
+    E.write_json(self:r(App.STATE_FILE),s,false)
+  end)
+  if not ok then
+    self.state_sig_last=nil  -- a13-137 (Nano a137fix X2): a failed write is no publication - the next loop past MIN_GAP writes again
+    self:usb_internal('state',err)
+  end
+  return ok
+end
+function App:state_daemon_alive()  -- the pid the daemon wrote is a live module daemon (daemon_alive: its cmdline, never a reused pid)
+  return self:daemon_alive(E.read_json(self:r('daemon.pid')))
+end
+-- the rpc method ownvpn_state (read ACL): the written state + age_s (ST.serve); part = journal | servers | lane:<set> | news | shadow: the
+-- longer reads of the same module (read only). Nothing is written here: the mode off (no daemon) answers a state built now, read only.
+function App:state_rpc(req)
+  req=type(req)=='table' and req or {}
+  local was=self.status_only
+  self.status_only=true
+  local ok,r=pcall(self._state_rpc,self,req)
+  self.status_only=was  -- Nano D8 (see py)
+  if not ok then error(r,0) end
+  return r
+end
+function App:_state_rpc(req)
+  local part=type(req.part)=='string' and req.part or ''
+  if part=='journal' then req.until_=req['until'];return self:journal_view(req) end
+  if part=='servers' then return self:servers_view() end
+  if part=='news' then return {done=true,code=json.null,why=json.null,news=self:news_view()} end
+  if part=='shadow' then return SHD.get(self) end
+  local lset=string.match(part,'^lane:(.*)$')
+  if lset then
+    local view=self:lane_view(lset)
+    if view==nil then return {done=false,code=C('OWN-LANE-LIST-REFUSED'),why='lane',lane=json.null} end
+    view.targets=nil
+    return {done=true,code=json.null,why=json.null,lane=view}
+  end
+  local mode=self:mode()
+  local alive=self:state_daemon_alive()
+  local s=E.read_json(self:r(App.STATE_FILE))
+  if type(s)~='table' then s=nil end
+  local boot=self.ctx:boot_id()
+  if not alive and mode~='on' and mode~='enabling' and mode~='restoring' then  -- a13-137 F6: always built anew (see py)
+    self.state_ro=true  -- the mode is off: no daemon writes a state; this one is built now and written nowhere (see py)
+    local okb,b=pcall(self.state_build,self,'rpc')
+    self.state_ro=false
+    if okb then s=b end
+  end
+  return ST.serve(s,self.ctx:clock(),boot,alive,mode)
+end
+-- a13-137 O15: one command entry with a request id - a repeated rid (the Python fallback of a Lua failure, a resent click) never runs twice
+App.RID_FILE='rid.json'
+App.RID_TTL=120
+App.RID_KEEP=32
+function App:rid_of(req)
+  local rid=type(req)=='table' and req.rid or nil
+  if type(rid)~='string' or rid=='' or #rid>64 or string.find(rid,'[^%w_.:-]') then return nil end
+  return rid
+end
+function App:rid_read()
+  local x=E.read_json(self:r(App.RID_FILE))
+  return type(x)=='table' and x or {}
+end
+function App:rid_seen(rid)
+  local x=self:rid_read()[rid]
+  local now=self.ctx:clock()
+  if type(x)~='table' or type(x.t)~='number' or not (now-x.t>=0 and now-x.t<App.RID_TTL) then return nil end
+  return x
+end
+App.RID_LOCK='rid.lock'
+App.RID_LOCK_WAIT=3
+App.RID_LOCK_STALE=5
+function App:rid_lock(wait)  -- a13-137 F9: the short lock of rid.json between the rpc processes, mkdir (see py)
+  local path=self:r(App.RID_LOCK)
+  local t0=self.ctx:clock()
+  wait=wait or App.RID_LOCK_WAIT
+  local tok=string.format('%s-%.6f',tostring({}):match('0x(%x+)') or '0',self.ctx:clock())
+  local function mtime(p)
+    local rc,out=self.ctx:run({'stat','-c','%Y',p})
+    return rc==0 and tonumber(string.match(out or '','^(%d+)')) or nil
+  end
+  while true do
+    local mk=os.execute("mkdir '"..path.."' 2>/dev/null")
+    if mk==0 or mk==true then
+      local f=io.open(path..'/owner','w')  -- a13-137 R2-5: the holder's token; R3-5: not written = no lock (see py)
+      if not f then os.remove(path);return false end
+      local w=f:write(tok);local cl=f:close()  -- a13-137 R4-5: a token not written = no lock (see py)
+      if not w or not cl then os.remove(path..'/owner');os.remove(path);return false end
+      self.rid_tok=tok
+      return true
+    end
+    local mt=mtime(path)
+    if mt~=nil and os.time()-mt>App.RID_LOCK_STALE then  -- R2-5 / R3-5: moved aside atomically; a young one is put back (see py)
+      local side=path..'.stale.'..tok
+      if os.rename(path,side) then
+        local om=mtime(side..'/owner')
+        if om~=nil and os.time()-om<=App.RID_LOCK_STALE then
+          if not os.rename(side,path) then os.remove(side..'/owner');os.remove(side) end  -- a13-137 R4-5: never an orphan (see py)
+        else os.remove(side..'/owner');os.remove(side) end
+      end
+    elseif mt==nil and not exists_path(path) then  -- gone meanwhile: try again
+    else
+      if self.ctx:clock()-t0>=wait then return false end
+      self.ctx:sleep(0.05)
+    end
+  end
+end
+function App:rid_mine()  -- a13-137 R4-5: the lock at the path is still this holder's (see py _rid_mine)
+  local f=io.open(self:r(App.RID_LOCK)..'/owner','r')
+  if not f then return false end
+  local v=f:read('*a');f:close()
+  return self.rid_tok~=nil and v==self.rid_tok
+end
+function App:rid_unlock()  -- a13-137 R2-5: only the holder's own lock (see py)
+  local path=self:r(App.RID_LOCK)
+  local f=io.open(path..'/owner','r')
+  local mine=false
+  if f then mine=f:read('*a')==self.rid_tok;f:close() end
+  if mine then os.remove(path..'/owner');os.remove(path) end
+  self.rid_tok=nil
+end
+function App:rid_claim(rid)  -- a13-137 F9: the check and the claim in ONE step (see py)
+  if not self:rid_lock() then return false end
+  local ok,r=pcall(function()
+    if self:rid_seen(rid)~=nil or not self:rid_mine() then return false end
+    local tok=self:rid_mark(rid)  -- a13-137 R5-R7: the atomic per-rid marker, its state only by mkdir / rename (see py rid_claim)
+    if tok==nil then return false end
+    self.rid_tok_c=tok
+    pcall(self._rid_write,self,rid,nil,false)  -- the «running» note (see py)
+    return true
+  end)
+  self:rid_unlock()
+  return ok and r==true
+end
+App.RID_DIR='rid.d'
+App.RID_SWEEP=1200
+local rid_seq=0
+function App:rid_sweep(base,skip)  -- a13-137 R7 (see py _rid_sweep): finished markers only, the state file taken by rename first
+  local now=self.ctx:clock()  -- a13-137 R9: the monotonic clock (see py)
+  local p=io.popen("ls -1a '"..base.."' 2>/dev/null")
+  if not p then return end
+  local names={}
+  for x in p:lines() do if x~='.' and x~='..' then names[#names+1]=x end end
+  p:close()
+  local function old(t) return now-t>App.RID_SWEEP end
+  for _,x in ipairs(names) do
+    if string.sub(x,1,3)=='.t-' then self:rid_tmp_sweep(base,x)  -- R12 (see py)
+    elseif string.sub(x,1,3)=='.x-' then App.rid_gone(base..'/'..x)
+    elseif string.sub(x,1,2)=='r-' then  -- a13-137 R9: its own old marker too (see py)
+      local q=base..'/'..x
+      local found=false
+      for _,st in ipairs({'done','released'}) do
+        local h=io.open(q..'/'..st,'r')
+        if h then
+          found=true
+          h:close()
+          local t=App.rid_time(q..'/'..st)
+          if t~=nil and old(t) and os.rename(q..'/'..st,q..'/swept') then
+            local t2=App.rid_time(q..'/swept')  -- a13-137 R8/R9: re-read what was taken; young or unknown = back (see py)
+            if t2==nil or not old(t2) then os.rename(q..'/swept',q..'/'..st)
+            else os.remove(q..'/swept');os.remove(q) end
+          end
+          break
+        end
+      end
+      if not found then self:rid_orphan(q,old) end
+    end
+  end
+end
+function App:rid_orphan(q,old)  -- a13-137 R11 (Nano a137r10 X1): an empty marker / only `swept` left by a crash goes once old (see py)
+  local p=io.popen("ls -1a '"..q.."' 2>/dev/null")
+  if not p then return end
+  local have={}
+  for x in p:lines() do if x~='.' and x~='..' then have[#have+1]=x end end
+  p:close()
+  if #have==1 and have[1]=='swept' then
+    local t=App.rid_time(q..'/swept')
+    if t~=nil and old(t) then os.remove(q..'/swept');os.remove(q) end
+  elseif #have==0 then
+    local d=io.popen("date -r '"..q.."' +%s 2>/dev/null")
+    local mt=d and tonumber((d:read('*l') or ''):match('^%s*(%d+)%s*$') or '')
+    if d then d:close() end
+    if mt~=nil and os.time()-mt>App.RID_SWEEP then os.remove(q) end
+  end
+end
+function App:rid_mark(rid)  -- a13-137 R7: -> its token | nil (see py _rid_mark); rid matches RID_RE (no quote can be in it)
+  local base=self:r(App.RID_DIR)
+  local p=base..'/r-'..rid  -- a13-137 R8: 'r-<rid>' (see py _rid_path)
+  rid_seq=rid_seq+1
+  local pf=io.open('/proc/self/stat','r')  -- the pid: a token unique among the live processes (+ time, + sequence)
+  local pid=pf and (pf:read('*l') or ''):match('^(%d+)') or (tostring({}):match('0x(%x+)') or '0')
+  if pf then pf:close() end
+  local tok=string.format('%s-%d-%d',pid,os.time(),rid_seq)
+  local mine=p..'/taken.'..tok
+  os.execute("mkdir -p '"..base.."' 2>/dev/null")
+  self:rid_sweep(base,'r-'..rid)
+  -- a13-137 R12 (Codex 6.3 r12 HIGH): ONE atomic step - a private directory with the token inside renamed onto r-<rid> (see py)
+  local tmp=base..'/.t-'..tok
+  local mk=os.execute("mkdir '"..tmp.."' 2>/dev/null")
+  if not (mk==0 or mk==true) then return nil end
+  local f=io.open(tmp..'/taken.'..tok,'w')
+  local w=f and f:write(tok)
+  local c=f and f:close()
+  if w and c and os.rename(tmp,p) then return tok end
+  os.remove(tmp..'/taken.'..tok);os.remove(tmp)
+  if os.rename(p..'/released',mine) then return tok end  -- a claim after a refusal: one renamer wins (see py)
+  return nil
+end
+local function rid_gone(g)  -- a13-137 R12: a swept private directory (see py _rid_gone)
+  local p=io.popen("ls -1a '"..g.."' 2>/dev/null")
+  if p then
+    for x in p:lines() do if x~='.' and x~='..' then os.remove(g..'/'..x) end end
+    p:close()
+  end
+  os.remove(g)
+end
+function App:rid_tmp_sweep(base,x)  -- a13-137 R12: an old `.t-<tok>` renamed away first, then removed (see py _rid_tmp_sweep)
+  local q=base..'/'..x
+  local d=io.popen("date -r '"..q.."' +%s 2>/dev/null")
+  local mt=d and tonumber((d:read('*l') or ''):match('^%s*(%d+)%s*$') or '')
+  if d then d:close() end
+  if mt==nil or os.time()-mt<=App.RID_SWEEP then return end
+  rid_seq=rid_seq+1
+  local g=base..'/.x-'..os.time()..'-'..rid_seq..'-'..(tostring({}):match('0x(%x+)') or '0')
+  if os.rename(q,g) then rid_gone(g) end
+end
+App.rid_gone=rid_gone
+function App:rid_end(rid,tok,state)  -- a13-137 R7: the holder ends its claim (see py _rid_end)
+  if tok==nil then return end
+  local p=self:r(App.RID_DIR)..'/r-'..rid
+  local mine=p..'/taken.'..tok
+  local sf=p..'/'..state
+  local f0=io.open(mine,'r+')  -- a13-137 R10: the token goes in BEFORE the rename (an old «released» end time never rides along) (see py)
+  if not f0 then return end
+  local w0=f0:write(string.format('%-32s',tok))
+  local c0=f0:close()
+  if not (w0 and c0) then return end
+  if not os.rename(mine,sf) then return end  -- a13-137 R9: rename FIRST (only the holder has taken.<tok>), then the end time (see py)
+  local f=io.open(sf,'r+')  -- never a create
+  if not f then return end
+  f:write(string.format('%-32.3f',self.ctx:clock()))  -- the monotonic clock, padded over the token; a failed write = the token
+  f:close()                                           -- stays = an unknown age = never swept (R8 X1: the safe side, as py)
+end
+function App.rid_time(f)  -- the end time in a state file -> number | nil (the token still there: unknown) (see py _rid_time)
+  local h=io.open(f,'r')
+  if not h then return nil end
+  local v=(h:read('*a') or ''):match('^%s*(.-)%s*$')
+  h:close()
+  if string.match(v,'^%d+$') or string.match(v,'^%d+%.%d+$') then return tonumber(v) end
+  return nil
+end
+function App:rid_put(rid,ans,drop)  -- drop: the claim of rid goes; a13-137 F9: under rid_lock (see py)
+  self:rid_end(rid,self.rid_tok_c,drop and 'released' or 'done')  -- a13-137 R7: the marker ends first (see py)
+  if not self:rid_lock(App.RID_LOCK_STALE+1) then return false end  -- a13-137 R2-5 / R3-3: past a dead holder's lock (see py)
+  local ok,r=pcall(function() return self:rid_mine() and self:_rid_write(rid,ans,drop) end)
+  self:rid_unlock()
+  return ok and r==true
+end
+function App:_rid_write(rid,ans,drop)
+  local all=self:rid_read()
+  local now=self.ctx:clock()
+  local keep={}
+  for k,v in pairs(all) do if k~=rid and type(v)=='table' and type(v.t)=='number' and now-v.t>=0 and now-v.t<App.RID_TTL then keep[#keep+1]={k,v} end end
+  table.sort(keep,function(a,b) if a[2].t~=b[2].t then return a[2].t>b[2].t end return a[1]<b[1] end)
+  local out={}
+  for i=1,math.min(#keep,App.RID_KEEP-1) do out[keep[i][1]]=keep[i][2] end
+  if not drop then out[rid]={t=now,ans=ans or json.null} end
+  if not pcall(E.write_json,self:r(App.RID_FILE),out,false) then return false end
+  local got=self:rid_read()
+  if drop then return got[rid]==nil end
+  return type(got[rid])=='table' and type(got[rid].t)=='number' and math.abs(got[rid].t-now)<0.01  -- cjson: 14 digits
 end
 
 local function main(args)
@@ -12707,7 +13582,7 @@ local function main(args)
   local app=new_app(conf,ram)
   app.root=root
   if cmd=='rpc' then  -- stage Б part 4: rpcd methods ownvpn / ownvpn_status, one JSON answer on stdout
-    if rest[1]~='ownvpn' and rest[1]~='ownvpn_status' and rest[1]~='ownvpn_view' then io.stderr:write('unknown rpc method\n');return 2 end
+    if rest[1]~='ownvpn' and rest[1]~='ownvpn_status' and rest[1]~='ownvpn_view' and rest[1]~='ownvpn_state' then io.stderr:write('unknown rpc method\n');return 2 end
     local text=rest[1]~='ownvpn_status' and (io.read(65537) or '') or ''  -- a94 B7: ownvpn_view carries a request too
     io.write(app:rpc(rest[1],text),'\n')
     return 0

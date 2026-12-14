@@ -2,7 +2,7 @@
 # HomenSAI Auto VPN test kit, step 3: READ-ONLY post-install verification.
 # Usage: sh 03-verify.sh            (add "wait" to give the monitor up to 90 s to produce a first sample and rpcd up to
 #                                   5 min to register the RPC object homensai-vpn)
-KIT=/tmp/homensai-kit
+KIT=${HOMENSAI_KIT:-/tmp/homensai-kit}
 RPC_WAIT=${HOMENSAI_RPC_WAIT:-300}
 EXPECTED_VERSION=2.1.0-alpha13
 FAIL=0
@@ -10,12 +10,19 @@ ok()  { echo "PASS  $*"; }
 bad() { echo "FAIL  $*"; FAIL=1; }
 
 INST=$(opkg status homensai-auto-vpn 2>/dev/null | sed -n 's/^Version: //p')
-# 05.12 (owner «исправь сразу»): the package is <version>-<release revision> (2.1.0-alpha13-136), not always -1 - any numeric revision of THIS version passes
+# 05.12 (owner «исправь сразу»): the package is <version>-<release revision> (2.1.0-alpha13-137), not always -1 - any numeric revision of THIS version passes
 REV=${INST#${EXPECTED_VERSION}-}
-case "$INST" in
-  "${EXPECTED_VERSION}"-[0-9]*) [ -z "$(printf '%s' "$REV" | tr -d 0-9)" ] && ok "package $INST" || bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
-  *) bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
-esac
+# C14 (136 review): after 02-install.sh the EXACT package it installed ($KIT/version.expected) must be the installed one - opkg can return
+# 0 while the previous package refused its removal and stays; only without that file (a standalone run) any numeric revision passes
+WANT=$(cat "$KIT/version.expected" 2>/dev/null)
+if [ -n "$WANT" ]; then
+  [ "$INST" = "$WANT" ] && ok "package $INST (the one 02-install.sh installed)" || bad "package '$INST' (02-install.sh installed $WANT: INSTALLED-VERSION-MISMATCH)"
+else
+  case "$INST" in
+    "${EXPECTED_VERSION}"-[0-9]*) [ -z "$(printf '%s' "$REV" | tr -d 0-9)" ] && ok "package $INST" || bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
+    *) bad "package '$INST' (expected ${EXPECTED_VERSION}-<revision>)" ;;
+  esac
+fi
 
 WAITED=
 if [ "$1" = "wait" ]; then

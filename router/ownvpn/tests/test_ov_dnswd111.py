@@ -292,6 +292,16 @@ class DW1bRc5(unittest.TestCase):
         pr = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)', 'dnsmasq', '--conf-file=' + conf_arg(ram)])
         self.addCleanup(pr.wait)
         self.addCleanup(pr.kill)
+        # CI a13137-d7a6e8bd (omarchy, loaded): right after fork the child's cmdline is still the parent's until exec - wait for it
+        end = time.time() + 20
+        while time.time() < end:
+            try:
+                with open('/proc/%d/cmdline' % pr.pid, 'rb') as f:
+                    if b'dnsmasq' in f.read():
+                        break
+            except OSError:
+                pass
+            time.sleep(0.05)
         with open(os.path.join(ram, 'dnsmasq.pid'), 'w') as f:
             f.write('%d\n' % pr.pid)
         return conf, ram, str(pr.pid)

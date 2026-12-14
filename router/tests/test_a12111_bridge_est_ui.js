@@ -70,6 +70,19 @@ function click(p,ds){
       const q=await page(lang,ST(EST({outage:0})));
       assert(strip(q.T.B.bridgeest()).includes(ru?'страж простоя выключен':'the outage guard is off'),lang+' guard 0 = off');
     }
+    // ---------- a13-137 F12 (owner 13.12): the bridge off + online_strict off = the move onto a fresh «yes», not the strict walk ----------
+    {
+      const p=await page(lang,ST(EST({bridge:'off',strict:0,online:true,now_s:10}),'off'));
+      const h=p.T.B.bridgeest(),s=strip(h);
+      assert(/data-best="off" data-best-cur="1"/.test(h),lang+' F12: the off line is the current one');
+      assert(s.includes(ru?'Мост выкл. — сразу на член пары со свежим «да» сайтов: переход ≤ 10 с':'Bridge off - at once onto the pair member with a fresh site «yes»: a switch ≤ 10 s')&&s.includes('VPN-OWN-712 ( 005-015-712 )'),lang+' F12: the default bridge-off estimate is the move '+s);
+      assert(!s.includes(ru?'режим максимальной защиты (строгий перебор) — до':'the maximum protection mode (strict walk) - up to'),lang+' F12: the strict walk is not shown as the current behaviour');
+      assert(s.includes(ru?'Строгий перебор (настройка «Строгое ожидание перебора своего протокола»): до ~21 мин':'The strict walk (the setting «Strict wait for the walk of the own protocol»): up to ~21 min'),lang+' F12: the strict variant named by its setting');
+      const how=strip(p.T.bridgeEstHowHTML());
+      assert(how.includes(ru?'Мост выкл. при выключенном строгом ожидании (умолчание)':'Bridge off with the strict wait off (the default)'),lang+' F12: the popup explains the default '+how);
+      const q=await page(lang,ST(EST({bridge:'off',strict:1,online:false,now_s:1236}),'off'));
+      assert(strip(q.T.B.bridgeest()).includes(ru?'Мост выкл. — режим максимальной защиты (строгий перебор) — до ~21 мин':'Bridge off - the maximum protection mode (strict walk) - up to ~21 min'),lang+' F12: online_strict 1 keeps the strict walk');
+    }
     // ---------- no second protocol, no estimate ----------
     {
       const p=await page(lang,ST(EST({possible:false,hosts:0,ov_s:0,off_s:130,on_s:130})));

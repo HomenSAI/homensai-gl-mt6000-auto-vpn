@@ -14,10 +14,14 @@ statusRpc=rpcCall('status');inventoryCall=rpcCall('inventory');
 /* the product status (Auto): views.refreshNow, the LuCI load, actions, the lane wizard */
 function infoAutoRead(){return statusCall();}
 /* the own VPN module status: one call in flight, every reader shares it; a usable answer goes into the store at once (ovTake) */
+/* a13-137 «единое ядро данных»: ONE read - ownvpn_state (the state the router's daemon wrote + its age, nothing written by the read). The store takes the
+   whole state (ovTakeState); the callers of this reader (the optional page modules: ctx.ownStatus) get its `detail` = the module status they knew. */
 function infoOwnRead(){
   if(INFO.busy)return INFO.busy;
-  var p;try{p=Promise.resolve(rpcCall('ownvpn_status',[])());}catch(e){p=Promise.reject(e);}
-  INFO.busy=p.then(function(r){INFO.busy=null;if(r&&typeof r==='object'&&!Array.isArray(r)&&typeof ovTake==='function')ovTake(r);return r;},
+  var p;try{p=Promise.resolve(rpcCall('ownvpn_state',[])());}catch(e){p=Promise.reject(e);}
+  INFO.busy=p.then(function(r){INFO.busy=null;var isSt=typeof ovIsState==='function'&&ovIsState(r);
+    if(isSt&&typeof ovTakeState==='function')ovTakeState(r);
+    return isSt?(r.detail&&typeof r.detail==='object'&&!Array.isArray(r.detail)?r.detail:null):r;},
     function(e){INFO.busy=null;throw e;});
   return INFO.busy;
 }
@@ -175,7 +179,7 @@ var TRANS_KIND={'provider-failover':['Переход на резервного �
 function secs(ds){if(typeof ds!=='number'||!isFinite(ds))return '—';var v=ds/10;if(v<60)return (v<10?v.toFixed(1):String(Math.round(v))).replace('.',locale==='en'?'.':',')+' '+t('с','s');
   var r=Math.round(v),h=Math.floor(r/3600),m=Math.floor(r%3600/60),s=r%60;return h?h+' '+t('ч','h')+' '+m+' '+t('мин','min'):m+' '+t('мин','min')+(s?' '+s+' '+t('с','s'):'');}
 var OWN_MINE={'VPN-OWN-051':1,'VPN-OWN-129':1,'VPN-OWN-163':1,'VPN-OWN-231':1,'VPN-OWN-225':1,'VPN-OWN-135':1,'VPN-OWN-177':1,'VPN-OWN-178':1,'VPN-OWN-184':1};
-var OWN_SW={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-012':1,'VPN-OWN-063':1,'VPN-OWN-203':1,'VPN-OWN-195':1,'VPN-OWN-196':1};
+var OWN_SW={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-712':1,'VPN-OWN-012':1,'VPN-OWN-063':1,'VPN-OWN-203':1,'VPN-OWN-195':1,'VPN-OWN-196':1};
 
 /* ---------- the snapshot ---------- */
 function infoLead(){return typeof ovLead==='function'?ovLead():'gl';}
@@ -183,7 +187,9 @@ function infoShown(){return typeof ovShown==='function'?ovShown():'gl';}
 function infoAge(){return typeof OVS!=='undefined'&&OVS.rt?Math.max(0,Math.round((Date.now()-OVS.rt)/1000)):null;}
 function infoNodata(src){
   if(src==='own'||src==='switching'){
-    var s=typeof ovSt==='function'?ovSt():null,age=infoAge();
+    var s=typeof ovSt==='function'?ovSt():null,age=infoAge(),xs=typeof ovState==='function'?ovState():null;
+    /* a13-137: the router says the state is not fresh (meta.fresh false: old, the service is not running, another boot) - ONE line with its reason */
+    if(xs&&xs.meta.fresh===false)return {reason:'stale',why:xs.meta.stale_reason,at:xs.meta.made_at,text:t(String((xs.headline||{}).text||'Нет свежих данных'),String((xs.headline||{}).text_en||'No fresh data'))+infoAsOf(xs)};
     if(!s&&typeof OVS!=='undefined'&&OVS.fail)return {reason:'no-answer',text:t('Нет ответа роутера: модуль «Свой VPN» не прислал состояние; страница ничего не угадывает. Проверьте питание и сеть роутера; страница повторит запрос сама.',
       'No answer from the router: the «Own VPN» module sent no state; the page guesses nothing. Check the router power and network; the page asks again by itself.')};
     if(!s)return {reason:'loading',text:t('Состояние ещё не прочитано: страница ждёт первый ответ модуля «Свой VPN».','The state is not read yet: the page waits for the first answer of the «Own VPN» module.')};
@@ -195,6 +201,8 @@ function infoNodata(src){
   if(V&&V.d&&V.d.dataUnavailable)return {reason:'stale',text:t('Данные устарели: роутер давно не присылал свежих проверок.','The data is old: the router has sent no fresh checks for a while.')};
   return null;
 }
+/* «по состоянию на ЧЧ:ММ» of a state that is not fresh (its made_at, the router's wall clock) */
+function infoAsOf(x){var w=x&&x.meta?x.meta.made_at:null;return typeof w==='number'&&w>1e9&&typeof fmtTime==='function'?' · '+t('по состоянию на ','as of ')+fmtTime(w):'';}
 function infoSnap(){
   if(!V)V=snap();
   var lead=infoLead(),shown=infoShown(),src=shown==='own'?'own':lead==='switching'?'switching':'gl';
@@ -260,6 +268,67 @@ function infoProvider(s,m){
 }
 function infoProtoName(m){return m&&m.proto==='OpenVPN'?'OpenVPN':'WireGuard';}
 function infoOwn(o){
+  infoOwnLegacy(o);
+  var x=typeof ovState==='function'?ovState():null;
+  if(x)infoFromState(o,x);
+}
+/* a13-137: the snapshot of «Свой VPN» from the router's state - the band (headline), the header lamps (headline level, internet.lan), the pair cards
+   (pair.carrier / reserve with their verdicts and facts), the lanes (lanes[].state), the servers (servers[].state), «За 24 часа» (stats24: the SAME
+   vpn_pct as the page «Статистика»), the events (journal.tail), the OpenVPN hosts (ovpn_hosts). A state that is not fresh: every current lamp grey. */
+var INFO_LV={ok:'g',warn:'y',bad:'r',nodata:'n'};
+var INFO_SRVST={alive:'work',checking:'unchecked',wait_sites:'unchecked',unchecked:'unchecked',paused:'pause',dead:'dead',off:'off',empty:'off'};
+var INFO_LNST={alive:'ok',checking:'sw',wait_sites:'sw',dead:'dead',off:'off'};
+function infoPct(v){return typeof v==='number'?String(v).replace('.',locale==='en'?'.':',')+' %':'—';}
+function infoFromState(o,x){
+  var stale=typeof ovStale==='function'?ovStale():x.meta.fresh===false,h=infoObj(x.headline),pair=infoObj(x.pair);
+  var c=typeof ovStateMember==='function'?ovStateMember(pair.carrier,stale):null,r=typeof ovStateMember==='function'?ovStateMember(pair.reserve,stale):null;
+  var b=o.band||{};
+  b.lamp=stale?'n':INFO_LV[h.level]||'n';b.key=stale?'stale':h.key;b.title=t(String(h.text||''),String(h.text_en||h.text||''));b.code=codeOk(h.code)?h.code:null;
+  b.icons=stale?[]:infoArr(h.icons).slice();
+  if(c&&!stale)b.sub=[infoCountry(c.country),c.proto,c.server,(function(){var ip=String(c.host||'').split(':')[0];return ip&&ip!==c.server?ip:'';})()].filter(Boolean).join(' · ');
+  else if(stale)b.sub=infoAsOf(x).replace(/^ · /,'');
+  var pr=infoObj(x.protection);if(pr.state&&pr.state!=='ok'&&!stale&&b.prot&&/Защищены|Protected|Через VPN|Through VPN/.test(b.prot))b.prot=t('Защита модуля не подтверждена','The module protection is not confirmed');
+  o.band=b;
+  var cardRows=function(card,m){if(!card||!m)return;card.lamp=m.connecting?'y':m.ok===false?'r':m.ok===true?'g':'n';
+    card.rows=card.rows.map(function(rw){var k=rw[0];
+      if(k===t('Задержка','Latency'))return [k,m.rtt!=null?Math.round(m.rtt)+' '+t('мс','ms'):t('нет замера','not measured')];
+      if(k===t('Потери','Loss'))return [k,m.loss!=null?m.loss+' %':t('нет замера','not measured')];
+      if(k===t('Серверов','Servers'))return [k,m.count+' · '+t('рабочих ','working ')+m.working+(m.unchecked>0?' · '+t('не проверено ','not checked ')+m.unchecked:'')];
+      if(k===t('Провайдер','Provider')&&m.provider)return [k,m.provider];
+      return rw;});};
+  cardRows(o.primary,c);cardRows(o.reserve,r);
+  /* the servers lists */
+  var srv=infoArr(x.servers).filter(function(s){return s&&typeof s.id==='string';}).map(function(s){var f=infoObj(s.facts),ft=infoObj(f.tunnel),fi=infoObj(f.icmp);
+    return {id:s.id,name:s.name||s.host||s.id,host:s.host||null,country:s.country||null,tunnel:s.tunnel||null,proto:s.proto==='ovpn'?'ovpn':'wg',
+      state:stale&&(s.state==='alive'||s.state==='dead')?'unchecked':INFO_SRVST[s.state]||'unchecked',ping:typeof ft.ms==='number'?ft.ms:typeof fi.ms==='number'?fi.ms:null};});
+  srv.forEach(function(s){INFO_SRV[s.id]={name:s.name,country:s.country,host:s.host};});
+  o.servers={wg:srv.filter(function(s){return s.proto==='wg';}),ovpn:srv.filter(function(s){return s.proto==='ovpn';})};
+  o.ovpn=infoObj(x.ovpn_hosts);o.stale=stale;o.asof=stale?infoAsOf(x):'';
+  /* the lanes */
+  /* the lanes: every row from state.lanes (the router's state per lane), the server counts from state.servers of the lane's tunnel */
+  var at=typeof x.meta.made_at==='number'?x.meta.made_at:null,old=infoObj(o.lanes),list=infoArr(x.lanes).filter(function(l){return l&&typeof l.id==='string';}).map(function(y){
+    var v=infoObj(y.via),f=infoObj(infoObj(y.facts).tunnel),st=stale?'none':INFO_LNST[y.state]||'none',mem=srv.filter(function(s){return v.tunnel&&s.tunnel===v.tunnel;}),cc=y.country||null;
+    return {id:y.id,set:y.set||null,n:y.n,name:infoLaneName({name:y.name},y.n,infoCountry(cc)),cc:cc,country:infoCountry(cc),proto:v.proto==='ovpn'?'OpenVPN':v.proto==='wg'?'WireGuard':null,
+      server:v.follow?t('через туннель пары','through the pair tunnel'):(v.name||v.server||null),follow:v.follow?{via:v.tunnel,dev:null}:null,st:st,state:y.state,rtt:typeof f.ms==='number'?f.ms:null,loss:typeof f.loss==='number'?f.loss:null,
+      count:mem.length,working:mem.filter(function(s){return s.state==='work';}).length,since:typeof y.since==='number'&&at!=null?Math.max(0,at-y.since):null,
+      domains:infoObj(y.targets).domains,nets:infoObj(y.targets).nets,code:LANE_CODE[st]||null,enabled:y.enabled!==false};});
+  list.sort(function(a,b){return LANE_ORDER[a.st]-LANE_ORDER[b.st]||(a.st==='ok'?(a.rtt==null?1e9:a.rtt)-(b.rtt==null?1e9:b.rtt):0)||a.n-b.n;});
+  var cnt={ok:0,sw:0,dead:0,none:0,off:0};list.forEach(function(l){cnt[l.st]++;});
+  o.lanes={list:list,cnt:cnt,mode:(x.mode||{}).raw||null,pair:old.pair||null};
+  /* «За 24 часа»: the same numbers as the page «Статистика» (stats24 of the state) */
+  var s24=infoObj(x.stats24),tr=infoObj(s24.transitions);
+  o.day={tiles:[[infoPct(s24.vpn_pct),t('время с VPN','time with VPN')],[typeof tr.n==='number'?(tr.complete===false?'≥ ':'')+tr.n:'—',t('переходов за 24 ч','transitions in 24 h')],
+    [typeof tr.avg_s==='number'?secs(Math.round(tr.avg_s*10)):'—',t('среднее переключение','average switch')],[typeof tr.gap_s==='number'?secs(Math.round(tr.gap_s*10)):'—',t('без интернета при переходах','without internet in transitions')]],
+    note:t('Время без WAN не учитывается.','Time without WAN is not counted.')+(o.asof?' '+o.asof.replace(/^ · /,''):''),pct:typeof s24.vpn_pct==='number'?s24.vpn_pct:null};
+  /* the events: the journal tail of the state (wall clock, newest first) */
+  var jt=infoArr(infoObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number'&&typeof e.code==='string';});
+  if(jt.length)o.events=jt.map(function(e){var row=infoEvRow([e.t,e.code,e.fields||'',e.n||1],true);row.id=e.id;if(e.short&&row.problem){row.problem=false;row.lamp='n';row.title+=' · '+t('короткий провал, не потеря','a short drop, not a loss');}return row;});
+  /* the header lamps */
+  var net=infoObj(x.internet);
+  if(o.hdr){o.hdr.net.lamp=stale?'n':net.lan==='up'?'g':net.lan==='down'?'r':h.level==='warn'?'y':'n';o.hdr.net.icons=(b.icons||[]).filter(function(k){return k!=='wg'&&k!=='ovpn';});
+    o.hdr.second.lamp=stale?'n':INFO_LV[h.level]||'n';}
+}
+function infoOwnLegacy(o){
   var s=(typeof ovSt==='function'?ovSt():null)||{},p=s.channels?ovPair(s):{carrier:null,reserve:null},srv=infoServers(s),set=infoObj(s.settings);
   var byId={};srv.forEach(function(x){byId[x.id]=x;});
   var ctlLoss=infoObj(infoObj(s.ctl).loss);
@@ -294,7 +363,7 @@ function infoOwn(o){
   /* a12-112 (owner 02.12 13:50 «всё, что работает, — зелёное»): the bridge carries the LAN = the internet works = GREEN (the icon says «мост»);
      amber only while the bridge budget is spent (VPN-OWN-255: the line flaps, the way back waits longer - the owner should look soon);
      critic B4 U-1: green only when the bridge carrier really answers (c.ok===true), a silent / connecting bridge tunnel stays amber */
-  else if(br)b={lamp:(infoBridgeBudget(evs,br)||!(c&&c.ok===true))?'y':'g',key:'bridge',title:t('Мост: трафик на ','Bridge: traffic on ')+(c?c.proto:'—'),code:infoBridgeBudget(evs,br)?'VPN-OWN-255':'VPN-OWN-175',sub:t('Пока перебираются серверы упавшего канала, интернет идёт через живой туннель другого протокола','While the servers of the failed channel are tried, the internet goes through the live tunnel of the other protocol')};
+  else if(br)b={lamp:(infoBridgeBudget(evs,br)||!(c&&c.ok===true))?'y':'g',key:'bridge',title:t('Мост: трафик на ','Bridge: traffic on ')+(c?c.proto:'—'),code:infoBridgeBudget(evs,br)?'VPN-OWN-255':(br&&br.online===true?'VPN-OWN-712':'VPN-OWN-175'),sub:t('Пока перебираются серверы упавшего канала, интернет идёт через живой туннель другого протокола','While the servers of the failed channel are tried, the internet goes through the live tunnel of the other protocol')};
   else if(c&&c.ok===false&&(!r||r.ok!==true))b={lamp:'r',key:'all-dead',title:t('Все серверы не отвечают: защита держит','No server answers: the protection holds'),code:'VPN-OWN-055',
     sub:t('Интернета нет, наружу мимо VPN ничего не выходит; модуль продолжает перебор','No internet, nothing leaves outside the VPN; the module keeps walking')};
   else if(c&&c.connecting)b={lamp:'y',key:'connecting',title:t('VPN подключается','VPN is connecting'),code:null,sub:''};

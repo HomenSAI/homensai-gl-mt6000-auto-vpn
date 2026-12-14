@@ -572,7 +572,9 @@ def measure(protocol,row,io,device=None,interface=None,now=None,cache=None,faile
     # a12-70 (TXRX; stand -69 m69-ovlane): an OpenVPN interface stays «up» under a full block of its server; the check through the
     # tunnel failed and the tunnel sends without receiving for >= TXRX_WINDOW s -> the current server is dead, whatever the WAN TCP says
     if own and protocol=='openvpn' and failed is True and txrx_state(io,interface,wait=True)=='broken':return dict(dead,data_silent=True)
-    key=(protocol,eps[0]['host'],eps[0]['port'])
+    # a13-137 C11 (Codex 12.12): the raw reading belongs to the FULL ordered endpoint list - an OpenVPN profile measures all of them
+    # (the first address alone gave profile A+C the result of B from profile A+B)
+    key=(protocol,)+tuple('%s:%s'%(ep['host'],ep['port']) for ep in eps)
     if cache is not None and key in cache:raw=cache[key]
     else:
         raw=_measure_raw(protocol,eps,io,device)

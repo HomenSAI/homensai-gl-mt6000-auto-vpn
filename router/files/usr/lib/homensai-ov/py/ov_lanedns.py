@@ -159,7 +159,21 @@ class Resolver:
         if a is None:
             self.stat['mismatch'] = self.stat.get('mismatch', 0) + 1
             return
-        addr, old_id, _n, _t, query = self.pending.pop(a['id'])
+        if data[3] & 0x0F not in (0, 3):
+            # a13-137 C12 (Codex 12.12): a server failure (SERVFAIL, REFUSED, ...) of ONE server never ends the query - the first
+            # good answer of another server is taken; the failure goes to the client only when every server of the lane failed (or
+            # at the deadline, expire)
+            self.stat['upfail'] = self.stat.get('upfail', 0) + 1
+            failed = p[6] if len(p) > 6 else set()
+            failed.add(src[0])
+            p[5:7] = [data, failed]
+            if len(failed) < len(set(lane['servers'])):
+                return
+            self.pending.pop(a['id'])
+            self.listen.sendto(ov_lanes.with_id(data, p[1]), p[0])
+            return
+        p = self.pending.pop(a['id'])
+        addr, old_id, query = p[0], p[1], p[4]
         self.stat['answers'] += 1
         items = [[ip, ov_lanes.element_timeout(ttl, self.conf.get('ttl_min'), self.conf.get('grace'))]
                  for ip, ttl in a['a']]
@@ -174,6 +188,17 @@ class Resolver:
                 return
             self.stat['filled'] += 1
         self.listen.sendto(ov_lanes.with_id(data, old_id), addr)
+
+    def expire(self, now):
+        """the queries older than PENDING_S end; a13-137 C12: one whose server failed (and no other answered) gets that failure"""
+        for nid in [k for k, v in self.pending.items() if now - v[3] > PENDING_S]:
+            p = self.pending.pop(nid)
+            self.stat['expired'] += 1
+            if len(p) > 5 and p[5] is not None and self.listen is not None:
+                try:
+                    self.listen.sendto(ov_lanes.with_id(p[5], p[1]), p[0])
+                except OSError:
+                    pass
 
     def write_stat(self):
         ov_exec.write_json(os.path.join(self.ram, 'lanedns.stat'), dict(self.stat, t=time.monotonic(), pid=os.getpid()),
@@ -190,9 +215,7 @@ class Resolver:
             if now - t_stat >= 5:
                 t_stat = now
                 self.write_stat()
-            for nid in [k for k, v in self.pending.items() if now - v[3] > PENDING_S]:
-                del self.pending[nid]
-                self.stat['expired'] += 1
+            self.expire(now)
             if self.listen is None:  # no listening socket yet (nothing usable in the file / the bind failed): wait, never crash
                 time.sleep(0.5)
                 continue

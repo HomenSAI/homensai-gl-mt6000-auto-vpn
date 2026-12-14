@@ -579,7 +579,8 @@ TWIN_MAP_LISTS = {'ovpn.json': frozenset(('held', 'soft')), 'ping.json': None, '
 # the other JSON files of the module (test_ov_a82m fails on a file in none of these sets): PLAIN = no list anywhere (scalars / objects);
 # DAEMON = written and read back by the controller daemon only (always the Lua twin on the router: the init runs ov_main.lua) - the
 # Python RPC fallback shows them through readers that take {} as an empty list (ov_servers._list / _set, .get(...) or [])
-TWIN_PLAIN = frozenset(('model-restored.json',  # a12-111 serverlist: the VPN-OWN-693 mark {from, rev}
+TWIN_PLAIN = frozenset(('model-restored.json', 'rid.json',  # a13-137 O15: the request ids of the one command entry {rid: {t, ans}}
+  # a12-111 serverlist: the VPN-OWN-693 mark {from, rev}
                         'mode.json', 'manual.json', 'secrets.json', 'secrets.prev.json', 'heartbeat.json', 'guard.json', 'fw-backend.json', 'ovpn-caps.json',
                         'gl-sync.json', 'refresh.json', 'restore-tries.json', 'enable-op.json', 'restore-op.json', 'enable.json',
                         'restore.json', 'gl-profiles.json', 'rpc-lua.json', 'lanefill.json', 'lanedns.stat', 'proof.json',
@@ -602,7 +603,9 @@ TWIN_PLAIN = frozenset(('model-restored.json',  # a12-111 serverlist: the VPN-OW
                         'usb-mirror.json',  # a13-119: the stick base the full journal reads {base} (the RPC only reads it)
                         'trans-reset.json',  # a13-119: the request of «Сбросить» in the transitions {t}
                         'news-state.json', 'news-told.json'))  # a12-110 news: the fetch state (RAM), the last version told (flash)  # a12-108 tg: the alive stamp on flash, the boot timeline (ov_boottl; 'ch' is an object)
-TWIN_DAEMON = frozenset(('ctl.json', 'health.json', 'rank.json', 'lanedns.json', 'ovpn-hosts.json',  # a12-95 F95G-06: + the executor's host memory
+TWIN_DAEMON = frozenset(('core-state.json',  # a13-137: the ONE state of the page (ov_state; written by the daemon, read by ownvpn_state)
+                         'ready.json',  # a13-137 stage 5: the readiness map (ov_online.view; items may be {} from Lua, ov_state takes a non-list as none)
+                         'ctl.json', 'health.json', 'rank.json', 'lanedns.json', 'ovpn-hosts.json',  # a12-95 F95G-06: + the executor's host memory
                          'walk-state.json', 'walk-meta.json',  # a12-96: the walk memory on flash + its RAM meta (ov_persist; empty lists never written)
                          'loss.json',  # a12-112 loss: the background loss round's result (hosts {ip: [loss, rtt, t]}; an empty map may be {} from Lua)
                          'netloss.json', 'netloss-hist.json',  # a12-111 stick week: the loss recorder (lists may be {} from Lua; the readers take it)
@@ -1280,7 +1283,9 @@ def routing_killswitch(ctx, model, carry=None):
         if c.get('role') != 'pair':
             continue
         for dev in [ov_kernel.ov_import.LAN] + carry:
-            have = rules is not None and any(r['prio'] == c['prio'] and r.get('iif') == dev for r in rules)
+            # a13-137 C13: the same rule = the same priority, device AND table (a rule of another table is not this one). An unread rule list
+            # adds the rule blind (fail closed); the next plan removes a copy that this made (ov_plan.build cleanup)
+            have = rules is not None and any(r['prio'] == c['prio'] and r.get('iif') == dev and r['table'] == c['table'] for r in rules)
             if not have and ctx.run(['ip', 'rule', 'add', 'priority', str(c['prio']), 'iif', dev, 'lookup', t])[0]:
                 ok = False
     return ok

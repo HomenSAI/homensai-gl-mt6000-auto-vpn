@@ -165,6 +165,12 @@ class Estim(unittest.TestCase):
         self.assertEqual((out[5]['gap'], out[5]['pace'], out[5]['ov_s']), (0, 6, 704),
                          'ES-4: only the gap off: 6 logins per 600 s (0..130 | 600..678 | +26)')
         self.assertEqual((out[6]['bridge'], out[6]['hosts'], out[6]['off_s'], out[6]['outage']), ('on', 0, 0, None))
+        # a13-137 F12 (owner 13.12, review N-4): online_strict 0 (the default) = the bridge-off position moves onto a fresh «yes» like a bridge
+        self.assertEqual([(x['strict'], x['online'], x['now_s']) for x in out[:4]], [(0, True, 10), (0, True, 10), (0, True, 10), (0, False, 130)])
+        st = self.twin([{'op': 'est', 'model': model(), 'settings': {'bridge': 'off', 'ovpn': ovpn, 'online_strict': 1}, 'sm': sm},
+                        {'op': 'est', 'model': model(), 'settings': {'bridge': 'off', 'ovpn': ovpn, 'server_first': 'off'}, 'sm': sm},
+                        {'op': 'est', 'model': model(), 'settings': {'bridge': 'on', 'ovpn': ovpn, 'online_strict': 1}, 'sm': sm}])
+        self.assertEqual([(x['strict'], x['online'], x['now_s']) for x in st], [(1, False, 1236), (0, False, 1236), (1, False, 10)])
         hold = self.twin([{'op': 'est', 'model': model(), 'settings': {'ovpn': {'soft_backoff': [180, 600], 'login_pace': 3, 'login_gap': 0}}, 'sm': sm}])[0]
         self.assertEqual((hold['hold'], hold['pace'], hold['gap']), (180, 3, 0), 'ES-4: the owner\'s values, whatever they are')
 

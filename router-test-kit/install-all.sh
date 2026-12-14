@@ -530,6 +530,10 @@ while :; do
     stop VERIFY-FAILED "read the FAIL lines above (guide section 15)" 1
   fi
 done
+# C14 (136 review): opkg can keep the previous package with exit 0 - INSTALLED only when the router runs exactly this kit's version
+NOW_VERSION=$(rssh 'opkg status homensai-auto-vpn 2>/dev/null | sed -n "s/^Version: //p"' | clean || true)
+[ "$NOW_VERSION" = "$EXPECTED_VERSION" ] ||
+  stop INSTALL-FAILED "INSTALLED-VERSION-MISMATCH: the router runs package '${NOW_VERSION:-none}', not $EXPECTED_VERSION: the update did not happen (read the 02-install.sh lines above; guide section 15)" 1
 
 say ""
 say "INSTALLED: $IPK on $ROUTER. Auto is OFF."

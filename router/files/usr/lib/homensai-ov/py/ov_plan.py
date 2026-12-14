@@ -386,11 +386,24 @@ def channel_rule_del(c):
     return ['ip', 'rule', 'del', 'priority', str(c['prio']), 'lookup', str(c['table'])]
 
 
-def routing_missing(desired, observed):
+def _tunnel_dev(dev):
+    """a13-137 C3, owner decision 13.12 («мне нужно чтобы инет был всегда»): a tunnel device of ours (ovwN / ovoN). A working route on it in a
+    blackhole-only table (desired['holes']) is KEPT: it still goes through the VPN (no leak) and keeps the LAN online while the new carrier
+    comes up (desired() makes an OpenVPN carrier's table a hole already on ONE failed probe, verdict 'wait'); the kernel drops it with the
+    device. Only a route on a device that is not ours is removed from such a table and reported by routing_missing."""
+    return isinstance(dev, str) and (ov_kernel.DEV.match(dev) is not None or ov_kernel.OVPN_DEV.match(dev) is not None)
+
+
+def routing_missing(desired, observed, live=None):
     """A81-04: the routing kill switch objects of an applied (or wanted) state that a kernel read does not show -> sorted
-    ['hole:<table>' | 'rule:<prio>'] ([] = all there): every ip rule of desired['rules'] and a blackhole in every table of
+    ['hole:<table>' | 'route:<table>' | 'rule:<prio>'] ([] = all there): every ip rule of desired['rules'] and a blackhole in every table of
     desired['routes'] / desired['holes'] (the plans put the blackhole under every route). Only MISSING objects count (an extra one
-    is the next plan's business). netifd flushes ip rules when it starts / on `network restart`: the tick must see that."""
+    is the next plan's business). netifd flushes ip rules when it starts / on `network restart`: the tick must see that.
+    a13-137 C1 (independent audit 12.12): rule + blackhole there but the working route `default dev ovwN` gone = the LAN of that table
+    in the blackhole while the self-check saw nothing. 'route:<table>' = a working route of desired['routes'] is not in its table on its
+    device, or the table holds a route on another device (contradicting); a blackhole-only table (desired['holes']) that holds a working
+    route on a device that is not one of our tunnels (C3, see _tunnel_dev). Judged only for a device that exists: a link of the read (observed['links']) or one of `live` (the alive OpenVPN devices
+    the caller knows) - a device that is gone is the controller's business (ovpn_dev_follow), never a repair onto a dead device."""
     d = desired if isinstance(desired, dict) else {}
     o = observed if isinstance(observed, dict) else {}
     have = [x for x in o.get('rules') or [] if isinstance(x, dict)]
@@ -403,6 +416,21 @@ def routing_missing(desired, observed):
     for t in [r['table'] for r in d.get('routes') or []] + list(d.get('holes') or []):
         n = 'hole:%s' % t
         if n not in out and t not in holes:
+            out.append(n)
+    alive = [x['dev'] for x in o.get('links') or [] if isinstance(x, dict) and isinstance(x.get('dev'), str)] + \
+        [x for x in (live if isinstance(live, list) else []) if isinstance(x, str)]
+    routes = [x for x in o.get('routes') or [] if isinstance(x, dict)]
+    route_tables = [r['table'] for r in d.get('routes') or []]
+    for r in d.get('routes') or []:
+        n = 'route:%s' % r['table']
+        if n in out or r.get('dev') not in alive:
+            continue
+        devs = [x.get('dev') for x in routes if x.get('table') == r['table']]
+        if r['dev'] not in devs or any(x != r['dev'] for x in devs):
+            out.append(n)
+    for h in d.get('holes') or []:
+        n = 'route:%s' % h
+        if h not in route_tables and n not in out and any(x.get('table') == h and not _tunnel_dev(x.get('dev')) for x in routes):
             out.append(n)
     return sorted(out)
 
@@ -448,7 +476,7 @@ def _empty(o):
     o = o if isinstance(o, dict) else {}
     return {'links': list(o.get('links') or []), 'peers': list(o.get('peers') or []), 'routes': list(o.get('routes') or []),
             'blackholes': list(o.get('blackholes') or []), 'rules': list(o.get('rules') or []), 'nft': o.get('nft'),
-            'nft_present': o.get('nft_present') is True}
+            'nft_present': o.get('nft_present') is True, 'nft_broken': o.get('nft_broken') is True}
 
 
 def build(desired, observed=None, fail_closed=False):
@@ -496,11 +524,22 @@ def build(desired, observed=None, fail_closed=False):
         if ipt:
             texts['nftx:union'] = fw_nft_text(texts['nft:union'])
             texts['ipt:union'] = ipt_text(texts['nft:union'])
+        st = 'union'
+        if o['nft_broken']:
+            # a13-137 F1 (review C1): our table is there but lost its LAN-blocking part (a forward chain without its hook ...): `add chain
+            # forward { type filter hook forward ... }` on that plain chain is refused by the kernel, so the table is removed and written
+            # anew INSIDE the same atomic `nft -f` (no instant without the table's rules; a refused transaction keeps the old one)
+            pre = 'add table inet %s\ndelete table inet %s\n' % (NFT_TABLE, NFT_TABLE)
+            st = 'rearm'
+            texts['nft:rearm'] = pre + texts['nft:union']
+            if ipt:
+                texts['nftx:rearm'] = pre + texts['nftx:union']
+                texts['ipt:rearm'] = texts['ipt:union']
         if texts['nft:union'] != o['nft']:
             if ipt:
-                _ipt_steps(add, texts, o, 'union', fail_closed)
+                _ipt_steps(add, texts, o, st, fail_closed)
             elif o['nft'] is None:
-                add('killswitch', _cmd(['nft', '-f', '/dev/stdin'], 'nft:union',
+                add('killswitch', _cmd(['nft', '-f', '/dev/stdin'], 'nft:' + st,
                                        None if fail_closed else ['nft', 'delete', 'table', 'inet', NFT_TABLE]))
             else:
                 add('killswitch', _cmd(['nft', '-f', '/dev/stdin'], 'nft:union', ['nft', '-f', '/dev/stdin'], 'nft:old'))
@@ -575,6 +614,7 @@ def build(desired, observed=None, fail_closed=False):
     # 4 routes: blackhole first, then the device route (one replace). d['holes'] (Ф1 closed state, Nano F1-X1): tables
     # that keep ONLY their blackhole, so the routing kill switch (rule + blackhole) stays in the kill-switch-only state
     route_tables = [r['table'] for r in d['routes']]
+    moved = {}  # a13-137 C1: table -> the device of the route that `ip route replace` moves onto the wanted device in place
     for h in d.get('holes') or []:
         if h not in o['blackholes'] and h not in route_tables:
             t = str(h)
@@ -587,7 +627,11 @@ def build(desired, observed=None, fail_closed=False):
             add('routes', _cmd(['ip', 'route', 'replace', 'blackhole', 'default', 'metric', BLACKHOLE_METRIC, 'table', t,
                                 'proto', RT_PROTO],
                                undo=['ip', 'route', 'del', 'blackhole', 'default', 'metric', BLACKHOLE_METRIC, 'table', t]))
-        orr = next((x for x in o['routes'] if x['table'] == r['table']), None)
+        # a13-137 C1: the route on the wanted device when the table has one (a contradicting other one is removed in the cleanup)
+        orr = next((x for x in o['routes'] if x['table'] == r['table'] and x['dev'] == r['dev']), None) or \
+            next((x for x in o['routes'] if x['table'] == r['table']), None)
+        if orr is not None and orr['dev'] != r['dev']:
+            moved[r['table']] = orr['dev']
         if orr is None:
             add('routes', _cmd(['ip', 'route', 'replace', 'default', 'dev', r['dev'], 'table', t, 'proto', RT_PROTO],
                                undo=['ip', 'route', 'del', 'default', 'dev', r['dev'], 'table', t]))
@@ -628,11 +672,19 @@ def build(desired, observed=None, fail_closed=False):
         add('rules', _cmd(['ip', 'rule', 'add', 'priority', str(r['prio'])] + spec,
                           undo=['ip', 'rule', 'del', 'priority', str(r['prio'])] + spec))
     # 6 cleanup after the traffic moved
+    kept = []
     for x in o['rules']:
-        if not any(_same_rule(x, r) for r in d['rules']):
-            spec = _rule_spec(x)
-            add('cleanup', _cmd(['ip', 'rule', 'del', 'priority', str(x['prio'])] + spec,
-                                undo=['ip', 'rule', 'add', 'priority', str(x['prio'])] + spec))
+        if any(_same_rule(x, r) for r in d['rules']):
+            if any(_same_rule(x, y) for y in kept):
+                # a13-137 C13: a second instance of a wanted rule (routing_killswitch adds the pair rule blind when the rule read failed): one
+                # instance stays, the copy goes (the kernel deletes one of the identical rules); no undo - a copy never carries anything
+                add('cleanup', _cmd(rule_del(x)))
+            else:
+                kept.append(x)
+            continue
+        spec = _rule_spec(x)
+        add('cleanup', _cmd(['ip', 'rule', 'del', 'priority', str(x['prio'])] + spec,
+                            undo=['ip', 'rule', 'add', 'priority', str(x['prio'])] + spec))
     want_devs = [l['dev'] for l in d['links']]
     for x in o['peers']:
         if x['dev'] in want_devs and not any(p['dev'] == x['dev'] and p['pub'] == x['pub'] for p in d['peers']):
@@ -642,10 +694,19 @@ def build(desired, observed=None, fail_closed=False):
         add('cleanup', _cmd(['ip', 'address', 'del', a, 'dev', dev], undo=['ip', 'address', 'add', a, 'dev', dev]))
     want_tables = [r['table'] for r in d['routes']] + [h for h in d.get('holes') or [] if h not in route_tables]
     for x in o['routes']:
-        if x['table'] not in want_tables:
-            t = str(x['table'])
+        t = str(x['table'])
+        if x['table'] not in route_tables:
+            if x['table'] in want_tables and _tunnel_dev(x['dev']):
+                continue  # C3, owner 13.12: a route on our tunnel stays in a blackhole-only table (see _tunnel_dev)
+            # a gone table loses its route; a13-137 C3: a blackhole-only table loses a route on a device that is not ours - its blackhole
+            # was put in the routes phase above (or was there), so that LAN traffic falls on the blackhole
             add('cleanup', _cmd(['ip', 'route', 'del', 'default', 'dev', x['dev'], 'table', t],
                                 undo=['ip', 'route', 'replace', 'default', 'dev', x['dev'], 'table', t, 'proto', RT_PROTO]))
+        elif x['dev'] != next(r['dev'] for r in d['routes'] if r['table'] == x['table']) and moved.get(x['table']) != x['dev']:
+            # a13-137 C1: a contradicting route on another device in a table of ours; rc 2 = gone already (a replace took it); no undo
+            st = _cmd(['ip', 'route', 'del', 'default', 'dev', x['dev'], 'table', t])
+            st['ok_rc'] = [0, 2]
+            add('cleanup', st)
     for b in o['blackholes']:
         if b not in want_tables:
             t = str(b)
@@ -689,7 +750,7 @@ def _ipt_steps(add, texts, o, which, fail_closed):
     add('killswitch', _cmd(list(IPT_HOOKS), undo=None if had else list(IPT_REMOVE)))
 
 
-def rearm_steps(d):
+def rearm_steps(d, rebuild=False):
     """a12-98 (review ARCH-96 AR-20): the kill switch of the applied state `d` again WITHOUT a kernel read - for a kernel that stays
     unreadable (ov_main.kernel_unread): every channel table's blackhole (`ip route replace`: idempotent, the tunnel route keeps its lower
     metric), the nft table (one atomic `nft -f`: `add table`, the chains flushed and rewritten - idempotent) and, under the iptables
@@ -706,11 +767,14 @@ def rearm_steps(d):
            for t in tables]
     text = nft_text(d['owned'], d.get('lanes') or [], d.get('local'), d.get('dns'), _ext(d.get('peers'), d.get('links')), d.get('direct'),
                     d.get('deny53') is True, d.get('noct') is True, d.get('carry'))
+    # a13-137 R11 (Codex 6.3 r11 CRITICAL): rebuild = the table was seen BROKEN (a chain lost its hook, a foreign rule): `add chain`
+    # over a damaged chain does not restore it - the table is removed and written anew in ONE atomic nft -f (as plan() for nft_broken)
+    pre = 'add table inet %s\ndelete table inet %s\n' % (NFT_TABLE, NFT_TABLE) if rebuild else ''
     if d.get('fw') == 'ipt':
-        out += [{'argv': ['nft', '-f', '/dev/stdin'], 'stdin': fw_nft_text(text)}, {'argv': list(IPT_RESTORE), 'stdin': ipt_text(text)},
+        out += [{'argv': ['nft', '-f', '/dev/stdin'], 'stdin': pre + fw_nft_text(text)}, {'argv': list(IPT_RESTORE), 'stdin': ipt_text(text)},
                 {'argv': list(IPT_HOOKS)}]
     else:
-        out.append({'argv': ['nft', '-f', '/dev/stdin'], 'stdin': text})
+        out.append({'argv': ['nft', '-f', '/dev/stdin'], 'stdin': pre + text})
     return out
 
 

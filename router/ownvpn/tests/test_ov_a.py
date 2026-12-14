@@ -323,6 +323,7 @@ class A9Security(unittest.TestCase):
     def test_foreign_routes_and_marks(self):
         routes, holes, foreign = CASES['kernel']['routes']
         self.assertEqual([r['table'] for r in routes], [5201, 5202])  # a route of an older version stays ours
+        foreign = [{k: f[k] for k in ('table', 'dst', 'dev')} for f in foreign]  # a13-137 R11: + proto / metric / one (multipath delete)
         self.assertEqual(foreign, [{'table': 5201, 'dst': '10.0.0.0/8', 'dev': 'eth0'},
                                    {'table': 5203, 'dst': 'default', 'dev': 'blackhole'}])
         self.assertEqual(CASES['kernel']['marks'], [6000, 6002])

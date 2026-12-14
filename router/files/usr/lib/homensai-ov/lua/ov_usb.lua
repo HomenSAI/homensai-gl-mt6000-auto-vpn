@@ -49,9 +49,13 @@ M.NOTE_CODES['VPN-OWN-431']=true  -- 30.11 (a12-110): the check of a dirty stick
 M.NOTE_CODES['VPN-OWN-413']=true  -- 30.11 (a12-110): the stick identity (see py)
 M.NOTE_CODES['VPN-OWN-414']=true
 for _,c in ipairs({'VPN-OWN-620','VPN-OWN-621','VPN-OWN-622','VPN-OWN-630','VPN-OWN-631'}) do M.NOTE_CODES[c]=true end  -- a12-111 stick trust (see py)
+M.NOTE_CODES['VPN-OWN-714']=true  -- a13-137 (owner 14.12): the version record on the stick (see py)
 local function set(t) local o={};for _,k in ipairs(t) do o[k]=true end;return o end
 local FSSET,FULLSET=set(M.FS_OK),set(M.FULL)
-local ALLOW=set({M.EVENTS,M.HIST,M.HIST..'.1','trans-log.json','transitions.json','diag-ctl.json'})
+M.VERSION='version.json'  -- a13-137 (owner 14.12): see py VERSION / VERSIONS / version_step
+M.VERSIONS='versions.jsonl'
+M.VERSIONS_SIZE=64*1024
+local ALLOW=set({M.EVENTS,M.HIST,M.HIST..'.1','trans-log.json','transitions.json','diag-ctl.json',M.VERSION,M.VERSIONS,M.VERSIONS..'.1'})
 for i=1,M.EVENTS_KEEP-1 do ALLOW[M.EVENTS..'.'..i]=true end
 M.ALLOW=ALLOW
 
@@ -153,6 +157,16 @@ function M.safe_name(name)
   return type(name)=='string' and #name>0 and #name<=64 and string.match(name,'^[%w_][%w_.%-]*$')~=nil and string.sub(name,-1)~='.'
 end
 
+local function ver_ok(v) return type(v)=='string' and #v>=1 and #v<=40 and string.match(v,'^[%w%._%+~%-]+$')~=nil end
+function M.version_step(cur,ver,t)  -- see py version_step (the same bytes)
+  if not ver_ok(ver) then return nil end
+  local prev=type(cur)=='string' and string.match(cur,'"version"%s*:%s*"([%w%._%+~%-]+)"') or nil
+  if prev~=nil and not ver_ok(prev) then prev=nil end
+  if prev==ver then return nil end
+  t=math.floor(t)
+  return {prev=prev,json=string.format('{"version": "%s", "since": %.0f}\n',ver,t),  -- %.0f: no int32 limit (Lua 5.1 on the router)
+    line=string.format('{"t": %.0f, "version": "%s", "prev": %s}\n',t,ver,prev==nil and 'null' or ('"'..prev..'"'))}
+end
 function M.allowed(name) return (ALLOW[name]==true or (M.KIT_ALLOW and M.KIT_ALLOW[name]==true) or (type(name)=='string' and string.match(name,'^state%-%d%d%d%d%d%d%d%d%-%d%d%.jsonl$')~=nil)) and M.safe_name(name) end  -- a12-108: + the state files
 
 function M.decide(sett,picked,why,prev)

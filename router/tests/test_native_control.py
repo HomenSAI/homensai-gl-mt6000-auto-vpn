@@ -39,7 +39,7 @@ class ControlTests(unittest.TestCase):
         read=set(acl['read']['ubus']['homensai-vpn'])
         write=set(acl['write']['ubus']['homensai-vpn'])
         self.assertEqual(methods,read|write)
-        self.assertEqual(read,{'inventory','status','history','events','priority_preview','preparation_preview','auto_live','statistics','speed_live','advisor','probe_targets','experiment','restore_info','boot_timeline','lane_stats','ownvpn_status','ownvpn_view'})  # a12-95: ownvpn_view = read-only (servers_get / lane_get); a12-18: Boot by seconds (Log tab); a12-72: the own VPN module state (read), its write method ownvpn is in the write ACL
+        self.assertEqual(read,{'inventory','status','history','events','priority_preview','preparation_preview','auto_live','statistics','speed_live','advisor','probe_targets','experiment','restore_info','boot_timeline','lane_stats','ownvpn_status','ownvpn_view','ownvpn_state'})  # a13-137: ownvpn_state = read-only (state snapshot, journal pages); a12-95: ownvpn_view = read-only (servers_get / lane_get); a12-18: Boot by seconds (Log tab); a12-72: the own VPN module state (read), its write method ownvpn is in the write ACL
         self.assertTrue({'restore_apply','writer_clear'}<=write)   # «Вернуть как было» (R6) and the writer clear (R3), 2.1.0-alpha12
         self.assertTrue({'experiment_start','experiment_stop'}<=write)   # the Experiment page (2.1.0-alpha11)
         self.assertTrue({'advisor_apply','advisor_settings'}<=write)   # the network advisor (2.1.0-alpha9)

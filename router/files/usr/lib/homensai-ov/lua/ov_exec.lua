@@ -1053,7 +1053,8 @@ function M.routing_killswitch(ctx,model,carry)  -- a12-107: carry (see py)
     if c.role=='pair' then
       for _,dev in ipairs(devs) do
         local have=false
-        for _,r in ipairs(rules or {}) do if r.prio==c.prio and r.iif==dev then have=true end end
+        -- a13-137 C13: priority, device AND table; an unread list adds blind, the next plan removes the copy (see py)
+        for _,r in ipairs(rules or {}) do if r.prio==c.prio and r.iif==dev and r.table==c.table then have=true end end
         if not have and ctx:run({'ip','rule','add','priority',tostring(c.prio),'iif',dev,'lookup',t})~=0 then ok=false end
       end
     end

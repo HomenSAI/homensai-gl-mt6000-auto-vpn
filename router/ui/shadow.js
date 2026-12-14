@@ -24,7 +24,7 @@ function shadowPoll(){var b=shadowSt();if(!b||SHD.busy)return;if(SHD.fail&&Date.
 function shadowGet(){SHD.busy=true;
   var done=function(r){SHD.busy=false;var v=r&&r.shadow,ok=!!v&&typeof v==='object'&&!Array.isArray(v);if(ok){SHD.v=v;SHD.k=v.k;}SHD.fail=!ok;SHD.t=Date.now()||1;
     if(typeof paintLive==='function')paintLive();};
-  try{rpcCall('ownvpn_view',['action'])('shadow_get').then(done,function(){done(null);});}catch(e){done(null);}}
+  try{rpcCall('ownvpn_state',['part'])('shadow').then(done,function(){done(null);});}catch(e){done(null);}}
 function shadowRun(stop){if(SHD.ask)return;SHD.ask=true;
   var done=function(r){SHD.ask=false;
     if(r&&r.done===true){toast(stop?t('Сравнение останавливается — итог появится здесь и в журнале','The comparison is stopping - the result appears here and in the journal')+' · '+codeText('VPN-OWN-641'):

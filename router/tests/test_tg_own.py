@@ -130,6 +130,15 @@ class Report(unittest.TestCase):
         self.assertEqual(REPORT['own-stale']['compact:en'][0][:60], '❔ no data — the module daemon does not publish its state (th')
         self.assertEqual(REPORT['own-nocore']['compact:ru'][0], '❔ нет данных — модуль не публиковал состояние в этой загрузке')
 
+    def test_one_core_state(self):
+        """a13-137 F13 (review N-3): Telegram reads the verdicts of the page's core state (core-state.json) only: a fresh core.json without it
+        is no current state, and a carrier the page shows as «checking» is never green, whatever its ping"""
+        self.assertEqual(REPORT['own-core-without-state']['compact:ru'][0], '❔ нет данных — модуль не публиковал состояние в этой загрузке')
+        self.assertEqual(REPORT['own-60']['compact:ru'][0], '✅ Пара · WG de1538 DE')
+        self.assertEqual(REPORT['own-state-checking']['compact:ru'][0], '⚠ Пара · WG de1538 DE')
+        self.assertEqual(REPORT['own-state-checking']['lamps:ru'][1], '🟡 Пара (WireGuard)')
+        self.assertIn('41 мс · потери 0 %', REPORT['own-60']['compact:ru'][1])  # the probe facts of the core state (41.2 ms rounded)
+
 
 class Waits(unittest.TestCase):
     def test_waits_and_timeline_decisions(self):

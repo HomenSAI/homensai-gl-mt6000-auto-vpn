@@ -22471,9 +22471,9 @@ OpenVPN на этом роутере запустить нельзя / OpenVPN c
 
 **База ошибок / Error database:** [VPN-OWN-213](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-213) · Цифровой код / Numeric code 005-015-213
 
-**RU:** Такт нашёл, что в ядре нет правил маршрутизации модуля или «чёрных дыр» его таблиц (строка missing: rule:<приоритет>, hole:<таблица>), и сразу восстановил их тем же способом, что при загрузке (Kill Switch маршрутизации + один план разницы). Обычная причина - перезапуск сетевой службы (netifd сбрасывает правила при старте и при «network restart»). Пока правил не было, трафик LAN не шёл в туннели и отбрасывался запретом модуля (утечки нет, но и интернета не было). ok: да — следующее чтение ядра показало их снова; ok: нет (строка left - чего ещё нет) - починка повторяется каждый такт.
+**RU:** Такт нашёл, что в ядре нет правил маршрутизации модуля, «чёрных дыр» его таблиц или рабочего маршрута канала через его туннель (строка missing: rule:<приоритет>, hole:<таблица>, route:<таблица> - маршрута нет, он на другом устройстве или на чужом устройстве (не туннель модуля) стоит в таблице, где должна быть только «чёрная дыра»; маршрут через туннель модуля там остаётся), и сразу восстановил их тем же способом, что при загрузке (Kill Switch маршрутизации + один план разницы). Обычная причина - перезапуск сетевой службы (netifd сбрасывает правила при старте и при «network restart»). Пока правил не было, трафик LAN не шёл в туннели и отбрасывался запретом модуля (утечки нет, но и интернета не было). ok: да — следующее чтение ядра показало их снова; ok: нет (строка left - чего ещё нет) - починка повторяется каждый такт.
 
-**EN:** The tick found that the routing rules of the module or the blackholes of its tables are missing in the kernel (missing in the line: rule:<priority>, hole:<table>) and restored them at once the same way as at boot (the routing kill switch + one difference plan). The usual cause is a restart of the network service (netifd flushes the rules when it starts and on «network restart»). While the rules were missing the LAN traffic did not go into the tunnels and was dropped by the module (no leak, but no internet either). ok: yes — the next kernel read showed them again; ok: no (left in the line - what is still missing) - the repair is repeated every tick.
+**EN:** The tick found that the routing rules of the module, the blackholes of its tables or a channel's working route through its tunnel are missing in the kernel (missing in the line: rule:<priority>, hole:<table>, route:<table> - the route is missing, on another device, or on a device that is not a tunnel of the module in a table that must hold only its blackhole; a route through a tunnel of the module stays there) and restored them at once the same way as at boot (the routing kill switch + one difference plan). The usual cause is a restart of the network service (netifd flushes the rules when it starts and on «network restart»). While the rules were missing the LAN traffic did not go into the tunnels and was dropped by the module (no leak, but no internet either). ok: yes — the next kernel read showed them again; ok: no (left in the line - what is still missing) - the repair is repeated every tick.
 
 **Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
 
@@ -26038,3 +26038,59 @@ DNS роутера снова отвечает после перезапуска
 **Что делать:** Обычно ничего делать не нужно: модуль повторит сам, когда условия позволят (пауза, WAN, сервер). Если код повторяется долго — посмотрите туннели и серверы на странице режима.
 
 **Action:** Usually nothing to do: the module retries by itself when the conditions allow (pause, WAN, server). If the code repeats for a long time, look at the tunnels and servers on the mode page.
+
+## OWN-RULE-FOREIGN
+
+Чужое правило маршрутизации в диапазоне приоритетов модуля 5200..5299 / A foreign routing rule in the priority range of the module 5200..5299
+
+**База ошибок / Error database:** [VPN-OWN-711](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-711) · Цифровой код / Numeric code 005-015-711
+
+**RU:** Чужое правило маршрутизации в диапазоне приоритетов модуля 5200..5299 (строка prio - приоритет первого, table - его таблица, keys - поля правила, count - сколько таких): его поставил GL или другой пакет, и оно не той формы, что ставит модуль. Модуль его не удаляет и не строит по нему план (раньше такое правило удалялось или ломало план). Сообщается один раз на изменение. Если правило перехватывает трафик LAN раньше правил модуля, LAN всё равно не уходит мимо туннелей: Kill Switch nft его отбрасывает. Уберите правило или перенесите его вне 5200..5299.
+
+**EN:** A foreign routing rule in the priority range of the module 5200..5299 (prio in the line - the priority of the first one, table - its table, keys - the fields of the rule, count - how many): GL or another package put it and it is not a shape the module adds. The module never deletes it and never plans against it (before, such a rule was deleted or broke the plan). Said once per change. If the rule takes LAN traffic before the module's rules, the LAN still never leaves around the tunnels: the nft Kill Switch drops it. Remove the rule or move it outside 5200..5299.
+
+**Что делать:** Нужно изменить настройки или данные (см. причину); пока этого нет, модуль это действие не повторяет. Выключение режима возвращает VPN под управление GL.
+
+**Action:** A setting or the data must change (see the cause); until then the module does not repeat this action. Turning the mode off hands VPN back to GL.
+
+## OWN-ONLINE-MOVE
+
+Переход на сервер со свежим «да» сайтов / A move onto a server with a fresh site «yes»
+
+**База ошибок / Error database:** [VPN-OWN-712](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-712) · Цифровой код / Numeric code 005-015-712
+
+**RU:** Переход на сервер со свежим «да» сайтов (решение владельца 13.12; мост выключен, настройка «Строгое ожидание перебора своего протокола» выключена - online_strict=0): несущий канал не отвечает, а другой член пары недавно открыл сайты через свой туннель (карта готовности, ответ не старше настройки «Ответ сайтов годен для перехода», online_fresh, по умолчанию 120 с). LAN сразу переходит на него, чтобы интернет не пропадал на время перебора: серверы упавшего канала перебираются за ним, назад - по правилу моста (bridge_confirm секунд ответов без разрыва, VPN-OWN-034 bridge=back). Мимо VPN ничего не выходит. Делать ничего не нужно. Чтобы LAN ждала конца перебора своего протокола, включите online_strict.
+
+**EN:** A move onto a server with a fresh site «yes» (owner decision 13.12; the bridge off, the setting «Strict wait for the walk of the own protocol» off - online_strict=0): the carrying channel does not answer, and the other member of the pair opened the sites through its tunnel recently (the readiness map, the answer not older than the setting «A site answer counts for a move», online_fresh, 120 s by default). The LAN moves there at once so the internet does not drop for the walk: the servers of the failed channel are walked behind it, the way back by the bridge rule (bridge_confirm seconds of unbroken answers, VPN-OWN-034 bridge=back). Nothing goes out past the VPN. Nothing to do. To make the LAN wait for the end of the walk of its own protocol, switch online_strict on.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.
+
+## OWN-ROUTE-FOREIGN-REMOVED
+
+Такт удалил чужой маршрут из таблицы маршрутов модуля / The tick removed a foreign route from a routing table of the module
+
+**База ошибок / Error database:** [VPN-OWN-713](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-713) · Цифровой код / Numeric code 005-015-713
+
+**RU:** Такт удалил чужой маршрут из таблицы маршрутов модуля (5200..5299; не наш proto 199 и не туннель модуля, например подсеть через WAN, поставленная другим пакетом). Такой маршрут точнее «чёрной дыры» модуля: если таблица nft модуля в этот момент повреждена, а внешний firewall разрешает, трафик LAN к этой подсети ушёл бы мимо VPN. Поэтому проверка такта удаляет его сама (точно по адресу и устройству; чужая «чёрная дыра» default остаётся - она ничего не пропускает), читает ядро снова и чинит таблицу nft независимо от плана. Поля: count - сколько чужих маршрутов, table/dst/dev - первый из них, removed - сколько удалено, left - сколько осталось после повторного чтения, ok - чужих маршрутов не осталось. Сообщается раз на изменение. Если ok: нет, удаление повторяется каждый такт, а kill switch nft не даёт LAN выйти мимо VPN; найдите пакет, который ставит маршрут в таблицу модуля.
+
+**EN:** The tick removed a foreign route from a routing table of the module (5200..5299; not our proto 199 and not a tunnel of the module, e.g. a subnet via the WAN put by another package). Such a route is more specific than the module's blackhole: if the module's nft table were broken at that moment and an outer firewall allowed it, the LAN traffic to that subnet would leave past the VPN. So the tick check removes it itself (exactly by address and device; a foreign blackhole default stays - it lets nothing through), reads the kernel again and repairs the nft table whatever the plan says. Fields: count - how many foreign routes, table/dst/dev - the first one, removed - how many were deleted, left - how many are still there after the next read, ok - no foreign route is left. Said once per change. If ok: no, the removal repeats every tick and the nft kill switch keeps the LAN from leaving past the VPN; find the package that puts the route into the module table.
+
+**Что делать:** Обычно ничего делать не нужно: модуль повторит сам, когда условия позволят (пауза, WAN, сервер). Если код повторяется долго — посмотрите туннели и серверы на странице режима.
+
+**Action:** Usually nothing to do: the module retries by itself when the conditions allow (pause, WAN, server). If the code repeats for a long time, look at the tunnels and servers on the mode page.
+
+## OWN-VERSION-CHANGED
+
+Версия пакета записана на USB-флешку / The package version is recorded on the USB stick
+
+**База ошибок / Error database:** [VPN-OWN-714](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-714) · Цифровой код / Numeric code 005-015-714
+
+**RU:** Версия пакета записана на USB-флешку: так видно, какая версия писала журналы и статистику (решение владельца 14.12). файл version.json в папке роутера на флешке называет текущую версию, файл versions.jsonl получает одну строку на каждую смену (t - время, version - новая версия, prev - прежняя). Поля: from - прежняя версия на этой флешке (пусто - флешка впервые получает запись версии), to - установленная версия. Проверяется при каждом подключении флешки к записи (старт модуля, обновление пакета, флешка вставлена снова), поэтому по статистике флешки всегда видно, какая версия её писала и когда версия поменялась. Ничего делать не нужно.
+
+**EN:** The package version is recorded on the USB stick: it shows which version wrote the logs and the statistics (owner decision 14.12). the file version.json in the router folder of the stick names the current version, the file versions.jsonl gets one line per change (t - the time, version - the new version, prev - the former one). Fields: from - the former version on this stick (empty - the stick gets its first version record), to - the installed version. Checked every time the stick is taken for writing (a module start, a package upgrade, the stick plugged in again), so the stick statistics always show which version wrote them and when the version changed. Nothing to do.
+
+**Что делать:** Ничего делать не нужно: это обычное событие режима «Свой VPN».
+
+**Action:** Nothing to do: a normal event of the «Own VPN» mode.

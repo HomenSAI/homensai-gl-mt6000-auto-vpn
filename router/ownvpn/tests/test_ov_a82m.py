@@ -814,7 +814,8 @@ class HoldUntilGlVpn(Twins):
                 'loss_every': 600, 'loss_bad': 30,  # a12-112 loss: the background loss probe
                 'ovpn_probe': 0, 'ovpn_probe_fresh': 300, 'ovpn_probe_every': 120, 'ovpn_sessions_default': 3,
                 'dns_watch': 0,  # a12-111 rc4: the DNS watchdog switch (on by default)
-                'autopool': 0, 'autopool_max': 25, 'autopool_every': 43200}  # a12-111 nordpool: the provider auto-pool; a12-111 ovprobe: the OpenVPN probe without a login (+ its background period)
+                'autopool': 0, 'autopool_max': 25, 'autopool_every': 43200,
+                'online_carrier': 10, 'online_reserve': 30, 'online_sweep': 60, 'online_fresh': 100, 'online_strict': 1}  # a13-137 stage 5: the readiness map  # a12-111 nordpool: the provider auto-pool; a12-111 ovprobe: the OpenVPN probe without a login (+ its background period)
         self.assertEqual(sorted(good), sorted(accepted))
         shown = ['warm', 'warm_every', 'warm_fresh', 'server_first', 'first_total']
 

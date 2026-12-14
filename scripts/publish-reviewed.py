@@ -268,16 +268,30 @@ def checked_kit_sums(source,package_version,keys):
         except subprocess.CalledProcessError:return False
         raise ValueError('PUBLICATION-KIT-SUMS-MISSING')
     if None in present:raise ValueError('PUBLICATION-KIT-SUMS-INCOMPLETE')
+    revoked=revoked_key_ids(source,keys)
     trusted={}
     for name in keys:
+        # keys/ also holds the text list `revoked`: only 16-hex key ids are public keys (-136 publication failed on it)
+        if not re.fullmatch(r'[0-9a-f]{16}',name.rsplit('/',1)[-1]):continue
         key=usign_format.PublicKey.from_file(git_blob(source,name))
         trusted[key.key_id.hex()]=key
-    usign_format.verify_file(trusted,present[0],present[1])
+    # -137 N3: a key listed in keys/revoked never signs a new kit list, even while its file is still in keys/ (SIGNATURE-KEY-REVOKED)
+    usign_format.verify_file(trusted,present[0],present[1],revoked=revoked)
     # LF exactly as GitHub serves the source archive, whatever the eol settings of this (Windows) clone (REVIEW-2 N-1)
     archive=subprocess.run(['git','-c','core.autocrlf=false','-c','core.eol=lf','archive','--format=tar',source],cwd=ROOT,
                            capture_output=True,check=True,timeout=600).stdout
     if kit_sums.build(kit_sums.files_of_archive(archive))!=present[0]:raise ValueError('PUBLICATION-KIT-SUMS-MISMATCH')
     return True
+
+
+def revoked_key_ids(source,keys):
+    """-137 N3: the key ids of keys/revoked of the source tree ('<key id>:<first seq>' lines, parsed by chain.parse_revocations
+    like keytool.revocations). Any listed id counts: a kit list is signed now, after the revocation. A malformed list refuses."""
+    import chain
+    name=next((n for n in keys if n.rsplit('/',1)[-1]=='revoked'),None)
+    if name is None:return set()
+    try:return {key_id for key_id,_first in chain.parse_revocations(git_blob(source,name).decode('utf-8'))}
+    except (chain.ChainError,UnicodeError):raise ValueError('PUBLICATION-KIT-SUMS-REVOKED-FORMAT') from None
 
 
 def notes_name_the_kit_key(source,package_version,notes):
@@ -385,7 +399,15 @@ def checked_manifest(data,package_hash,release=None):
     app=data.get('application',{}) if isinstance(data,dict) else {}
     if not isinstance(app,dict) or app.get('sha256')!=package_hash or package_hash=='0'*64:
         raise ValueError('PUBLICATION-MANIFEST-PACKAGE-MISMATCH')
-    if release and app.get('release_tag')!=release:raise ValueError('PUBLICATION-MANIFEST-TAG-MISMATCH')
+    # A test release of one package revision is tagged v<package_version> (v2.1.0-alpha13-136), next to the series tag.
+    # -137 N2: the manifest's own release_tag must still be v<version> (the record path checked it, the exact-source path did not),
+    # and v<package_version> only names a revision of that version (<version>-<number>).
+    if release:
+        version,tag,package=app.get('version'),app.get('release_tag'),app.get('package_version')
+        if (not isinstance(version,str) or not version or tag!='v'+version
+                or release not in (tag,'v'+str(package or ''))
+                or (release!=tag and not re.fullmatch(re.escape(version)+r'-[0-9]+',str(package or '')))):
+            raise ValueError('PUBLICATION-MANIFEST-TAG-MISMATCH')
     return app
 
 
@@ -405,6 +427,62 @@ def checked_public_commit(public,parent,tree,read=None):
             or read('git','rev-list','--parents','-n','1',public).split()!=[public,parent]
             or read('git','rev-parse',public+'^{tree}')!=tree):raise ValueError('PUBLICATION-RESUME-TREE')
     return public
+
+
+# Folders that other tools update on GitHub between releases (news_release.py writes news/ locally AND on GitHub).
+# A snapshot replaces the whole public tree, so a source whose copy differs would silently roll them back (12.12: -136
+# removed news/ from GitHub and every router got 404 for the news). The owner's rule: keep them in the source, never lose them.
+PRESERVED_PUBLIC=('news/',)
+
+
+def preserved_public_mismatch(parent,source,read=None):
+    """Paths under PRESERVED_PUBLIC whose blob differs between the public parent and the source (missing counts).
+    -> sorted list, empty when the snapshot keeps them byte for byte."""
+    read=read or run
+    def listing(commit):
+        rows={}
+        for line in read('git','ls-tree','-r','--full-tree',commit,'--',*PRESERVED_PUBLIC).splitlines():
+            meta,_,path=line.partition('\t')
+            if path:rows[path]=meta.split()[-1]
+        return rows
+    public,local=listing(parent),listing(source)
+    return sorted(path for path in set(public)|set(local) if public.get(path)!=local.get(path))
+
+
+def checked_preserved_public(parent,source,read=None):
+    wrong=preserved_public_mismatch(parent,source,read)
+    if wrong:raise ValueError('PUBLICATION-NEWS-MISMATCH: the source differs from GitHub in '+', '.join(wrong[:8])+
+                              ' - run news_release.py --sync into the source branch and commit first')
+
+
+def public_deletions(parent,source,read=None):
+    """-137 N4: files of the public parent that the snapshot would delete, outside PRESERVED_PUBLIC (checked separately)."""
+    read=read or run
+    def names(commit):return {n for n in read('git','ls-tree','-r','--name-only','--full-tree',commit).splitlines() if n}
+    return sorted(n for n in names(parent)-names(source) if not n.startswith(PRESERVED_PUBLIC))
+
+
+def warn_public_deletions(parent,source,read=None,say=None):
+    """A warning only (the owner decides): print what would disappear from GitHub main. -> the list."""
+    gone=public_deletions(parent,source,read)
+    if gone:
+        (say or (lambda text:print(text,file=sys.stderr)))('WARNING: PUBLICATION-DELETES-PUBLIC: the snapshot removes %d file(s) from GitHub main: %s%s'
+                                                       %(len(gone),', '.join(gone[:12]),' ...' if len(gone)>12 else ''))
+    return gone
+
+
+def checked_resume_preserved(ledger,source,main_sha,fetch,read=None,contains=None):
+    """-137 N1: a resumed run never skips the news/ guard: news/ of the source against the ledger's parent and, when GitHub main
+    moved meanwhile (not the parent, not our public commit or a descendant of it = already pushed), against that current main too
+    (fetched first). main_sha None (no --publish: nothing is pushed) = the parent only, offline."""
+    parent,public=ledger.get('parent'),ledger.get('public')
+    checked_preserved_public(parent,source,read)
+    if main_sha is None or main_sha in (parent,public):return
+    if not isinstance(main_sha,str) or not re.fullmatch('[a-f0-9]{40}',main_sha):raise ValueError('PUBLICATION-PARENT-SHA')
+    fetch(main_sha)
+    contains=contains or (lambda old,new:capture_text('git','merge-base','--is-ancestor',old,new).returncode==0)
+    if contains(public,main_sha):return  # pushed already; later commits on main are not this snapshot's business
+    checked_preserved_public(main_sha,source,read)
 
 
 def snapshot_file(path,directory,expected_sha=None):
@@ -464,7 +542,7 @@ def publish(a,signing_directory):
     checked_manifest(json.loads((ROOT/'VERSION.json').read_text(encoding='utf-8-sig')),package_hash,a.release)
     if a.release:
         # Alpha, beta and release-candidate tags; a plain version tag (final release) stays a separate owner decision.
-        if not (a.publish or a.check_only) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+-(?:alpha|beta|rc)[0-9]+',a.release):raise ValueError('RELEASE-SCOPE')
+        if not (a.publish or a.check_only) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+-(?:alpha|beta|rc)[0-9]+(?:-[0-9]+)?',a.release):raise ValueError('RELEASE-SCOPE')
         if not a.artifact or not a.notes or not a.notes.is_file():raise ValueError('RELEASE-ARTIFACT-HASH')
         # Everything after this point reads the validated private copies, never the caller's mutable paths (F-03).
         a.artifact,_=snapshot_file(a.artifact,signing_directory/'reviewed-artifact',package_hash)
@@ -490,12 +568,19 @@ def publish(a,signing_directory):
         ledger=json.loads(receipt.read_text(encoding='utf-8'))
         if any(ledger.get(key)!=value for key,value in [('source',a.source),('tree',tree),('package_sha256',package_hash),('planned_release',a.release),('signing_source',a.signing_source)]):raise ValueError('PUBLICATION-RESUME-IDENTITY')
         public=checked_public_commit(ledger.get('public'),ledger.get('parent'),tree)
+        def fetch_main(sha):
+            run('git','-c','gc.auto=0','fetch','--no-tags',URL,'refs/heads/main:refs/remotes/origin/main')
+            if run('git','rev-parse','refs/remotes/origin/main')!=sha:raise ValueError('PUBLICATION-PARENT-MOVED')
+        checked_resume_preserved(ledger,a.source,run('gh','api','repos/'+REPOSITORY+'/git/ref/heads/main','--jq','.object.sha')
+                                 if a.publish else None,fetch_main)
     else:
         canonical=run('git','branch','--show-current');save(canonical)
         parent=run('gh','api','repos/'+REPOSITORY+'/git/ref/heads/main','--jq','.object.sha')
         run('git','-c','gc.auto=0','fetch','--no-tags',URL,'refs/heads/main:refs/remotes/origin/main')
         if run('git','rev-parse','refs/remotes/origin/main')!=parent:raise ValueError('PUBLICATION-PARENT-MOVED')
         if not re.fullmatch('[a-f0-9]{40}',parent):raise ValueError('PUBLICATION-PARENT-SHA')
+        checked_preserved_public(parent,a.source)
+        warn_public_deletions(parent,a.source)
         public=run('git','commit-tree',tree,'-p',parent,input='Reviewed local snapshot '+a.source+'\n\nDual-runtime CI package SHA256 '+package_hash+'\n')
         checked_public_commit(public,parent,tree)
         scan_new_commit(public,parent)

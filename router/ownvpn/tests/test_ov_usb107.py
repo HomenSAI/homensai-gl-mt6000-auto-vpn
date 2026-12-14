@@ -369,6 +369,7 @@ def app_py(case):
         a.ctx.clock = lambda: st['now']
         a.ctx.wall = lambda: case['wall']
         a.USB_MOUNTS, a.USB_HOST, a.USB_ROOTS, a.USB_PARTS = case['mounts'], case['host'], tuple(case['roots']), case['parts']
+        a.OPKG_CONTROL = case.get('pkg') or '/nonexistent/homensai-auto-vpn.control'  # a13-137 version record: the test's control file
     d.settings['usb_logs'] = case.get('setting', 1)  # the owner chose auto (the default is off since 29.11 13:58)
     d.usb_spawn = lambda now: True
     d.usb_writer_alive = lambda: True
@@ -2949,6 +2950,59 @@ class Us14Critic108(unittest.TestCase):
 def hashlib_sha(data):
     import hashlib
     return hashlib.sha256(data).hexdigest()
+
+
+
+class Us11Version(unittest.TestCase):
+    """a13-137 (owner 14.12): «когда роутер ведет запись на флешку статистики, он должен прописывать туда, какая у него версия стоит
+    текущая. Если версия меняется, она прописывается как измененная» - version.json (current), versions.jsonl (one line per change),
+    VPN-OWN-714 OWN-VERSION-CHANGED; the same bytes from both twins."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d, True)
+
+    def run_three(self, run, name):
+        env = _setup(os.path.join(self.d, name))
+        out = []
+        for ver in ('2.1.0-alpha13-136', '2.1.0-alpha13-137', '2.1.0-alpha13-137'):
+            ctl = os.path.join(self.d, name + '-control')
+            Path(ctl).write_text('Package: homensai-auto-vpn\nVersion: %s\nArchitecture: all\n' % ver)
+            case = _scenario(env)
+            case['steps'] = case['steps'][:7] + [{'op': 'tick', 'now': 130.0}]  # the daemon says the writer's notes on its next tick
+            case['pkg'] = ctl
+            r = run(case)
+            base = Path(env['base'])
+            out.append({'codes': [c for c in _codes(r['lines']) if c == C('OWN-VERSION-CHANGED')],
+                        'version': (base / 'version.json').read_text() if (base / 'version.json').exists() else None,
+                        'versions': (base / 'versions.jsonl').read_text() if (base / 'versions.jsonl').exists() else None})
+        return out
+
+    def check(self, o):
+        self.assertEqual(o[0]['codes'], [C('OWN-VERSION-CHANGED')])  # the first record on this stick
+        self.assertEqual(o[0]['version'], '{"version": "2.1.0-alpha13-136", "since": %d}\n' % W0)
+        self.assertEqual(o[0]['versions'], '{"t": %d, "version": "2.1.0-alpha13-136", "prev": null}\n' % W0)
+        self.assertEqual(o[1]['codes'], [C('OWN-VERSION-CHANGED')])  # the upgrade is recorded as a change
+        self.assertEqual(json.loads(o[1]['version'])['version'], '2.1.0-alpha13-137')
+        self.assertEqual([json.loads(x) for x in o[1]['versions'].splitlines()],
+                         [{'t': W0, 'version': '2.1.0-alpha13-136', 'prev': None},
+                          {'t': W0, 'version': '2.1.0-alpha13-137', 'prev': '2.1.0-alpha13-136'}])
+        self.assertEqual(o[2]['codes'], [])  # the same version again: nothing new
+        self.assertEqual(o[2]['versions'], o[1]['versions'])
+
+    def test_py(self):
+        self.check(self.run_three(app_py, 'py'))
+
+    def test_step_rules(self):
+        self.assertIsNone(U.version_step(None, None, W0))
+        self.assertIsNone(U.version_step(None, 'bad version!', W0))
+        self.assertIsNone(U.version_step('{"version": "1.0", "since": 1}', '1.0', W0))
+        self.assertEqual(U.version_step('garbage', '1.0', W0)['prev'], None)  # an unreadable file = a first record
+
+    @unittest.skipUnless(LUA, 'lua5.1 missing')
+    def test_lua_same_bytes(self):
+        lu = self.run_three(lambda c: lua(dict(c, op='app')), 'lua')
+        self.check(lu)
+        self.assertEqual(lu, self.run_three(app_py, 'py2'))
 
 
 if __name__ == '__main__':

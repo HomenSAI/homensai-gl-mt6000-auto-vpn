@@ -153,6 +153,8 @@ def line(code, fields):
             v = str(value)
         elif isinstance(value, float) and value.is_integer():  # Nano D5: 123.0 -> '123' like the Lua twin
             v = '%d' % value
+        elif isinstance(value, float):  # O21 (136 review): the Lua twin's tostring = '%.14g' (repr would give 17 digits); nan never '-nan'
+            v = 'nan' if value != value else '%.14g' % value
         else:
             v = SAFE.sub('_', str(value))[:96]
         parts.append('%s=%s' % (name, v))

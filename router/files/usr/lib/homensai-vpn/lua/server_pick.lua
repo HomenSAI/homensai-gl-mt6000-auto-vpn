@@ -585,7 +585,9 @@ function M.measure(protocol,row,io,device,interface,now,cache,failed)
   if own and protocol=='openvpn' and not M.interface_up(io,interface) then return {alive=false,samples={}} end
   -- a12-70 (server_pick.measure: the meaning): an «up» OpenVPN tunnel whose check failed and that sends without receiving >= 15 s
   if own and protocol=='openvpn' and failed==true and M.txrx_state(io,interface,true)=='broken' then return {alive=false,samples={},data_silent=true} end
-  local key=protocol..'|'..eps[1].host..'|'..tostring(eps[1].port)
+  local parts={protocol}  -- a13-137 C11: the FULL ordered endpoint list (see py measure)
+  for _,ep in ipairs(eps) do parts[#parts+1]=tostring(ep.host)..':'..tostring(ep.port) end
+  local key=table.concat(parts,'|')
   local raw=cache and cache[key] or nil
   if raw==nil then raw=measure_raw(protocol,eps,io,device);if cache then cache[key]=raw end end
   if own and protocol=='wireguard' then

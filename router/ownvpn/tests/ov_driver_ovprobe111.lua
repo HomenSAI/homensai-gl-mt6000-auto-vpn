@@ -1,7 +1,8 @@
 -- HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
 -- a12-111 ovprobe: the Lua side of test_ov_ovprobe111.py (the daemon glue ov_ovprobed through a minimal app with the REAL python3 helper
 -- against the test's loopback OpenVPN servers). One JSON case on stdin -> one JSON answer on stdout.
---   {ram, model, secrets, settings, cmd, ops: [{op='facts'|'step'|'wait'|'login'|'stop', now, wan, req, fields}]} -> {out: [...], lines}
+--   {ram, model, secrets, settings, cmd, ops: [{op='facts'|'step'|'wait'|'login'|'stop'|'restart'|'old_alive'|'files', now, wan, req, fields}]}
+--   -> {out: [...], lines}
 -- usage: lua5.1 ov_driver_ovprobe111.lua <dir of the module's lua files>
 local dir=arg[1]
 package.path=dir..'/?.lua;'..package.path
@@ -65,6 +66,22 @@ for _,o in ipairs(c.ops) do
   elseif o.op=='stop' then
     OPD.stop(app)
     out[#out+1]=true
+  elseif o.op=='restart' then  -- O20: the daemon restarts (its memory is gone, the old helper may still run)
+    local m=app.ovprobe_mem
+    app.old=(m and m.run) and m.run.h.pid or nil
+    app.ovprobe_mem=nil
+    out[#out+1]=true
+  elseif o.op=='old_alive' then
+    local n=0
+    while app.old and alive(app.old) and n<20 do os.execute('sleep 0.1');n=n+1 end
+    out[#out+1]=(app.old~=nil and alive(app.old))
+  elseif o.op=='files' then
+    local l={}
+    local p=io.popen("ls -A '"..c.ram.."/ovprobe' 2>/dev/null")
+    for n in p:lines() do l[#l+1]=(string.gsub(n,'%.%d+%.','.<id>.')) end
+    p:close()
+    table.sort(l)
+    out[#out+1]=table.concat(l,' ')  -- a string: cjson writes an empty table as {} (Python: [])
   end
 end
 print(json.encode({out=out,lines=app.lines}))

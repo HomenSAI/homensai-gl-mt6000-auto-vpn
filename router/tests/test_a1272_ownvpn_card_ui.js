@@ -29,7 +29,7 @@ const ST=(over)=>Object.assign({mode:'off',code:'VPN-OWN-129',full_control:{sett
     h=q.T.B.ovcard();
     assert(h.includes('data-ov-lead="gl"')&&h.includes('data-ov-chip="gl"')&&h.includes(ru?'Выкл':'Off'),lang+' off: GL leads');
     assert(h.includes(ru?'включить его может только владелец':'only the owner can turn it on'),lang+' owner only');
-    assert(q.calls.some(c=>c.method==='ownvpn_status'),lang+' read RPC used');
+    assert(q.calls.some(c=>c.method==='ownvpn_status'||c.method==='ownvpn_state'),lang+' read RPC used');
     assert(!q.calls.some(c=>c.method==='ownvpn'),lang+' the card never writes');
     // confirmed but not enabled: says what is left
     const c=load({lang,answers:{ownvpn_status:()=>ST({full_control:{setting:true,consent:1,warning_version:1,allowed:true,code:null}})}});

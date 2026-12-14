@@ -48,7 +48,8 @@ function base(){
       probe_need:1,q_fail_loss:40,q_fail_rtt:1000,q_rec_loss:10,q_rec_rtt:500,q_min:10,q_switch:0,q_hold:60,ovpn_walk_cap:0,tput_rate:0,tput_every:900,tput_bytes:262144,  // a12-110 analogs (ov_main PAGE_NUM)
       tput_timeout:15,signal_max:2,tg_max_hour:6,test:'on',test_window:6,test_batch:4,
       glog:1,glog_flash:1,glog_flash_mb:16,glog_usb_mb:1024,glog_flash_hours:2,glog_flash_hours_nostick:24,glog_usb_days:10,net_min_s:10,flash_rated_cycles:30000,shadow:1,shadow_days:7,
-      provider_failover:1,provider_return_after:120,provider_bridge:1,provider_bridge_after:180,reserve_plan:1,reserve_keep:0,gl_ui:1},  // a12-111 glog / wear
+      provider_failover:1,provider_return_after:120,provider_bridge:1,provider_bridge_after:180,reserve_plan:1,reserve_keep:0,gl_ui:1,online_carrier:5,online_reserve:15,online_sweep:30,online_fresh:120,online_strict:0},  // a13-137 stage 5: the readiness map (py/ov_online SETTINGS)
+  // a12-111 glog / wear
     hold:null,
     // a12-107: the LAN-side networks of GL and their paths (the module's status.nets)
     nets:[{name:'lan',dev:'br-lan',zone:'lan',off:false,mode:'vpn',fixed:true},{name:'guest',dev:'br-guest',zone:'guest',off:false,mode:'vpn',fixed:false},

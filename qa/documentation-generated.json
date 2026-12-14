@@ -23,7 +23,7 @@
     "router/error_table.inc.js": "0e30f2f4a01dcb84d0b02153a8a37f47f231ff78095f0416a38d6e020a2f0498",
     "router/experiments_help.inc.js": "935952abdb243a3edc707847db047812e5d67e39b523e610737222fb2d477369",
     "router/fault_panel.inc.js": "ff77300b9440e6bc8067a0e388cc9872d273886523b18b27f705b4e8ba2fb433",
-    "router/files/usr/lib/homensai-vpn/agent.py": "b942aee9ddc6f99be7601850265a482279455891947eec80ac37ec58bb29399b",
+    "router/files/usr/lib/homensai-vpn/agent.py": "032b2ae90e964430db267a00c6b7e10bfbfd659c9e4b925480a1ad51c8395afb",
     "router/fool_guard.inc.js": "8860a8d15cfeaa6b0e71317c0a6bcdb149d73e1b944d59cdf3d00f2d6babd63f",
     "router/help_panel.inc.js": "ce3b22531a1b17fab6259bc30a73d3c1b8e86775af2ee64cd8c6471eb703f08e",
     "router/identity_panel.inc.js": "181254517816e76324ef86fa43c4668657920c25c801e362c2ff79da8c3ebd58",
@@ -78,7 +78,7 @@
     "router/vendor_diagnostics.inc.js": "f20739cf638fc58182bfe07168139e78f5d9fe53947def6b41b9ceb9d0f675bb",
     "router/viewport_state.inc.js": "42c3bbf8b69d69a0058ac089ed455ff05fc00a73c7adfa80d6ab1280bcdfdb1b",
     "scripts/sync-documentation.py": "96d0d48ddc5a32f4ba73c21bcfcc017bf7e251e821146c44fcfbed18d24a9cec",
-    "vendor/errors/errors.lock": "e23e9f8b4d4cac0a1d24c1a3bbd6a5415d8e19a1c1d10a496f884559a8d5aec8"
+    "vendor/errors/errors.lock": "271fa0e7cc2d6cf89f00a59e6d877cd9c5e9d6fd957093d386dfa15dbd9c295a"
   },
   "outputs": {
     "docs/TRAINING.en.md": "69091bcc4a14c4466e0eff40e7c74fb97bfe2d5ed0b31731686b4c3889adb857",
@@ -91,6 +91,6 @@
     "docs/AI-LAN.ru.md": "6c9b42872e2c7aeefb8175073ded17acf330bd18f331f0694a535fe15825d2f7",
     "docs/INSTALL.ru.md": "551283288ab1c10df006eab6c4cb9b0fa0394bae7ec622a659c65d4c3438a38b",
     "docs/BUILTIN-HELP.ru.md": "6996497ac84929e1b4a5ee5b33331d64d642cbe4283aa4d5502945c38f2097e9",
-    "docs/ERROR_CODES.md": "bcf979f299e3df76d228cd4bc8e1d91a9670506fceb85669a498945dd01a46f3"
+    "docs/ERROR_CODES.md": "2a3f6ce7de9745d6e32ae131bad1df14c40fa1bbfb6a32704635f17e98c470b4"
   }
 }

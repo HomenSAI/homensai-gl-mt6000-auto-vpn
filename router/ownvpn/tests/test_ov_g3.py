@@ -121,7 +121,7 @@ class Channels(unittest.TestCase):
         self.assertEqual([s['kind'] for s in w], ['cmd', 'cmd'])
         b = [s for s in named('plans', 'ovpn-to-wg')['steps'] if s['phase'] == 'routes']
         self.assertEqual(b[0]['kind'], 'wait')
-        self.assertEqual(CASES['routes'][2], [{'table': 5203, 'dst': 'default', 'dev': 'tun0'}])
+        self.assertEqual([{k: f[k] for k in ('table', 'dst', 'dev')} for f in CASES['routes'][2]], [{'table': 5203, 'dst': 'default', 'dev': 'tun0'}])  # R11: + proto/metric/one
 
 
 @unittest.skipUnless(LUA, 'lua5.1 not installed (run router/ownvpn/run_tests.sh)')

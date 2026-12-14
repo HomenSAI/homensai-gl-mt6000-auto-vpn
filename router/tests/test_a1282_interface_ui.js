@@ -36,13 +36,13 @@ const SCN=['own','bridge','alldead','holdwait','glhold','noanswer','gl'];
 {
   for(const f of fs.readdirSync(UI).filter(n=>/\.js$/.test(n))){
     const s=fs.readFileSync(path.join(UI,f),'utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
-    const calls=(s.match(/statusCall\(\)|rpcCall\('ownvpn_status'|rpcCall\('status'\)|rpcCall\("status"\)|'ownvpn_status',\[\]\)\(/g)||[]).length;
+    const calls=(s.match(/statusCall\(\)|rpcCall\('ownvpn_status'|rpcCall\('ownvpn_state',\[\]\)|rpcCall\('status'\)|rpcCall\("status"\)|'ownvpn_status',\[\]\)\(/g)||[]).length;
     // a12-97 B-01: + the one binding of the legacy status reader to the page's RPC wrapper (statusRpc=rpcCall('status'))
-    if(f==='info.js')assert.equal(calls,3,'info.js holds the two readers (statusCall, ownvpn_status) and the binding of the legacy status reader');
+    if(f==='info.js')assert.equal(calls,3,'info.js holds the two readers (statusCall, ownvpn_state - a13-137 the one state read) and the binding of the legacy status reader');
     else assert.equal(calls,0,f+': no status RPC outside the information module');
   }
   const page=pageSource();
-  assert.equal((page.match(/rpcCall\('ownvpn_status'/g)||[]).length,1,'the shipped page: one ownvpn_status call');
+  assert.equal((page.match(/rpcCall\('ownvpn_state',\[\]\)/g)||[]).length,1,'the shipped page: one ownvpn_state call (a13-137: the one state read)');assert.equal((page.match(/rpcCall\('ownvpn_(status|view)'/g)||[]).length,0,'the shipped page: no ownvpn_status / ownvpn_view call');
   assert.equal((page.match(/statusCall\(\)/g)||[]).length,1,'the shipped page: one status call (infoAutoRead)');
   for(const m of fs.readdirSync(path.join(ROOT,'router/files/www/luci-static/resources/homensai-vpn')).filter(n=>/(ownvpn|ovservers|lanes)293\.js$/.test(n))){
     const s=fs.readFileSync(path.join(ROOT,'router/files/www/luci-static/resources/homensai-vpn',m),'utf8').replace(/\/\/[^\n]*/g,'');
@@ -124,10 +124,12 @@ const SCN=['own','bridge','alldead','holdwait','glhold','noanswer','gl'];
       tput_timeout:15,signal_max:2,tg_max_hour:6,test_window:6,test_batch:4,  // a12-110 integ: + the continuous test
       glog_flash_hours:2,glog_flash_hours_nostick:24,glog_usb_days:10,flash_rated_cycles:30000,shadow_days:7,net_min_s:10,  // a12-111 stick week: glog_usb_days 10, net_min_s; a12-111 glog / wear / shadow (py/ov_main SETTINGS)
       provider_return_after:120,provider_bridge_after:180,reserve_plan:1,  // a12-111 item 31: the reserve provider (py/ov_prov SETTINGS = lua/ov_prov)
-      ovpn_probe_fresh:600,ovpn_probe_every:60,ovpn_session_gap:0,autopool_max:10,autopool_every:86400};  // a12-111 nordpool: the provider auto-pool rows  // a12-111 sessgap: the pause after a session close (0 = off)  // a12-111 ovprobe: the freshness of a probe answer (py/ov_main SETTINGS, ov_ovprof.PROBE_FRESH)
+      ovpn_probe_fresh:600,ovpn_probe_every:60,ovpn_session_gap:0,autopool_max:10,autopool_every:86400,online_carrier:5,online_reserve:15,online_sweep:30,online_fresh:120};  // a13-137 stage 5: the readiness map (py/ov_online SETTINGS)
+  // a12-111 nordpool: the provider auto-pool rows  // a12-111 sessgap: the pause after a session close (0 = off)  // a12-111 ovprobe: the freshness of a probe answer (py/ov_main SETTINGS, ov_ovprof.PROBE_FRESH)
     // a96 B95-05: warm_best = the module default 2 (py/ov_main SETTINGS, ov_ctl DEFAULTS; no ov_stops rule)
     const RANGE={ovpn_sessions_default:[1,20],ovpn_login_gap:[0,900],ovpn_login_pace:[1,20],ovpn_auth_pause:[60,1800],ovpn_unclean_pause:[0,900],ovpn_fail_hold:[60,1800],ovpn_later_round:[0,1800],ovpn_session_gap:[0,120],
-      outage_max:[60,1800]};  // ov_ovpn.PAGE; a12-112: ov_main MIN/MAX_SETTING
+      outage_max:[60,1800],online_carrier:[2,300],online_reserve:[5,900],online_sweep:[10,3600],online_fresh:[30,120]};  // a13-137: ov_online.BOUNDS (F7: fresh at most 120 s)
+  // ov_ovpn.PAGE; a12-112: ov_main MIN/MAX_SETTING
     for(const r of p.T.SETTINGS_TABLE.filter(x=>x.save.kind==='ownvpn'&&x.ctl==='number')){const k=r.save.action.slice(4);
       assert.equal(r.read,'own.'+k,r.id+': reads the module value');assert.equal(r.def,DEF[k],r.id+': the ov_stops default');
       assert.equal(p.T.setRead(r),S[k],r.id+': shows the router value');

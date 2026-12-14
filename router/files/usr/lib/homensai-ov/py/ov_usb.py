@@ -49,7 +49,30 @@ HIST = 'transitions-history.jsonl'
 HIST_SIZE = 512 * 1024  # ~2000 records of ~250 bytes: with the rotated file always >= HIST_KEEP records
 HIST_KEEP = 1000
 COPIES = ('trans-log.json', 'transitions.json', 'diag-ctl.json')
-ALLOW = frozenset((EVENTS, HIST, HIST + '.1') + COPIES + tuple('%s.%d' % (EVENTS, i) for i in range(1, EVENTS_KEEP)))
+# a13-137 (owner 14.12): the stick statistics say which package version wrote them - version.json = the current one, versions.jsonl = every
+# change (VPN-OWN-714 OWN-VERSION-CHANGED), so a day of the statistics is always read with its version
+VERSION = 'version.json'
+VERSIONS = 'versions.jsonl'
+VERSIONS_SIZE = 64 * 1024  # ~1000 changes of ~60 bytes, + one rotated file
+ALLOW = frozenset((EVENTS, HIST, HIST + '.1', VERSION, VERSIONS, VERSIONS + '.1') + COPIES
+                  + tuple('%s.%d' % (EVENTS, i) for i in range(1, EVENTS_KEEP)))
+_VER = re.compile(r'[A-Za-z0-9._+~-]{1,40}\Z')
+_VER_IN = re.compile(r'"version"\s*:\s*"([A-Za-z0-9._+~-]{1,40})"')
+
+
+def version_step(cur, ver, t):
+    """a13-137 (owner 14.12): cur = the text of <stick>/version.json (None = none), ver = the installed package version, t = wall seconds.
+    -> None (no readable version, or the stick already names it) | {prev, json (the new version.json), line (one versions.jsonl record)};
+    prev None = the first record on this stick. Fixed formatting: the Lua twin writes the same bytes."""
+    if not isinstance(ver, str) or not _VER.match(ver):
+        return None
+    m = _VER_IN.search(cur) if isinstance(cur, str) else None
+    prev = m.group(1) if m else None
+    if prev == ver:
+        return None
+    t = int(t)
+    return {'prev': prev, 'json': '{"version": "%s", "since": %d}\n' % (ver, t),
+            'line': '{"t": %d, "version": "%s", "prev": %s}\n' % (t, ver, 'null' if prev is None else '"%s"' % prev)}
 PROBE = 'probe.tmp'  # the write test (removed at once)
 FLUSH_GAP = 30  # s
 FLUSH_BYTES = 32 * 1024
@@ -69,7 +92,8 @@ NOTE_CODES = frozenset(['VPN-OWN-%03d' % n for n in range(396, 410)] + ['VPN-OWN
                                                                         'VPN-OWN-426', 'VPN-OWN-427', 'VPN-OWN-442', 'VPN-OWN-429',
                                                                         'VPN-OWN-492', 'VPN-OWN-493', 'VPN-OWN-494',
                                                                         'VPN-OWN-431', 'VPN-OWN-413', 'VPN-OWN-414']
-                       + ['VPN-OWN-620', 'VPN-OWN-621', 'VPN-OWN-622', 'VPN-OWN-630', 'VPN-OWN-631'])  # a12-111 stick trust (ov_stick.NOTE_CODES); the codes the writer may hand to the daemon (a12-109: + the watchdog; 30.11 a12-110: + the stick check 431)
+                       + ['VPN-OWN-620', 'VPN-OWN-621', 'VPN-OWN-622', 'VPN-OWN-630', 'VPN-OWN-631']
+                       + ['VPN-OWN-714'])  # a13-137 (owner 14.12): the version record on the stick  # a12-111 stick trust (ov_stick.NOTE_CODES); the codes the writer may hand to the daemon (a12-109: + the watchdog; 30.11 a12-110: + the stick check 431)
 DEFAULT = 0  # owner 29.11 13:58: off until the owner chooses the stick (wizard «Надёжность» or Settings)
 
 

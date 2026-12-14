@@ -118,7 +118,13 @@ function shGoNow(tun,proto,btn){
     toast(shSwitchHead(r)+codeText(r&&r.code||'')+shSwitchTail(r)+(note?' · '+note:''));
     if(typeof ovRefresh==='function'){ovRefresh();setTimeout(ovRefresh,5000);}},
     function(){if(btn)btn.disabled=false;toast(t('Нет ответа роутера: результат неизвестен','No answer from the router: the result is unknown'));});}
-function shPickList(tun,ov){var s=(typeof ovSt==='function'&&ovSt())||{},srv=(Array.isArray(s.servers)?s.servers:[]),loss=(s.ctl&&s.ctl.loss&&typeof s.ctl.loss==='object')?s.ctl.loss:{};
+/* a13-137: with the state the list is state.servers of this tunnel (state = the router's verdict: paused = held; the latency / loss = the icmp fact with its time) */
+function shPickSort(list){list.sort(function(a,b){if(!!a.bad!==!!b.bad)return a.bad?1:-1;var la=a.l==null?999:a.l,lb=b.l==null?999:b.l;if(la!==lb)return la-lb;var ra=a.r==null?99999:a.r,rb=b.r==null?99999:b.r;return ra-rb;});return list;}
+function shPickList(tun,ov){var xs=typeof ovState==='function'?ovState():null;
+  if(xs)return shPickSort((Array.isArray(xs.servers)?xs.servers:[]).filter(function(x){return x&&x.id&&x.tunnel===tun&&(ov?x.proto==='ovpn'&&x.state!=='off':x.proto==='wg');}).map(function(x){
+    var ic=x.facts&&x.facts.icmp&&typeof x.facts.icmp==='object'?x.facts.icmp:{};
+    return {id:x.id,name:x.name||x.host||x.id,ip:String(x.host||'').replace(/:\d+$/,''),cc:x.country,l:typeof ic.loss==='number'?ic.loss:null,r:typeof ic.ms==='number'?ic.ms:null,bad:x.state==='paused',off:x.state==='off'};}));
+  var s=(typeof ovSt==='function'&&ovSt())||{},srv=(Array.isArray(s.servers)?s.servers:[]),loss=(s.ctl&&s.ctl.loss&&typeof s.ctl.loss==='object')?s.ctl.loss:{};
   if(ov&&typeof infoHosts==='function')srv=infoHosts(s).filter(function(h){return h.state!=='off';});  // a12-118: status.servers = WireGuard only; the OpenVPN hosts = status.hosts
   var bl=(s.blocked&&typeof s.blocked==='object')?s.blocked:{};
   var list=srv.filter(function(x){return x&&x.id&&(ov?(/^h/.test(x.id)&&x.tunnel===tun):x.tunnel===tun&&x.usable!==false);}).map(function(x){var ip=String(x.host||'').replace(/:\d+$/,''),l=Array.isArray(loss[x.id])?loss[x.id]:Array.isArray(loss['h:'+ip])?loss['h:'+ip]:null;
@@ -292,7 +298,7 @@ function shPair(){var s=S0();return '<div class="shpair">'+shCard(s.primary,'a')
    longer push the transitions out */
 var EV24={rows:null,t:0,loading:false,err:null};
 function ev24Load(){if(EV24.loading)return;EV24.loading=true;
-  rpcCall('ownvpn_view',['action','period','until','limit'])('journal_get','1d',null,1000).then(function(r){EV24.loading=false;EV24.t=Date.now();
+  rpcCall('ownvpn_state',['part','period','limit'])('journal','1d',1000).then(function(r){EV24.loading=false;EV24.t=Date.now();
     if(!r||r.done!==true){EV24.err=(r&&r.why==='clock')?t('Часы роутера ещё не синхронизированы','The router clock is not synchronised yet'):t('Журнал недоступен','The journal is not available');EV24.rows=EV24.rows||[];}
     else{EV24.err=null;EV24.rows=(Array.isArray(r.rows)?r.rows:[]).filter(function(x){return Array.isArray(x)&&typeof x[0]==='number'&&typeof x[1]==='string';}).map(function(x){return infoEvRow([x[0],x[1],x[2]||'',x[3]||1],true);});}
     if(typeof paintLive==='function')paintLive();},function(){EV24.loading=false;EV24.t=Date.now();EV24.err=t('Нет ответа роутера','No answer from the router');EV24.rows=EV24.rows||[];});}
@@ -356,8 +362,8 @@ B['sh.day']=shDay;B['sh.trans']=shTrans;B['sh.lines']=shLines;B['sh.hlamps']=shH
 function pageHome(){
   var top='<div data-b="sh.nodata"></div><div data-b="banner"></div>'+screenTitle('Главная','Home');
   if(HV.view==='f1')return top+'<div class="shgrid"><div class="shcol"><section class="card shgold" data-g="status" aria-live="polite"><div data-b="sh.state"></div></section><section class="card shind" data-g="ind"><div data-b="sh.ind"></div></section><section class="card"><div data-b="sh.day"></div></section><section class="card"><div data-b="sh.trans"></div></section></div>'+
-    '<div class="shcol"><div data-b="sh.pair"></div>'+(S0().src==='gl'?'<div data-b="manual"></div>':'')+'<div data-b="sh.lanes"></div><section class="card"><div data-b="sh.lines"></div></section>'+shEventsCard('a')+'</div></div>';
-  return top+'<section class="card shband" data-g="status" aria-live="polite"><div data-b="sh.state"></div><div data-b="sh.bandr"></div></section><div data-b="sh.pair"></div>'+(S0().src==='gl'?'<div data-b="manual"></div>':'')+'<section class="card shind" data-g="ind"><div data-b="sh.ind"></div></section><div data-b="sh.lanes"></div>'+
+    '<div class="shcol"><div data-b="sh.pair"></div>'+(S0().src==='gl'?'<div data-b="manual"></div>':'')+'<div data-b="sh.work"></div><div data-b="sh.lanes"></div><section class="card"><div data-b="sh.lines"></div></section>'+shEventsCard('a')+'</div></div>';
+  return top+'<section class="card shband" data-g="status" aria-live="polite"><div data-b="sh.state"></div><div data-b="sh.bandr"></div></section><div data-b="sh.pair"></div>'+(S0().src==='gl'?'<div data-b="manual"></div>':'')+'<section class="card shind" data-g="ind"><div data-b="sh.ind"></div></section><div data-b="sh.work"></div><div data-b="sh.lanes"></div>'+
     '<div class="shtwo">'+shEventsCard('a')+'<div class="shcol"><section class="card"><div data-b="sh.day"></div></section><section class="card"><div data-b="sh.trans"></div></section></div></div>'+
     '<section class="card mt13"><div data-b="sh.lines"></div></section>';
 }
@@ -623,10 +629,14 @@ function bestOffText(e){
   if(e.wg>0)p.push('WireGuard: '+bestSrv(e.wg)+' × '+e.step.wg.s+t(' с',' s')+' ≈ '+bestDur(e.wg_s));
   return t('до ','up to ')+bestDur(e.off_s)+t(' без интернета на переборе',' without internet during a walk')+(p.length?' ('+p.join('; ')+')':'');
 }
+function bestOnlineText(e){  // a13-137 F12 (owner 13.12, review N-4): the bridge off + online_strict off (the default) = the move onto a fresh site «yes»
+  return t('сразу на член пары со свежим «да» сайтов: переход ≤ ','at once onto the pair member with a fresh site «yes»: a switch ≤ ')+e.on_s+t(' с (VPN-OWN-712); свои серверы перебираются за ним. Строгий перебор (настройка «Строгое ожидание перебора своего протокола»): до ',
+    ' s (VPN-OWN-712); its own servers are walked behind it. The strict walk (the setting «Strict wait for the walk of the own protocol»): up to ')+bestDur(e.off_s);
+}
 function bridgeEstHTML(cur){var e=bestOf();if(!e)return '';var on=typeof cur==='boolean'?cur:e.bridge!=='off';  // cur: the wizard's own box
   function line(k,cur,head,txt){return '<li data-best="'+k+'"'+(cur?' data-best-cur="1"':'')+'>'+(cur?'<b>':'')+esc(head)+(cur?'</b>':'')+t(' — ',' - ')+esc(txt)+(cur?' <span class="chip">'+t('сейчас','now')+'</span>':'')+'</li>';}
   return '<div class="small" data-best-box="1"><span data-best-title>'+t('Ожидаемое время без интернета при отказе сервера:','Expected time without internet when a server fails:')+'</span><ul class="mt4">'+
-    line('on',on,t('Мост вкл.','Bridge on'),bestOnText(e))+line('off',!on,t('Мост выкл. — режим максимальной защиты (строгий перебор)','Bridge off - the maximum protection mode (strict walk)'),bestOffText(e))+'</ul>'+
+    line('on',on,t('Мост вкл.','Bridge on'),bestOnText(e))+(e.online===true?line('off',!on,t('Мост выкл.','Bridge off'),bestOnlineText(e)):line('off',!on,t('Мост выкл. — режим максимальной защиты (строгий перебор)','Bridge off - the maximum protection mode (strict walk)'),bestOffText(e)))+'</ul>'+
     '<span class="tiny mute" data-best-src>'+esc(bestSrc(e))+'</span> <button type="button" class="btn sm ghost" data-act="bridgeest">'+t('Как считается','How it is computed')+'</button></div>';}
 function bestStepRow(k,e){var x=e.step[k]||{};return '<tr data-best-step="'+k+'"><td>'+esc(t(BEST_KIND[k][0],BEST_KIND[k][1]))+'</td><td class="mono">'+esc(String(x.s))+t(' с',' s')+'</td><td>'+
   esc(x.src==='live'?t('статистика роутера (VPN-OWN-203): ','router statistics (VPN-OWN-203): ')+x.n+t(' перех., медиана ',' transitions, median ')+bestNum(x.med_ds)+t(' с, p95 ',' s, p95 ')+bestNum(x.p95_ds)+t(' с',' s'):
@@ -635,6 +645,7 @@ function bridgeEstHowHTML(){var e=bestOf();if(!e)return '<p class="small">'+t('�
   var pace=e.pace>0?e.pace+t(' входов за ',' logins per ')+e.window+t(' с',' s'):t('не ограничен (правило выключено)','not limited (the rule is off)');
   var gap=e.gap>0?e.gap+t(' с',' s'):t('нет (0 или правило выключено)','none (0 or the rule is off)');
   return '<div data-best-how="1"><h3>'+t('Формула','Formula')+'</h3><ul class="small">'+
+    (e.online===true?'<li data-best-online="1">'+t('Мост выкл. при выключенном строгом ожидании (умолчание): LAN сразу уходит на член пары со свежим «да» сайтов, как мост — ','Bridge off with the strict wait off (the default): the LAN moves at once onto the pair member with a fresh site «yes», like the bridge - ')+e.step.br.s+t(' с (VPN-OWN-712). Строгий перебор ниже — только при включённой настройке «Строгое ожидание перебора своего протокола».',' s (VPN-OWN-712). The strict walk below holds only with the setting «Strict wait for the walk of the own protocol» on.')+'</li>':'')+
     '<li>'+t('Мост выкл. (строгий перебор): M = T(OpenVPN) + T(WireGuard) = ','Bridge off (strict walk): M = T(OpenVPN) + T(WireGuard) = ')+esc(bestDur(e.ov_s))+' + '+esc(bestDur(e.wg_s))+' = <b>'+esc(bestDur(e.off_s))+'</b> ('+e.off_s+t(' с',' s')+').</li>'+
     '<li>T(OpenVPN): '+esc(bestHosts(e.hosts))+t(' пары по одному входу подряд. Следующий вход — не раньше, чем через max(промежуток между входами, шаг входа) после предыдущего, и не больше разрешённого числа входов за окно; плюс шаг последнего входа. Сейчас: промежуток ',
       ' of the pair, one login after the other. The next login comes no sooner than max(the gap between logins, one login step) after the previous one, and never more logins than allowed per window; plus the step of the last login. Now: gap ')+esc(gap)+(e.sgap>0?t(', пауза после закрытия сеанса ',', pause after a session close ')+e.sgap+t(' с перед каждым входом',' s before every login'):'')+t(', темп ',', pace ')+esc(pace)+t(', шаг входа ',', login step ')+e.step.ov.s+t(' с → ',' s → ')+esc(bestDur(e.ov_s))+'.</li>'+
@@ -951,7 +962,7 @@ function setUndo(id){delete SET_STATE[id];var row=setRow(id);if(row)setRepaintRo
    collapsed (n). */
 var JF_SEC={'6h':21600,'1d':86400,'3d':259200,'7d':604800,'10d':864000};
 function jfSavedPeriod(){try{var p=localStorage.getItem('hs.jfperiod');return JF_SEC[p]?p:'6h';}catch(e){return '6h';}}  // a13-119: the chosen period is remembered in this browser
-var JF={period:jfSavedPeriod(),filter:'all',rows:[],more:null,source:null,oldest:null,now:null,loading:false,err:null,opened:false};
+var JF={period:jfSavedPeriod(),filter:'all',rows:[],more:null,cursor:null,ids:{},tok:0,source:null,oldest:null,now:null,loading:false,err:null,opened:false};
 var JF_PERIODS=[['6h','6 часов','6 hours'],['1d','Сутки','1 day'],['3d','3 дня','3 days'],['7d','Неделя','7 days'],['10d','10 дней','10 days']];
 var JF_FILTERS=[['all','Все','All'],['switch','Переходы','Transitions'],['problem','Проблемы','Problems'],['mine','Мои действия','My actions'],['probe','Пробы','Probes']];
 var JF_PROBE={'VPN-OWN-664':1,'VPN-OWN-673':1,'VPN-OWN-665':1,'VPN-OWN-290':1,'VPN-OWN-109':1,'VPN-OWN-114':1,'VPN-OWN-124':1};
@@ -977,16 +988,24 @@ function evLi(e,real){var same=e.code&&e.title===codeTitle(e.code),tm='<span cla
   return '<li data-ev="'+esc(e.code||'')+'">'+tm+lampI(e.lamp)+'<span>'+(same?codeFull(e.code,true):'<b>'+esc(title)+'</b>'+(e.code?' '+codeFull(e.code):''))+nn+(e.why?'<br>'+evDetailHTML(e.why):'')+'</span></li>';}
 function jfPaint(){var el=HV.root&&HV.root.querySelector?HV.root.querySelector('[data-jfull]'):null;if(el)el.innerHTML=jfInner();}
 function jfLoad(reset){
-  if(JF.loading)return;JF.loading=true;JF.err=null;if(reset){JF.rows=[];JF.more=null;}
+  /* a13-137 C16: a reset (another period) never waits for the answer of the old one - that answer is dropped by its token;
+     O7/C15: the next page starts at the router's stable cursor (the id of the oldest line shown), a row already shown (same id) is never added twice */
+  if(JF.loading&&!reset)return;JF.loading=true;JF.err=null;if(reset){JF.rows=[];JF.more=null;JF.cursor=null;JF.ids={};}
+  var tok=++JF.tok;
   jfPaint();
-  rpcCall('ownvpn_view',['action','period','until','limit'])('journal_get',JF.period,reset?null:JF.more,300).then(function(r){
+  rpcCall('ownvpn_state',['part','period','before','limit'])('journal',JF.period,reset?null:JF.cursor,300).then(function(r){
+    if(tok!==JF.tok)return;
     JF.loading=false;
     if(!r||r.done!==true){JF.err=(r&&r.why==='clock')?t('Часы роутера ещё не синхронизированы','The router clock is not synchronised yet'):t('Журнал недоступен','The journal is not available');jfPaint();return;}
-    JF.source=r.source;JF.oldest=typeof r.oldest==='number'?r.oldest:null;JF.now=r.now;JF.more=typeof r.more_before==='number'?r.more_before:null;
-    (Array.isArray(r.rows)?r.rows:[]).forEach(function(x){if(Array.isArray(x)&&typeof x[0]==='number'&&typeof x[1]==='string')JF.rows.push(infoEvRow([x[0],x[1],x[2]||'',x[3]||1],true));});
+    JF.source=r.source;JF.oldest=typeof r.oldest==='number'?r.oldest:null;JF.now=r.now;JF.cursor=typeof r.cursor==='string'&&r.cursor?r.cursor:null;
+    JF.more=JF.cursor?(typeof r.more_before==='number'?r.more_before:JF.cursor):null;
+    jfAdd(r.rows);
     jfPaint();
-  },function(){JF.loading=false;JF.err=t('Нет ответа роутера','No answer from the router');jfPaint();});
+  },function(){if(tok!==JF.tok)return;JF.loading=false;JF.err=t('Нет ответа роутера','No answer from the router');jfPaint();});
 }
+/* the rows of one journal page into JF (newest first); x[4] = the stable id of the line (ov_jview): a row already shown is skipped */
+function jfAdd(rows){(Array.isArray(rows)?rows:[]).forEach(function(x){if(!Array.isArray(x)||typeof x[0]!=='number'||typeof x[1]!=='string')return;
+  var id=typeof x[4]==='string'?x[4]:null;if(id&&JF.ids[id])return;if(id)JF.ids[id]=1;var e=infoEvRow([x[0],x[1],x[2]||'',x[3]||1],true);e.id=id;JF.rows.push(e);});}
 function jfSpan(s){if(typeof s!=='number'||!isFinite(s)||s<0)return '—';if(s<3600)return Math.round(s/60)+' '+t('мин','min');if(s<86400)return (s/3600).toFixed(1)+' '+t('ч','h');return (s/86400).toFixed(1)+' '+t('сут','d');}
 function jfShown(){infoBlipFix(JF.rows);return JF.rows.filter(function(e){var probe=!!JF_PROBE[e.code];return JF.filter==='all'?true:JF.filter==='switch'?e.sw:JF.filter==='problem'?e.problem:JF.filter==='mine'?e.mine:probe;});}
 function jfInner(){

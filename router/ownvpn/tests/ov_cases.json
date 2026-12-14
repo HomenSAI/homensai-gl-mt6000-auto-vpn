@@ -17621,6 +17621,34 @@
     ]
    ],
    "out": "VPN-OWN-020 start=123 x=2.5 n=-4"
+  },
+  {
+   "input": [
+    "VPN-OWN-020",
+    [
+     [
+      "r",
+      0.3333333333333333
+     ],
+     [
+      "big",
+      123456.78901234567
+     ],
+     [
+      "tiny",
+      1e-20
+     ],
+     [
+      "neg",
+      -0.1
+     ],
+     [
+      "inf",
+      Infinity
+     ]
+    ]
+   ],
+   "out": "VPN-OWN-020 r=0.33333333333333 big=123456.78901235 tiny=1e-20 neg=-0.1 inf=inf"
   }
  ],
  "plans": [
@@ -19648,6 +19676,7 @@
     "blackholes": [],
     "links": [],
     "nft": null,
+    "nft_broken": false,
     "nft_present": false,
     "peers": [],
     "routes": [],
@@ -20017,6 +20046,7 @@
     "blackholes": [],
     "links": [],
     "nft": null,
+    "nft_broken": false,
     "nft_present": false,
     "peers": [],
     "routes": [],

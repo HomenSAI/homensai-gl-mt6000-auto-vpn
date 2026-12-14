@@ -112,6 +112,7 @@ class PageSettings(unittest.TestCase):
                                                   **{k: ov_main.SETTINGS[k] for k in ov_main.ANALOG_KEYS},  # a12-110: the analogs settings
                                                   **{k: ov_main.SETTINGS[k] for k in ov_main.PROV_KEYS},  # a12-111 item 31: the reserve provider
                                                   **{k: ov_main.SETTINGS[k] for k in ov_main.LOSS_KEYS},  # a12-112 loss: the background loss probe
+                                                  **{k: ov_main.SETTINGS[k] for k in ov_main.ONLINE_KEYS},  # a13-137 stage 5: the readiness map's cadence
                                                   # a12-82: the account's OpenVPN login values (the page's OpenVPN rows)
                                                   ovpn_login_gap=120, ovpn_login_pace=6, ovpn_auth_pause=300, ovpn_unclean_pause=60,
                                                   ovpn_fail_hold=180, ovpn_later_round=0,  # a12-111 lateround  # a12-112 outage: the hold of a failed OpenVPN host (ovpn_probe: above)

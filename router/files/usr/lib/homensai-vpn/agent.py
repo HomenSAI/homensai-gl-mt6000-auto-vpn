@@ -2471,7 +2471,7 @@ def rpc(method):
                           'probe_targets':{'after':0,'limit':0},
                           'advisor':{},'advisor_apply':{'t':0.0},'advisor_settings':{'mode':'','window':0,'theta':0.0,'dur_b':0.0,'pg':0.0,'fast':False,'turbo':False,'turbo_ack':''},
                           'server_key_accept':{'profile':'','observed':''},'telegram_destination':{},'telegram_find_chat':{},'ext_check_start':{},
-                          'experiment':{},'experiment_start':{'method':'','curve':0.0,'duration':0,'report':0,'telegram':0},'experiment_stop':{},'writer_clear':{'confirm':False},'restore_info':{},'boot_timeline':{},'lane_stats':{},'setup_lanes':{'lane_id':0,'purpose':'','character':'','free_route':0,'check_url':'','priority':0,'confirm_stable':False},'restore_apply':{'confirm':False,'file':'','sha256':'','reconcile':False},'plain_channel':{'profile':'','action':''},'plain_lanes':{'action':'','lane':{},'lane_id':'','confirm':False},'channel_import':{'kind':'','name':'','file':'','username':'','password':'','check_only':False},'ownvpn':{'action':'','version':0,'rev':'','list':'','base':0,'rid':'','ops':[],'name':'','text':'','token':'','ack':'','size':0,'disk':'','tunnel':'','server':''},'ownvpn_status':{},'ownvpn_view':{'action':''}}));return
+                          'experiment':{},'experiment_start':{'method':'','curve':0.0,'duration':0,'report':0,'telegram':0},'experiment_stop':{},'writer_clear':{'confirm':False},'restore_info':{},'boot_timeline':{},'lane_stats':{},'setup_lanes':{'lane_id':0,'purpose':'','character':'','free_route':0,'check_url':'','priority':0,'confirm_stable':False},'restore_apply':{'confirm':False,'file':'','sha256':'','reconcile':False},'plain_channel':{'profile':'','action':''},'plain_lanes':{'action':'','lane':{},'lane_id':'','confirm':False},'channel_import':{'kind':'','name':'','file':'','username':'','password':'','check_only':False},'ownvpn':{'action':'','version':0,'rev':'','list':'','base':0,'rid':'','ops':[],'name':'','text':'','token':'','ack':'','size':0,'disk':'','tunnel':'','server':''},'ownvpn_status':{},'ownvpn_view':{'action':''},'ownvpn_state':{'part':'','period':'','before':'','limit':0,'until':0}}));return
     limit=65536
     if method=='channel_import':
         # a legal 48 KiB provider file can exceed 64 KiB once JSON-escaped (fuzz finding 08.11.2026): read the whole request
@@ -2556,7 +2556,8 @@ def rpc(method):
         # dispatcher); this is its Python fallback with the same rules (plain_openwrt.run). Refused on GL.iNet firmware.
         import plain_openwrt
         print(json.dumps(plain_openwrt.run(arguments)));return
-    if method in ('ownvpn','ownvpn_status','ownvpn_view'):  # a94 B7: ownvpn_view = the READ ACL method (servers_get / lane_get only)
+    if method in ('ownvpn','ownvpn_status','ownvpn_view','ownvpn_state'):  # a94 B7: ownvpn_view = the READ ACL method (servers_get / lane_get only)
+        # a13-137: ownvpn_state (read ACL) = the ONE read of the page (the state the daemon wrote + its age)
         OWN_MODE_NOT_ALLOWED='VPN-OWN-'+'129'  # OWN-MODE-NOT-ALLOWED (005-015-129): the code belongs to the own VPN table (area VPN-OWN), not to the product catalogue
         # own VPN module («Полное управление VPN», default OFF): the Lua module answers first (rpcd dispatcher ->
         # /usr/lib/homensai-ov/lua/ov_main.lua rpc); this is its Python fallback with the same rules (py/ov_main.App.rpc).

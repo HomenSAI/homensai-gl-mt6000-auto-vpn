@@ -47,7 +47,7 @@ const done=(x)=>Object.assign({done:true,code:'VPN-OWN-170',rev:8,results:[],lea
   for(const lang of ['ru','en']){
     const ru=lang==='ru';
     // ---------- «Удалить аккаунт…» ----------
-    let m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='edit'?done({results:[{i:0,code:'VPN-OWN-660',id:'i3'}]}):{});
+    let m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='edit'?done({results:[{i:0,code:'VPN-OWN-660',id:'i3'}]}):{});
     await m.open();let h=m.T.html();
     assert(/data-sv="acrm" data-id="i1" disabled/.test(h)&&/data-sv="acrm" data-id="i2" disabled/.test(h),lang+' an account with servers: the button is off');
     assert(/data-sv="acrm" data-id="i3">/.test(h),lang+' an account without servers can be removed');
@@ -65,16 +65,16 @@ const done=(x)=>Object.assign({done:true,code:'VPN-OWN-170',rev:8,results:[],lea
     assert.deepStrictEqual(ops[ops.length-1],{op:'account_remove',account:'i3'},lang+' the account removal goes after the other edits');
     assert(m.T.state().msg.includes('VPN-OWN-660'),lang+' the result code shown');
     // a refusal names the users
-    m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='edit'?{done:false,code:'VPN-OWN-193',why:'ops',rev:7,errors:[{i:0,field:'account',code:'VPN-OWN-661',why:'in_use',users:['s40','t2']}]}:{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='edit'?{done:false,code:'VPN-OWN-193',why:'ops',rev:7,errors:[{i:0,field:'account',code:'VPN-OWN-661',why:'in_use',users:['s40','t2']}]}:{});
     await m.open();m.T.run('acrm',{id:'i3'});m.dlgs[m.dlgs.length-1].buttons[1].fn(fakeD(true));m.T.save();for(let i=0;i<4;i++)await flush();
     h=m.T.html();
     assert(h.includes('VPN-OWN-661')&&h.includes('s40, t2')&&h.includes(ru?'аккаунт ещё используется':'the account is still in use'),lang+' the users are named');
     // ---------- «+ Новая полоса…» ----------
-    m=mod(lang,q=>q.action==='servers_get'?fixture({unsupported:['devices','dns_rework','lane_create']}):{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture({unsupported:['devices','dns_rework','lane_create']}):{});
     await m.open();m.T.run('view',{v:'rules'});
     assert(!m.T.html().includes('data-sv="lnew"'),lang+' an older backend: the button stays «later»');
     let rev=7;
-    m=mod(lang,q=>q.action==='servers_get'?fixture({rev}):q.action==='edit'?(rev=8,done({rev:8,results:[{i:0,code:'VPN-OWN-662',id:'c3'}]})):{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture({rev}):q.action==='edit'?(rev=8,done({rev:8,results:[{i:0,code:'VPN-OWN-662',id:'c3'}]})):{});
     await m.open();m.T.run('view',{v:'rules'});h=m.T.html();
     assert(h.includes('data-sv="lnew"'),lang+' the button is there');
     m.T.run('lnew');D=m.dlgs[m.dlgs.length-1];
@@ -92,16 +92,16 @@ const done=(x)=>Object.assign({done:true,code:'VPN-OWN-170',rev:8,results:[],lea
     assert.deepStrictEqual(e.ops,[{op:'lane_create',list:'example.com\n34.160.111.145',place:'first',other_protocol:true,name:'Proton',members:['v2'],new_wg:['s40']}],lang+' the operation');
     assert(m.T.state().msg.includes('VPN-OWN-662'),lang+' created');
     // unsaved edits first
-    m=mod(lang,q=>q.action==='servers_get'?fixture():{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():{});
     await m.open();m.T.run('ltoggle',{l:'c2',checked:false});m.T.run('lnew');D=m.dlgs[m.dlgs.length-1];
     assert(!D.buttons&&D.body.includes(ru?'несохранённые правки':'unsaved edits'),lang+' draft first');
     // ---------- VPN-OWN-179 of a members change: server -> tunnel ----------
-    m=mod(lang,q=>q.action==='servers_get'?fixture():q.action==='edit'?done({leaving:['s1'],notes:[{i:0,code:'VPN-OWN-179',server:'s1',tunnel:'t1'}]}):{});
+    m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='edit'?done({leaving:['s1'],notes:[{i:0,code:'VPN-OWN-179',server:'s1',tunnel:'t1'}]}):{});
     await m.open();m.T.run('ltoggle',{l:'c2',checked:false});m.T.save();for(let i=0;i<4;i++)await flush();
     const msg=m.T.state().msg;
     assert(msg.includes('VPN-OWN-179')&&msg.includes('n-s1 (s1)')&&!msg.includes('undefined'),lang+' the leaving server named: '+msg);
     if(!ru){
-      m=mod(lang,q=>q.action==='servers_get'?fixture():{});await m.open();
+      m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():{});await m.open();
       let all=m.T.html();m.T.run('view',{v:'rules'});all+=m.T.html();m.T.run('lnew');all+=m.dlgs[m.dlgs.length-1].body;m.T.run('view',{v:'srv'});m.T.run('acrm',{id:'i3'});all+=m.dlgs[m.dlgs.length-1].body;
       all=all.replace(/Украина|>УК</g,'');
       assert(!/[А-Яа-яЁё]/.test(all),'EN has no Russian: '+((all.match(/.{30}[А-Яа-яЁё]+.{30}/)||[])[0]));

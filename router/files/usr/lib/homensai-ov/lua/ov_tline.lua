@@ -186,7 +186,8 @@ function M.observe(app,model,view,st,now)
 end
 
 function M.status(app,st)
-  local ok,v=pcall(function() return M.view(read(app),app.ctx:wall()) end)
+  -- a13-137 O12: the daemon's own timeline (memory, this tick), never the RAM copy of at most every RAM_EVERY s (see py)
+  local ok,v=pcall(function() return M.view(type(app._tline)=='table' and app._tline or read(app),app.ctx:wall()) end)
   st.timeline=ok and v or nil
 end
 

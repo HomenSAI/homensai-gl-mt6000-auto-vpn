@@ -39690,6 +39690,12 @@
      "udp/hv_ov_dns53"
     ],
     "dns": 5358,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw1,ovw2,ovw3:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2,ovw3"
+    ],
     "hosts": [],
     "lanes": [
      "lane_video",
@@ -39730,6 +39736,12 @@
      "udp/hv_ov_dns53"
     ],
     "dns": 5358,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw1,ovw2,ovw3:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2,ovw3"
+    ],
     "hosts": [],
     "lanes": [
      "lane_video",

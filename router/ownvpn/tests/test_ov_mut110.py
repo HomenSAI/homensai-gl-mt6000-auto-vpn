@@ -562,7 +562,7 @@ class TransSummary(Twin):
         def sm(ws):
             return {'v': 1, 'kinds': {}, 'recent': [{'k': 'server-change', 'ds': 10 + i, 'w': w} for i, w in enumerate(ws)]}
         day = self.call('ov_trans.day', sm([now - 86400, now - 86399]), now)
-        self.assertEqual(day, {'n': 1, 'sum_ds': 11, 'gap_ds': 11, 'partial': False})
+        self.assertEqual(day, {'n': 1, 'sum_ds': 11, 'gap_ds': 11, 'partial': False, 'max_ds': 11})
         self.assertTrue(self.call('ov_trans.day', sm([now - 10] * 50), now)['partial'])
         self.assertFalse(self.call('ov_trans.day', sm([now - 10] * 49), now)['partial'])
         self.assertFalse(self.call('ov_trans.day', sm([now - 86400] + [now - 10] * 49), now)['partial'])
@@ -570,7 +570,7 @@ class TransSummary(Twin):
         self.assertFalse(self.call('ov_trans.day', sm([now - 90000] + [now - 10] * 49), now)['partial'])
         nw = sm([now - 10] * 50)
         nw['recent'][0].pop('w')  # an oldest record without a wall time: «>= n», never a crash
-        self.assertEqual(self.call('ov_trans.day', nw, now), {'n': 49, 'sum_ds': sum(range(11, 60)), 'gap_ds': sum(range(11, 60)), 'partial': True})
+        self.assertEqual(self.call('ov_trans.day', nw, now), {'n': 49, 'sum_ds': sum(range(11, 60)), 'gap_ds': sum(range(11, 60)), 'partial': True, 'max_ds': 59})
 
     def test_rows_and_the_journal_text(self):
         """ov_trans.py:44 (SHOW = 10 records in the status), 373 (a kind without a wall time), 378 (a bool is no wall clock), 384 (the

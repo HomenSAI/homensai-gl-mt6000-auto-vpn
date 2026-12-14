@@ -1662,6 +1662,17 @@ html.sv-lock{overflow:hidden}
   .hvx .lhhead .lhsw{width:100%}
   .hvx .lhhead .lhsw button{flex:1 1 0}
 }
+/* a13-137 «Работающие линии · N» (mockup private/design-lanes-main-20261212) and the OpenVPN hosts card */
+.lhwhead{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 9px}
+.lhwhead b i{font-style:normal;color:var(--ok)}
+.lhwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.lhwtile{border:1.5px solid var(--ok);border-radius:9px;padding:8px 10px;min-width:0;background:var(--card2)}
+.lhw1{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;line-height:1.25}
+.lhw1 span:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lhw2{font-size:11.5px;color:var(--mute);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lhw3{font-size:11px;color:var(--mute);margin-top:1px;display:flex;justify-content:space-between;gap:6px}
+.lhwp{font-size:9.5px;font-weight:700;border:1px solid var(--line);color:var(--acc);border-radius:4px;padding:0 4px}
+.lhovpn .bad{color:var(--bad)}
 
 /* a12-111 rc2 (owner 01.12 ~17:15): the card «Режимы и настройки» of «Главная» (ui/indicators.js) - one chip per mode / setting, lamp +
    name + value. Already scoped to .hvx; theme tokens of core.css (light and dark); sizes from 5 8 13 21 34. on: the green lamp on a calm chip;

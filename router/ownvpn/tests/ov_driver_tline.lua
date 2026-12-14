@@ -5,6 +5,7 @@
 --   clean  ov_tline.clean of each input -> saved
 --   key    ov_tline.key of each [prov, proto, bridge, reserve]
 --   sample ov_tline.sample(model, view) with a provider table {tid: name}
+--   status ov_tline.status of an app whose memory timeline is case.mem (nil = none) and whose RAM copy is case.ram (a13-137 O12)
 -- usage: lua5.1 ov_driver_tline.lua <dir of the module's lua files>
 local dir=arg[1]
 package.path=dir..'/?.lua;'..package.path
@@ -40,4 +41,11 @@ elseif case.op=='sample' then
     out[i]=r==nil and json.null or r
   end
   print(json.encode(out))
+elseif case.op=='status' then
+  local f=io.open(case.dir..'/timeline.json','wb');f:write(json.encode(case.ram));f:close()
+  local app={_tline=case.mem and T.clean(case.mem) or nil,ctx={wall=function() return case.wall end},
+    r=function(_,n) return case.dir..'/'..n end,p=function(_,n) return case.dir..'/flash-'..n end}
+  local st={}
+  T.status(app,st)
+  print(json.encode(st.timeline))
 end

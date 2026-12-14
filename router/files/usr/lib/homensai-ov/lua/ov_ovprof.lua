@@ -343,9 +343,15 @@ end
 function M.probe_alive(s,rec,now,fresh)  -- -> true | false | nil (unknown; see py)
   if type(rec)~='table' or type(rec.alive)~='boolean' or not pnum(rec.at) or type(s)~='table' then return nil end
   if not (now-rec.at>=0 and now-rec.at<fresh) then return nil end
-  if rec.proto~=nil and rec.proto~=s.proto then return nil end
-  if rec.port~=nil and not (pnum(rec.port) and pnum(s.port) and rec.port==s.port) then return nil end
+  local port,proto=M.probe_ep(s)  -- a13-137 C10: the endpoint as ov_ovprobe.targets probes it (see py)
+  if rec.proto~=nil and rec.proto~=proto then return nil end
+  if rec.port~=nil and not (pnum(rec.port) and rec.port==port) then return nil end
   return rec.alive
+end
+function M.probe_ep(s)  -- a13-137 C10 -> port, 'tcp'|'udp' (see py probe_ep)
+  local p=s.port
+  local port=(type(p)=='number' and p==math.floor(p) and p>0 and p<65536) and p or 1194
+  return port,(string.sub(tostring(s.proto or 'udp'),1,3)=='tcp') and 'tcp' or 'udp'
 end
 local function fresh_s(fresh) return (pnum(fresh) and fresh>0) and fresh or M.PROBE_FRESH end
 function M.probe_view(entry,ovprobe,now,fresh,cal,ep)  -- -> {dead={idx...},alive={idx...}} | nil (see py: the calibration guard; ep: R2 M-1)

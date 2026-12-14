@@ -306,6 +306,52 @@ class NoticeMixin:
         self.assertEqual(notices(lab)[-1]['n'], 5)
 
 
+def _notice_clock_back(self):
+    """a13-137: the wall clock stepped back (the last notice is 6 s in the future): the hour still holds (no second notice)"""
+    d = tempfile.TemporaryDirectory()
+    self.addCleanup(d.cleanup)
+    lab = Lab(d.name)
+    self.say(lab, C('OWN-ENABLED'), [])
+    p = os.path.join(lab.ram, 'notices.json')
+    with open(p) as f:
+        data = json.load(f)
+    data['last']['enabled'] += 6
+    with open(p, 'w') as f:
+        json.dump(data, f)
+    self.say(lab, C('OWN-ENABLED'), [])
+    self.assertEqual(len(notices(lab)), 1)
+    with open(p) as f:
+        data = json.load(f)
+    data['last']['enabled'] += 7200  # Codex r7 №8: a step back of 2 h - still held
+    with open(p, 'w') as f:
+        json.dump(data, f)
+    self.say(lab, C('OWN-ENABLED'), [])
+    self.assertEqual(len(notices(lab)), 1)
+
+
+NoticeMixin.test_clock_step_back_holds = _notice_clock_back
+
+
+def _notice_hour_limit_clock_back(self):
+    """a13-137 R6 (Codex 6.3 r6 №8): the hour limit of the notices counts its entries a few seconds «in the future» too"""
+    d = tempfile.TemporaryDirectory()
+    self.addCleanup(d.cleanup)
+    lab = Lab(d.name)
+    self.say(lab, C('OWN-ACCOUNT-SUSPECT'), [['retry_at', 5]])
+    p = os.path.join(lab.ram, 'notices.json')
+    with open(p) as f:
+        data = json.load(f)
+    data['ah'] = [data['items'][0]['t'] + 6] * ov_main.SETTINGS['tg_max_hour']  # the limit reached, the clock then stepped back 6 s
+    data['last'] = {}
+    with open(p, 'w') as f:
+        json.dump(data, f)
+    self.say(lab, C('OWN-ACCOUNT-SUSPECT'), [['retry_at', 6]])
+    self.assertEqual(len(notices(lab)), 1)  # held by the limit (before: the «future» entries were dropped and it went out)
+
+
+NoticeMixin.test_hour_limit_clock_back = _notice_hour_limit_clock_back
+
+
 class PyNotice(NoticeMixin, unittest.TestCase):
     say = staticmethod(say_py)
 
@@ -404,10 +450,10 @@ class ProductWiring(unittest.TestCase):
         self.assertNotIn('ownvpn', read)  # the setting write needs the write ACL
         self.assertIn('ownvpn', write)
         disp = (files / 'usr/libexec/rpcd/homensai-vpn').read_text(encoding='utf-8')
-        self.assertIn('call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2)', disp)
+        self.assertIn('call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2|call:ownvpn_state:2)', disp)
         self.assertIn('/usr/lib/homensai-ov/lua/ov_main.lua rpc "$2"', disp)
         agent = (files / 'usr/lib/homensai-vpn/agent.py').read_text(encoding='utf-8')
-        self.assertIn("if method in ('ownvpn','ownvpn_status','ownvpn_view'):", agent)
+        self.assertIn("if method in ('ownvpn','ownvpn_status','ownvpn_view','ownvpn_state'):", agent)
 
 
 @unittest.skipUnless(LUA, 'lua5.1 not installed')

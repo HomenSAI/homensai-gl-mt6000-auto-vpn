@@ -318,6 +318,27 @@ class Daemon(unittest.TestCase):
             ov_prov.provider_of_tunnel = orig
 
 
+    def test_status_reads_the_daemon_memory(self):
+        """a13-137 O12: the daemon's status (the core state) takes the timeline of its memory (this tick), never the RAM copy written at
+        most every RAM_EVERY s; another process (no memory) reads the copy. Both twins."""
+        import ov_exec
+        ram = {'v': 1, 'b': [[W0 // 300, 0, 0, 0, {K1: 30}]], 'dn': None}
+        mem = {'v': 1, 'b': [[W0 // 300, 25, 1, 25, {K1: 30}]], 'dn': 25}
+        os.makedirs(os.path.join(self.tmp, 'lua'))
+        ov_exec.write_json(os.path.join(self.tmp, 'ram', T.FILE), ram, sync=False)
+        app = FakeApp(self.tmp)
+        st = {}
+        T.status(app, st)
+        self.assertEqual((st['timeline']['b'][0][1], st['timeline']['dn']), (0, None), 'no memory: the RAM copy')
+        app._tline = T.clean(mem)
+        T.status(app, st)
+        self.assertEqual((st['timeline']['b'][0][1], st['timeline']['dn']), (25, 25), 'the daemon: its memory')
+        if LUA:
+            for m, want in ((None, (0, None)), (mem, (25, 25))):
+                got = run_lua({'op': 'status', 'dir': os.path.join(self.tmp, 'lua'), 'ram': ram, 'mem': m, 'wall': W0 + 10})
+                self.assertEqual((got['b'][0][1], got.get('dn')), want, 'lua')
+
+
 @unittest.skipUnless(LUA, 'lua5.1 not installed')
 class Twin(unittest.TestCase):
     def test_seq(self):

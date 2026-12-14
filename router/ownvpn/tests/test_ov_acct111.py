@@ -314,7 +314,7 @@ class AppEdit(unittest.TestCase):
 class Rpcd(unittest.TestCase):
     def test_ownvpn_request_file_under_umask_077(self):
         text = (PKG.parent.parent / 'libexec' / 'rpcd' / 'homensai-vpn').read_text(encoding='utf-8')
-        branch = text[text.index('call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2)'):]
+        branch = text[text.index('call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2|call:ownvpn_state:2)'):]
         branch = branch[:branch.index(';;')]
         self.assertIn('req=$(umask 077; mktemp /var/run/homensai-vpn/rpc-in.XXXXXX', branch)
         self.assertNotIn('req=$(mktemp', branch)

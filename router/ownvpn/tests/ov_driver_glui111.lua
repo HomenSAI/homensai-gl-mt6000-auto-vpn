@@ -24,10 +24,10 @@ if case.op == 'serve' then
   out(res)
 elseif case.op == 'status' then
   local M = dofile(case.lib)
-  out(M.status({conf = case.conf, ram = case.ram, now = null(case.now), lang = null(case.lang)}))
+  out(M.status({conf = case.conf, ram = case.ram, now = null(case.now), lang = null(case.lang), up = null(case.up), boot = null(case.boot), proc = null(case.proc)}))
 elseif case.op == 'summary' then
   local M = dofile(case.lib)
-  out(M.summary(null(case.mode), null(case.core), null(case.model), null(case.ovpn), null(case.now), null(case.lang)))
+  out(M.summary(null(case.mode), null(case.core), null(case.model), null(case.ovpn), null(case.now), null(case.lang), null(case.up), null(case.boot), null(case.gone)))
 elseif case.op == 'rpc' then
   local obj = assert(loadstring(case.src, 'homensai_ov'))()
   local keys = {}

@@ -350,8 +350,15 @@ local function same_rule(a,b)
   return true
 end
 
--- A81-04: the routing kill switch objects of an applied (or wanted) state a kernel read does not show (see py routing_missing)
-function M.routing_missing(desired,observed)
+-- a13-137 C3, owner 13.12: a tunnel device of ours (ovwN / ovoN) keeps its route in a blackhole-only table (see py _tunnel_dev)
+local function tunnel_dev(d)
+  return type(d)=='string' and (string.find(d,'^ovw%d$') or string.find(d,'^ovw%d%d$') or string.find(d,'^ovo%d$')
+    or string.find(d,'^ovo%d%d$'))~=nil
+end
+
+-- A81-04: the routing kill switch objects of an applied (or wanted) state a kernel read does not show (see py routing_missing);
+-- a13-137 C1: + route:<table> (live = the alive OpenVPN devices the caller knows)
+function M.routing_missing(desired,observed,live)
   local d=type(desired)=='table' and desired or {}
   local o=type(observed)=='table' and observed or {}
   local have={}
@@ -371,6 +378,30 @@ function M.routing_missing(desired,observed)
   for _,t in ipairs(tables) do
     local n='hole:'..tostring(t)
     if not seen[n] and not holes[tostring(t)] then seen[n]=true;out[#out+1]=n end
+  end
+  -- a13-137 C1/C3: the working routes (see py routing_missing): judged only for a device that exists (a link of the read or `live`)
+  local alive={}
+  for _,x in ipairs(o.links or {}) do if type(x)=='table' and type(x.dev)=='string' then alive[x.dev]=true end end
+  for _,x in ipairs(type(live)=='table' and live or {}) do if type(x)=='string' then alive[x]=true end end
+  local routes={}
+  for _,x in ipairs(o.routes or {}) do if type(x)=='table' then routes[#routes+1]=x end end
+  local rtab={}
+  for _,r in ipairs(d.routes or {}) do rtab[tostring(r.table)]=true end
+  for _,r in ipairs(d.routes or {}) do
+    local n='route:'..tostring(r.table)
+    if not seen[n] and type(r.dev)=='string' and alive[r.dev] then
+      local has,other=false,false
+      for _,x in ipairs(routes) do
+        if x.table==r.table then if x.dev==r.dev then has=true else other=true end end
+      end
+      if not has or other then seen[n]=true;out[#out+1]=n end
+    end
+  end
+  for _,h in ipairs(d.holes or {}) do
+    local n='route:'..tostring(h)
+    if not rtab[tostring(h)] and not seen[n] then
+      for _,x in ipairs(routes) do if x.table==h and not tunnel_dev(x.dev) then seen[n]=true;out[#out+1]=n;break end end
+    end
   end
   table.sort(out)
   return out
@@ -403,7 +434,7 @@ local function list(v) if type(v)=='table' then return v end;return {} end
 local function empty_obs(o)
   o=type(o)=='table' and o or {}
   return {links=list(o.links),peers=list(o.peers),routes=list(o.routes),blackholes=list(o.blackholes),rules=list(o.rules),
-    nft=type(o.nft)=='string' and o.nft or nil,nft_present=o.nft_present==true}
+    nft=type(o.nft)=='string' and o.nft or nil,nft_present=o.nft_present==true,nft_broken=o.nft_broken==true}
 end
 
 -- fail_closed=true while the mode is on and GL's client is off (Nano D1): the nft table creation has no undo, so no
@@ -439,9 +470,16 @@ function M.build(d,observed,fail_closed)
     -- stage A: the union counts the endpoints of the new AND the old peers and guards the new and the old addresses
     texts['nft:union']=M.nft_text(union,d.lanes,d['local'],d.dns,M.ext(cat(d.peers,o.peers),cat(d.links,o.links)),d.direct,d.deny53==true,d.noct==true,d.carry)
     if ipt then texts['nftx:union']=M.fw_nft_text(texts['nft:union']);texts['ipt:union']=M.ipt_text(texts['nft:union']) end
+    local st='union'
+    if o.nft_broken then  -- a13-137 F1 (review C1): the broken table is removed and written anew in ONE atomic nft -f (see py)
+      local pre='add table inet '..M.NFT_TABLE..'\ndelete table inet '..M.NFT_TABLE..'\n'
+      st='rearm'
+      texts['nft:rearm']=pre..texts['nft:union']
+      if ipt then texts['nftx:rearm']=pre..texts['nftx:union'];texts['ipt:rearm']=texts['ipt:union'] end
+    end
     if texts['nft:union']~=o.nft then
-      if ipt then M.ipt_steps(add,o,'union',fail_closed)
-      elseif o.nft==nil then add('killswitch',cmd({'nft','-f','/dev/stdin'},'nft:union',(not fail_closed) and NFTDEL or nil))
+      if ipt then M.ipt_steps(add,o,st,fail_closed)
+      elseif o.nft==nil then add('killswitch',cmd({'nft','-f','/dev/stdin'},'nft:'..st,(not fail_closed) and NFTDEL or nil))
       else add('killswitch',cmd({'nft','-f','/dev/stdin'},'nft:union',{'nft','-f','/dev/stdin'},'nft:old')) end
     end
   end
@@ -523,6 +561,7 @@ function M.build(d,observed,fail_closed)
   for i,r in ipairs(d.routes) do route_tables[i]=r.table end
   local holes={}
   for _,h in ipairs(d.holes or {}) do if not contains(route_tables,h) then holes[#holes+1]=h end end
+  local moved={}  -- a13-137 C1: table -> the device of the route `ip route replace` moves in place (see py)
   for _,h in ipairs(holes) do
     if not contains(o.blackholes,h) then
       local t=tostring(h)
@@ -536,8 +575,10 @@ function M.build(d,observed,fail_closed)
       add('routes',cmd({'ip','route','replace','blackhole','default','metric',B,'table',t,'proto',M.RT_PROTO},nil,
         {'ip','route','del','blackhole','default','metric',B,'table',t}))
     end
-    local orr
-    for _,x in ipairs(o.routes) do if x.table==r.table then orr=x;break end end
+    local orr  -- a13-137 C1: the route on the wanted device when the table has one (see py)
+    for _,x in ipairs(o.routes) do if x.table==r.table and x.dev==r.dev then orr=x;break end end
+    if orr==nil then for _,x in ipairs(o.routes) do if x.table==r.table then orr=x;break end end end
+    if orr~=nil and orr.dev~=r.dev then moved[r.table]=orr.dev end
     if orr==nil then
       add('routes',cmd({'ip','route','replace','default','dev',r.dev,'table',t,'proto',M.RT_PROTO},nil,
         {'ip','route','del','default','dev',r.dev,'table',t}))
@@ -592,10 +633,16 @@ function M.build(d,observed,fail_closed)
     end
   end
   -- 6 cleanup
+  local kept={}
   for _,x in ipairs(o.rules) do
     local keep=false
     for _,r in ipairs(d.rules) do if same_rule(x,r) then keep=true end end
-    if not keep then
+    if keep then  -- a13-137 C13: a second instance of a wanted rule goes, no undo (see py)
+      local dup=false
+      for _,y in ipairs(kept) do if same_rule(x,y) then dup=true end end
+      if dup then add('cleanup',cmd(M.rule_del(x)))
+      else kept[#kept+1]=x end
+    else
       local spec=rule_spec(x)
       add('cleanup',cmd(cat({'ip','rule','del','priority',tostring(x.prio)},spec),nil,cat({'ip','rule','add','priority',tostring(x.prio)},spec)))
     end
@@ -619,10 +666,17 @@ function M.build(d,observed,fail_closed)
   for i,r in ipairs(d.routes) do want_tables[i]=r.table end
   for _,h in ipairs(holes) do want_tables[#want_tables+1]=h end
   for _,x in ipairs(o.routes) do
-    if not contains(want_tables,x.table) then
-      local t=tostring(x.table)
+    local t=tostring(x.table)
+    local want
+    for _,r in ipairs(d.routes) do if r.table==x.table then want=r;break end end
+    if want==nil and contains(want_tables,x.table) and tunnel_dev(x.dev) then  -- C3, owner 13.12: kept (see py _tunnel_dev)
+    elseif want==nil then  -- a gone table / C3: a blackhole-only table loses a route on a device that is not ours (see py)
       add('cleanup',cmd({'ip','route','del','default','dev',x.dev,'table',t},nil,
         {'ip','route','replace','default','dev',x.dev,'table',t,'proto',M.RT_PROTO}))
+    elseif x.dev~=want.dev and moved[x.table]~=x.dev then  -- a13-137 C1: a contradicting route (see py)
+      local st=cmd({'ip','route','del','default','dev',x.dev,'table',t})
+      st.ok_rc={0,2}
+      add('cleanup',st)
     end
   end
   for _,b in ipairs(o.blackholes) do
@@ -665,7 +719,7 @@ function M.ipt_steps(add,o,which,fail_closed)
 end
 
 -- a12-98 (review ARCH-96 AR-20): the kill switch of the applied state again WITHOUT a kernel read (see py rearm_steps)
-function M.rearm_steps(d)
+function M.rearm_steps(d,rebuild)  -- a13-137 R11: rebuild = remove + write anew atomically (see py)
   if type(d)~='table' or type(d.owned)~='table' then return {} end
   local tables,seen={},{}
   local function addt(t) if type(t)=='number' and not seen[t] then seen[t]=true;tables[#tables+1]=t end end
@@ -676,15 +730,16 @@ function M.rearm_steps(d)
     out[#out+1]={argv={'ip','route','replace','blackhole','default','metric',M.BLACKHOLE_METRIC,'table',string.format('%d',t),'proto',M.RT_PROTO}}
   end
   local text=M.nft_text(d.owned,d.lanes or {},d['local'],d.dns,M.ext(d.peers,d.links),d.direct,d.deny53==true,d.noct==true,d.carry)
+  local pre=rebuild and ('add table inet '..M.NFT_TABLE..'\ndelete table inet '..M.NFT_TABLE..'\n') or ''
   if d.fw=='ipt' then
     local r,h={},{}
     for i,x in ipairs(M.IPT_RESTORE) do r[i]=x end
     for i,x in ipairs(M.IPT_HOOKS) do h[i]=x end
-    out[#out+1]={argv={'nft','-f','/dev/stdin'},stdin=M.fw_nft_text(text)}
+    out[#out+1]={argv={'nft','-f','/dev/stdin'},stdin=pre..M.fw_nft_text(text)}
     out[#out+1]={argv=r,stdin=M.ipt_text(text)}
     out[#out+1]={argv=h}
   else
-    out[#out+1]={argv={'nft','-f','/dev/stdin'},stdin=text}
+    out[#out+1]={argv={'nft','-f','/dev/stdin'},stdin=pre..text}
   end
   return out
 end

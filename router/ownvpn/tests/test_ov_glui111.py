@@ -343,11 +343,17 @@ MODEL = {
                 {'id': 'v2', 'servers': [{'id': 'h1', 'host': '187.40.16.218', 'port': 1194, 'name': 'nl10.nordvpn.com', 'country': 'nl'}]}],
 }
 NOW = 1796071519
+UP = 5000.0
+BOOT = '1f0e8d7c-6b5a-4938-8271-605f4e3d2c1b'
+SRV = {'t1': 's12', 't2': 's40', 'v1': 'h1', 'v2': 'h1'}  # R2-7: an OpenVPN carrier's server = its host row id (ov_state.carrier)
 
 
-def core(t=NOW - 5, wan='up', c1='t1', c2='v2'):
-    return {'t': t, 'wan': wan, 'mode': 'on', 'channels': [{'id': 'c1', 'role': 'pair', 'carrier': c1}, {'id': 'c2', 'role': 'lane', 'carrier': c2}],
-            'tunnels': [{'id': 't1', 'dev': 'ovw1', 'server': 's12'}, {'id': 't2', 'dev': 'ovw2', 'server': 's40'}]}
+def core(t=NOW - 5, wan='up', c1='t1', c2='v2', boot=BOOT, lim=30):
+    """a13-137 F13: the page's core state <ram>/core-state.json (ov_state.build) - the one source of the note's verdicts; t = the wall time
+    of the state (meta.made_at), its uptime meta.up follows it"""
+    return {'meta': {'v': 1, 'boot': boot, 'up': UP - (NOW - t), 'made_at': t, 'stale_after_s': lim, 'source': 'daemon'},
+            'internet': {'lan': 'up', 'wan': wan}, 'pair': {'channel': 'c1', 'carrier': {'tunnel': c1, 'server': SRV[c1]}},
+            'lanes': [{'id': 'c2', 'via': {'tunnel': c2, 'server': SRV[c2]}}]}
 
 
 OVPN = {'v1': {'now': [SECRETS[3], 1231, 'udp'], 'host': SECRETS[3], 'verdict': 'alive'},
@@ -370,17 +376,22 @@ class Status(unittest.TestCase):
         self.conf, self.ram = self.tmp / 'conf', self.tmp / 'ram'
         self.conf.mkdir()
         self.ram.mkdir()
+        self.proc = self.tmp / 'proc'  # R3-7: a live module daemon (its pid + cmdline), the rpc's freshness rule
+        (self.proc / '4242').mkdir(parents=True)
+        (self.proc / '4242' / 'cmdline').write_bytes(b'python3\x00/usr/lib/homensai-ov/py/ov_main.py\x00daemon\x00')
+        (self.ram / 'daemon.pid').write_text('4242')
 
     def files(self, mode='{"mode":"on"}', core_=None, model=MODEL, ovpn=OVPN):
-        for p, v in ((self.conf / 'mode.json', mode), (self.ram / 'core.json', core_), (self.conf / 'model.json', model), (self.ram / 'ovpn.json', ovpn)):
+        for p, v in ((self.conf / 'mode.json', mode), (self.ram / 'core-state.json', core_), (self.conf / 'model.json', model), (self.ram / 'ovpn.json', ovpn)):
             if v is None:
                 if p.exists():
                     p.unlink()
             else:
                 p.write_text(v if isinstance(v, str) else json.dumps(v))
 
-    def status(self, now=NOW, lang='ru'):
-        return norm(lua({'op': 'status', 'lib': str(GLUI / 'glui_status.lua'), 'conf': str(self.conf), 'ram': str(self.ram), 'now': now, 'lang': lang}))
+    def status(self, now=NOW, lang='ru', up=UP, boot=BOOT):
+        return norm(lua({'op': 'status', 'lib': str(GLUI / 'glui_status.lua'), 'conf': str(self.conf), 'ram': str(self.ram), 'now': now, 'lang': lang,
+                         'up': up, 'boot': boot, 'proc': str(self.proc)}))
 
     def test_on(self):
         self.files(core_=core())
@@ -396,6 +407,26 @@ class Status(unittest.TestCase):
         s = self.status()
         self.assertEqual(s['channels'][0], {'id': 'c1', 'role': 'pair', 'proto': 'openvpn', 'server': 'de1552.nordvpn.com', 'country': 'DE'})
         self.assertEqual(s['channels'][1], {'id': 'c2', 'role': 'lane', 'proto': 'wireguard', 'server': 'x' * 64})
+        # R2-7 (Codex 6.3 re-review №7): ovpn.json's host on another server never mixes in - the core state's server wins
+        self.files(core_=core(), ovpn=dict(OVPN, v2={'now': ['198.51.100.99', 1194, 'udp'], 'host': '198.51.100.99'}))
+        self.assertEqual(self.status()['channels'][1]['server'], 'nl10.nordvpn.com')
+
+    def test_r2_7_a_dead_daemons_state_is_stale_at_once(self):
+        """R2-7: the rpc's rule - the daemon's pid is not a live module daemon = stale now, not after stale_after_s"""
+        self.files(core_=core())
+        (self.ram / 'daemon.pid').write_text('999999')  # no such process
+        s = self.status()
+        self.assertEqual(s['state'], 'stale')
+        (self.ram / 'daemon.pid').unlink()  # R3-7 (Codex 6.3 r3 №7): no pid file = gone, like the rpc
+        self.assertEqual(self.status()['state'], 'stale')
+        (self.ram / 'daemon.pid').write_text('4242')
+        self.assertEqual(self.status()['state'], 'on')
+        r = norm(lua({'op': 'summary', 'lib': str(GLUI / 'glui_status.lua'), 'mode': {'mode': 'on'}, 'core': core(), 'model': MODEL,
+                      'ovpn': OVPN, 'now': NOW, 'lang': 'ru', 'up': UP, 'boot': BOOT, 'gone': False}))
+        self.assertEqual(r['state'], 'on')
+        r = norm(lua({'op': 'summary', 'lib': str(GLUI / 'glui_status.lua'), 'mode': {'mode': 'on'}, 'core': dict(core(), meta=dict(core()['meta'], source='rpc')),
+                      'model': MODEL, 'ovpn': OVPN, 'now': NOW, 'lang': 'ru', 'up': UP, 'boot': BOOT, 'gone': True}))
+        self.assertEqual(r['state'], 'on')  # a state the rpc built (mode off / no daemon) is not the daemon's
 
     def test_white_list(self):
         self.files(core_=core(c1='v1'))
@@ -408,9 +439,18 @@ class Status(unittest.TestCase):
             self.assertNotIn(bad, text)
 
     def test_states(self):
-        self.files(core_=core(t=NOW - 181))
+        self.files(core_=core(t=NOW - 31))
         s = self.status()
-        self.assertEqual((s['state'], s['code'], s['age']), ('stale', 'VPN-OWN-604', 181))
+        self.assertEqual((s['state'], s['code'], s['age']), ('stale', 'VPN-OWN-604', 31))  # F13: the core state's own bound (30 s)
+        self.files(core_=core(t=NOW - 31, lim=60))
+        self.assertEqual(self.status()['state'], 'on')  # the bound the state carries
+        self.files(core_=core(boot='another-boot'))
+        self.assertEqual((self.status()['state'], self.status()['code']), ('stale', 'VPN-OWN-604'))  # another boot = no current state
+        self.files(core_=core())
+        (self.ram / 'core.json').write_text(json.dumps({'t': NOW, 'wan': 'up', 'channels': []}))
+        (self.ram / 'core-state.json').unlink()
+        self.assertEqual(self.status()['state'], 'stale')  # F13: a fresh core.json alone is no current state (one core)
+        (self.ram / 'core.json').unlink()
         self.files(core_=None)
         self.assertEqual(self.status()['state'], 'stale')
         self.files(core_=core(wan='down'))
@@ -436,13 +476,22 @@ class Status(unittest.TestCase):
         self.assertEqual([self.status(lang=x)['lang'] for x in ('ru', 'RU', 'ru_RU', 'en', 'de', None)], ['ru', 'ru', 'ru', 'en', 'en', 'en'])
 
     def test_rpc_object(self):
-        self.files(core_=core())
+        # the rpc passes no clock: the note reads the kernel's uptime and boot id (F13) - the core state of this boot, written now
+        try:
+            up = float(Path('/proc/uptime').read_text().split()[0])
+            boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+        except OSError:
+            self.skipTest('no /proc')
+        c = core(boot=boot)
+        c['meta']['up'] = up
+        self.files(core_=c)
         src = (GLUI / 'rpc_homensai_ov.lua').read_text(encoding='utf-8')
         self.assertIn("local SRC = '/usr/lib/homensai-ov/glui/glui_status.lua'", src)
         # the real module under a test root: the rpc reads /etc/homensai-ov (absent here) = mode off
         lib = self.tmp / 'glui_status.lua'
         lib.write_text((GLUI / 'glui_status.lua').read_text(encoding='utf-8').replace("M.CONF = '/etc/homensai-ov'", "M.CONF = '%s'" % self.conf.as_posix())
-                       .replace("M.RAM = '/var/run/homensai-ov'", "M.RAM = '%s'" % self.ram.as_posix()), encoding='utf-8')
+                       .replace("M.RAM = '/var/run/homensai-ov'", "M.RAM = '%s'" % self.ram.as_posix())
+                       .replace("(opt.proc or '/proc')", "(opt.proc or '%s')" % self.proc.as_posix()), encoding='utf-8')  # R3-7: the fake daemon
         r = norm(lua({'op': 'rpc', 'src': src.replace('/usr/lib/homensai-ov/glui/glui_status.lua', lib.as_posix())}))
         self.assertEqual(r['methods'], ['glui_status'])
         self.assertEqual((r['res']['mode'], r['res']['lang']), ('on', 'en'), 'no uci in the test: GL language unknown = en')

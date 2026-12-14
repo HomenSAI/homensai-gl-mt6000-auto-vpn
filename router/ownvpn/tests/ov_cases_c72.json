@@ -1964,6 +1964,13 @@
      "udp/hv_ov_dns53"
     ],
     "dns": 5353,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw9:accept",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2,ovw9"
+    ],
     "hosts": [
      "203.0.113.1"
     ],
@@ -2014,6 +2021,13 @@
      "udp/hv_ov_dns53"
     ],
     "dns": null,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw9:accept",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2,ovw9"
+    ],
     "hosts": [
      "203.0.113.1"
     ],
@@ -2077,6 +2091,13 @@
      "udp/hv_ov_dns53"
     ],
     "dns": 5353,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw9:accept",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2,ovw9"
+    ],
     "hosts": [
      "203.0.113.1"
     ],
@@ -4002,6 +4023,7 @@
     "ipt_present": true,
     "links": [],
     "nft": "add table inet homensai_ov\nadd chain inet homensai_ov forward { type filter hook forward priority -5; policy accept; }\nadd chain inet homensai_ov prerouting { type filter hook prerouting priority -150; policy accept; }\nadd chain inet homensai_ov postrouting { type nat hook postrouting priority 100; policy accept; }\nadd chain inet homensai_ov dstnat { type nat hook prerouting priority -100; policy accept; }\nadd chain inet homensai_ov output { type route hook output priority -150; policy accept; }\nadd chain inet homensai_ov outfilter { type filter hook postrouting priority 0; policy accept; }\nadd chain inet homensai_ov raw { type filter hook prerouting priority -300; policy accept; }\nadd chain inet homensai_ov input { type filter hook input priority 0; policy accept; }\nflush chain inet homensai_ov forward\nflush chain inet homensai_ov prerouting\nflush chain inet homensai_ov postrouting\nflush chain inet homensai_ov dstnat\nflush chain inet homensai_ov output\nflush chain inet homensai_ov outfilter\nflush chain inet homensai_ov raw\nflush chain inet homensai_ov input\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 53 counter drop comment \"hv_ov_dns53\"\nadd rule inet homensai_ov input iifname != \"lo\" udp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" tcp dport 3053 counter drop comment \"hv_ov_dns_adg\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto udp ct direction original ct original proto-dst { 53, 853 } udp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov input iifname != \"lo\" meta l4proto tcp ct direction original ct original proto-dst { 53, 853 } tcp dport != 5353 counter drop comment \"hv_ov_dns53o\"\nadd rule inet homensai_ov forward meta nfproto ipv6 counter drop comment \"hv_ov_leak6\"\nadd rule inet homensai_ov forward oifname { \"ovw1\" } tcp flags syn tcp option maxseg size set rt mtu comment \"hv_ov_mss\"\nadd rule inet homensai_ov forward iifname \"br-lan\" oifname { \"ovw1\" } accept\nadd rule inet homensai_ov forward iifname \"br-lan\" counter drop comment \"hv_ov_leak\"\nadd rule inet homensai_ov forward oifname != { \"br-lan\", \"ovw1\" } counter drop comment \"hv_ov_out\"\nadd rule inet homensai_ov postrouting oifname { \"ovw1\" } masquerade\nadd rule inet homensai_ov dstnat iifname \"br-lan\" udp dport 53 counter redirect to :5353\nadd rule inet homensai_ov dstnat iifname \"br-lan\" tcp dport 53 counter redirect to :5353\n",
+    "nft_broken": false,
     "nft_present": false,
     "peers": [],
     "routes": [],

@@ -4604,6 +4604,9 @@
      {
       "dev": "blackhole",
       "dst": "default",
+      "metric": 1,
+      "one": true,
+      "proto": null,
       "table": 5213
      }
     ],
@@ -4747,6 +4750,9 @@
      {
       "dev": "blackhole",
       "dst": "default",
+      "metric": 1,
+      "one": true,
+      "proto": null,
       "table": 5213
      }
     ],
@@ -4886,6 +4892,9 @@
      {
       "dev": "blackhole",
       "dst": "default",
+      "metric": 1,
+      "one": true,
+      "proto": null,
       "table": 5213
      }
     ],
@@ -5139,6 +5148,12 @@
      "udp/hv_ov_dns6"
     ],
     "dns": null,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2"
+    ],
     "hosts": [],
     "lanes": [
      "lane_dst_a",
@@ -5175,6 +5190,12 @@
      "udp/hv_ov_dns6"
     ],
     "dns": null,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw1:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1"
+    ],
     "hosts": [],
     "lanes": [],
     "local": [],

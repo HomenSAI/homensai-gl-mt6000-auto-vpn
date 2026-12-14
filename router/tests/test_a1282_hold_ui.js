@@ -32,7 +32,7 @@ function mod(lang,answer){
   return {api,T:api._t,log,dlgs,open:()=>api.open(null,{}),edits:()=>log.filter(x=>x.action==='edit')};
 }
 const OFF={on:false,country:null,leave:false,after:30,to:null,state:'off',code:null,waited:null,left:null};
-const ok=h=>q=>q.action==='servers_get'?fixture(h):{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
+const ok=h=>q=>(q.action==='servers_get'||q.part==='servers')?fixture(h):{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
 (async()=>{
   assert(src.includes("'VPN-OWN-194'")&&src.includes("'VPN-OWN-195'")&&src.includes("'VPN-OWN-196'"),'the codes are known to the page');
   for(const lang of ['ru','en']){
@@ -81,7 +81,7 @@ const ok=h=>q=>q.action==='servers_get'?fixture(h):{done:true,code:'VPN-OWN-170'
     assert(m.T.html().includes(ru?'Уход в другие страны выключен':'Leaving to other countries is off'),lang+' Lua shape');
     assert.deepStrictEqual(plain(m.T.val('hold','c1')),{on:true,country:'de',leave:false,after:30,to:null},lang+' {} = any');
     // a Stable lane keeps its country: the leave switch is locked
-    m=mod(lang,q=>{if(q.action!=='servers_get')return {done:true};const f=fixture({c2:Object.assign({},OFF)});f.lines[1].fallback.locked=true;return f;});await m.open();
+    m=mod(lang,q=>{if((q.action!=='servers_get'&&q.part!=='servers')&&q.part!=='servers')return {done:true};const f=fixture({c2:Object.assign({},OFF)});f.lines[1].fallback.locked=true;return f;});await m.open();
     m.T.run('hold',{l:'c2'});assert(/data-hlv[^>]* disabled/.test(m.dlgs[m.dlgs.length-1].body),lang+' stable: leave locked');
     assert.strictEqual(typeof m.T.holdCommit('c2',{on:true,country:'nl',leave:true,after:30,to:null}),'string',lang+' stable: no leave');
     assert.strictEqual(m.T.holdCommit('c2',{on:true,country:'nl',leave:false,after:30,to:null}),true,lang+' stable: holding is fine');

@@ -266,7 +266,7 @@ def feed(s, now, t, code, fields):
                 if k not in pb:
                     pb.append(k)
         return recs
-    if code in (C('OWN-CHANNEL-SWITCH'), C('OWN-BRIDGE'), C('OWN-RETURN-PRIMARY'), C('OWN-LANE-HOME')):
+    if code in (C('OWN-CHANNEL-SWITCH'), C('OWN-BRIDGE'), C('OWN-ONLINE-MOVE'), C('OWN-RETURN-PRIMARY'), C('OWN-LANE-HOME')):
         to, frm = _str(f.get('to')), _str(f.get('from'))
         if f.get('phase') != 'COMMITTED' or to is None:
             return recs
@@ -281,7 +281,7 @@ def feed(s, now, t, code, fields):
         if code in (C('OWN-RETURN-PRIMARY'), C('OWN-LANE-HOME')) and o is None:
             if not c['taint']:
                 recs.append(_close(s, _open(s, now, frm, False), ch, 'return-primary', t, to))
-        elif code == C('OWN-BRIDGE'):
+        elif code in (C('OWN-BRIDGE'), C('OWN-ONLINE-MOVE')):  # a13-137 F11: 712 = the bridge start with the bridge off
             if o is None and not c['taint']:
                 o = _open(s, now, frm, f.get('leave') is True)
                 s['open'][ch] = o
@@ -468,12 +468,12 @@ def gap_of(r):
 
 def day(sm, now):
     """E82-08 (review -82): «За 24 часа» from EVERY kept record (KEEP), not only the SHOW the status lists -> {'n', 'sum_ds', 'gap_ds',
-    'partial'}: the records with a wall time younger than DAY s; gap = their time without internet (not a bridge, not a way back);
+    'partial', 'max_ds'}: the records with a wall time younger than DAY s; max = the longest of them (a13-137 core state); gap = their time without internet (not a bridge, not a way back);
     partial = the store is full and its oldest record is not older than the day (older ones of the same day were dropped: «>= n»)."""
     rec = [r for r in sm['recent'] if 'w' in r and now - r['w'] < DAY]
     old = sm['recent'][0] if sm['recent'] else None
     return {'n': len(rec), 'sum_ds': min(sum(r['ds'] for r in rec), INT_MAX),
-            'gap_ds': min(sum(r['ds'] for r in rec if gap_of(r)), INT_MAX),
+            'gap_ds': min(sum(r['ds'] for r in rec if gap_of(r)), INT_MAX), 'max_ds': min(max([r['ds'] for r in rec] or [0]), INT_MAX),
             'partial': len(sm['recent']) >= KEEP and not ('w' in old and now - old['w'] >= DAY)}
 
 

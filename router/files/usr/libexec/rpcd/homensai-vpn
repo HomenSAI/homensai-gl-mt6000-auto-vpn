@@ -210,7 +210,8 @@ case "$1:$2:$#" in
             rc=$?; rm -f "$req"; exit $rc
         fi
         ;;
-    call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2)
+    call:ownvpn:2|call:ownvpn_status:2|call:ownvpn_view:2|call:ownvpn_state:2)
+        # a13-137: ownvpn_state (read ACL) = the ONE read of the page: the state the daemon wrote + its age, nothing written
         # own VPN module («Свой VPN», default OFF): status read (read ACL), the read of the server list / a lane's addresses
         # (ownvpn_view, read ACL: servers_get and lane_get only) and the owner's setting write
         # (write ACL; confirm needs the current warning version) in Lua (ov_main.lua rpc, its own process, the module

@@ -13,6 +13,7 @@ if case.op=='select' then
   local r=J.select(case.lines,nul(case.since),nul(case.upto),case.limit)
   if r.more_before==nil then r.more_before=json.null end
   if r.oldest==nil then r.oldest=json.null end
+  if r.cursor==nil then r.cursor=json.null end  -- a13-137: the stable id cursor
   if #r.rows==0 then r.rows=setmetatable({},json.empty_array_mt or getmetatable(json.decode('[]'))) end
   print(json.encode(r))
 elseif case.op=='parse' then

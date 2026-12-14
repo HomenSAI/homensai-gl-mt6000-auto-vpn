@@ -1,6 +1,6 @@
 #!/bin/sh
 # HomenSAI Auto VPN test kit, step 2: install/upgrade the audited package. Monitor only; Auto stays OFF.
-# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-136_all.ipk [--allow-unsigned] [--allow-downgrade]
+# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-137_all.ipk [--allow-unsigned] [--allow-downgrade]
 #                       [--allow-same-version]
 # Requires step 1 and verified Auto OFF/recovery. No firmware replacement.
 # Package lifecycle may stop own services; never force past its guards.
@@ -10,9 +10,9 @@
 # code. Missing files stop too (SIGNATURE-MISSING) unless --allow-unsigned is given (packages released before signing).
 # All zeros: the package of EXPECTED_VERSION is not built yet and this kit refuses to install (KIT-UNAVAILABLE). The release
 # record fills EXPECTED_SHA and EXPECTED_SIZE from the built package together; scripts/bump-version.py zeroes them again.
-EXPECTED_SHA=e2cf7d532700f97357358e0d2f7e43ccbac5f2783a441e50b15ae89f0f26a07d
-EXPECTED_SIZE=6984683
-EXPECTED_VERSION=2.1.0-alpha13-136
+EXPECTED_SHA=2fd298c4d80ca6ef6cfcf13a128a087030bd7e06b0f0f92a6ee49abd16dc5ca0
+EXPECTED_SIZE=7092160
+EXPECTED_VERSION=2.1.0-alpha13-137
 # Release keys trusted on a FIRST install ("<key id>:<usign public key>"). An upgrade trusts only the keys of the installed
 # package plus the ones the administrator added with homensai-vpn-trust-key. Before a first install compare the full
 # fingerprints (sha256 of the base64 key, `sha256sum` of line 2 of the .pub file) with the release page.
@@ -26,7 +26,8 @@ IPK="$1"
 die() { echo "STOP: $*" >&2; exit 1; }
 # Exit codes: 20 missing, 21 invalid signature, 22 untrusted key, 23 revoked key, 24 no usign, 25 damaged chain,
 # 26 package is not the chain head, 27 forked history, 28 downgrade without --allow-downgrade,
-# 30 the same version is installed already (a reinstall) without --allow-same-version.
+# 30 the same version is installed already (a reinstall) without --allow-same-version,
+# 31 opkg returned 0 but the installed package is not EXPECTED_VERSION (INSTALLED-VERSION-MISMATCH: the old one stayed).
 refuse() { echo "STOP: $1: $2" >&2; exit "$3"; }
 case "$EXPECTED_SHA" in
   0000000000000000000000000000000000000000000000000000000000000000)
@@ -298,6 +299,8 @@ preinstall_backup() {
 }
 preinstall_backup
 
+# C14 (136 review): the exact version this kit installs; 03-verify.sh compares the installed package with it (not any alpha13 revision)
+printf '%s\n' "$EXPECTED_VERSION" > "$KIT/version.expected"
 if [ "$SAME_VERSION" = 1 ]; then
   echo "installing (opkg install --force-reinstall: the same version, see SAME-VERSION-REINSTALL above)..."
   opkg install --force-reinstall "$IPK"
@@ -307,6 +310,12 @@ else
 fi
 RC=$?
 echo "opkg exit code: $RC"
+# C14 (136 review): opkg can return 0 although the previous package's prerm guard refused - the old version stays installed. The
+# installed version must be EXPECTED_VERSION exactly; another one = STOP exit 31 (no chain record, no cleanup, never «INSTALLED»).
+INSTALLED_NOW=$(opkg status homensai-auto-vpn 2>/dev/null | sed -n 's/^Version: //p')
+if [ "$RC" = 0 ] && [ "$INSTALLED_NOW" != "$EXPECTED_VERSION" ]; then
+  refuse INSTALLED-VERSION-MISMATCH "opkg returned 0 but the installed package is '${INSTALLED_NOW:-none}', not $EXPECTED_VERSION: the update did not happen (the previous package refused its removal? read its lines above); run sh /tmp/03-verify.sh" 31
+fi
 # Remember the verified history only once the new version is really installed (the next install must extend it).
 if [ "$RC" = 0 ] && [ "$CHAIN_OK" = 1 ] && [ "$(opkg status homensai-auto-vpn | sed -n 's/^Version: //p')" = "$EXPECTED_VERSION" ]; then
   mkdir -p "${INSTALLED_CHAIN%/*}" && cp "$CHAIN" "$INSTALLED_CHAIN" && echo "release chain recorded in $INSTALLED_CHAIN"

@@ -91,14 +91,14 @@ class InstallSignatureTests(unittest.TestCase):
         path.write_text('\n'.join(replaced), encoding='utf-8')
         return path
 
-    def run_kit(self, *args, usign=True, installed=''):
+    def run_kit(self, *args, usign=True, installed='', new='2.1.0-alpha4-1'):
         calls = self.root/'calls'
         if calls.exists():
             calls.unlink()
         real = os.environ.get('QA_REAL_USIGN')
         functions = FUNCTIONS+((REAL_USIGN if real else USIGN) if usign else '')
         env = dict(os.environ, QA_CALLS=str(calls), QA_PYTHON=sys.executable, QA_PYUSIGN=str(PYUSIGN), QA_INSTALLED=installed,
-                   QA_NEW='2.1.0-alpha4-1', HOMENSAI_KIT=str(self.root/'kit'), HOMENSAI_KEYS=str(self.keys_dir),
+                   QA_NEW=new, HOMENSAI_KIT=str(self.root/'kit'), HOMENSAI_KEYS=str(self.keys_dir),
                    HOMENSAI_LOCAL_KEYS=str(self.local_dir), HOMENSAI_CHAIN=str(self.installed_chain), PATH='/usr/bin:/bin')
         result = subprocess.run(['sh', '-c', functions+'script=$1; shift; . "$script"', 'kit-harness', str(self.script()), str(self.ipk)]+list(args),
                                 env=env, cwd=self.root, capture_output=True, text=True, timeout=300)
@@ -123,6 +123,18 @@ class InstallSignatureTests(unittest.TestCase):
         self.assertIn('release chain verified: 4 entries', result.stdout)
         self.assertIn('package signature verified (key 1111111111111111)', result.stdout)
         self.assertEqual(self.installed_chain.read_bytes(), (self.root/'CHAIN.jsonl').read_bytes())
+
+    def test_opkg_zero_but_the_old_package_stays(self):
+        """C14 (136 review): opkg returns 0 although the previous package's prerm refused - the old version stays. STOP exit 31,
+        no chain record, the kit records the exact version for 03-verify.sh."""
+        result = self.run_kit(installed='2.1.0-alpha3-1', new='2.1.0-alpha3-1')
+        self.assertEqual(result.returncode, 31, result.stdout+result.stderr)
+        self.assertTrue(self.installed)
+        self.assertIn("STOP: INSTALLED-VERSION-MISMATCH: opkg returned 0 but the installed package is '2.1.0-alpha3-1', not 2.1.0-alpha4-1",
+                      result.stderr)
+        self.assertFalse(self.installed_chain.exists())
+        self.assertNotIn('NEXT: sh /tmp/03-verify.sh wait', result.stdout)
+        self.assertEqual((self.root/'kit/version.expected').read_text(), '2.1.0-alpha4-1\n')
 
     def test_missing_signature_requires_explicit_flag(self):
         Path(str(self.ipk)+'.sig').unlink()

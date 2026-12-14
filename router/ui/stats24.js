@@ -35,6 +35,14 @@ function s24Data(st){
   });
   return {hours:hours,tot:tot,span:per*B,cur:typeof tl.dn==='number'&&tl.dn>0?tl.dn:null};
 }
+/* a13-137 «единое ядро данных»: the state's stats24 (the router counted it: hours aligned to the clock hour, vpn_pct, gaps, traffic bins with their
+   own times) -> the same shape as s24Data; the page adds nothing up for the percent (D.pct = stats24.vpn_pct, the SAME number as the main tile) */
+function s24FromState(x){var s=s24Obj(x&&x.stats24);if(!Array.isArray(s.hours)||!s.hours.length||!(s.observed_s>=0))return null;
+  var tot={keys:{},d:s24Num(s.down_s),n:s24Num(s24Obj(s.gaps).n),m:s24Num(s24Obj(s.gaps).longest_s),obs:s24Num(s.observed_s)};
+  var hours=s.hours.map(function(h){h=s24Obj(h);var k=s24Obj(h.by_path),o={};Object.keys(k).forEach(function(q){o[q]=s24Num(k[q]);tot.keys[q]=(tot.keys[q]||0)+o[q];});
+    return {w:s24Num(h.from),keys:o,d:s24Num(h.down_s),n:0,m:0};});
+  var ds=s24Obj(s.gaps).now_down_since,at=x&&x.meta?x.meta.made_at:null;
+  return {hours:hours,tot:tot,span:3600,cur:typeof ds==='number'&&typeof at==='number'&&at>ds?at-ds:null,pct:typeof s.vpn_pct==='number'?s.vpn_pct:null};}
 function s24Svg(D){
   var W=24*20,H=120,top=8,bot=22,y0=top+H,sc=H/D.span,out=[];
   out.push('<line class="s24g" x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'"/><line class="s24g s24gd" x1="0" x2="'+W+'" y1="'+(top+H/2)+'" y2="'+(top+H/2)+'"/><line class="s24g s24gd" x1="0" x2="'+W+'" y1="'+top+'" y2="'+top+'"/>');
@@ -54,14 +62,16 @@ function s24Svg(D){
    (the average over the bar), avg_* = the day's total / the observed minutes, max_* = the fastest minute. No traffic record = «нет данных». */
 function s24Bytes(n){n=s24Num(n);if(n>=1e9)return (n/1e9).toFixed(2)+t(' ГБ',' GB');if(n>=1e6)return (n/1e6).toFixed(1)+t(' МБ',' MB');return Math.round(n/1e3)+t(' КБ',' KB');}
 function s24Mbit(x){x=s24Num(x);return (x>=100?x.toFixed(0):x>=10?x.toFixed(1):x.toFixed(2))+' '+t('Мбит/с','Mbit/s');}
-function s24Traffic(st){
+function s24Traffic(st,x){
+  var xt=x?s24Obj(s24Obj(x.stats24).traffic):null;
+  if(xt&&Array.isArray(xt.bins))return s24TrafficState(xt);
   var tr=s24Obj(s24Obj(st).traffic),bins=s24Arr(tr.bins),h='<h3 class="mt13">'+t('Трафик и скорость за 24 часа','Traffic and speed in the last 24 hours')+'</h3>';
   if(typeof tr.now!=='number'||!(tr.minutes>0)||bins.length<2)return h+'<p class="small mute" data-s24-tr="none">'+t('Нет данных о трафике: модуль считает его по счётчикам туннелей, пока ведёт туннели; первые цифры — через несколько минут.','No traffic data: the module counts it from the tunnel counters while it runs the tunnels; the first figures appear in a few minutes.')+'</p>';
   var W=bins.length*5,H=110,top=8,bot=22,y0=top+H,mx=0,out=[];
   bins.forEach(function(b){mx=Math.max(mx,s24Num(b[0]),s24Num(b[1]));});
   mx=mx>0?mx:1;var sc=H/mx;
   out.push('<line class="s24g" x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'"/><line class="s24g s24gd" x1="0" x2="'+W+'" y1="'+(top+H/2)+'" y2="'+(top+H/2)+'"/><line class="s24g s24gd" x1="0" x2="'+W+'" y1="'+top+'" y2="'+top+'"/>');
-  bins.forEach(function(b,i){var x=i*5,hd=Math.max(0,Math.min(H,s24Num(b[0])*sc)),hu=Math.max(0,Math.min(H,s24Num(b[1])*sc)),w=(tr.now-143+i)*600;
+  bins.forEach(function(b,i){var x=i*5,hd=Math.max(0,Math.min(H,s24Num(b[0])*sc)),hu=Math.max(0,Math.min(H,s24Num(b[1])*sc)),per=Math.round(1440/bins.length),w=typeof b[2]==='number'&&b[2]>0?b[2]:(tr.now-bins.length*per+1+i*per)*60;  // a13-137: tr.now = the router minute (was (now-143+i)*600)
     var tip=s24Hour(w)+' — ↓ '+s24Mbit(b[0])+' · ↑ '+s24Mbit(b[1]);
     if(hd>0)out.push('<rect class="s24w" x="'+(x+0.5)+'" y="'+(y0-hd).toFixed(1)+'" width="2.2" height="'+hd.toFixed(1)+'"><title>'+esc(tip)+'</title></rect>');
     if(hu>0)out.push('<rect class="s24o" x="'+(x+2.7)+'" y="'+(y0-hu).toFixed(1)+'" width="1.8" height="'+hu.toFixed(1)+'"><title>'+esc(tip)+'</title></rect>');
@@ -76,6 +86,9 @@ function s24Traffic(st){
     row(t('Максимальная скорость в минуту ↓ / ↑','Maximum speed per minute ↓ / ↑'),esc(s24Mbit(tr.max_dl)+' / '+s24Mbit(tr.max_ul)),' data-s24-tr="max"')+
     row(t('Учтено минут','Minutes counted'),esc(String(tr.minutes)),' data-s24-tr="minutes"')+'</tbody></table>';
 }
+/* a13-137: the traffic of the state - every bar carries its own from/to (the router's minutes), the page computes no time */
+function s24TrafficState(tr){var bins=tr.bins.map(function(b){b=s24Obj(b);return [s24Num(b.dl),s24Num(b.ul),s24Num(b.from)];});
+  return s24Traffic({traffic:{now:1,minutes:s24Num(tr.observed_min),bins:bins,dl:tr.dl,ul:tr.ul,avg_dl:s24Arr(tr.avg)[0],avg_ul:s24Arr(tr.avg)[1],max_dl:s24Arr(tr.max)[0],max_ul:s24Arr(tr.max)[1]}},null);}
 function s24Switches(st){
   var tr=s24Obj(s24Obj(st).transitions),k=s24Arr(tr.kinds).filter(function(r){return r&&typeof r==='object'&&typeof r.n==='number'&&r.n>0;}),day=s24Obj(tr.day);
   var name=function(kind){return typeof TRANS_KIND!=='undefined'&&TRANS_KIND[kind]?t(TRANS_KIND[kind][0],TRANS_KIND[kind][1]):String(kind||'');};
@@ -87,23 +100,25 @@ function s24Switches(st){
     '<p class="small mute" data-s24-sw="none">'+t('Переключений ещё не было.','No switches yet.')+'</p>');
 }
 function stats24HTML(){
-  var st=(typeof ovSt==='function'&&ovSt())||null,D=s24Data(st);
-  var h='<div class="lbl">'+t('Статистика за 24 часа','Statistics of the last 24 hours')+'</div>';
-  if(!D)return h+'<p class="small mute" data-s24="none">'+t('Нет данных: статистику собирает модуль «Свой VPN», пока он ведёт туннели (каждые 5 минут, хранится сутки).','No data: the «Own VPN» module collects the statistics while it runs the tunnels (every 5 minutes, kept for a day).')+'</p>'+s24Traffic(st)+s24Switches(st);
+  var st=(typeof ovSt==='function'&&ovSt())||null,x=typeof ovState==='function'?ovState():null,D=x?s24FromState(x):s24Data(st);
+  var asof=x&&typeof ovStale==='function'&&ovStale()&&typeof infoAsOf==='function'?infoAsOf(x):'';
+  var h='<div class="lbl">'+t('Статистика за 24 часа','Statistics of the last 24 hours')+(asof?'<span class="tiny mute" data-s24-asof>'+esc(asof)+'</span>':'')+'</div>';
+  if(!D)return h+'<p class="small mute" data-s24="none">'+t('Нет данных: статистику собирает модуль «Свой VPN», пока он ведёт туннели (каждые 5 минут, хранится сутки).','No data: the «Own VPN» module collects the statistics while it runs the tunnels (every 5 minutes, kept for a day).')+'</p>'+s24Traffic(st,x)+s24Switches(st);
   var T=D.tot,keys=s24Keys(T.keys),up=0;keys.forEach(function(k){up+=T.keys[k];});
   var leg='<ul class="s24leg">'+keys.map(function(k){return '<li data-s24-key="'+esc(k)+'"><i class="s24sw s24'+s24Cls(k)+'"></i>'+esc(s24Label(k))+'</li>';}).join('')+
     '<li data-s24-key="down"><i class="s24sw s24d"></i>'+t('без интернета','without internet')+'</li></ul>';
   var row=function(a,b,attr){return '<tr'+(attr||'')+'><td data-l="'+t('Что','What')+'">'+a+'</td><td data-l="'+t('Значение','Value')+'">'+b+'</td></tr>';};
   var pct=function(s){return T.obs>0?' · '+(Math.round(s*1000/T.obs)/10).toString().replace('.',locale==='en'?'.':',')+' %':'';};
+  var upPct=D.pct!=null?' · '+String(D.pct).replace('.',locale==='en'?'.':',')+' %':null;  // a13-137: the router's vpn_pct (the main tile shows the same)
   var tab='<table class="shtab shcards" data-s24-tot><thead><tr><th>'+t('Канал / провайдер / протокол','Channel / provider / protocol')+'</th><th>'+t('Время','Time')+'</th></tr></thead><tbody>'+
     keys.map(function(k){return row('<i class="s24sw s24'+s24Cls(k)+'"></i>'+esc(s24Label(k)),esc(s24Dur(T.keys[k])+pct(T.keys[k])),' data-s24-row="'+esc(k)+'"');}).join('')+
-    row('<b>'+t('Интернет через VPN, всего','Internet through VPN, total')+'</b>','<b>'+esc(s24Dur(up)+pct(up))+'</b>',' data-s24-row="up"')+
+    row('<b>'+t('Интернет через VPN, всего','Internet through VPN, total')+'</b>','<b>'+esc(s24Dur(up)+(upPct!=null?upPct:pct(up)))+'</b>',' data-s24-row="up"'+(D.pct!=null?' data-s24-pct="'+esc(String(D.pct))+'"':''))+
     row('<i class="s24sw s24d"></i>'+t('Без интернета, всего','Without internet, total'),esc(s24Dur(T.d)+pct(T.d)),' data-s24-row="down"')+
     row(t('Перерывов связи','Connection breaks'),esc(String(T.n)),' data-s24-row="breaks"')+
     row(t('Самый долгий перерыв','Longest break'),T.m>0?esc(s24Dur(T.m)):'—',' data-s24-row="longest"')+
     (D.cur?row('<b class="bad">'+t('Сейчас нет интернета','No internet now')+'</b>',esc(t('уже ','for ')+s24Dur(D.cur)),' data-s24-row="now"'):'')+
     row(t('Не наблюдалось','Not observed'),esc(s24Dur(Math.max(0,24*3600-T.obs))),' data-s24-row="unobserved"')+'</tbody></table>';
-  return h+'<div class="s24chart" data-s24="chart">'+s24Svg(D)+'</div>'+leg+tab+s24Traffic(st)+s24Switches(st);
+  return h+'<div class="s24chart" data-s24="chart">'+s24Svg(D)+'</div>'+leg+tab+s24Traffic(st,x)+s24Switches(st);
 }
 function pageStats(){
   return '<div data-b="sh.nodata"></div>'+screenTitle('Статистика','Statistics')+'<h1 tabindex="-1" class="vh">'+t('Статистика','Statistics')+'</h1>'+

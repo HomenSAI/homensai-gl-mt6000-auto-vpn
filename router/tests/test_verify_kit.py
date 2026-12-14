@@ -46,7 +46,8 @@ class VerifyKitTests(unittest.TestCase):
 
     def run_verify(self, ps1, ps2=None, ubus='timeout', args=(), rpc_wait='300'):
         env = dict(os.environ, PATH='%s:%s' % (self.bin, os.environ.get('PATH', '/usr/bin:/bin')), QA_DIR=str(self.tmp), QA_PS1=ps1,
-                   QA_PS2=ps1 if ps2 is None else ps2, QA_UBUS=ubus, QA_VERSION=self.version, HOMENSAI_RPC_WAIT=rpc_wait)
+                   QA_PS2=ps1 if ps2 is None else ps2, QA_UBUS=ubus, QA_VERSION=self.version, HOMENSAI_RPC_WAIT=rpc_wait,
+                   HOMENSAI_KIT=str(self.tmp/'kit'))
         result = subprocess.run(['sh', str(SCRIPT)]+list(args), capture_output=True, text=True, timeout=60, env=env)
         return result.stdout
 
@@ -73,12 +74,29 @@ class VerifyKitTests(unittest.TestCase):
             (self.bin/name).chmod(0o755)
         agent = self.version.rsplit('-', 1)[0]
         env = dict(os.environ, PATH='%s:%s' % (self.bin, os.environ.get('PATH', '/usr/bin:/bin')), QA_DIR=str(self.tmp),
-                   QA_PS1=self.LUA, QA_PS2=self.LUA, QA_VERSION=self.version, QA_AGENT=agent, HOMENSAI_RPC_WAIT='0')
+                   QA_PS1=self.LUA, QA_PS2=self.LUA, QA_VERSION=self.version, QA_AGENT=agent, HOMENSAI_RPC_WAIT='0',
+                   HOMENSAI_KIT=str(self.tmp/'kit'))
         out = subprocess.run(['sh', str(SCRIPT), 'wait'], capture_output=True, text=True, timeout=60, env=env).stdout
         calls = int((self.tmp/'call.count').read_text().split()[0])
         self.assertGreaterEqual(calls, 4, 'the stale answers are waited out')
         self.assertIn('PASS  no service error', out)
         self.assertIn('PASS  status fresh (5 s old)', out)
+
+    def test_the_exact_version_02_install_installed(self):
+        """C14 (136 review): opkg returned 0 while the previous package refused its removal and stayed; 03-verify accepted any
+        alpha13 revision. After 02-install.sh ($KIT/version.expected) only that exact version passes."""
+        out = self.run_verify(self.LUA)  # standalone (no 02-install.sh record): any numeric revision of this version
+        self.assertIn('PASS  package %s-1' % self.version, out)
+        (self.tmp/'kit').mkdir(exist_ok=True)
+        (self.tmp/'kit/version.expected').write_text('%s-137\n' % self.version)
+        (self.tmp/'ps.count').unlink()
+        out = self.run_verify(self.LUA)
+        self.assertIn("FAIL  package '%s-1' (02-install.sh installed %s-137: INSTALLED-VERSION-MISMATCH)" % (self.version, self.version), out)
+        self.assertIn('== RESULT: FAIL', out)
+        (self.tmp/'kit/version.expected').write_text('%s-1\n' % self.version)
+        (self.tmp/'ps.count').unlink()
+        out = self.run_verify(self.LUA)
+        self.assertIn('PASS  package %s-1 (the one 02-install.sh installed)' % self.version, out)
 
     def test_each_monitor_kind_counts(self):
         for ps, kind in ((self.LUA+self.AUTO, 'lua/monitor.lua'), (self.PY+self.AUTO, 'agent.py'), (self.CORE, 'lua/hv_core.lua')):

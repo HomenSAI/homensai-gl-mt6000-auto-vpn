@@ -40,7 +40,7 @@ const block=h=>{const i=h.indexOf('data-sv-sec="reserve"');assert(i>=0,'the bloc
   for(const lang of ['ru','en']){
     const ru=lang==='ru';
     // not chosen: Proton may be the reserve, the main one and the same-account one are refused with their codes; the settings rows; how to add Proton
-    let n=0;const m=mod(lang,q=>q.action==='servers_get'?fixture(n++?prov({reserve:'proton',state:'ready',members:['t3','v3'],keep:['t3'],keep_kind:['wg'],
+    let n=0;const m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture(n++?prov({reserve:'proton',state:'ready',members:['t3','v3'],keep:['t3'],keep_kind:['wg'],
       list:prov().list.map(x=>x.name==='proton'?Object.assign({},x,{role:'reserve'}):x)}):undefined):{done:true,code:'VPN-OWN-170',rev:8,results:[{i:0,code:'VPN-OWN-572',id:'proton'}],leaving:[],notes:[]});
     await m.open();let b=block(m.T.html());
     assert(b.includes(ru?'Резервный провайдер':'Reserve provider')&&b.includes(ru?'не выбран':'not chosen'),lang+' state: not chosen');
@@ -69,15 +69,15 @@ const block=h=>{const i=h.indexOf('data-sv-sec="reserve"');assert(i>=0,'the bloc
       [{state:'carrying',bridge:true,code:'VPN-OWN-562'},ru?'несёт сеть как мост':'carries the network as a bridge'],
       [{state:'down',code:'VPN-OWN-565'},ru?'не отвечает':'does not answer'],
       [{state:'empty',code:'VPN-OWN-571'},ru?'не может':'cannot run'],[{state:'off'},ru?'выключен в настройках':'off in the settings']]){
-      const s=mod(lang,q=>q.action==='servers_get'?fixture(prov(Object.assign({reserve:'proton'},p))):undefined);await s.open();
+      const s=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture(prov(Object.assign({reserve:'proton'},p))):undefined);await s.open();
       const h=block(s.T.html());assert(h.includes(want),lang+' state '+p.state+': '+want);if(p.code)assert(h.includes(p.code),lang+' code '+p.code);
     }
     // a refusal of the router is named with its reason
-    const r=mod(lang,q=>q.action==='servers_get'?fixture():{done:false,code:'VPN-OWN-193',why:'ops',rev:7,errors:[{i:0,field:'provider',code:'VPN-OWN-571',why:'no_servers'}]});
+    const r=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():{done:false,code:'VPN-OWN-193',why:'ops',rev:7,errors:[{i:0,field:'provider',code:'VPN-OWN-571',why:'no_servers'}]});
     await r.open();r.T.run('resv',{v:'proton'});r.T.save();await flush();await flush();
     const h=r.T.html();assert(h.includes('VPN-OWN-571')&&h.includes(ru?'нет ни одного своего включённого сервера':'no switched-on server of its own'),lang+' refusal named');
     // an older backend without 'providers': no block, nothing breaks
-    const o=mod(lang,q=>q.action==='servers_get'?fixture(null):undefined);await o.open();assert(!o.T.html().includes('data-sv-sec="reserve"'),lang+' no block without providers');
+    const o=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture(null):undefined);await o.open();assert(!o.T.html().includes('data-sv-sec="reserve"'),lang+' no block without providers');
   }
   // Help: the topic, both languages, how to add Proton and the codes
   assert(help.includes('own-reserve-provider')&&help.includes('Make it the reserve')&&help.includes('Сделать резервным'),'Help topic');

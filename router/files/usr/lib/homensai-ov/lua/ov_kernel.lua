@@ -109,6 +109,13 @@ function M.parse_routes(text)
   local v=decode(text)
   if type(v)~='table' then return nil end
   local routes,holes,foreign={},{},{}
+  -- a13-137 R11: a foreign multipath route (no top-level dev) is deleted by dst + proto (+ metric) only when that key names ONE route
+  -- of the table (see py)
+  local keys={}
+  local function key(x) return tostring(tbl(x.table))..'|'..tostring(x.dst)..'|'..tostring(x.protocol) end  -- any metric (see py)
+  for _,x in ipairs(v) do
+    if type(x)=='table' and tbl(x.table)~=nil then local kk=key(x); keys[kk]=(keys[kk] or 0)+1 end
+  end
   for _,x in ipairs(v) do
     if type(x)~='table' then return nil end
     local t=tbl(x.table)
@@ -120,7 +127,9 @@ function M.parse_routes(text)
         and (find(x.dev,'^ovo%d$') or find(x.dev,'^ovo%d%d$'))~=nil))
       if not (ours or hole or dev_ours) then
         foreign[#foreign+1]={table=t,dst=type(x.dst)=='string' and x.dst or '?',
-          dev=type(x.dev)=='string' and x.dev or (type(x.type)=='string' and x.type or '?')}
+          dev=type(x.dev)=='string' and x.dev or ((type(x.type)=='string' and x.type~='unicast') and x.type or '?'),  -- R12 (see py)
+          proto=(type(x.protocol)=='string' or type(x.protocol)=='number') and tostring(x.protocol) or nil,
+          metric=int(x.metric),one=keys[key(x)]==1}
       end
     end
     if t~=nil and x.dst=='default' then
@@ -170,33 +179,67 @@ local function mark(v,marks)
   return format('0x%04x%04x',math.floor(n/65536),n%65536)  -- a12-73 lab gl411: no %x of a number >= 2^31 (firmware Lua int32)
 end
 
-function M.parse_rules(text,marks)
+-- a13-137 C6/C7 (see py RULE_KEYS / _rule_own / split_rules): a rule of ours = exactly a shape the module adds, ownership by the full rule and
+-- the module's tables, never by the priority; any other rule in 5200..5299 is foreign - never planned against, never deleted (VPN-OWN-711)
+local RULE_KEYS={priority=true,src=true,table=true,iif=true,iif_detached=true,fwmark=true,fwmask=true,suppress_prefixlen=true,protocol=true}
+local function rule_own(x,p,marks)
+  for k in pairs(x) do if not RULE_KEYS[k] then return nil end end
+  if x.src~=nil and x.src~='all' then return nil end
+  local iif,fwm=x.iif,x.fwmark
+  if fwm==NULL then fwm=nil end
+  if (type(iif)=='string')==(fwm~=nil) then return nil end  -- exactly one selector
+  local t=tbl(x.table)
+  local sup=x.suppress_prefixlen
+  if sup==NULL then sup=nil end
+  if x.table=='main' then  -- Ф2: the suppress rule looks up main
+    if type(iif)~='string' or p~=I.SUPPRESS_PRIO or int(sup)~=0 then return nil end
+    return {prio=p,table='main',iif=iif,suppress=0}
+  end
+  if t==nil or sup~=nil then return nil end
+  if type(iif)=='string' then return {prio=p,table=t,iif=iif} end
+  local mk=mark(fwm,marks or {})
+  local ms=mark(type(x.fwmask)=='string' and x.fwmask or (x.fwmask==nil and '0xffffffff' or nil),{I.MARK_MASK})
+  if mk==nil or ms==nil then return nil end
+  return {prio=p,table=t,mark=mk,mask=ms}
+end
+
+function M.split_rules(text,marks)
   local v=decode(text)
   if type(v)~='table' then return nil end
-  local out={}
+  local out,foreign={},{}
   for _,x in ipairs(v) do
     if type(x)~='table' then return nil end
     local p=int(x.priority)
     if p~=nil and p>=M.TABLE_MIN and p<=M.TABLE_MAX then
-      local t=int(x.table)
-      if t==nil and x.table=='main' then t='main' end  -- Ф2: the suppress rule looks up main
-      local r={prio=p,table=t}
-      if type(x.iif)=='string' then
-        r.iif=x.iif
-        if int(x.suppress_prefixlen)~=nil then r.suppress=int(x.suppress_prefixlen) end
-      elseif x.fwmark~=nil and x.fwmark~=NULL then
-        r.mark=mark(x.fwmark,marks or {})
-        r.mask=mark(type(x.fwmask)=='string' and x.fwmask or '0xffffffff',{I.MARK_MASK})
+      local r=rule_own(x,p,marks)
+      if r~=nil then out[#out+1]=r
+      else
+        local ks={}
+        for k in pairs(x) do if type(k)=='string' then ks[#ks+1]=k end end
+        table.sort(ks)
+        local t=x.table
+        if type(t)~='string' then t=int(t)~=nil and tostring(int(t)) or '?' end
+        foreign[#foreign+1]={prio=p,table=t,keys=table.concat(ks,',')}
       end
-      out[#out+1]=r
     end
   end
   table.sort(out,function(a,b)
     if a.prio~=b.prio then return a.prio<b.prio end
     if (a.iif or '')~=(b.iif or '') then return (a.iif or '')<(b.iif or '') end
     if (a.mark or '')~=(b.mark or '') then return (a.mark or '')<(b.mark or '') end
-    return (a.suppress or -1)<(b.suppress or -1)
+    if (a.suppress or -1)~=(b.suppress or -1) then return (a.suppress or -1)<(b.suppress or -1) end
+    return tostring(a.table)<tostring(b.table)
   end)
+  table.sort(foreign,function(a,b)
+    if a.prio~=b.prio then return a.prio<b.prio end
+    if a.table~=b.table then return a.table<b.table end
+    return a.keys<b.keys
+  end)
+  return out,foreign
+end
+
+function M.parse_rules(text,marks)  -- a13-137: only the rules of ours (see py parse_rules)
+  local out=M.split_rules(text,marks)
   return out
 end
 
@@ -207,12 +250,69 @@ local function keys(set)  -- a12-107: a set -> its sorted keys
   return out
 end
 
+-- a13-137 R11/R12: the `iifname` / `oifname` matches of a rule -> list of {neg, names-set, n} (see py T_IIF / T_OIF / _oif_names)
+local function fld_all(line,field)
+  local r={}
+  local s=' '..line
+  local i=1
+  while true do
+    local a,b=find(s,' '..field..' ',i,true)
+    if not a then break end
+    local rest=string.sub(s,b+1)
+    local neg=false
+    if string.sub(rest,1,3)=='!= ' then neg=true;rest=string.sub(rest,4) end
+    local v
+    if string.sub(rest,1,2)=='{ ' then v=match(rest,'^({ [^}]* })')
+    elseif string.sub(rest,1,1)=='"' then v=match(rest,'^("[^"]*")')
+    else v=match(rest,'^([^ {}"]+)') end
+    if v==nil then r[#r+1]={neg=neg,names={},n=0} break end
+    local names,n={},0
+    if string.sub(v,1,1)=='{' or string.sub(v,1,1)=='"' then
+      for d in string.gmatch(v,'"([^"]*)"') do if not names[d] then names[d]=true;n=n+1 end end
+    else names[v]=true;n=1 end
+    r[#r+1]={neg=neg,names=names,n=n}
+    i=b+1
+  end
+  return r
+end
+local function is_pass(body)  -- a13-137 R11: a rule ending the packet's walk with a pass (see py T_FWD_PASS)
+  local sb=' '..body..' '
+  return (find(sb,' accept $') or find(sb,' return $') or find(sb,' jump ',1,true) or find(sb,' goto ',1,true)
+    or find(sb,' queue ',1,true) or find(sb,' vmap ',1,true) or find(sb,' fwd ',1,true)) and true or false
+end
+local function fld(body,field)  -- '' | '!a,b' | 'a,b' | '?' (see py _fld)
+  local o=fld_all(body,field)
+  if #o==0 then return '' end
+  if #o>1 then return '?' end
+  local ks={}
+  for d in pairs(o[1].names) do ks[#ks+1]=d end
+  table.sort(ks)
+  return (o[1].neg and '!' or '')..table.concat(ks,',')
+end
+-- a13-137 R12 (Codex 6.3 r12 CRITICAL): the forward chain's security signature (see py fwd_sec)
+function M.fwd_sec(bodies)
+  local out={}
+  for _,b in ipairs(bodies) do
+    b=string.gsub(string.gsub(b,'^%s+',''),'%s+$','')
+    local c=match(b,' comment "([^"]*)"$')
+    local body=string.gsub(b,' comment "[^"]*"$','')
+    if c=='hv_ov_out' then out[#out+1]='out:'..fld(body,'iifname')..':'..fld(body,'oifname')
+    elseif c=='hv_ov_leak' then out[#out+1]='leak:'..fld(body,'iifname')  -- R13 (see py)
+    elseif c=='hv_ov_leak6' then
+      out[#out+1]='l6:'..fld(body,'iifname')..':'..fld(body,'oifname')..':'..(find(' '..body..' ',' meta nfproto ipv6 ',1,true) and 'v6' or '?')
+    elseif is_pass(body) then out[#out+1]='pass:'..fld(body,'iifname')..':'..fld(body,'oifname')..':'..(match(body,'([^ ]*)$') or '') end
+  end
+  return out  -- R13: in order (see py)
+end
+local FWD_RULE='add rule inet '..M.NFT_TABLE..' forward '
 function M.nft_meta_text(text)
   if type(text)~='string' or string.sub(text,1,#('add table inet '..M.NFT_TABLE))~='add table inet '..M.NFT_TABLE then return nil end
   local owned,lanes,loc,dns,sports,marked,hosts={},{},{},nil,{},{},{}
   local masq,spoof,deny={},{},{}  -- a72c B7; A81-01 deny
   local carry,cdns={},{}  -- a12-107 (see py CARRY_LINE / CDNS_LINE)
+  local fwd={}  -- a13-137 R12
   for line in string.gmatch(text,'[^\n]+') do
+    if string.sub(line,1,#FWD_RULE)==FWD_RULE then fwd[#fwd+1]=string.sub(line,#FWD_RULE+1) end
     local cx=match(line,'^add rule inet homensai_ov forward iifname "([A-Za-z0-9_.%-]+)" oifname { [^}]* } accept comment "hv_ov_carry"$')
     if cx then carry[cx]=true end
     local cd=match(line,'^add rule inet homensai_ov dstnat iifname "([A-Za-z0-9_.%-]+)" udp dport 53 counter redirect to :%d+$')
@@ -254,7 +354,7 @@ function M.nft_meta_text(text)
   table.sort(owned);table.sort(lanes);table.sort(loc);table.sort(sports);table.sort(marked);table.sort(hosts)
   table.sort(masq);table.sort(spoof);table.sort(deny)
   return {owned=owned,lanes=lanes,['local']=loc,dns=dns,sports=sports,marked=marked,hosts=hosts,masq=masq,spoof=spoof,deny=deny,
-    carry=keys(carry),carry_dns=keys(cdns)}
+    carry=keys(carry),carry_dns=keys(cdns),fsec=M.fwd_sec(fwd)}
 end
 
 -- a72c B5: the PLAIN `nft list table inet homensai_ov` text -> the table nft_meta_json returns (+ masq, spoof) or nil (python twin:
@@ -279,6 +379,7 @@ function M.nft_meta_list(text)
   local owned,lanes,loc,dns,leak,packets={},{},{},nil,false,0
   local sports,marked,hosts,masq,spoof,deny={},{},{},{},{},{}
   local carry,cdns={},{}  -- a12-107
+  local fwd={}  -- a13-137 R12: the forward chain's rules (fwd_sec)
   local chain=nil
   for raw in string.gmatch(text..'\n','([^\n]*)\n') do
     local set=match(raw,'^%s*set (lane_[A-Za-z0-9_]+) {%s*$')
@@ -288,6 +389,7 @@ function M.nft_meta_list(text)
     else
       local line=string.gsub(raw,'^%s+',''):gsub('%s+$','')
       if chain=='forward' then
+        fwd[#fwd+1]=line
         local g,rest=devs_and_rest(line,'iifname "br%-lan" oifname')
         local handled=false
         if g then
@@ -373,7 +475,74 @@ function M.nft_meta_list(text)
   table.sort(owned);table.sort(lanes);table.sort(loc);table.sort(sports);table.sort(marked);table.sort(hosts)
   table.sort(masq);table.sort(spoof);table.sort(deny)
   return {owned=owned,lanes=lanes,['local']=loc,dns=dns,leak=leak,leak_packets=packets,sports=sports,marked=marked,
-    hosts=hosts,masq=masq,spoof=spoof,deny=deny,carry=keys(carry),carry_dns=keys(cdns)}
+    hosts=hosts,masq=masq,spoof=spoof,deny=deny,carry=keys(carry),carry_dns=keys(cdns),fsec=M.fwd_sec(fwd)}
+end
+
+-- a13-137 C2: the LAN-blocking part of the kill switch in the plain listing -> true / false, nil = not a plain listing (see py nft_guard)
+local function oif_all(line) return fld_all(line,'oifname') end
+-- a13-137 R12 (Codex 6.3 r12): the EXACT shapes of the two all-network drops (see py T_L6_OK / T_OUT_OK)
+local function neg_set(s,field)  -- `<field> != <set> ` at the start -> the rest | nil
+  local r=match(s,'^'..field..' != { [^}]* } (.*)$') or match(s,'^'..field..' != "[^"]*" (.*)$')
+  return r
+end
+local function drop_tail(s,cm)
+  return s=='drop comment "'..cm..'"' or s=='counter drop comment "'..cm..'"'
+    or find(s,'^counter packets %d+ bytes %d+ drop comment "'..cm..'"$')~=nil
+end
+local function l6_ok(line)
+  local s=line
+  local r=neg_set(s,'iifname')
+  if r then s=neg_set(r,'oifname');if s==nil then return false end end
+  local t=match(s,'^meta nfproto ipv6 (.*)$')
+  return t~=nil and drop_tail(t,'hv_ov_leak6')
+end
+local function out_ok_shape(line)
+  local s=neg_set(line,'iifname') or line
+  local t=neg_set(s,'oifname')
+  return t~=nil and drop_tail(t,'hv_ov_out')
+end
+
+function M.nft_guard(text)
+  if type(text)~='string' or not find(text,'^%s*table inet '..M.NFT_TABLE..' {') then return nil end
+  local chain,hooked,leak,l6,out=nil,false,false,false,false
+  local out_ok,passes,l6_seen=nil,{},false
+  for raw in string.gmatch(text..'\n','([^\n]*)\n') do
+    if find(raw,'^%s*flags dormant%s*$') or find(raw,'^%s*flags [%w, ]*dormant') then return false end  -- a13-137 R12 (see py)
+    local ch=match(raw,'^%s*chain ([a-z_0-9]+) {%s*$')
+    if ch then chain=ch
+    elseif chain=='forward' then
+      local line=string.gsub(raw,'^%s+',''):gsub('%s+$','')
+      if find(line,'^type filter hook forward priority ') then hooked=true
+      elseif find(line,'^iifname "br%-lan" drop comment "hv_ov_leak"$')
+        or find(line,'^iifname "br%-lan" counter packets %d+ bytes %d+ drop comment "hv_ov_leak"$') then leak=true
+      else
+        local cm=match(line,'drop comment "(hv_ov_[%w_]+)"$')
+        local pre=cm and string.sub(line,1,#line-#('drop comment "'..cm..'"')) or nil
+        if pre then pre=string.gsub(pre,'counter packets %d+ bytes %d+ $','') end
+        if pre=='' or (pre and string.sub(pre,-1)==' ') then
+          if cm=='hv_ov_leak6' then l6=l6 or l6_ok(line);l6_seen=l6_seen or l6_ok(line) elseif cm=='hv_ov_out' then
+            out=out or out_ok_shape(line)  -- a13-137 R12: only the exact shape counts (see py)
+            local o=oif_all(line)  -- a13-137 R11: the devices the all-network drop lets through (see py)
+            out_ok=(#o==1 and o[1].neg) and o[1].names or {}
+          end
+        else
+          local body=string.gsub(line,' comment "[^"]*"$','')
+          if is_pass(body) then
+            passes[#passes+1]=body
+            if not l6_seen then return false end  -- R13: the IPv6 drop before every pass (see py)
+          end
+        end
+      end
+    end
+  end
+  if not (hooked and leak and l6 and out) then return false end
+  -- a13-137 R11: every pass names its out devices, only those hv_ov_out lets through (see py)
+  for _,body in ipairs(passes) do
+    local o=oif_all(body)
+    if #o~=1 or o[1].neg or o[1].n==0 then return false end
+    for d in pairs(o[1].names) do if not (out_ok or {})[d] then return false end end
+  end
+  return true
 end
 
 -- either form (the JSON of the earlier stages starts with `{`)
@@ -555,7 +724,7 @@ function M.observe(raw,model,idpub,hint)
   local routes,holes,foreign=M.parse_routes(raw.routes)
   local marks={}
   for _,c in ipairs(model.channels or {}) do if type(c.mark)=='string' then marks[#marks+1]=c.mark end end
-  local rules=M.parse_rules(raw.rules,marks)
+  local rules,frules=M.split_rules(raw.rules,marks)  -- a13-137 C6/C7 (see py)
   local meta
   if raw.nft~=nil then meta=M.nft_meta(raw.nft) end  -- a72c B5: the plain text listing (or the JSON of the earlier stages)
   local ipt=nil
@@ -627,13 +796,27 @@ function M.observe(raw,model,idpub,hint)
         and same(mt['local'],meta['local']) and mt.dns==meta.dns and same(mt.sports,meta.sports) and same(mt.marked,meta.marked)
         and same(mt.hosts,meta.hosts) and (meta.masq==nil or same(mt.masq,meta.masq))
         and (meta.spoof==nil or same(mt.spoof,meta.spoof)) and (meta.deny==nil or same(mt.deny,meta.deny))
-        and (meta.carry==nil or same(mt.carry,meta.carry)) and (meta.carry_dns==nil or same(mt.carry_dns,meta.carry_dns)) then nft=t;break end
+        and (meta.carry==nil or same(mt.carry,meta.carry)) and (meta.carry_dns==nil or same(mt.carry_dns,meta.carry_dns))
+        and (meta.fsec==nil or same(mt.fsec,meta.fsec)) then nft=t;break end
     end
   end
   local observed={links=links,peers=peers,routes=routes,blackholes=holes,rules=rules,nft=nft,nft_present=meta~=nil}
+  -- a13-137 R12 (Codex 6.3 r12 CRITICAL): the forward chain's security signature must be one of the texts we wrote (see py)
+  local sec_bad=false
+  if meta~=nil and meta.fsec~=nil then
+    local any,hit=false,false
+    for _,t in ipairs(type(hint.sec_texts)=='table' and hint.sec_texts or (type(hint.nft_texts)=='table' and hint.nft_texts or {})) do
+      local mt=M.nft_meta_text(t)  -- R13: only the texts that may vouch (see py)
+      if mt~=nil then any=true;if same(mt.fsec,meta.fsec) then hit=true end end
+    end
+    sec_bad=any and not hit
+  end
+  if meta~=nil and (M.nft_guard(raw.nft)==false or sec_bad) then observed.nft_broken=true;observed.nft=nil end  -- a13-137 C2 + F1 (see py)
   if ipt~=nil then observed.ipt_present=ipt.present;observed.ipt_hooked=ipt.hooked and ipt_ok end  -- a72c B7: only under the iptables backend
-  return {code=C('OWN-PLAN-NOOP'),observed=observed,
+  local out={code=C('OWN-PLAN-NOOP'),observed=observed,
     handshakes=hs,transfer=xfer,foreign_routes=foreign,leak_packets=leak}
+  if #frules>0 then out.foreign_rules=frules end  -- a13-137 C6/C7 (VPN-OWN-711)
+  return out
 end
 
 -- stage A: `wg show all transfer` (dev pub rx tx) -> the peer's received bytes, nil = absent/unreadable

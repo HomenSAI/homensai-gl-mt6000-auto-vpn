@@ -18243,6 +18243,13 @@
      "udp/hv_ov_dns53"
     ],
     "dns": 5358,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:br-guest:accept",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-guest,br-lan,ovw1,ovw2"
+    ],
     "hosts": [],
     "lanes": [],
     "local": [
@@ -18275,6 +18282,13 @@
      "udp/hv_ov_dns6"
     ],
     "dns": null,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:br-guest:accept",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-guest,br-lan,ovw1,ovw2"
+    ],
     "hosts": [],
     "lanes": [],
     "local": [
@@ -18307,6 +18321,12 @@
      "udp/hv_ov_dns6"
     ],
     "dns": null,
+    "fsec": [
+     "l6:::v6",
+     "pass:br-lan:ovw1,ovw2:accept",
+     "leak:br-lan",
+     "out::!br-lan,ovw1,ovw2"
+    ],
     "hosts": [],
     "lanes": [],
     "local": [],

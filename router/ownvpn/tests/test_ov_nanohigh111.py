@@ -209,7 +209,7 @@ def guard_py(conf, ram, observed, fw):
     rearm = []
     app.kernel = lambda m: {'observed': copy.deepcopy(observed)}
     app.fw_backend = lambda: fw
-    app.killswitch_rearm = lambda: rearm.append(1) or True
+    app.killswitch_rearm = lambda *a: rearm.append(1) or True
     return app.flash_ro_guard(), len(rearm)
 
 

@@ -131,14 +131,26 @@ def _fresh_active(pp, m):
     """trio R9 (Codex): a way back from the reserve provider moves the LAN only on a FRESH ACTIVE answer of the main member (a ping or a
     fresh site answer - ov_ctl._fresh_answer; never a passive one)"""
     p = pp.get(m) if isinstance(pp, dict) else None
-    return isinstance(p, dict) and p.get('ok') is True and not p.get('passive') and not p.get('held') and ov_ctl._fresh_answer(pp, m)  # R10: held = no session
+    # a13-137 F4: ov_ctl._fresh_answer is the one criterion (the map's fresh «yes» moves a passive member too; passive alone never)
+    return isinstance(p, dict) and p.get('ok') is True and not p.get('held') and ov_ctl._fresh_answer(pp, m)  # R10: held = no session
+
+
+def _tier_ok(pp, s, m):
+    """a13-137 F3 (review C3): THE criterion of every tier move of the LAN (to the reserve provider, inside it, back to the main one, a
+    lane to the reserve and back): the member answers now (no counted miss, nothing pending) AND its probe carries a fresh active answer
+    (ov_ctl._fresh_answer: the readiness map's fresh «yes» through this tunnel)"""
+    return _ok_now(pp, s, m) and ov_ctl._fresh_answer(pp, m)
 
 
 def _home_pick(c, mem, pp, s, pa):
     """trio R5 (Codex): the main member a forced way back (failover off, «hold the country» released) takes - an answering one inside
-    the held country first, else one inside the country, else the primary's active as before (the LAN must go somewhere; kill switch)"""
+    the held country first, else one inside the country, else the primary's active as before (the LAN must go somewhere; kill switch).
+    a13-137 R11 (owner decision 13.12, «Да, подтверждаю»): failover off / «hold the country» / a removed reserve are OWNER COMMANDS -
+    executed at once, not an automatic exception of the fresh-answer rule; the only AUTOMATIC exception is leaving a CONFIRMED-dead
+    reserve (reserve_dead). The target becomes a carrier: the readiness map checks it with sites within online_carrier s (ov_online.due)
+    and nothing ever bypasses the VPN (the kill switch holds the LAN)."""
     cand = [m for m in [c.get('primary')] + list(mem) if m in mem]
-    ok_in = [m for m in cand if not ov_ctl._held_out(c, m) and _ok_now(pp, s, m)]
+    ok_in = [m for m in cand if not ov_ctl._held_out(c, m) and _tier_ok(pp, s, m)]  # a13-137 F3: a fresh answer first
     if ok_in:
         return ok_in[0]
     if pa in cand and not ov_ctl._held_out(c, pa):  # trio R6: pa only as a member of this list
@@ -492,7 +504,7 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
     if man is not None and man.get('tier') == 'reserve':  # G15.7 / S12: the owner's «switch here» on an answering reserve member
         tid = man.get('tunnel') if man.get('tunnel') in r['members'] else None
-        if tid is not None and _ok_now(rp, rst, tid):
+        if tid is not None and _tier_ok(rp, rst, tid):  # a13-137 F3: the owner's choice moves on a fresh answer too
             a = _go_reserve(c, prov, tid, now, 'manual', carrier, 'owner', 'OWN-PROVIDER-FAILOVER', s)
             prov['manual'] = True
             prov.pop('mdown', None)
@@ -562,7 +574,7 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
         # G13: the reserve is walked for the LAN (all its members), the LAN waits on the kill switch
         ra = _up_list(prov, r)[0]
         a, rs = _rwalk(model, r, prov, rst, rp, now, rcfg, fr, None, ra)
-        if a.get('do') == 'switch' and _ok_now(rp, rs, a.get('tunnel')):
+        if a.get('do') == 'switch' and _tier_ok(rp, rs, a.get('tunnel')):  # a13-137 F3
             t = _go_reserve(c, prov, a['tunnel'], now, 'full', carrier, 'walk', 'OWN-PROVIDER-FAILOVER', s, info)
             prov['up'] = [a['tunnel']]
             return t, s
@@ -611,7 +623,7 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'behind': True}
     if man is not None and man.get('tier') == 'primary':
         tid = man.get('tunnel')
-        if tid in (c.get('members') or []) and _ok_now(pp, s, tid):
+        if tid in (c.get('members') or []) and _tier_ok(pp, s, tid):  # a13-137 F3
             a = _tier_act(c, tid, 'primary', 'OWN-PROVIDER-RETURN', 'owner', seconds_on_reserve=int(now - prov.get('since', now)))
             _to_primary(prov, now)
             prov['pref_hold'] = now  # a13-120: the owner moved back by hand - the preferred reserve waits PREF_HOLD s
@@ -875,12 +887,14 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             ra = c.get('active')
             gone = r is None or pc['provider_failover'] == 0 or not ov_prov.lane_reserve(c) or ra not in (r or {}).get('members', [])
             # trio R4/R5 (Codex): its sites are checked (bounded) = not dead; else dead by the counted misses of the tier that walks it
-            # (one miss is no death); a reserve member nobody counts keeps the old rule (one miss)
+            # (one miss is no death). a13-137 R4-4 (Codex 6.3 r4 №4, owner 13.12: the exception is only for a CONFIRMED dead reserve):
+            # a reserve member nobody counts has no evidence = not dead; the readiness map's confirmed death (probe `dead`, DEAD_N active
+            # failures, ov_online.stamp) is evidence too - the map checks every kept-up tunnel, also one no tier walks (Nano a137r4 X1)
             rf = [int(((x.get('fails') or {}) if isinstance(x.get('fails'), dict) else {}).get(ra) or 0) for x in (rst, s)]
             counted = any(ra in ((x.get('fails') or {}) if isinstance(x.get('fails'), dict) else {}) for x in (rst, s))
             rdead = not _ok_now(probes, rst, ra) and not _ok_now(probes, s, ra) and \
                 not (isinstance(probes.get(ra), dict) and probes[ra].get('wait_sites')) and \
-                (max(rf) >= ccfg['fails_needed'] if counted else True)
+                ((counted and max(rf) >= ccfg['fails_needed']) or (isinstance(probes.get(ra), dict) and probes[ra].get('dead') is True))
             back = None
             ret = lcf.get('return_after') if _num(lcf.get('return_after')) else 300
             okm = x.get('ok') if isinstance(x.get('ok'), dict) else {}  # Fable P1b: the lane's own answer window (any caller order)
@@ -894,7 +908,7 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             x['ok'] = okm
             ls[cid] = x
             for m in own:
-                if _num(okm.get(m)) and now - okm[m] >= ret:
+                if _num(okm.get(m)) and now - okm[m] >= ret and ov_ctl._fresh_answer(probes, m):  # a13-137 F3: + a fresh «yes» now
                     back = m
                     break
             why = 'steady' if back is not None else ('off' if gone else ('reserve_dead' if rdead else None))
@@ -903,6 +917,17 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
                 why = 'off' if gone else ('reserve_dead' if rdead else None)
             if why is None or wan is False:
                 continue
+            if back is None:
+                # a13-137 F3: a forced way home (the failover off / the reserve dead): an own member with a fresh «yes» first, else the
+                # member it came from (the LAN must go somewhere; the kill switch holds it, the lane's own walk goes on there).
+                # a13-137 R11: why 'off' = an OWNER command (failover off / hold released / reserve removed, executed at once by the
+                # owner's decision 13.12); why 'reserve_dead' = the only AUTOMATIC exception (confirmed death, see _home_pick)
+                # a13-137 R2-4 (Codex 6.3 re-review №4, confirmed by the owner 13.12): this is the ONE exception of
+                # the fresh-answer rule - leaving a tunnel confirmed dead (or the failover off / the hold released) never waits for a fresh
+                # «yes» of the target, staying on a dead tunnel is never better; the target becomes the lane's carrier, so the readiness
+                # map checks it at once (ov_online.due: a new carrier = the full judge, then every online_carrier s) and its walk goes on
+                # if the sites fail
+                back = next((m for m in own if _tier_ok(probes, s, m)), None)
             ls.pop(cid, None)
             return {'do': 'tier', 'channel': cid, 'tunnel': back or x.get('la'), 'tier': 'primary', 'lane': True,
                     'code': C('OWN-LANE-RESERVE-BACK'), 'why': why}, _lanes_put(st, pv, ls)
@@ -915,7 +940,7 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             continue
         cc = _lane_countries(model, c, lcf)
         for m in _up_list(pv or {}, r):
-            if not (_ok_now(probes, rst, m) or _ok_now(probes, s, m)):
+            if not (_ok_now(probes, rst, m) or _ok_now(probes, s, m)) or not ov_ctl._fresh_answer(probes, m):  # a13-137 F3
                 continue
             t = ov_model._by_id(model.get('tunnels') or [], m)
             srv = ov_model._by_id(model.get('servers') or [], (t or {}).get('active'))

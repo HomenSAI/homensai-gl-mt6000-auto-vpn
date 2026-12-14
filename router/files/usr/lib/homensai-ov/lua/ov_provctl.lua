@@ -238,15 +238,21 @@ end
 
 function M._fresh_active(pp,m)  -- trio R9 (see py _fresh_active)
   local p=type(pp)=='table' and pp[m] or nil
-  return type(p)=='table' and p.ok==true and not p.passive and not p.held and Ctl._fresh_answer(pp,m)  -- R10 (see py)
+  return type(p)=='table' and p.ok==true and not p.held and Ctl._fresh_answer(pp,m)  -- R10; a13-137 F4 (see py)
 end
 
+local function tier_ok(pp,s,m)  -- a13-137 F3: the one criterion of every tier move of the LAN (see py _tier_ok)
+  return ok_now(pp,s,m) and Ctl._fresh_answer(pp,m)
+end
+
+-- a13-137 R11: failover off / hold released / reserve removed = OWNER commands (13.12, executed at once); the only AUTOMATIC
+-- exception of the fresh-answer rule is a CONFIRMED-dead reserve (see py _home_pick)
 function M._home_pick(c,mem,pp,s,pa)  -- trio R5 (see py _home_pick)
   local inmem={}
   for _,m in ipairs(mem or {}) do inmem[m]=true end
   local cand={}
   for _,m in ipairs(prim_first(c)) do if inmem[m] then cand[#cand+1]=m end end
-  for _,m in ipairs(cand) do if not Ctl._held_out(c,m) and ok_now(pp,s,m) then return m end end
+  for _,m in ipairs(cand) do if not Ctl._held_out(c,m) and tier_ok(pp,s,m) then return m end end  -- a13-137 F3 (see py)
   if pa~=nil and inmem[pa] and not Ctl._held_out(c,pa) then return pa end  -- trio R6 (see py)
   for _,m in ipairs(cand) do if not Ctl._held_out(c,m) then return m end end
   return pa
@@ -399,7 +405,7 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
   end
   if man~=nil and man.tier=='reserve' then
     local tid=contains(r.members,man.tunnel) and man.tunnel or nil
-    if tid~=nil and ok_now(rp,rst,tid) then
+    if tid~=nil and tier_ok(rp,rst,tid) then  -- a13-137 F3 (see py)
       local a=go_reserve(c,prov,tid,now,'manual',carrier,'owner','OWN-PROVIDER-FAILOVER',s)
       prov.manual=true
       prov.mdown=nil
@@ -471,7 +477,7 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
     end
     local ra=up_list(prov,r)[1]
     local a,rs=rwalk(model,r,prov,rst,rp,now,rcfg,fr,nil,ra)
-    if a['do']=='switch' and ok_now(rp,rs,a.tunnel) then
+    if a['do']=='switch' and tier_ok(rp,rs,a.tunnel) then  -- a13-137 F3
       local t=go_reserve(c,prov,a.tunnel,now,'full',carrier,'walk','OWN-PROVIDER-FAILOVER',s,info)
       prov.up={a.tunnel}
       return t,s
@@ -531,7 +537,7 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
   end
   if man~=nil and man.tier=='primary' then
     local tid=man.tunnel
-    if contains(c.members,tid) and ok_now(pp,s,tid) then
+    if contains(c.members,tid) and tier_ok(pp,s,tid) then  -- a13-137 F3
       local a=tier_act(c,tid,'primary','OWN-PROVIDER-RETURN','owner',{seconds_on_reserve=trunc(now-since())})
       to_primary(prov,now)
       prov.pref_hold=now  -- a13-120: see py
@@ -933,7 +939,7 @@ function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
         if fx[ra]~=nil then counted=true;rf=math.max(rf,tonumber(fx[ra]) or 0) end
       end
       local rdead=(not ok_now(probes,rst,ra)) and (not ok_now(probes,s,ra)) and not (type(probes[ra])=='table' and probes[ra].wait_sites)
-        and ((not counted) or rf>=ccfg.fails_needed)
+        and ((counted and rf>=ccfg.fails_needed) or (type(probes[ra])=='table' and probes[ra].dead==true))  -- a13-137 R4-4 / Nano X1 (see py)
       local back=nil
       local ret=num(lcf.return_after) and lcf.return_after or 300
       local okm=type(x.ok)=='table' and x.ok or {}  -- Fable P1b: the lane's own answer window (see py)
@@ -947,16 +953,19 @@ function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
       x.ok=okm
       ls[cid]=x
       for _,m in ipairs(own) do
-        if num(okm[m]) and now-okm[m]>=ret then back=m;break end
+        if num(okm[m]) and now-okm[m]>=ret and Ctl._fresh_answer(probes,m) then back=m;break end  -- a13-137 F3 (see py)
       end
       local why=nil
-      if back~=nil then why='steady' elseif gone then why='off' elseif rdead then why='reserve_dead' end
+      if back~=nil then why='steady' elseif gone then why='off' elseif rdead then why='reserve_dead' end  -- R11: 'off' = owner command, 'reserve_dead' = confirmed death
       -- Nano review X1 / X3 (see py): no judgement in a late tick / after a clock jump; the steady way home only after switch_hold
       local since=type(x.since)=='number' and x.since or now
       if why=='steady' and (f.late==true or f.no_penalty==true or now-since<ccfg.hold) then
         if gone then why='off' elseif rdead then why='reserve_dead' else why=nil end
       end
       if why~=nil and wan~=false then
+        if back==nil then  -- a13-137 F3: a forced way home - a fresh own member first; R2-4: the ONE exception of the fresh rule (see py)
+          for _,m in ipairs(own) do if tier_ok(probes,s,m) then back=m;break end end
+        end
         ls[cid]=nil
         return {['do']='tier',channel=cid,tunnel=back or x.la,tier='primary',lane=true,
           code=C('OWN-LANE-RESERVE-BACK'),why=why},lanes_put(st,pv,ls)
@@ -972,7 +981,7 @@ function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
       if ex then
         local cc=lane_countries(model,c,lcf)
         for _,m in ipairs(up_list(pv or {},r)) do
-          if ok_now(probes,rst,m) or ok_now(probes,s,m) then
+          if (ok_now(probes,rst,m) or ok_now(probes,s,m)) and Ctl._fresh_answer(probes,m) then  -- a13-137 F3 (see py)
             local t=by_id(model.tunnels or {},m)
             local srv=by_id(model.servers or {},(t or {}).active)
             if not (cc~=nil and not (type(srv)=='table' and contains(cc,srv.country))) then

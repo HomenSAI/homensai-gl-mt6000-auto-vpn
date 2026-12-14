@@ -117,7 +117,7 @@ console.log('PASS: «Остановки» - every ov_stops rule with explanation
   for(const lang of ['ru','en']){
     const ru=lang==='ru',log=[];
     const ctx={t:(a,b)=>ru?a:b,esc,fmtTime:()=>'12:00',toast:()=>{},later:f=>setTimeout(f,0),dlg:o=>o,
-      rpcCall:(method,params)=>(...args)=>{const q={method};(params||[]).forEach((k,i)=>{q[k]=args[i];});log.push(plain(q));return Promise.resolve(q.action==='servers_get'?fixture:{done:true});}};
+      rpcCall:(method,params)=>(...args)=>{const q={method};(params||[]).forEach((k,i)=>{q[k]=args[i];});log.push(plain(q));return Promise.resolve((q.action==='servers_get'||q.part==='servers')?fixture:{done:true});}};
     const box={baseclass:{extend:o=>o},setTimeout,Promise};vm.createContext(box);
     const api=vm.runInContext('(function(){'+src.replace(/^\/\/.*\n'use strict';\n'require baseclass';\n/m,'')+'})()',box).create(Object.assign(ctx,{ownStatus:()=>Promise.resolve({})}));
     assert.equal(typeof api.mount,'function',lang+' the module mounts into the page');

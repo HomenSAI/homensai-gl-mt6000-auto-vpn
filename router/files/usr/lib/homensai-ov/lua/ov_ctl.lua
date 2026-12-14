@@ -44,6 +44,7 @@ M.CFG={fails_needed=S.lib('fails_needed'),all_dead='killswitch',all_dead_gl_afte
   loss_bad=20,  -- a12-112 loss: the WAN loss bar of the 'fastest' walk (rank_order; the product value via ov_main, see py)
   outage_max=S.lib('outage_max'),  -- a12-112 outage: the outage guard (0 = off here; the product value 180 via ov_main, see py)
   ovprobe_guard=900,ovprobe_round=60,  -- a12-111 probeguard: the OpenVPN pre-auth probe in the guard / the all-dead rounds (see py)
+  online_strict=0,  -- a13-137 stage 5 (owner 13.12): 0 = a fresh site «yes» moves the LAN at once (M.online_now, see py CFG)
   passive_max=0,  -- a12-111 walkfix R2: the cap of the passive liveness (0 = off here; the product value 20 via ov_main, see py)
   stops={}}  -- a12-73: the stop module settings {master, rules} (ov_stops.conf)
 M.WARM_GAP=V('warm_gap')  -- s between two background probe starts (storm guard)
@@ -106,7 +107,9 @@ end
 
 function M._fresh_answer(probes,m)  -- trio R7 (see py _fresh_answer)
   local p=type(probes)=='table' and probes[m] or nil
+  if type(p)=='table' and type(p.ready)=='number' and p.ready==p.ready then return true end  -- a13-137 F4: the map's fresh «yes» (see py)
   if type(p)=='table' and p.passive then return false end  -- all-variants (see py)
+  if type(p)=='table' and p.ready~=nil and type(p.ready)~='number' then return false end  -- a13-137 stage 5: the readiness map (see py)
   if type(p)~='table' or p.judged~='sites' then return true end
   local a=p.web_age
   return type(a)=='number' and a>=0 and a<=J.WEB_FRESH/2
@@ -252,6 +255,9 @@ local function st_of(st)
     if type(k)=='string' and type(v)=='table' and #v==2 and num(v[1]) and num(v[2]) then sp[k]={math.floor(v[1]),v[2]} end
   end
   if next(sp)~=nil then out.sprep=sp end
+  local lm={}  -- a13-137 stage 5: {lane channel: its dead member walked behind the move} (see py)
+  for k,v in pairs(type(st.lmove)=='table' and st.lmove or {}) do if type(k)=='string' and type(v)=='string' then lm[k]=v end end
+  if next(lm)~=nil then out.lmove=lm end
   if num(st.dark) then out.dark=st.dark end  -- a12-112 outage: the dark clock of the LAN (see py)
   if num(st.dark_wd) then out.dark_wd=st.dark_wd end
   if num(st.wan_up) then out.wan_up=st.wan_up end  -- a12-102: when the WAN came up (see py)
@@ -274,6 +280,7 @@ local function st_of(st)
     if type(br.flap)=='string' then out.bridge.flap=br.flap end  -- a12-82 L2 (see py _st)
     if br.stable==true then out.bridge.stable=true end
     if num(br.up) then out.bridge.up=br.up end  -- a12-84 F83-05: the calm window of bridge_stable (see py _st)
+    if br.online==true then out.bridge.online=true end  -- a13-137 stage 5: started by online_now (see py _st)
   end
   local bh={}  -- a12-82 L2: the bridge history [t, from, server|''] (see py _st)
   for _,x in ipairs(type(st.brh)=='table' and st.brh or {}) do
@@ -970,7 +977,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
         if not (num(pz[tid]) and pz[tid]<=now) then pz[tid]=now end
         if ok then
           local pq=type(probes[tid])=='table' and probes[tid] or {}
-          if pq.nocap then pz[tid]=nil  -- a13-130 judge: alive by its traffic, no cap (see py)
+          if pq.nocap or type(pq.ready)=='number' then pz[tid]=nil  -- a13-130 judge: alive by its traffic; a13-137 R2-3: a fresh site «yes» (see py)
           elseif now-pz[tid]>=cfg.passive_max and not (pq.wait_sites and M._judge_wait(s,tid,now,M._judge_ident(model,tid))) then
             ok=false;capped[tid]=math.floor(now-pz[tid])
           else pasv[tid]=math.floor(now-pz[tid]) end
@@ -1488,7 +1495,9 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     if carrier~=primary and not owner_held and (cfg.return_primary=='always' or (cfg.return_primary=='cost' and cost(carrier)>cost(primary))) then
       local px=s.stats[primary]
       local after=ret.after or cfg.return_after
-      if px and px.ok_since~=nil and not dead(primary) and now-px.ok_since>=after and M._fresh_answer(probes,primary) and switch_ok(primary) and not held_out(c,primary)
+      -- a13-137 C4: the return needs THIS tick's answer - a miss steady_miss tolerates keeps the window, never moves the LAN (see py)
+      if px and px.ok_since~=nil and not dead(primary) and now-px.ok_since>=after and parsed[primary]~=nil and parsed[primary].ok
+        and M._fresh_answer(probes,primary) and switch_ok(primary) and not held_out(c,primary)
         and not gone_of(model,facts,primary) and (s.last_switch==nil or now-s.last_switch>=cfg.hold or not S.active('switch_hold',cfg)) then
         local wait=budget_ret(primary)
         if wait~=nil then act.code=C('OWN-BUDGET');act.tunnel=primary;act.retry_at=wait;act.rule='budget_return';return act,s end
@@ -1500,7 +1509,8 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     if act['do']=='none' and type(mh)=='string' and mh~=carrier and mh~=primary and contains(c.members,mh) then
       local mx=s.stats[mh]
       local after=ret.after or cfg.return_after
-      if mx and mx.ok_since~=nil and not dead(mh) and now-mx.ok_since>=after and M._fresh_answer(probes,mh) and switch_ok(mh) and not held_out(c,mh)
+      if mx and mx.ok_since~=nil and not dead(mh) and now-mx.ok_since>=after and parsed[mh]~=nil and parsed[mh].ok  -- a13-137 C4 (see py)
+        and M._fresh_answer(probes,mh) and switch_ok(mh) and not held_out(c,mh)
         and not gone_of(model,facts,mh) and (s.last_switch==nil or now-s.last_switch>=cfg.hold or not S.active('switch_hold',cfg)) then
         local wait=budget_ret(mh)
         if wait~=nil then act.code=C('OWN-BUDGET');act.tunnel=mh;act.retry_at=wait;act.rule='budget_return';return act,s end
@@ -1866,8 +1876,42 @@ local function carry_held(model,act,s,probes,now,cfg,facts)
   s.ev[#s.ev+1]=e
   return out
 end
-function M.decide(model,st,probes,now,cfg,wan,facts)  -- the pair's decision + walkfix R1 (see py decide)
+function M.online_now(model,st,probes,cfg)  -- a13-137 stage 5 (owner 13.12): the bridge rules for a fresh site «yes» (see py online_now)
+  local c=cfg_of(cfg)
+  if c.bridge=='on' or c.online_strict==1 or c.server_first=='off' then return false end
+  local br=type(st)=='table' and st.bridge or nil
+  if type(br)=='table' and br.online==true then return true end
+  local pr=type(probes)=='table' and probes or {}
+  for _,ch in ipairs(type(model)=='table' and type(model.channels)=='table' and model.channels or {}) do
+    if type(ch)=='table' and ch.role=='pair' then
+      for _,m in ipairs(type(ch.members)=='table' and ch.members or {}) do
+        local p=pr[m]
+        if m~=ch.active and type(p)=='table' and type(p.ready)=='number' and p.ready==p.ready then return true end
+      end
+    end
+  end
+  return false
+end
+
+function M.switch_held(st,tid,now,cfg)  -- a13-137 (Nano X1): the recent failed switch onto `tid` under the switch_hold rule (see py)
+  local sf=type(st)=='table' and type(st.switch_fail)=='table' and st.switch_fail or {}
+  local u=sf[tid]
+  return (num(u) and u>now and S.active('switch_hold',cfg)) and true or false
+end
+
+function M.decide(model,st,probes,now,cfg,wan,facts)  -- the pair's decision + walkfix R1 (see py decide); a13-137: online_now
+  local on=M.online_now(model,st,probes,cfg)
+  if on then
+    local c2={}
+    for k,v in pairs(type(cfg)=='table' and cfg or {}) do c2[k]=v end
+    c2.bridge='on'
+    cfg=c2
+  end
   local act,s=decide_core(model,st,probes,now,cfg,wan,facts)
+  if on and act.bridge=='start' then
+    act.online=true
+    if act.code==C('OWN-BRIDGE') then act.code=C('OWN-ONLINE-MOVE') end  -- a13-137 F11 (see py)
+  end
   return carry_held(model,act,s,probes,now,cfg_of(cfg),facts),s
 end
 
@@ -1896,6 +1940,7 @@ local function bridge_started(s,action,now,cfg)
   local sv=type(action.from_server)=='string' and action.from_server or ''
   local flap,same,stable,used=M.bridge_limits(s,cfg,now,frm,sv)
   s.bridge={from=frm,since=now}
+  if action.online==true then s.bridge.online=true end  -- a13-137 stage 5 (see py _bridge_started)
   s.brh=s.brh or {}
   s.brh[#s.brh+1]={now,frm,sv}
   if flap~=nil then
@@ -2356,6 +2401,12 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
   local s=st_of(st)
   local lc=type(lanes_cfg)=='table' and lanes_cfg or {}
   local act={['do']='none',code=C('OWN-PLAN-NOOP'),lane=true,notes={}}
+  if s.lmove~=nil then  -- Nano D7: the walk record of a removed lane goes (see py)
+    local lanes={}
+    for _,c in ipairs(model.channels or {}) do if type(c)=='table' and c.role=='lane' and c.id~=nil then lanes[c.id]=true end end
+    for k in pairs(s.lmove) do if not lanes[k] then s.lmove[k]=nil end end
+    if next(s.lmove)==nil then s.lmove=nil end
+  end
   if wan==false or (type(facts)=='table' and facts.late==true) then return act,s end
   local pair_tids={}
   for _,c in ipairs(model.channels or {}) do
@@ -2367,10 +2418,7 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
   for k,v in pairs(skip) do if skip_nowarm[k]~=v then wdead[k]=v end end
   local ovnext=type(facts)=='table' and facts.ovpn_next or nil
   probes=type(probes)=='table' and probes or {}
-  local function switch_blocked(m)
-    local u=s.switch_fail[m]
-    return num(u) and u>now and S.active('switch_hold',cfg)
-  end
+  local function switch_blocked(m) return M.switch_held(s,m,now,cfg) end
   for _,c in ipairs(model.channels or {}) do
     local tid=c.active
     if c.role=='lane' and not contains(pair_tids,tid) then
@@ -2400,6 +2448,21 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
           if s.walk_ep[tid]==nil then s.walk_ep[tid]=now end
           if need~=cfg.fails_needed then  -- a12-110 golden3 X2: the lane's own death threshold for prune (see py)
             s.ep_need=s.ep_need or {};s.ep_need[tid]=need
+          end
+          if cfg.online_strict~=1 and cfg.server_first~='off' and x.other_protocol==true then
+            -- a13-137 stage 5 (owner 13.12): a member with a FRESH site «yes» takes the lane at once (see py)
+            for _,m in ipairs(members) do
+              local p=probes[m]
+              if type(p)=='table' and type(p.ready)=='number' and p.ready==p.ready and (probe_of(p)) and M._fresh_answer(probes,m)
+                and not switch_blocked(m) and not held_out(c,m) and not contains(pair_tids,m) and not gone_of(model,facts,m) then
+                local e=lane_walk_end(s,c.id,tid,ov,facts,now,cfg)  -- a13-137 F10 (see py)
+                e.online=true
+                s.ev[#s.ev+1]=e
+                s.lmove=s.lmove or {};s.lmove[c.id]=tid
+                act['do']='switch';act.code=C('OWN-CHANNEL-SWITCH');act.channel=c.id;act.tunnel=m;act.from=tid;act.lane=true;act.online=true
+                return act,s
+              end
+            end
           end
           local pw=nil
           if ov and ovnext[tid]~=true and cfg.server_first~='off' then pw=M.lane_pace_wait(s,facts,tid,now) end
@@ -2448,7 +2511,9 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
           if a==nil and x.other_protocol==true then  -- the second stage: another protocol, only when the lane allows it
             -- a12-87: before a restart of the failed server, and a member that does not answer is walked itself (see py)
             for _,m in ipairs(members) do
-              if (probe_of(probes[m])) and not switch_blocked(m) and not held_out(c,m) and not contains(pair_tids,m) then  -- a12-87 Nano n87lane X1 (see py)
+              -- a13-137 C5: the pair's rule - only a FRESH active answer moves the lane (see py)
+              if (probe_of(probes[m])) and M._fresh_answer(probes,m) and not switch_blocked(m) and not held_out(c,m) and not contains(pair_tids,m)
+                and not gone_of(model,facts,m) then  -- a12-87 Nano n87lane X1; a13-137 F10: never a member the owner takes away (see py)
                 s.ev[#s.ev+1]=lane_walk_end(s,c.id,tid,ov,facts,now,cfg)  -- a12-110 K110-3: the lane's walk end BEFORE its 034 (see py)
                 act['do']='switch';act.code=C('OWN-CHANNEL-SWITCH');act.channel=c.id;act.tunnel=m;act.from=tid;act.lane=true
                 return act,s  -- an emergency like the pair's: no budget, only the hold after a failed move
@@ -2472,7 +2537,7 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
           if to~=nil then a={['do']='server',code=C('OWN-SERVER-CHANGE'),server=to,async=false,other_country=false,signal=probes[tid].force} end
         elseif tid~=home and x.other_protocol==true and num(x.return_after) and x.return_after>0 then
           local ph=s.stats[home]
-          if ph and ph.ok_since~=nil and now-ph.ok_since>=x.return_after and (tonumber(s.fails[home]) or 0)<need
+          if ph and ph.ok_since~=nil and now-ph.ok_since>=x.return_after and (probe_of(probes[home])) and (tonumber(s.fails[home]) or 0)<need  -- a13-137 C4
             and not switch_blocked(home) and not held_out(c,home) and not contains(pair_tids,home)
             and not gone_of(model,facts,home) and M._fresh_answer(probes,home) then  -- a12-89; all-variants: a fresh answer (see py)
             act['do']='switch';act.code=C('OWN-LANE-HOME');act.channel=c.id;act.tunnel=home;act.from=tid;act.lane=true
@@ -2485,6 +2550,27 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
             if sel.code==C('OWN-SERVER-CHANGE') and not sel.other_country then
               a={['do']='server',code=C('OWN-LANE-HOME'),server=sel.to,async=false,home=true}
             end
+          end
+        end
+        local lm=s.lmove and s.lmove[c.id] or nil
+        if lm~=nil and (lm==tid or not contains(c.members or {},lm) or contains(pair_tids,lm) or
+            ((probe_of(probes[lm])) and (tonumber(s.fails[lm]) or 0)==0)) then
+          s.lmove[c.id]=nil  -- a13-137 stage 5: the walked member's walk is over (see py)
+          if next(s.lmove)==nil then s.lmove=nil end
+          lm=nil
+        end
+        if a==nil and not down and lm~=nil and (tonumber(s.fails[tid]) or 0)<need and s.pending[lm]==nil and
+          by_id(model.tunnels,lm)~=nil and (tonumber(s.fails[lm]) or 0)>=need then
+          -- a13-137 stage 5 (owner 13.12): the dead WireGuard member's own servers walked behind the live one (see py)
+          local lsk=dict(skip)
+          for k in pairs(walk_tried(s,lm,now,cfg)) do
+            if not (num(lsk[k]) and lsk[k]>now) then lsk[k]=now+1 end
+          end
+          local sel=lane_select(model,s,lm,now,cfg,lsk,M.walk_avoid(model,lm),foreign_ok,lane_old(s,lm,now,cfg))
+          if sel.code==C('OWN-SERVER-CHANGE') then
+            a={['do']='server',code=sel.other_country and C('OWN-LANE-OTHER-COUNTRY') or C('OWN-SERVER-CHANGE'),server=sel.to,async=true,
+              other_country=sel.other_country==true,spare=true}
+            tid=lm
           end
         end
         if a==nil and not down and (tonumber(s.fails[tid]) or 0)<need then
@@ -2847,7 +2933,7 @@ local function leave_member(model,mine,tid,probes,s,now,cfg,lanes_cfg,gone)
     if not (c.role=='lane' and x.other_protocol~=true and Mo.member_live(model,c,tid)) then
       for _,m in ipairs(c.members or {}) do
         local u=s.switch_fail[m]
-        if m~=tid and probe_of(probes[m])==true and not (num(u) and u>now and S.active('switch_hold',cfg))
+        if m~=tid and probe_of(probes[m])==true and M._fresh_answer(probes,m) and not (num(u) and u>now and S.active('switch_hold',cfg))  -- a13-137 C5
           and not held_out(c,m) and not gone_of(model,{gone=gone},m) then  -- a12-89: never onto a leaving member
           return c,m
         end
@@ -2908,7 +2994,7 @@ function M.decide_leave(model,st,probes,now,cfg,lanes_cfg,wan,facts,gone)
       if a~=nil and ov and br==nil and cfg.bridge=='on' and #mine>0 and mine[1].role=='pair' then
         for _,m in ipairs(mine[1].members or {}) do
           local u=s.switch_fail[m]
-          if m~=tid and probe_of(probes[m])==true and not (num(u) and u>now and S.active('switch_hold',cfg))
+          if m~=tid and probe_of(probes[m])==true and M._fresh_answer(probes,m) and not (num(u) and u>now and S.active('switch_hold',cfg))  -- a13-137 C5
             and not held_out(mine[1],m) and not gone_of(model,{gone=gone_all},m) then  -- a12-91 (Nano n89laneoff X1)
             act['do']='switch';act.code=C('OWN-BRIDGE');act.channel=mine[1].id;act.tunnel=m;act.from=tid;act.lane=false
             act.from_primary=mine[1].primary==tid;act.bridge='start'

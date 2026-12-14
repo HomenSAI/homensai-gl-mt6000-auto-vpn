@@ -49,7 +49,7 @@ echo "$last" >> "$STATE/ssh.log"
 case "$last" in
   true) cp "$3" "$STATE/ssh_config" 2>/dev/null; [ "${LOGIN:-ok}" = ok ];;
   *"ubus call system board"*) printf 'glinet,mt3000-snand\033]0;owned\007\033[31m 4.11.0\n';;
-  *"opkg status homensai-auto-vpn"*) :;;
+  *"opkg status homensai-auto-vpn"*) cat "$STATE/installed" 2>/dev/null; :;;
   "sha256sum /tmp/"*) echo "$PKG_SHA  /tmp/x";;
   "sh /tmp/00-prerequisites.sh")
     if [ -f "$STATE/pkgs" ]; then echo "== RESULT: READY =="; else
@@ -58,7 +58,8 @@ case "$last" in
   *distfeeds*) exit 1;;
   "opkg update >/dev/null && opkg install python3"*) touch "$STATE/pkgs"; echo "Configuring python3.";;
   "sh /tmp/01-preflight.sh") echo "== RESULT: READY to continue ==";;
-  "sh /tmp/02-install.sh /tmp/"*) echo "PREINSTALL-BACKUP-SAVED: /root/homensai-preinstall/backup-1.tar.gz"; echo "opkg exit code: 0";;
+  "sh /tmp/02-install.sh /tmp/"*) echo "PREINSTALL-BACKUP-SAVED: /root/homensai-preinstall/backup-1.tar.gz"; echo "opkg exit code: 0"
+    v=${last##*/homensai-auto-vpn_}; echo "${INSTALLED_AS:-${v%_all.ipk}}" > "$STATE/installed";;
   "sh /tmp/03-verify.sh wait") echo "PASS  one monitor process"; echo "== RESULT: PASS ==";;
   *) echo "unexpected: $last" >&2; exit 99;;
 esac
@@ -419,6 +420,17 @@ class InstallAllTests(unittest.TestCase):
         log = (self.state/'ssh.log').read_text()
         self.assertIn('sh /tmp/02-install.sh /tmp/%s' % self.name, log)
         self.assertNotIn('--allow-unsigned', log)
+
+    def test_the_old_package_stays_is_never_installed(self):
+        """C14 (136 review): opkg returned 0, the previous package refused its removal and stayed, 03-verify passed: install-all
+        must not print INSTALLED - the router's exact version is compared with the kit's."""
+        self.fake_router()
+        rc, out = self.router_run('--hostkey', OFFERED, '--no-pc-backup', '--install-router-packages', OFFER=OFFERED,
+                                  INSTALLED_AS='2.1.0-alpha13-135')
+        self.assertEqual(rc, 1, out)
+        self.assertIn("STOP: INSTALL-FAILED: INSTALLED-VERSION-MISMATCH: the router runs package '2.1.0-alpha13-135', not %s" % self.version, out)
+        self.assertNotIn('INSTALLED: ', out)
+        self.assertNotIn('== RESULT: INSTALLED ==', out)
 
 
 class Review2Tests(unittest.TestCase):

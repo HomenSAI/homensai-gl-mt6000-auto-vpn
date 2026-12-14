@@ -164,7 +164,7 @@ const IDS=['own','bridge','probe','sessions','sessgap','later','spare','lanes','
       if(row){assert.strictEqual(P.T.HV.open['sh-'+row],true,lang+' '+id+': the row help is open');
         P.T.HV.page='settings';const html=P.T.pages.settings();assert(html.includes('data-row="'+row+'"'),lang+' '+id+': the row is on that sub-page');}
       await P.flush();
-      assert.deepStrictEqual(P.methods().slice(before).filter(m=>!/^(ownvpn_status|ownvpn_view)$/.test(m)),[],lang+' '+id+': no write: '+P.methods().slice(before).join(','));
+      assert.deepStrictEqual(P.methods().slice(before).filter(m=>!/^(ownvpn_status|ownvpn_view|ownvpn_state)$/.test(m)),[],lang+' '+id+': no write: '+P.methods().slice(before).join(','));
     }
   }
 

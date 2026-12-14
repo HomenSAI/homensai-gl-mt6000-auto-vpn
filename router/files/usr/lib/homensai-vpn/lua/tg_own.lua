@@ -14,6 +14,7 @@ M.PLACES='/usr/lib/homensai-vpn/places.json'
 M.BOARD='/tmp/sysinfo/board_name'
 M.LAYOUTS={'compact','lamps','timeline'}
 M.CORE_FRESH=30
+M.STATE_FILE='/core-state.json'  -- a13-137 F13 (see py)
 M.BOOT_WAIT=600
 M.WINDOW=600
 M.ERR_SHOW=6
@@ -199,23 +200,61 @@ local function by(items,key,value)
 end
 local function boot_ok(v) return type(v)=='string' and #v>=1 and #v<=64 and string.find(v,'^[A-Za-z0-9%-]+$')~=nil end
 
+local function live_row(cid,tid,sid,state,facts)
+  local f=dict((dict(facts) or {}).tunnel) or {}
+  local ms,loss=num(f.ms),num(f.loss)
+  return {id=cid,carrier=type(tid)=='string' and tid or nil,server=type(sid)=='string' and sid or nil,state=type(state)=='string' and state or nil,
+    rtt=ms~=nil and floor(ms+0.5) or nil,loss=loss~=nil and floor(loss+0.5) or nil}
+end
+function M.daemon_gone(read)  -- a13-137 R2-7: the daemon that wrote the core state is known gone (see py daemon_gone)
+  local pid=json(read,M.RAM..'/daemon.pid')
+  if type(pid)~='number' or pid~=math.floor(pid) then return true end  -- R3-7: no / broken pid file = gone, the rpc's rule (see py)
+  local cmd=text(read,'/proc/'..string.format('%d',pid)..'/cmdline')
+  return not (type(cmd)=='string' and cmd:find('ov_main',1,true)~=nil and cmd:find('daemon',1,true)~=nil)
+end
+
+function M.live(cs)  -- a13-137 F13: the carriers now by the core state, the pair first (see py live)
+  local out={}
+  if cs==nil then return out end
+  local pair=dict(cs.pair)
+  if pair~=nil and type(pair.channel)=='string' then
+    local c=dict(pair.carrier) or {}
+    out[#out+1]=live_row(pair.channel,c.tunnel,c.server,c.state,c.facts)
+  end
+  for _,ln in ipairs(list(cs.lanes)) do
+    if is_dict(ln) and type(ln.id)=='string' then
+      local v=dict(ln.via) or {}
+      out[#out+1]=live_row(ln.id,v.tunnel,v.server,ln.state,ln.facts)
+    end
+  end
+  return out
+end
+
 local function state(read,d)
   local boot=boot_ok(d.boot) and d.boot or nil
   local up=num(d.up)
   local core=dict(json(read,M.RAM..'/core.json'))
   if core~=nil and (boot==nil or core.boot~=boot) then core=nil end
-  local fresh=core~=nil and up~=nil and num(core.up)~=nil and up-num(core.up)>=-5 and up-num(core.up)<=M.CORE_FRESH
   local bt=core~=nil and dict(core.bt) or nil
   if bt~=nil and (bt.b~=boot or int(bt.start)==nil) then bt=nil end
   local bw=nil
   if core~=nil and core.synced==true and up~=nil then bw=floor(d.now-up) end
+  local cs=dict(json(read,M.RAM..M.STATE_FILE))
+  local cm=cs~=nil and dict(cs.meta) or nil
+  if cm==nil or boot==nil or cm.boot~=boot or num(cm.up)==nil then cs,cm=nil,nil end
+  local lim=cm~=nil and num(cm.stale_after_s) or nil
+  local fresh=cs~=nil and up~=nil and up-num(cm.up)>=-5 and up-num(cm.up)<=(lim or M.CORE_FRESH)
+  if fresh and cm.source~='rpc' and M.daemon_gone(read) then fresh=false end  -- a13-137 R2-7 (see py)
   local trans=dict(json(read,M.RAM..'/transitions.json')) or dict(json(read,M.CONF..'/transitions.json')) or {}
   local tlog=dict(json(read,M.CONF..'/trans-log.json')) or {}
   local places=dict((dict(json(read,M.PLACES)) or {}).countries) or {}
   local recent,cuts={},{}
   for _,r in ipairs(list(trans.recent)) do if is_dict(r) then recent[#recent+1]=r end end
   for _,r in ipairs(list(tlog.done)) do if is_dict(r) and r.i==1 and r.k=='switch' then cuts[#cuts+1]=r end end
-  return {core=core,fresh=fresh,bt=bt,bw=bw,up=up,model=dict(json(read,M.CONF..'/model.json')) or {},
+  local lives=M.live(cs)
+  local byid={}
+  for _,c in ipairs(lives) do byid[c.id]=c end
+  return {core=core,cs=cs,lives=lives,live=byid,fresh=fresh,bt=bt,bw=bw,up=up,model=dict(json(read,M.CONF..'/model.json')) or {},
     ovpn=dict(json(read,M.RAM..'/ovpn.json')) or {},places=places,host=host(read),recent=recent,cuts=cuts,ev=events(read),codes=codes(read)}
 end
 
@@ -278,15 +317,17 @@ local function short_which(s,tid,sid,p)
   local name,cc=server(s,tid,sid,p)
   return join({PS[p or ''],name,cc},' ')
 end
-local function quality(s,tid)
-  local core=s.core or {}
-  local x=tid~=nil and dict((dict(core.q) or {})[tid]) or nil
-  x=x or {}
-  local rtt,loss=int(x.rtt),int(x.loss)
+local function quality(s,cid)  -- a13-137 F13: the core state's verdict; R2-6: the row of THIS channel (see py)
+  local x={}
+  if cid~=nil then
+    for _,c in ipairs(s.lives) do if c.id==cid then x=c;break end end
+  end
+  local rtt,loss,st=x.rtt,x.loss,x.state
   local lamp
-  if loss==nil or loss>=50 then lamp='r'
-  elseif loss>=20 or (rtt~=nil and rtt>=300) then lamp='y'
-  else lamp='g' end
+  if st=='alive' then
+    lamp=((loss~=nil and loss>=20) or (rtt~=nil and rtt>=300)) and 'y' or 'g'
+  elseif st=='checking' or st=='wait_sites' or st=='unchecked' or st=='paused' then lamp='y'
+  else lamp='r' end
   return lamp,rtt,loss
 end
 local function errors(s,lo,hi)
@@ -430,8 +471,7 @@ local function notice(s,d,lang,layout,line,code_key,extra)
       else
         local lp='g'
         if s.fresh then
-          local carrier=(by(list((s.core or {}).channels),'id',cid) or {}).carrier
-          lp=quality(s,carrier or tid)
+          lp=quality(s,cid)
         end
         add(out,(lp=='g' and LAMP.g or LAMP.y)..' '..head,where,fmt(t('up_b',lang),at(s,d,r.u) or t('noclock',lang),dur(r.u,lang)))
       end
@@ -546,17 +586,16 @@ local function report(s,d,lang,layout,line,minutes)
   if boot_in then total,off,exact=boot_total(s) end
   local short=layout~='lamps'
   local chans={}
-  if core~=nil and s.fresh then
-    local cur={}
-    for _,c in ipairs(list(core.channels)) do if is_dict(c) and c.id~=nil then cur[c.id]=c end end
+  if s.fresh then
+    local cur=s.live
     for _,o in ipairs(chan_order(s)) do
       local cid,role=o[1],o[2]
-      local c=dict(cur[cid]) or {}
+      local c=cur[cid] or {}  -- a13-137 F13: a row of M.live (a plain table)
       local tid=type(c.carrier)=='string' and c.carrier or nil
       local p=proto(s,tid)
-      local name,cc=server(s,tid,p~='ovpn' and c.server or nil,p)
-      if c.server==NULL then name,cc=server(s,tid,nil,p) end
-      local lamp,rtt,loss=quality(s,tid)
+      local name,cc=nil,nil  -- R2-7: the server of the core state, never ovpn.json beside it (see py)
+      if type(c.server)=='string' then name,cc=server(s,tid,c.server,p) end
+      local lamp,rtt,loss=quality(s,cid)
       local last=nil
       for _,r in ipairs(recs) do if r.ch==cid and (last==nil or r.w>=last.w) then last=r end end
       local bc=boot_in and dict((dict(s.bt.ch) or {})[cid]) or nil
@@ -619,8 +658,8 @@ local function report(s,d,lang,layout,line,minutes)
   table.sort(rows,function(a,b) if a[1]~=b[1] then return a[1]>b[1] end;return a[2]<b[2] end)
   local out={}
   local bad=nil
-  if core==nil then bad=t('nocore',lang)
-  elseif not s.fresh then bad=fmt(t('stale',lang),dur(math.max(0,up-(num(core.up) or 0)),lang,short)) end
+  if s.cs==nil then bad=t('nocore',lang)
+  elseif not s.fresh then bad=fmt(t('stale',lang),dur(math.max(0,up-(num(s.cs.meta.up) or 0)),lang,short)) end
   local function qtxt(c)
     return fmt(t('q',lang),c.rtt~=nil and fmt(t('ms',lang),c.rtt) or t('nodata',lang),c.loss~=nil and d_(c.loss)..' %' or t('nodata',lang))
   end
@@ -755,6 +794,7 @@ local NL_STEP={
   ['124']={'OpenVPN server change','смена сервера OpenVPN',true},
   ['159']={'the walk of the failed channel is over','перебор упавшего канала закончен',false},
   ['175']={'bridge on','мост включён',false},
+  ['712']={'online move','переход на свежее «да»',false},  -- a13-137 F11
   ['055']={'no server of either tunnel answers','не отвечает ни один сервер обоих туннелей',false},
   ['060']={'WAN down','WAN пропал',false},
   ['061']={'WAN back','WAN вернулся',false},

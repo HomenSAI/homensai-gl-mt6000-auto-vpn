@@ -145,6 +145,11 @@ CFG = {'fails_needed': S.lib('fails_needed'), 'all_dead': 'killswitch', 'all_dea
        # down»: provider DNS answers, ICMP errors, keepalives inside the tunnel). 0 = off: the controller's own default (the shared cases);
        # the PRODUCT value 20 comes from ov_main.SETTINGS. With it on, the dark clock of the outage guard counts by the active probe too
        'passive_max': 0,
+       # a13-137 stage 5 (owner 13.12, «интернет всегда»): 0 = with the bridge off a carrier's death moves the LAN AT ONCE onto a member
+       # whose probe carries a fresh site «yes» of the readiness map (online_now: the bridge rules for that move - the carrier's own
+       # protocol walked behind it, the way back by the bridge rules); 1 = the strict golden-rule wait of 27.11. Only a STAMPED probe
+       # (`ready`, ov_online.stamp) counts: the shared cases (no stamp) keep the strict order whatever this value is
+       'online_strict': 0,
        # a12-73: the stop module settings {'master': 'on'|'off', 'rules': {rule id: bool}} (ov_stops.conf)
        'stops': {}}
 WARM_GAP = S_('warm_gap')  # s between two background probe starts (storm guard)
@@ -205,8 +210,16 @@ def _fresh_answer(probes, m):
     """trio R7 (Codex): the LAN is moved onto a member only by a FRESH answer - a site answer older than half of ov_judge.WEB_FRESH is
     no proof for a move (it still keeps the member alive)"""
     p = probes.get(m) if isinstance(probes, dict) else None
+    if isinstance(p, dict) and _num(p.get('ready')):
+        # a13-137 F4 (review C4): the readiness map's FRESH «yes» (the sites opened through THIS tunnel, its identity matched by the stamp)
+        # is the active proof by itself - a reserve kept alive by its traffic because its ping is blocked (passive) moves the LAN on it
+        return True
     if isinstance(p, dict) and p.get('passive'):
         return False  # all-variants (dsflash F1): data arriving keeps a member, it never moves the LAN onto it (an active answer does)
+    # a13-137 stage 5 «интернет всегда» (owner 13.12, DESIGN-ALWAYS-ONLINE-137): the daemon stamps every probe with `ready` = the age of a
+    # FRESH «yes» of the readiness map (ov_online: the sites answered through THIS tunnel) or False - a move needs a number; a ping is a hint
+    if isinstance(p, dict) and 'ready' in p and not _num(p['ready']):
+        return False
     if not isinstance(p, dict) or p.get('judged') != 'sites':
         return True
     a = p.get('web_age')
@@ -347,6 +360,9 @@ def _st(st):
           and _num(v[0]) and _num(v[1])}  # a12-111 lanespare: {spare OpenVPN tid: [repairs, since]} (_lane_spare_fix)
     if sp:
         out['sprep'] = sp
+    lm = {k: v for k, v in d('lmove').items() if isinstance(k, str) and isinstance(v, str)}  # a13-137 stage 5: {lane channel: its dead
+    if lm:                                                                                   # member walked behind the move} (decide_lanes)
+        out['lmove'] = lm
     for k in ('dark', 'dark_wd'):  # a12-112 outage: since when the LAN has no working path / when the WAN went down meanwhile
         if _num(st.get(k)):
             out[k] = st[k]
@@ -375,6 +391,8 @@ def _st(st):
             out['bridge']['stable'] = True
         if _num(br.get('up')):  # a12-84 F83-05: since when the walked member has not been dead (the calm window of bridge_stable)
             out['bridge']['up'] = br['up']
+        if br.get('online') is True:  # a13-137 stage 5: the bridge started by online_now (the bridge setting off)
+            out['bridge']['online'] = True
     bh = [[x[0], x[1], x[2]] for x in (st.get('brh') if isinstance(st.get('brh'), list) else [])  # a12-82 L2: [t, from, server|'']
           if isinstance(x, list) and len(x) == 3 and _num(x[0]) and isinstance(x[1], str) and isinstance(x[2], str)]
     if bh:
@@ -581,12 +599,22 @@ def bridge_limits(s, cfg, now, frm, server):
     return flap, same, stable, used
 
 
+def switch_held(st, tid, now, cfg):
+    """the switch onto `tid` failed recently (switch_fail until now + hold) and the switch_hold rule is on -> True: no new attempt yet.
+    a13-137 (Nano a137fix X1): the owner walk's wait form uses it too - one rule for every switch path"""
+    sf = st.get('switch_fail') if isinstance(st, dict) and isinstance(st.get('switch_fail'), dict) else {}
+    u = sf.get(tid)
+    return bool(_num(u) and u > now and S.active('switch_hold', cfg))
+
+
 def _bridge_started(s, action, now, cfg):
     """after(): the bridge carries now - its mark, its record in the history, the limiter's verdicts (VPN-OWN-254 / 255, once per
     episode: here, at its start) and the usual «known bad» treatment of a flapping server (a strike and its block)."""
     frm, sv = action['from'], action.get('from_server') if isinstance(action.get('from_server'), str) else ''
     flap, same, stable, used = bridge_limits(s, cfg, now, frm, sv)
     s['bridge'] = {'from': frm, 'since': now}
+    if action.get('online') is True:  # a13-137 stage 5: started by online_now - kept by the bridge rules until it ends
+        s['bridge']['online'] = True
     s.setdefault('brh', []).append([now, frm, sv])
     if flap is not None:
         s['bridge']['flap'] = flap
@@ -1217,10 +1245,41 @@ def ovp_action(model, tid, host, rec, why):
             'probe': {k: v for k, v in p.items() if v is not None}, why: True}
 
 
+def online_now(model, st, probes, cfg):
+    """a13-137 stage 5 (owner 13.12, «интернет всегда»): the bridge setting is off, online_strict is 0 (the default) and the golden rule
+    is on - a member of the pair other than its carrier carries a FRESH site «yes» of the readiness map (its probe's stamp `ready` is a
+    number, ov_online.stamp), or a bridge this rule started still runs -> True: this decision follows the BRIDGE rules (the carrier's
+    death moves the LAN at once through that member, the carrier's own protocol is walked behind it, the way back by bridge_confirm /
+    bridge_stable). A probe without the stamp (the pure shared cases) never counts: they keep the strict order. Lua twin: M.online_now."""
+    c = _cfg(cfg)
+    if c['bridge'] == 'on' or c['online_strict'] == 1 or c['server_first'] == 'off':
+        return False
+    br = st.get('bridge') if isinstance(st, dict) else None
+    if isinstance(br, dict) and br.get('online') is True:
+        return True
+    pr = probes if isinstance(probes, dict) else {}
+    for ch in (model.get('channels') or []) if isinstance(model, dict) else []:
+        if not isinstance(ch, dict) or ch.get('role') != 'pair':
+            continue
+        for m in ch.get('members') or []:
+            p = pr.get(m)
+            if m != ch.get('active') and isinstance(p, dict) and _num(p.get('ready')):
+                return True
+    return False
+
+
 def decide(model, st, probes, now, cfg=None, wan=None, facts=None):
     """The pair's decision (_decide) + walkfix R1 (_carry_held): a switch onto an OpenVPN member that holds no session of its account
-    becomes the login that claims the session. -> (action, st2)"""
+    becomes the login that claims the session. a13-137 stage 5: online_now -> the bridge rules for this decision (the action carries
+    'online': True when it starts such a bridge). -> (action, st2)"""
+    on = online_now(model, st, probes, cfg)
+    if on:
+        cfg = dict(cfg if isinstance(cfg, dict) else {}, bridge='on')
     act, s = _decide(model, st, probes, now, cfg, wan, facts)
+    if on and act.get('bridge') == 'start':
+        act['online'] = True
+        if act.get('code') == C('OWN-BRIDGE'):
+            act['code'] = C('OWN-ONLINE-MOVE')  # a13-137 F11: the move onto a fresh «yes» with the bridge off has its own code (not 175)
     return _carry_held(model, act, s, probes, now, _cfg(cfg), facts), s
 
 
@@ -1311,8 +1370,11 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                     pz[tid] = now  # (Nano R2 F2) from the first passive tick: a dead member's own failures never pre-charge it
                 if ok:
                     pq = probes[tid] if isinstance(probes[tid], dict) else {}
-                    if pq.get('nocap'):
-                        pz.pop(tid, None)  # a13-130 judge: data arrives (alive/traffic) - no cap (owner: traffic = alive)
+                    if pq.get('nocap') or (_num(pq.get('ready')) and not isinstance(pq.get('ready'), bool)):
+                        # a13-130 judge: data arrives (alive/traffic) - no cap (owner: traffic = alive); a13-137 R2-3 (Codex 6.3 re-review
+                        # №3): a fresh ACTIVE site «yes» of the readiness map (ready = its age) is never capped either - ICMP closed, the
+                        # sites open through it = alive
+                        pz.pop(tid, None)
                     elif now - pz[tid] >= cfg['passive_max'] and not (pq.get('wait_sites') and
                                                                       _judge_wait(s, tid, now, _judge_ident(model, tid))):
                         ok = False
@@ -1963,7 +2025,9 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                 cfg['return_primary'] == 'always' or cost(carrier) > cost(primary)):
             px = s['stats'].get(primary)
             hyst = ret['after'] if ret['after'] is not None else cfg['return_after']
-            if px and px['ok_since'] is not None and not dead(primary) and now - px['ok_since'] >= hyst and _fresh_answer(probes, primary) and \
+            # a13-137 C4 (Codex 12.12): the return needs THIS tick's answer - a miss steady_miss tolerates keeps the window, never moves the LAN
+            if px and px['ok_since'] is not None and not dead(primary) and now - px['ok_since'] >= hyst and parsed.get(primary, (False,))[0] \
+                    and _fresh_answer(probes, primary) and \
                     switch_ok(primary) and not _held_out(c, primary) and not _gone(model, facts, primary) and \
                     (s['last_switch'] is None or now - s['last_switch'] >= cfg['hold'] or not S.active('switch_hold', cfg)):
                 wait = budget_ret(primary)
@@ -1979,7 +2043,8 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
         if act.get('do') == 'none' and isinstance(mh, str) and mh != carrier and mh != primary and mh in c['members']:
             mx = s['stats'].get(mh)
             hyst = ret['after'] if ret['after'] is not None else cfg['return_after']
-            if mx and mx['ok_since'] is not None and not dead(mh) and now - mx['ok_since'] >= hyst and _fresh_answer(probes, mh) and \
+            if mx and mx['ok_since'] is not None and not dead(mh) and now - mx['ok_since'] >= hyst and parsed.get(mh, (False,))[0] \
+                    and _fresh_answer(probes, mh) and \
                     switch_ok(mh) and not _held_out(c, mh) and not _gone(model, facts, mh) and \
                     (s['last_switch'] is None or now - s['last_switch'] >= cfg['hold'] or not S.active('switch_hold', cfg)):
                 wait = budget_ret(mh)
@@ -2702,6 +2767,13 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
     s = _st(st)
     lc = lanes_cfg if isinstance(lanes_cfg, dict) else {}
     act = {'do': 'none', 'code': C('OWN-PLAN-NOOP'), 'lane': True, 'notes': []}
+    if s.get('lmove'):
+        # Nano D7: the walk record of a lane the owner removed (or that is no lane any more) goes - never a later walk of a stranger
+        lanes = {c.get('id') for c in model.get('channels') or [] if isinstance(c, dict) and c.get('role') == 'lane'}
+        for k in [k for k in s['lmove'] if k not in lanes]:
+            del s['lmove'][k]
+        if not s['lmove']:
+            s.pop('lmove')
     if wan is False or (isinstance(facts, dict) and facts.get('late') is True):
         return act, s
     pair_tids = []
@@ -2715,8 +2787,7 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
     probes = probes if isinstance(probes, dict) else {}
 
     def switch_blocked(m):
-        u = s['switch_fail'].get(m)
-        return _num(u) and u > now and S.active('switch_hold', cfg)
+        return switch_held(s, m, now, cfg)
 
     for c in model.get('channels', []):
         if c.get('role') != 'lane' or c.get('active') in pair_tids:
@@ -2747,6 +2818,24 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
             if need != cfg['fails_needed']:
                 # a12-110 golden3 X2: the lane's own death threshold (character fast / stable) - prune keeps its episode while it is dead
                 s.setdefault('ep_need', {})[tid] = need
+            if cfg['online_strict'] != 1 and cfg['server_first'] != 'off' and x.get('other_protocol') is True:
+                # a13-137 stage 5 (owner 13.12, «интернет всегда»): a member whose probe carries a FRESH site «yes» of the readiness map
+                # (the stamp `ready`, ov_online.stamp) takes the lane AT ONCE; the dead member's own protocol is walked behind it
+                # (s['lmove'], the branch of the live lane below), the way home by the lane's return_after (VPN-OWN-075).
+                # online_strict 1 = the strict wait of the golden rule 27.11 (every server of the own channel first, as below)
+                for m in members:
+                    p = probes.get(m)
+                    if isinstance(p, dict) and _num(p.get('ready')) and _probe(p)[0] and _fresh_answer(probes, m) and \
+                            not switch_blocked(m) and not _held_out(c, m) and m not in pair_tids and not _gone(model, facts, m):
+                        # a13-137 F10 (Nano X3): never onto a member the owner takes away (a12-89); the lane's walk end (VPN-OWN-159) before
+                        # its 034 like every lane move (a12-110 K110-3) - online: its own protocol is walked on behind the move
+                        e = _lane_walk_end(s, c['id'], tid, ov, facts, now, cfg)
+                        e['online'] = True
+                        s['ev'].append(e)
+                        s.setdefault('lmove', {})[c['id']] = tid
+                        act.update({'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'channel': c['id'], 'tunnel': m,
+                                    'from': tid, 'lane': True, 'online': True})
+                        return act, s
             old = _lane_old(s, tid, now, cfg)
             lskip_nowarm = walk_skip(s, tid, now, True)
             # a12-92 (stand -90 lanes83 c9): a server tried in THIS episode is never taken again while another is left (walk_pick's rule) -
@@ -2801,7 +2890,10 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
                 for m in members:
                     # a12-87 (Nano n87lane X1): never onto a member the pair uses - the lane would ride the pair's tunnel (and be
                     # skipped as «the pair's business» from then on); like _lane_member_repair
-                    if _probe(probes.get(m))[0] and not switch_blocked(m) and not _held_out(c, m) and m not in pair_tids:
+                    # a13-137 C5 (Codex 12.12): the pair's rule - only a FRESH active answer moves the lane (never a passive «ok», never a
+                    # site answer older than WEB_FRESH/2)
+                    if _probe(probes.get(m))[0] and _fresh_answer(probes, m) and not switch_blocked(m) and not _held_out(c, m) and \
+                            m not in pair_tids and not _gone(model, facts, m):  # a13-137 F10: never a member the owner takes away (a12-89)
                         s['ev'].append(_lane_walk_end(s, c['id'], tid, ov, facts, now, cfg))  # a12-110 K110-3
                         act.update({'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'channel': c['id'], 'tunnel': m,
                                     'from': tid, 'lane': True})
@@ -2825,7 +2917,7 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
                      'signal': probes[tid]['force']}
         elif tid != home and x.get('other_protocol') is True and _num(x.get('return_after')) and x['return_after'] > 0:
             ph = s['stats'].get(home)
-            if ph and ph['ok_since'] is not None and now - ph['ok_since'] >= x['return_after'] and \
+            if ph and ph['ok_since'] is not None and now - ph['ok_since'] >= x['return_after'] and _probe(probes.get(home))[0] and \
                     int(s['fails'].get(home) or 0) < need and not switch_blocked(home) and not _held_out(c, home) and \
                     home not in pair_tids and not _gone(model, facts, home) and _fresh_answer(probes, home):  # a12-89; all-variants: fresh
                 act.update({'do': 'switch', 'code': C('OWN-LANE-HOME'), 'channel': c['id'], 'tunnel': home, 'from': tid,
@@ -2837,6 +2929,26 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
                 sel = ov_model.select_server(model, tid, {'now': now, 'blocked': skip, 'avoid_hosts': avoid})
                 if sel.get('code') == C('OWN-SERVER-CHANGE') and not sel.get('other_country'):
                     a = {'do': 'server', 'code': C('OWN-LANE-HOME'), 'server': sel['to'], 'async': False, 'home': True}
+        lm = (s.get('lmove') or {}).get(c['id'])
+        if lm is not None and (lm == tid or lm not in (c.get('members') or []) or lm in pair_tids or
+                               (_probe(probes.get(lm))[0] and int(s['fails'].get(lm) or 0) == 0)):
+            s['lmove'].pop(c['id'])  # a13-137 stage 5: the walked member answers again / carries / is gone - its walk is over
+            if not s['lmove']:
+                s.pop('lmove')
+            lm = None
+        if a is None and lm is not None and int(s['fails'].get(tid) or 0) < need and lm not in s['pending'] and \
+                _by_id(model['tunnels'], lm) is not None and int(s['fails'].get(lm) or 0) >= need:
+            # a13-137 stage 5 (owner 13.12): the lane moved onto a fresh «yes» - its dead WireGuard member's own servers are walked behind
+            # the live one (every untried server once, the golden rule's memory; an OpenVPN member: _lane_spare_fix below)
+            lsk = dict(skip)
+            for k in _walk_tried(s, lm, now, cfg):
+                if not (_num(lsk.get(k)) and lsk[k] > now):
+                    lsk[k] = now + 1
+            sel = _lane_select(model, s, lm, now, cfg, lsk, walk_avoid(model, lm), foreign_ok, _lane_old(s, lm, now, cfg))
+            if sel.get('code') == C('OWN-SERVER-CHANGE'):
+                a = {'do': 'server', 'code': C('OWN-LANE-OTHER-COUNTRY') if sel.get('other_country') else C('OWN-SERVER-CHANGE'),
+                     'server': sel['to'], 'async': True, 'other_country': bool(sel.get('other_country')), 'spare': True}
+                tid = lm
         if a is None and int(s['fails'].get(tid) or 0) < need:
             # a12-111 lanespare (stand -110 01.12 07:41: the lane c2's spare OpenVPN v2 died, VPN-OWN-120, while its WireGuard t2 carried -
             # nobody revived it for 1 h 43 min, until a power cut restarted the module): the lane's active member is healthy and a spare
@@ -3147,7 +3259,8 @@ def _leave_member(model, mine, tid, probes, s, now, cfg, lanes_cfg, gone=None):
             continue
         for m in c.get('members') or []:
             u = s['switch_fail'].get(m)
-            if m == tid or not _probe(probes.get(m))[0] or (_num(u) and u > now and S.active('switch_hold', cfg)) or _held_out(c, m) \
+            # a13-137 C5: a fresh active answer for every LAN move (never a passive «ok» / a stale site answer)
+            if m == tid or not _probe(probes.get(m))[0] or not _fresh_answer(probes, m) or (_num(u) and u > now and S.active('switch_hold', cfg)) or _held_out(c, m) \
                     or _gone(model, {'gone': gone}, m):
                 continue
             return c, m
@@ -3202,8 +3315,8 @@ def decide_leave(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
         if a is not None and ov and br is None and cfg['bridge'] == 'on' and mine and mine[0].get('role') == 'pair':
             for m in mine[0].get('members') or []:
                 u = s['switch_fail'].get(m)
-                if m != tid and _probe(probes.get(m))[0] and not (_num(u) and u > now and S.active('switch_hold', cfg)) \
-                        and not _held_out(mine[0], m) and not _gone(model, {'gone': gone_all}, m):  # a12-91 (Nano n89laneoff X1)
+                if m != tid and _probe(probes.get(m))[0] and _fresh_answer(probes, m) and \
+                        not (_num(u) and u > now and S.active('switch_hold', cfg)) and not _held_out(mine[0], m) and not _gone(model, {'gone': gone_all}, m):  # a12-91 (Nano n89laneoff X1)
                     act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'channel': mine[0]['id'], 'tunnel': m, 'from': tid, 'lane': False,
                                 'from_primary': mine[0].get('primary') == tid, 'bridge': 'start'})
                     return act, s

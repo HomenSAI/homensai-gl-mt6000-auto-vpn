@@ -51,6 +51,17 @@ def core(bt=BT, up=UP - 1, synced=True, boot=BOOT, q=None):
     return json.dumps(x)
 
 
+def cstate(up=UP - 1, boot=BOOT, lanes=True, carrier='alive'):
+    """a13-137 F13: the page's core state <ram>/core-state.json (ov_state.build: meta, pair.carrier, lanes[].via + state + facts) - the one
+    source of the verdicts (fresh, carriers, lamps) of the Telegram section"""
+    x = {'meta': {'v': 1, 'seq': 9, 'boot': boot, 'up': up, 'stale_after_s': 30, 'source': 'daemon'},
+         'pair': {'channel': 'c1', 'carrier': {'tunnel': 't1', 'server': 's1', 'state': carrier, 'facts': {'tunnel': {'ms': 41.2, 'loss': 0}}}},
+         'lanes': [{'id': 'c2', 'state': 'alive', 'via': {'tunnel': 't2', 'server': 's2'}, 'facts': {'tunnel': {'ms': 63, 'loss': 25}}},
+                   {'id': 'c3', 'state': 'dead', 'via': {'tunnel': 'o1', 'server': 'h1'}, 'facts': {'tunnel': {'ms': None, 'loss': 60}}}]
+         if lanes else []}
+    return json.dumps(x)
+
+
 EVENTS = '\n'.join(['39.120 VPN-OWN-052 owned=x', '41.500 VPN-OWN-380 kind=switch', '60.000 VPN-OWN-054 tunnel=t1', '61.000 VPN-OWN-054 tunnel=t1',
                     '95.250 VPN-OWN-062 tunnel=t1', '96.000 VPN-OWN-002', '150.000 VPN-OWN-012 tunnel=t2']) + '\n'
 TRANS = {'v': 1, 'kinds': {}, 'recent': [
@@ -62,16 +73,23 @@ TRANS = {'v': 1, 'kinds': {}, 'recent': [
     {'k': 'recovered', 'ds': 20, 'ch': 'c1'}]}
 TLOG = {'v': 1, 'open': {}, 'done': [{'k': 'switch', 'b': 'old-boot', 'u': 85990, 'w': NOW - UP - 40, 'key': 'sw:c2', 'ch': 'c2', 'r': 'VPN-OWN-380',
                                       'i': 1, 'a': 'continue'}]}
-BASE = {C + '/model.json': json.dumps(MODEL), R + '/ovpn.json': json.dumps(OVPN), R + '/core.json': core(),
+LANE_VIA_PAIR = json.dumps(dict(json.loads(cstate(up=3999)), lanes=[
+    {'id': 'c2', 'state': 'checking', 'via': {'tunnel': 't1', 'server': 's1'}, 'facts': {'tunnel': {'ms': 41.2, 'loss': 0}}},
+    {'id': 'c3', 'state': 'dead', 'via': {'tunnel': 'o1', 'server': 'h1'}, 'facts': {'tunnel': {'ms': None, 'loss': 60}}}]))
+BASE = {C + '/model.json': json.dumps(MODEL), R + '/ovpn.json': json.dumps(OVPN), R + '/core.json': core(), R + '/core-state.json': cstate(),
         R + '/events.log': EVENTS, R + '/transitions.json': json.dumps(TRANS), C + '/trans-log.json': json.dumps(TLOG),
-        C + '/mode.json': json.dumps({'mode': 'on'}), O.BOARD: 'glinet,gl-mt3000\n'}
+        C + '/mode.json': json.dumps({'mode': 'on'}), O.BOARD: 'glinet,gl-mt3000\n',
+        R + '/daemon.pid': '4242', '/proc/4242/cmdline': 'python3\x00/usr/lib/homensai-ov/py/ov_main.py\x00daemon\x00'}  # R3-7: a live daemon
 
 
 def files(**kw):
     out = dict(BASE)
+    if 'core' in kw and 'state' not in kw:  # the daemon publishes both in the same tick: the core state follows the snapshot's up / boot
+        c = json.loads(kw['core']) if kw['core'] is not None else None
+        kw = dict(kw, state=cstate(up=c['up'], boot=c['boot']) if c is not None else None)
     for k, v in kw.items():
-        path = {'core': R + '/core.json', 'events': R + '/events.log', 'trans': R + '/transitions.json', 'tlog': C + '/trans-log.json',
-                'mode': C + '/mode.json', 'board': O.BOARD}[k]
+        path = {'core': R + '/core.json', 'state': R + '/core-state.json', 'events': R + '/events.log', 'trans': R + '/transitions.json', 'tlog': C + '/trans-log.json',
+                'mode': C + '/mode.json', 'board': O.BOARD, 'pid': R + '/daemon.pid', 'proc': '/proc/4242/cmdline'}[k]
         if v is None:
             out.pop(path, None)
         else:
@@ -99,6 +117,16 @@ REPORTS = [
     ('own-nocore', files(core=None), dict(D, up=4000), 60),
     ('own-quiet', files(trans=json.dumps({'v': 1, 'kinds': {}, 'recent': []}), tlog=None, events=None), dict(D, up=40000), 60),
     ('own-day', files(core=core(up=39999)), dict(D, up=40000), 1440),
+    # a13-137 F13: the verdicts come from the core state only - a fresh core.json without it is no current state; the carrier the page
+    # shows as «checking» is never a green lamp in Telegram, whatever its ping says
+    ('own-core-without-state', files(core=core(up=3999), state=None), dict(D, up=4000), 60),
+    ('own-state-checking', files(core=core(up=3999), state=cstate(up=3999, carrier='checking')), dict(D, up=4000), 60),
+    # a13-137 R2-6 (Codex 6.3 re-review №6): a lane through the pair's tunnel has its own verdict - its «checking» is never the pair's green
+    ('own-lane-via-pair-checking', files(core=core(up=3999), state=LANE_VIA_PAIR), dict(D, up=4000), 60),
+    # a13-137 R2-7: the rpc's freshness rule - the daemon that wrote the state is gone (its pid no module daemon) = no current state at once
+    ('own-daemon-gone', files(core=core(up=3999), state=cstate(up=3999), proc=None), dict(D, up=4000), 60),
+    ('own-daemon-no-pid', files(core=core(up=3999), state=cstate(up=3999), pid=None), dict(D, up=4000), 60),  # R3-7: the rpc's rule
+    ('own-daemon-alive', files(core=core(up=3999), state=cstate(up=3999)), dict(D, up=4000), 60),
 ]
 WAITS = [
     ('wait-net', files(core=core(bt={'v': 1, 'b': BOOT, 'start': 41, 'ch': {}})), D, {'kind': 'power-cut', 'b': BOOT, 't': NOW - 200}),

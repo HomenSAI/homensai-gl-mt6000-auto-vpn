@@ -20,9 +20,9 @@ assert(!/style="/.test(src)&&!/<style/.test(src)&&!/new Function|\beval\(/.test(
 assert(!/localStorage|sessionStorage/.test(src),'edits and keys are never stored');
 const calls=[...src.matchAll(/call\((\[[^\]]*\]),'([a-z_]+)'/g)].map(m=>m[2]).sort();
 assert.deepStrictEqual([...new Set(calls)],['edit','parse','parse_drop','refresh','replace','server_now'],'only the contract actions');  // a12-113: + server_now («Перейти сейчас»); a12-94 B-11: servers_get through the read method
-assert(src.includes("c.rpcCall('ownvpn_view',['action'])('servers_get')"),'B-11: the list is read through the read ACL method ownvpn_view');  // a12-86: + replace (test_a1286_lanes_ui.js)
+assert(src.includes("c.rpcCall('ownvpn_state',['part'])('servers')"),'B-11 + a13-137: the list is read through the read ACL method ownvpn_state (part servers)');  // a12-86: + replace (test_a1286_lanes_ui.js)
 assert(calls.filter(x=>x==='edit').length===1,'one place of writing the edits');
-assert((src.match(/rpcCall\('([a-z_]+)'/g)||[]).every(x=>/'(ownvpn|ownvpn_status|ownvpn_view)'/.test(x)),'no other RPC (Auto, terms)');
+assert((src.match(/rpcCall\('([a-z_]+)'/g)||[]).every(x=>/'(ownvpn|ownvpn_status|ownvpn_view|ownvpn_state)'/.test(x)),'no other RPC (Auto, terms)');
 assert(!/terms_accept|native_start|native_stop|setup_/.test(src),'terms and Auto are never touched');
 assert(fs.readFileSync(CSS,'utf8').includes('.hvx .svp{position:fixed'),'styles shipped');
 for(const lang of ['ru','en']){
@@ -55,7 +55,7 @@ function mod(lang,answer,hooks,extra){
   const api=vm.runInContext('(function(){'+src.replace(/^\/\/.*\n'use strict';\n'require baseclass';\n/m,'')+'})()',box).create(Object.assign(ctx,{ownStatus:()=>ctx.rpcCall('ownvpn_status',[])()}));
   return {api,T:api._t,log,toasts,dlgs,open:()=>api.open(null,hooks||{}),edits:()=>log.filter(x=>x.action==='edit')};
 }
-const ok=r=>q=>q.action==='servers_get'?fixture(r):{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
+const ok=r=>q=>(q.action==='servers_get'||q.part==='servers')?fixture(r):{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]};
 (async()=>{
   for(const lang of ['ru','en']){
     const ru=lang==='ru';
@@ -109,7 +109,7 @@ const ok=r=>q=>q.action==='servers_get'?fixture(r):{done:true,code:'VPN-OWN-170'
     assert(typeof m.T.lineCommit('c2','wg',{cs:[],pick:{s5:1},set:{},fall:null})==='string');
     assert.strictEqual(m.T.linesCommit('s5',['t1','t2']),'VPN-OWN-180');
     // conflict: nothing lost, the collision is named, the next save uses the new revision
-    let n=0;const c=mod(lang,q=>{if(q.action==='servers_get')return n?fixture({rev:9,order:{wg:{mode:'fastest',pin:'s5',ids:['s1','s2','s3','s4','s5','s6']},ovpn:{mode:'list',pin:null,ids:['h1','h2']}},servers:fixture().servers.filter(s=>s.id!=='s4')}):fixture();
+    let n=0;const c=mod(lang,q=>{if((q.action==='servers_get'||q.part==='servers'))return n?fixture({rev:9,order:{wg:{mode:'fastest',pin:'s5',ids:['s1','s2','s3','s4','s5','s6']},ovpn:{mode:'list',pin:null,ids:['h1','h2']}},servers:fixture().servers.filter(s=>s.id!=='s4')}):fixture();
       if(!n++)return {done:false,code:'VPN-OWN-193',why:'revision',rev:9,errors:[]};return {done:true,code:'VPN-OWN-170',rev:10};});
     await c.open();c.T.run('toggle',{id:'s4',checked:false});c.T.run('pin',{id:'s6'});c.T.run('ltoggle',{l:'c2',checked:false});c.T.save();await flush();await flush();
     assert.deepStrictEqual(Object.keys(c.T.state().E).sort(),['lane:c2','pin:wg'],lang+' edits kept, the one without a target named');
@@ -117,24 +117,24 @@ const ok=r=>q=>q.action==='servers_get'?fixture(r):{done:true,code:'VPN-OWN-170'
     c.T.run('ctheirs',{i:String(c.T.state().conf.findIndex(x=>!x.lost))});assert.deepStrictEqual(Object.keys(c.T.state().E),['lane:c2'],lang+' take the router value');
     c.T.save();await flush();await flush();assert(c.edits()[1].base===9&&c.edits()[0].rid!==c.edits()[1].rid,lang+' new base, new rid');
     // lost answer: unknown, re-read, the same rid on repeat, no other save meanwhile
-    let k=0;const l=mod(lang,q=>{if(q.action==='servers_get')return fixture();if(!k++)throw new Error('lost');return {done:true,code:'VPN-OWN-170',rev:8};});
+    let k=0;const l=mod(lang,q=>{if((q.action==='servers_get'||q.part==='servers'))return fixture();if(!k++)throw new Error('lost');return {done:true,code:'VPN-OWN-170',rev:8};});
     await l.open();l.T.run('ltoggle',{l:'c2',checked:false});const before=l.log.length;l.T.save();await flush();await flush();
-    assert(l.T.state().unknown&&l.T.html().includes('data-sv-msg="unknown"')&&l.log.slice(before).filter(x=>x.action==='servers_get').length===1,lang+' unknown + re-read');
+    assert(l.T.state().unknown&&l.T.html().includes('data-sv-msg="unknown"')&&l.log.slice(before).filter(x=>(x.action==='servers_get'||x.part==='servers')).length===1,lang+' unknown + re-read');
     l.T.run('toggle',{id:'s1',checked:true});assert(!l.T.state().E['enabled:s1']);l.T.save();assert.strictEqual(l.edits().length,1,lang+' locked until known');
     l.T.run('repeat');l.T.run('repeat');await flush();await flush();assert(l.edits().length===2&&l.edits()[0].rid===l.edits()[1].rid&&!l.T.state().unknown&&!Object.keys(l.T.state().E).length,lang+' same rid once');
     // busy: the same rid again; refused operations named and kept; an unknown shape is no answer
-    let u=0;const b=mod(lang,q=>q.action==='servers_get'?fixture():u++<2?{done:false,code:'VPN-OWN-048',why:'busy'}:{done:false,code:'VPN-OWN-193',why:'ops',errors:[{i:0,code:'VPN-OWN-182',why:'key',field:'pub'}]});
+    let u=0;const b=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():u++<2?{done:false,code:'VPN-OWN-048',why:'busy'}:{done:false,code:'VPN-OWN-193',why:'ops',errors:[{i:0,code:'VPN-OWN-182',why:'key',field:'pub'}]});
     await b.open();b.T.run('ltoggle',{l:'c2',checked:false});b.T.save();for(let i=0;i<6;i++)await flush();
     assert(b.edits().length===3&&new Set(b.edits().map(x=>x.rid)).size===1,lang+' busy retried');
     h=b.T.html();assert(h.includes('data-sv-msg="errors"')&&h.includes('VPN-OWN-182')&&b.T.state().E['lane:c2'],lang+' refused kept');b.T.run('dropop',{i:'0'});assert(!b.T.state().E['lane:c2']);
-    const z=mod(lang,q=>q.action==='servers_get'?fixture():[]);await z.open();z.T.run('ltoggle',{l:'c2',checked:false});z.T.save();await flush();await flush();assert(z.T.state().unknown,lang+' no known shape');
+    const z=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():[]);await z.open();z.T.run('ltoggle',{l:'c2',checked:false});z.T.save();await flush();await flush();assert(z.T.state().unknown,lang+' no known shape');
     // partial / empty Lua lists, an older backend, no answer
     for(const r of [{servers:{},lines:{},removed:{},accounts:{},profiles:{},order:{},limits:{},unsupported:{},last_edit:null},{servers:undefined,lines:undefined,order:undefined,removed:null},{lines:[{line:'c1',role:'pair',members:{}},null,7],servers:[null,{},{id:'s1',proto:'wg'},{id:'s1',proto:'wg'}]}]){
       const x=mod(lang,ok(r));await x.open();assert(x.T.html().length>500,lang+' partial');x.T.run('view',{v:'rules'});assert(x.T.html().length>300);x.T.save();assert(!x.edits().length);}
     for(const a of [()=>({done:false,code:'VPN-OWN-129'}),()=>({}),()=>[],()=>null,()=>{throw new Error('x');}]){const x=mod(lang,a);await x.open();assert(x.T.html().includes('data-sv="reread"'),lang+' nothing read');['toggle','save','add','line','rup','zzz','__proto__'].forEach(y=>x.T.run(y,{id:'s1'}));}
     // escaping: hostile values in every text field, also as ids and codes
     const evil='"><img src=x onerror=1>\'',f=fixture();f.servers.forEach(s=>{s.name=evil;s.host=evil;s.account=evil;s.code=evil;s.usable=false;s.country=evil;s.transport=evil;});f.servers[0].id=evil;f.lines.forEach(x=>{x.name=evil;x.members.forEach(y=>{y.dev=evil;});});f.lines[1].set=evil;f.lines[1].line=evil;f.lines[1].members[0].tunnel=evil;f.accounts[0].provider=evil;f.accounts[0].id=evil;f.profiles[0].id=evil;f.removed[0].name=evil;f.removed[0].key=evil;f.last_edit={code:evil,t:1};
-    const x=mod(lang,q=>q.action==='servers_get'?f:{done:false,code:evil,why:evil,errors:[{i:evil,code:evil,why:evil,id:evil}]},{laneAddr(){}});await x.open();h=x.T.html();x.T.run('view',{v:'rules'});h+=x.T.html();
+    const x=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?f:{done:false,code:evil,why:evil,errors:[{i:evil,code:evil,why:evil,id:evil}]},{laneAddr(){}});await x.open();h=x.T.html();x.T.run('view',{v:'rules'});h+=x.T.html();
     x.T.run('view',{v:'srv'});x.T.run('line',{l:'c1',p:'wg'});x.T.run('redit',{l:evil});x.T.run('srvlines',{id:evil});x.T.run('del',{id:'s2'});x.T.run('edit',{id:'s2'});x.T.run('add',{p:'ovpn'});x.T.run('restore',{id:evil});x.T.run('ltoggle',{l:evil,checked:false});x.T.save();await flush();await flush();h+=x.T.html();x.T.run('save');
     x.dlgs.forEach(d=>{h+=d.body;});assert(x.dlgs.length>=6&&!/<img/.test(h)&&!/"><img/.test(h),lang+' escaped');
     assert(!/data-act="code" data-code="[^"]*[^A-Z0-9_"-]/.test(h),lang+' only real codes become links');
@@ -184,7 +184,7 @@ const ok=r=>q=>q.action==='servers_get'?fixture(r):{done:true,code:'VPN-OWN-170'
     class FormData{constructor(){this.m={};}append(k,v){this.m[k]=v;}}
     const fetch=(url,o)=>{inFlight++;maxFlight=Math.max(maxFlight,inFlight);slot=o.body.m.filedata.body;
       return new Promise(r=>setTimeout(()=>{inFlight--;r({ok:true,json:()=>Promise.resolve({})});},30));};
-    const parse=q=>q.action==='servers_get'?fixture():q.action==='parse'&&q.text===undefined?
+    const parse=q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='parse'&&q.text===undefined?
       new Promise(r=>setTimeout(()=>r({done:true,token:'tk-'+q.name,items:[{n:0,file:q.name,type:'wg',result:'new',name:'x',host:slot,port:1}]}),20)):{done:true};
     const u=mod('en',parse,{},{box:{fetch,FormData},dlg:()=>D});await u.open();u.T.run('upload',{p:'wg'});
     u.dlgs[u.dlgs.length-1].onOpen(D);
