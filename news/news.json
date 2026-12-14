@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-12T18:22:00Z",
+ "updated": "2026-12-14T17:15:00Z",
  "items": [
+  {
+   "id": "2026-12-14-a137-ready",
+   "kind": "ready",
+   "date": "2026-12-14T17:15:00Z",
+   "version": "2.1.0-alpha13-137",
+   "for": "<2.1.0-alpha13-137",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-137: Проверка сайтами и быстрый переезд. Известно: если сервер пары или DNS в туннеле заблокирован, интернет может пропасть на 2–5 минут. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-137 is ready: Site checks and faster moves. Known: if a pair server or DNS inside the tunnel is blocked, internet can stop for 2–5 minutes. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-137",
+   "until": "2026-12-28"
+  },
+  {
+   "id": "2026-12-14-a137-new",
+   "kind": "info",
+   "date": "2026-12-14T17:15:00Z",
+   "version": "2.1.0-alpha13-137",
+   "channel": "alpha",
+   "text": {
+    "ru": "Проверка сайтами и быстрый переезд. Известно: если сервер пары или DNS в туннеле заблокирован, интернет может пропасть на 2–5 минут.",
+    "en": "Site checks and faster moves. Known: if a pair server or DNS inside the tunnel is blocked, internet can stop for 2–5 minutes."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-137",
+   "until": "2026-12-28"
+  },
   {
    "id": "2026-12-12-a136-ready",
    "kind": "ready",
@@ -243,33 +270,6 @@
     "en": "2.1.0-alpha13-122 is ready: You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-122",
-   "until": "2026-12-18"
-  },
-  {
-   "id": "2026-12-04-a122-new",
-   "kind": "info",
-   "date": "2026-12-04T18:37:00Z",
-   "version": "2.1.0-alpha13-122",
-   "channel": "alpha",
-   "text": {
-    "ru": "Порядок каналов задаёте вы: четыре варианта «провайдер + протокол» (основной, второй, третий, четвёртый). Отключение резервного провайдера стирает старую запись резерва.…",
-    "en": "You set the order of the channels: four variants «provider + protocol» (main, second, third, fourth). Removing the reserve provider clears the old reserve record.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-122",
-   "until": "2026-12-18"
-  },
-  {
-   "id": "2026-12-04-a121-ready",
-   "kind": "ready",
-   "date": "2026-12-04T09:24:00Z",
-   "version": "2.1.0-alpha13-121",
-   "for": "<2.1.0-alpha13-121",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-121: Резервного провайдера можно «Предпочитать»: он берёт сеть после 2 минут устойчивых ответов и держит её, основной становится запасным; если предпочитаемый упал, сеть сразу возвращается на основного.…",
-    "en": "2.1.0-alpha13-121 is ready: The reserve provider can be «preferred»: it takes the network after 2 minutes of steady answers and keeps it, the main one becomes the way back…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-121",
    "until": "2026-12-18"
   }
  ]
