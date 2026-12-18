@@ -1,29 +1,32 @@
 {
  "v": 1,
- "updated": "2026-12-18T17:17:00Z",
+ "updated": "2026-12-18T22:20:00Z",
  "items": [
   {
-   "id": "2026-12-18-a140-test",
-   "kind": "work",
-   "date": "2026-12-18T17:17:00Z",
-   "version": "2.1.0-alpha13-140",
+   "id": "2026-12-18-a142-ready",
+   "kind": "ready",
+   "date": "2026-12-18T22:20:00Z",
+   "version": "2.1.0-alpha13-142",
+   "for": "<2.1.0-alpha13-142",
    "channel": "alpha",
    "text": {
-    "ru": "На MT3000 проверили тестовую сборку 140. Исправили индикацию защиты и готовности резерва. Суточная статистика теперь учитывает все 288 пятиминутных интервалов. WireGuard работает. Резерв OpenVPN пока недоступен после отказа входа.",
-    "en": "Test build 140 was verified on MT3000. We corrected protection and standby indicators. Daily statistics now include all 288 five-minute intervals. WireGuard is working. OpenVPN backup remains unavailable after a rejected login."
+    "ru": "Готова 2.1.0-alpha13-142: Вышла 2.1.0-alpha13-142: резерв остаётся рабочим при сбое DNS основного туннеля, точные коды в журнале, страница не показывает устаревшее состояние, PIN флешки исправлен. Подписана, проверена на стенде MT3000.…",
+    "en": "2.1.0-alpha13-142 is ready: 2.1.0-alpha13-142 is out: the standby stays usable when the primary tunnel loses DNS, exact journal codes, the page never shows a stale state, stick PIN fix. Signed, checked on the MT3000 stand. Signed package.…"
    },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-142",
    "until": "2027-01-01"
   },
   {
-   "id": "2026-12-18-a139-test",
-   "kind": "work",
-   "date": "2026-12-18T10:35:00Z",
-   "version": "2.1.0-alpha13-139",
+   "id": "2026-12-18-a142-new",
+   "kind": "info",
+   "date": "2026-12-18T22:20:00Z",
+   "version": "2.1.0-alpha13-142",
    "channel": "alpha",
    "text": {
-    "ru": "Тестовая сборка 139 на MT3000 теперь подтверждает работу WireGuard после смены сервера. Проверка интернета с ПК прошла. Резерв OpenVPN пока недоступен. Интерфейс показывает паузу после отказа входа. Проверяем причину.",
-    "en": "Test build 139 on MT3000 now confirms WireGuard connectivity after a server change. Internet access from a PC passed. The OpenVPN backup remains unavailable. The UI shows the pause after a rejected login. We are investigating."
+    "ru": "Вышла 2.1.0-alpha13-142: резерв остаётся рабочим при сбое DNS основного туннеля, точные коды в журнале, страница не показывает устаревшее состояние, PIN флешки исправлен. Подписана, проверена на стенде MT3000.",
+    "en": "2.1.0-alpha13-142 is out: the standby stays usable when the primary tunnel loses DNS, exact journal codes, the page never shows a stale state, stick PIN fix. Signed, checked on the MT3000 stand."
    },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-142",
    "until": "2027-01-01"
   },
   {
