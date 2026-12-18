@@ -65,18 +65,19 @@ function indMk(id,label,st,val,o){o=o||{};return {id:id,label:label,st:st,val:va
 function indItems(){
   var s=(typeof ovSt==='function'&&ovSt())||null,set=indObj(s&&s.settings)||{},inv=indObj((HV.inv||{}).settings)||{},snap=S0(),nd=t('нет данных','no data'),out=[],I=function(x){out.push(x);};
   var has=function(k){return Object.prototype.hasOwnProperty.call(set,k);};
-  var bridgeOn=indOn(set.bridge);
+  var core=typeof ovState==='function'?ovState():null,bridge=core&&core.pair&&core.pair.bridge;
+  var bridgeOn=core?(bridge&&bridge.on):indOn(set.bridge),carrying=core?(!ovStale()&&bridge&&bridge.active&&core.internet&&core.internet.lan==='up'):s&&s.bridge;
   var stops=indObj(s&&s.stops),ruleOn=function(id){if(!stops)return null;if(Array.isArray(stops.off)&&stops.off.indexOf(id)>=0)return false;if(Array.isArray(stops.on)&&stops.on.indexOf(id)>=0)return true;return null;};
-  var evs=s&&Array.isArray(s.events)?s.events:[],lastEv=function(code){for(var i=evs.length-1;i>=0;i--)if(Array.isArray(evs[i])&&evs[i][1]===code)return evs[i];return null;};
+  var evs=core?ovEvents(false):s&&Array.isArray(s.events)?s.events:[],lastEv=function(code){for(var i=evs.length-1;i>=0;i--)if(Array.isArray(evs[i])&&evs[i][1]===code)return evs[i];return null;};
   /* 1. «Свой VPN» */
-  var mode=s?s.mode:null;
+  var mode=core?(ovStale()?null:(core.mode||{}).raw):s?s.mode:null;
   I(indMk('own',[t('Свой VPN','Own VPN')],mode==='on'?'on':mode==='off'?'off':mode==='enabling'||mode==='restoring'?'warn':'nd',
     mode==='on'?t('вкл — туннели ведёт модуль','on - the module runs the tunnels'):mode==='off'?t('выкл — VPN ведёт GL','off - GL runs VPN'):mode==='enabling'?t('включается','switching on'):mode==='restoring'?t('возврат к GL','back to GL'):nd,
     {go:{row:'mode'},code:mode==='enabling'?'VPN-OWN-135':mode==='restoring'?'VPN-OWN-163':null}));
   /* 2. the bridge: on = the usual mode, off = the maximum protection (strict) */
   I(indMk('bridge',[t('Мост','Bridge')],bridgeOn===true?'on':bridgeOn===false?'off':'nd',
-    bridgeOn===true?t('вкл — обычный режим','on - the usual mode')+(s&&s.bridge?t(' · сейчас несёт трафик',' · carrying now'):''):bridgeOn===false?t('выкл — максимальная защита','off - the maximum protection'):nd,
-    {go:{row:'bridge'},code:s&&s.bridge?'VPN-OWN-175':null,icon:bridgeOn===false?'nobridge':s&&s.bridge?'bridge':null,tip:t('Вкл: в паузах OpenVPN интернет идёт через WireGuard. Выкл: строго, сеть ждёт без интернета, пока не поднимется свой протокол.','On: in the OpenVPN gaps the internet goes through WireGuard. Off: strict, the network waits without internet until its own protocol is up.')}));
+    bridgeOn===true?t('вкл — обычный режим','on - the usual mode')+(carrying?t(' · сейчас несёт трафик',' · carrying now'):''):bridgeOn===false?t('выкл — максимальная защита','off - the maximum protection'):nd,
+    {go:{row:'bridge'},code:carrying?'VPN-OWN-175':null,icon:bridgeOn===false?'nobridge':carrying?'bridge':null,tip:t('Вкл: в паузах OpenVPN интернет идёт через WireGuard. Выкл: строго, сеть ждёт без интернета, пока не поднимется свой протокол.','On: in the OpenVPN gaps the internet goes through WireGuard. Off: strict, the network waits without internet until its own protocol is up.')}));
   /* 3. the OpenVPN probe without a login (every N s, the calibration per profile) */
   var pr=indObj(s&&s.ovprobe),prOn=indOn(set.ovpn_probe),cal=indObj(pr&&pr.cal)||{},cv=Object.keys(cal).map(function(k){return cal[k];}),cOk=cv.filter(function(x){return x==='ok';}).length,cBad=cv.filter(function(x){return x==='bad';}).length;
   var every=indNum(set.ovpn_probe_every);
@@ -230,7 +231,8 @@ B['sh.ind']=indHTML;
 function indCount(items){var n={on:0,off:0,warn:0,bad:0,nd:0};items.forEach(function(x){n[x.st]++;});return n;}
 function indWorst(n){return n.bad?'r':n.warn?'y':n.on?'g':'n';}
 /* the lamp inside the menu item (a live part: data-b="sh.pmenu") */
-function indMenuLamp(){var n,s;try{n=indCount(indItems());s=S0();}catch(e){return '';}var l=indWorst(n),b=s&&s.src==='own'&&!s.nodata&&s.band?s.band:null;
+function indMenuLamp(){var n,s;try{n=indCount(indItems());s=S0();}catch(e){return '';}if(s&&s.nodata&&s.nodata.reason==='stale')return lampI('n');
+  var l=indWorst(n),b=s&&s.src==='own'&&!s.nodata&&s.band?s.band:null;
   /* a12-112 (owner 02.12): the dot follows the ONE colour rule - the state band of «Свой VPN» counts too (no internet = red even with calm
      settings; the bridge / the reserve / a transition with the internet = green), the settings add their attention; the band's icons go with it */
   var bl=b&&ST_RANK[b.lamp]!=null?b.lamp:'n';if(ST_RANK[bl]>ST_RANK[l]||(bl==='g'&&l!=='r'))l=bl;

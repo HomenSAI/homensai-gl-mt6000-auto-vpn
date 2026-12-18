@@ -470,7 +470,7 @@ def day(sm, now):
     """E82-08 (review -82): «За 24 часа» from EVERY kept record (KEEP), not only the SHOW the status lists -> {'n', 'sum_ds', 'gap_ds',
     'partial', 'max_ds'}: the records with a wall time younger than DAY s; max = the longest of them (a13-137 core state); gap = their time without internet (not a bridge, not a way back);
     partial = the store is full and its oldest record is not older than the day (older ones of the same day were dropped: «>= n»)."""
-    rec = [r for r in sm['recent'] if 'w' in r and now - r['w'] < DAY]
+    rec = [r for r in sm['recent'] if 'w' in r and 0 <= now - r['w'] < DAY]
     old = sm['recent'][0] if sm['recent'] else None
     return {'n': len(rec), 'sum_ds': min(sum(r['ds'] for r in rec), INT_MAX),
             'gap_ds': min(sum(r['ds'] for r in rec if gap_of(r)), INT_MAX), 'max_ds': min(max([r['ds'] for r in rec] or [0]), INT_MAX),

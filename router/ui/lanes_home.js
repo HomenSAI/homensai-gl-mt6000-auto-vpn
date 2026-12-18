@@ -11,7 +11,7 @@ var LH_KEY='homensai-vpn-lanes-view',LH_VIEWS=[['table','Таблица','Table'
 var LH={busy:false};
 function lhView(){var v=store.get(LH_KEY,'tiles');return v==='table'||v==='map'?v:'tiles';}
 function lhPl(n,a,b,d,e1,e2){if(locale==='en')return n+' '+(n===1?e1:e2);var m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:d);}
-var LH_ST={ok:['несёт','carries','ok','g'],sw:['переключается','switching','warn','y'],dead:['все мертвы — блокировка','all dead — blocked','bad','r'],
+var LH_ST={ok:['несёт','carries','ok','g'],sw:['переключается','switching','warn','y'],dead:['нет связи','no connection','bad','r'],
   none:['нет данных','no data','','n'],off:['выключена','off','','n']};
 function lhStName(st){var x=LH_ST[st]||LH_ST.none;return t(x[0],x[1]);}
 function lhChip(st){var x=LH_ST[st]||LH_ST.none;return '<span class="chip lhchip '+(x[2]||'')+'" data-lh-st="'+esc(st)+'">'+esc(t(x[0],x[1]))+'</span>';}
@@ -23,7 +23,7 @@ function lhTime(l){
   if(l.since==null)return l.st==='off'?t('выключена','off'):'—';
   var a=ageText(l.since);return l.st==='ok'?t('без сбоев ','no failure for ')+a:l.st==='sw'?t('перебор ','trying for ')+a:l.st==='dead'?t('нет связи ','down for ')+a:a;}
 function lhCode(l){
-  if(l.code)return codeFull(l.code);
+  if(l.code)return codeFull(l.code)+(l.authWait?' · '+esc(t('Повтор через ','Retry in ')+l.authWait+t(' с',' s')):'');
   if(l.st==='none')return t('модуль ещё не прислал проверку этой полосы','the module has not reported a check of this lane yet');
   return '';}
 function lhPct(l){return l.count?Math.round(100*l.working/l.count):0;}

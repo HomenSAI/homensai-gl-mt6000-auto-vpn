@@ -30,7 +30,7 @@ M.HEAD={
   ['hold-wait']={'bad','VPN-OWN-194','Держим страну: ждём сервер','Holding the country: waiting for a server'},
   bridge={'ok','VPN-OWN-175','Мост: трафик идёт через резерв','Bridge: traffic goes through the reserve'},
   ['bridge-wait']={'warn','VPN-OWN-175','Мост: ждём ответ резерва','Bridge: waiting for the reserve to answer'},
-  ['all-dead']={'bad','VPN-OWN-055','Все серверы не отвечают: защита держит','No server answers: the protection holds'},
+  ['all-dead']={'bad','VPN-OWN-055','Основной и резервный каналы не отвечают','Primary and reserve channels are not responding'},
   connecting={'warn',nil,'VPN подключается','VPN is connecting'},
   sites={'warn',nil,'Проверяем сайты через туннель','Checking the sites through the tunnel'},
   ['carrier-down']={'warn',nil,'Основной канал не отвечает','The carrying channel does not answer'},
@@ -94,6 +94,11 @@ local function members(st)
   for k,v in pairs(d(st.ovpn)) do if not OV_META[k] and type(v)=='table' then out[k]=v end end
   return out
 end
+local function auth_wait(st,tid,state)
+  local row=d(members(st)[tid])
+  if state=='dead' and row.code=='VPN-OWN-126' and num(row.auth_wait_s) and row.auth_wait_s>0 then return row.auth_wait_s end
+  return NULL
+end
 local function need_of(st)
   local n=d(st.settings).fails_needed
   if num(n) and n>=1 then return math.floor(n) end
@@ -117,7 +122,7 @@ function M.verdict_of(st,tid,need)
     if is_list(pend) then return 'checking','attempt' end
     if num(t.ok_since) then
       local good=d(ctl.good)[tid]
-      if isnull(good) or good==t.server then return 'alive',nil end
+      if isnull(good) or good==t.server or t.sites_confirmed==true then return 'alive',nil end
       return 'unchecked','server-changed'
     end
     return 'unchecked','no-check'
@@ -232,7 +237,8 @@ local function ready_of(inp)
       local state=READY_STATES[x.state] and x.state or 'unchecked'
       rows[#rows+1]={key=x.key,tunnel=s_(x.tunnel),server=s_(x.server),state=state,why=s_(x.why),kind=s_(x.kind),at=wall_of(inp,at),
         age=age,ok=num(x.ok) and math.floor(x.ok) or nil,asked=num(x.asked) and math.floor(x.asked) or nil,
-        fresh=state=='yes' and age~=nil and fs~=nil and age>=0 and age<=fs}
+        remaining_s=age~=nil and fs~=nil and math.max(0,math.floor(fs-(now-at))) or NULL,
+        fresh=state=='yes' and age~=nil and fs~=nil and now-at>=0 and now-at<=fs}
     end
   end
   return {carrier_s=num(rv.carrier_s) and rv.carrier_s or nil,reserve_s=num(rv.reserve_s) and rv.reserve_s or nil,
@@ -243,7 +249,7 @@ local function ready_json(r)  -- nil -> JSON null for every field (the Python tw
   local items={}
   for i,x in ipairs(r.items) do
     items[i]={key=x.key,tunnel=nn(x.tunnel),server=nn(x.server),state=x.state,why=nn(x.why),kind=nn(x.kind),at=nn(x.at),age=nn(x.age),
-      ok=nn(x.ok),asked=nn(x.asked),fresh=x.fresh}
+      ok=nn(x.ok),asked=nn(x.asked),remaining_s=x.remaining_s,fresh=x.fresh}
   end
   return {carrier_s=nn(r.carrier_s),reserve_s=nn(r.reserve_s),sweep_s=nn(r.sweep_s),fresh_s=nn(r.fresh_s),items=items}
 end
@@ -450,6 +456,7 @@ local function lanes_of(inp,servers)
       local since=nil
       if state=='alive' and via then since=wall_of(inp,ok_since(st,via)) end
       out[#out+1]={id=ln.channel,n=n,set=nn(s_(ln.set)),name=nn(s_(ln.name)),enabled=ln.enabled~=false,state=state,why=nn(why),
+        auth_wait_s=auth_wait(st,via,state),
         via={tunnel=nn(via),server=nn(server),name=nn(name),proto=nn(via and proto_of(st,via) or nil),follow=str(fo.via)},
         country=nn(s_(ln.country) or (str(home[1]) and home[1] or nil)),targets={domains=dom,nets=nets},hold=hd,since=nn(since),
         facts={tunnel=nn(via and tunnel_fact(st,via) or nil)}}
@@ -500,18 +507,20 @@ local function headline(inp,pair,carrier,reserve)
     if st.bridge.online==true then code='VPN-OWN-712' end  -- a13-137 F11 (see py)
     if budget(st) then key,code='bridge-wait','VPN-OWN-255' end
   elseif pair.carrier_tid==nil then key='none'
-  elseif carrier.state=='dead' and reserve.state~='alive' then key='all-dead'
+  elseif carrier.state=='dead' and (reserve.state=='dead' or reserve.state=='empty' or reserve.state=='off') then key='all-dead'
   elseif carrier.state=='wait_sites' then key='sites'
   elseif carrier.state=='checking' then key='connecting'
   elseif carrier.state=='dead' then
     key='carrier-down'
-    local last=nil
-    for _,e in ipairs(l(st.events)) do if type(e)=='table' and #e>1 and str(e[2]) then last=e[2] end end
-    code=last
   elseif carrier.state=='alive' then key='ok'
   else key='unchecked' end
   local h=HEAD[key]
   local lv,ru,en=h[1],h[3],h[4]
+  local guard_ok=d(st.guard).ok==true
+  if st.mode=='on' and not guard_ok then
+    lv=((type(st.guard)=='table' and not isnull(st.guard)) or lv=='bad') and 'bad' or 'warn'
+    if key=='ok' or key=='bridge' then ru,en='Защита VPN не подтверждена','VPN protection unconfirmed' end
+  end
   code=code or h[2]
   if key=='hold-wait' and s_(ph.cc) then ru,en=ru..' '..string.upper(ph.cc),en..' '..string.upper(ph.cc) end
   local icons={}
@@ -524,7 +533,7 @@ local function headline(inp,pair,carrier,reserve)
   local p=d(st.pending)[carrier.tunnel]
   if key=='connecting' or key=='sites' or key=='carrier-down' or key=='enabling' or key=='restoring' or key=='enable-ovpn' or
       (carrier.state=='alive' and ((type(p)=='table' and p[1]~=nil) or reserve.state=='checking')) then icons[#icons+1]='switch' end
-  if key=='all-dead' or key=='hold-wait' or key=='gl-hold' or key=='mode-unknown' then icons[#icons+1]='lock' end
+  if guard_ok and (key=='all-dead' or key=='hold-wait' or key=='gl-hold' or key=='mode-unknown') then icons[#icons+1]='lock' end
   return {level=lv,key=key,code=nn(code),numeric=nn(numeric(code)),text=ru,text_en=en,icons=icons}
 end
 
@@ -534,7 +543,7 @@ local function internet(inp,head,carrier)
   local lan=NET[head.key] or 'unknown'
   if head.key=='gl' then lan='unknown' end
   local wan='unknown'
-  if w=='down' then wan='down' elseif w=='up' or w=='ok' or (isnull(w) and st.mode=='on') then wan='up' end
+  if w=='down' then wan='down' elseif w=='up' or w=='ok' then wan='up' end
   local via=NULL
   if lan=='up' then via={tunnel=carrier.tunnel,server=carrier.server,name=carrier.name,host=carrier.host,proto=carrier.proto} end
   return {lan=lan,wan=wan,via=via,down_since=nn(d(d(inp._s24).gaps).now_down_since)}
@@ -569,6 +578,7 @@ local function stats24(inp)
   local out={window=NULL,observed_s=0,vpn_s=0,down_s=0,vpn_pct=NULL,gaps={n=0,longest_s=0,now_down_since=NULL},transitions=NULL,hours={},traffic=NULL}
   if num(tl.now) and tl.now>0 then
     local to=(math.floor(tl.now)+1)*B
+    local start=to-86400
     local h0=math.floor((to-1)/3600)*3600-23*3600
     local hours={}
     for i=0,23 do hours[i+1]={from=h0+i*3600,to=h0+(i+1)*3600,observed_s=0,down_s=0,by_path={}} end
@@ -576,7 +586,11 @@ local function stats24(inp)
     for _,r in ipairs(l(tl.b)) do
       if type(r)=='table' and #r>=5 and num(r[1]) and r[1]<=tl.now then
         local t0=math.floor(r[1])*B
-        if t0>=h0 then
+        if t0>=start then
+          if t0<h0 then
+            h0=h0-3600
+            table.insert(hours,1,{from=h0,to=h0+3600,observed_s=0,down_s=0,by_path={}})
+          end
           local hr=hours[math.floor((t0-h0)/3600)+1]
           local dd=(num(r[2]) and r[2]>0) and math.floor(r[2]) or 0
           hr.down_s=hr.down_s+dd
@@ -598,11 +612,19 @@ local function stats24(inp)
     end
     out.gaps.longest_s=math.min(longest,86400)
     out.observed_s=out.vpn_s+out.down_s
-    out.window={from=h0,to=to}
+    out.window={from=start,to=to}
     out.hours=hours
     if out.observed_s>0 then out.vpn_pct=math.floor(out.vpn_s*1000/out.observed_s+0.5)/10 end
     local dn=tl.dn
     if num(dn) and dn>0 and num(inp.wall) and inp.synced==true then out.gaps.now_down_since=r_(inp.wall-dn) end
+  end
+  out.switch_kinds={}
+  for _,r in ipairs(l(d(st.transitions).kinds)) do
+    if type(r)=='table' and type(r.kind)=='string' and num(r.n) and r.n>0 then
+      local row={kind=r.kind,n=math.floor(r.n)}
+      for _,k in ipairs({'avg_ds','max_ds','last_ds','last_wall'}) do if num(r[k]) then row[k]=r[k] end end
+      out.switch_kinds[#out.switch_kinds+1]=row
+    end
   end
   local day=d(d(st.transitions).day)
   if num(day.n) then
@@ -682,6 +704,16 @@ function M.build(inp)
   for _,x in ipairs(l(st.lanes)) do if type(x)=='table' then lanes_in[#lanes_in+1]=x end end
   local carrier=route(inp,pair.carrier_tid,servers,lanes_in)
   local reserve=route(inp,pair.reserve_tid,servers,lanes_in)
+  carrier.auth_wait_s=auth_wait(st,carrier.tunnel,carrier.state)
+  reserve.auth_wait_s=auth_wait(st,reserve.tunnel,reserve.state)
+  reserve.ready_for_s=NULL
+  for _,item in ipairs(l(d(inp._ready).items)) do
+    if reserve.state=='alive' and item.key==reserve.tunnel and item.fresh and
+        (reserve.proto=='ovpn' or (str(reserve.server) and reserve.server~='' and item.server==reserve.server)) then
+      reserve.ready_for_s=item.remaining_s
+      break
+    end
+  end
   local s24=stats24(inp)
   inp._s24=s24
   local head=headline(inp,pair,carrier,reserve)
@@ -711,6 +743,16 @@ function M.build(inp)
     news=news(inp.news),
     detail=st,
   }
+  if head.key=='ok' and head.level=='ok' then
+    local lost=0
+    for _,lane in ipairs(out.lanes) do if lane.state=='dead' then lost=lost+1 end end
+    if reserve.state=='dead' or lost>0 then
+      local ru,en='Основной VPN работает','Primary VPN is up'
+      if reserve.state=='dead' then ru,en=ru..' · резерв недоступен',en..' · backup unavailable' end
+      if lost>0 then ru,en=ru..' · недоступно линий: '..lost,en..' · lines down: '..lost end
+      head.level,head.text,head.text_en='warn',ru,en
+    end
+  end
   inp._s24=nil
   inp._ready=nil
   return out

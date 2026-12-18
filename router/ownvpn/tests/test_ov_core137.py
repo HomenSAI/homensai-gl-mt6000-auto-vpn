@@ -130,6 +130,22 @@ def variant(name):
     st = x['st']
     if name == 'rich':
         pass
+    elif name == 'auth141':
+        st['ovpn']['v1'].update(verdict='dead', code='VPN-OWN-126', auth_wait_s=900)
+        st['transitions']['kinds'] = [{'kind': 'wg', 'n': 11}]
+    elif name == 'guard140':
+        st['guard'] = {'ok': False}
+        st['wan'] = None
+    elif name == 'down140':
+        x = variant('ovcarrier')
+        x['st']['events'].append([999, 'VPN-OWN-714', ''])
+        return x
+    elif name == 'day140':
+        idx = W // 3600 * 12
+        st['timeline'] = {'bucket': 300, 'now': idx, 'b': [[idx, 0, 0, 0, {'wg': 300}], [idx - 287, 300, 1, 300, {}], [idx - 288, 300, 1, 300, {}]]}
+    elif name == 'age140':
+        x['ready']['items'][1]['at'] = x['now'] - 120.4
+        x['ready']['items'][3]['at'] = x['now'] + 0.4
     elif name == 'empty':
         return {}
     elif name == 'null':
@@ -154,6 +170,9 @@ def variant(name):
     elif name == 'sites':
         st['tunnels'][0]['fails'] = 1
         st['ctl']['wsite'] = {'t1': 990.0}
+    elif name == 'confirmed139':
+        st['ctl']['good'] = {'t1': 's2'}
+        st['tunnels'][0]['sites_confirmed'] = True
     elif name == 'changed':
         st['ctl']['good'] = {'t1': 's2'}
     elif name == 'bridge':
@@ -182,7 +201,7 @@ def variant(name):
     return x
 
 
-VARIANTS = ('rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'onefail', 'dead', 'sites', 'changed', 'bridge', 'holdwait', 'off',
+VARIANTS = ('auth141', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
             'restoring', 'nores', 'ovcarrier', 'pending', 'wandown', 'unknownmode')
 
 
@@ -192,6 +211,29 @@ def by_id(rows, i):
 
 class Ready(unittest.TestCase):
     """K-8"""
+
+    def test_core141(self):
+        x = S.build(variant('auth141'))
+        self.assertEqual(x['pair']['reserve']['auth_wait_s'], 900)
+        self.assertEqual((x['headline']['level'], x['internet']['lan']), ('warn', 'up'))
+        self.assertIn('backup unavailable', x['headline']['text_en'])
+        self.assertIn('lines down: 1', x['headline']['text_en'])
+        self.assertEqual(by_id(x['lanes'], 'c6')['auth_wait_s'], 900)
+        self.assertEqual(x['stats24']['switch_kinds'], [{'kind': 'wg', 'n': 11}])
+        x = variant('ovcarrier')
+        self.assertEqual(S.build(x)['pair']['reserve']['ready_for_s'], 116)
+        x['ready']['items'][1]['server'] = 's2'
+        self.assertIsNone(S.build(x)['pair']['reserve']['ready_for_s'])
+
+    def test_boundaries140(self):
+        g = S.build(variant('guard140'))
+        self.assertEqual((g['headline']['level'], g['internet']['wan']), ('bad', 'unknown'))
+        self.assertIsNone(S.build(variant('down140'))['headline']['code'])
+        d = S.build(variant('day140'))['stats24']
+        self.assertEqual((d['window']['to'] - d['window']['from'], d['down_s'], d['observed_s']), (86400, 300, 600))
+        self.assertEqual(sum(h['observed_s'] for h in d['hours']), 600)
+        r = S.build(variant('age140'))['ready']['items']
+        self.assertFalse(r[1]['fresh'] or r[3]['fresh'])
 
     def test_ready_map(self):
         st = S.build(rich())
@@ -271,6 +313,11 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(s['internet']['lan'], 'down')
 
     def test_wait_sites_and_server_changed(self):
+        self.assertEqual(S.build(variant('confirmed139'))['pair']['carrier']['state'], 'alive')
+        for name in ('onefail', 'dead', 'pending'):
+            x = variant(name)
+            x['st']['tunnels'][0]['sites_confirmed'] = True
+            self.assertNotEqual(S.build(x)['pair']['carrier']['state'], 'alive')
         self.assertEqual(S.build(variant('sites'))['pair']['carrier']['state'], 'wait_sites')
         self.assertEqual(S.build(variant('changed'))['pair']['carrier']['state'], 'unchecked')
 

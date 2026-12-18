@@ -463,7 +463,13 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
     if live==nil and any_ok(rp,rst,r.members) then
       if prov.said573~=ep then
         prov.said573=ep
-        ev(s,'OWN-PROVIDER-RESERVE-HOLD',{country=(Mo.hold_of(c) or {}).country})
+        -- a13-142 F2: why=hold (the held country) | unconfirmed (no fresh site «yes» of an answering reserve) (see py)
+        local h=Mo.hold_of(c)
+        local held=h~=nil
+        if held then
+          for _,m in ipairs(r.members) do if ok_now(rp,rst,m) and hold_ok(model,s,c,m) then held=false end end
+        end
+        ev(s,'OWN-PROVIDER-RESERVE-HOLD',{country=(h or {}).country,why=held and 'hold' or 'unconfirmed'})
       end
       return act,s
     end

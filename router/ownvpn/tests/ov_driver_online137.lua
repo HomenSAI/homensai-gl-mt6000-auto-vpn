@@ -76,6 +76,16 @@ elseif raw.op=='replay' then  -- test_ov_online137_inv: every controller decisio
   end
   f:close()
   io.write(json.encode({n=n,bad=bad,first=#first>0 and first or {}}),'\n')
+elseif raw.op=='snapshot139' then
+  local c=strip(raw)
+  local A=dofile(dir..'/ov_main.lua').App
+  local a={settings={},omap=c.omap,ovacct={test={['until']=1050}}}
+  a.model=function() return c.model end
+  a.ovacct_key=function() return 'test' end
+  a.status_table=function() return c.inp.st end
+  a.state_inputs=function() return c.inp end
+  local out=A.state_build(a,'daemon')
+  print(json.encode({out.pair.carrier.state,out.detail.ovpn.v1.auth_wait_s,out.ready.items[1].fresh}))
 elseif raw.op=='app' then
   local case=strip(raw)
   local A=dofile(dir..'/ov_main.lua')
@@ -103,16 +113,17 @@ elseif raw.op=='app' then
     local jobs={}
     for tid in pairs(a.ojob or {}) do jobs[#jobs+1]=tid end
     table.sort(jobs)
-    local st2={}
+    local st2,ca={},{}
     for _,s in ipairs(started) do
       local n=0
       for _ in string.gmatch(s,'reply=%$%(dig') do n=n+1 end
       st2[#st2+1]=(string.match(s,'if!(ov[wo]%d)') or '?')..':'..(n==1 and 'L' or 'F')
+      if string.find(s,"ip='[0-9]") then ca[#ca+1]=(string.match(s,'if!(ov[wo]%d)') or '?') end  -- a13-142 F1: a recent address offered
     end
     local view=OL.view(a.omap,st.now,OL.cfg(a.settings))
     local mp={}
     for _,x in ipairs(view.items) do mp[#mp+1]={x.key,x.state,nn(x.why),nn(x.kind)} end
-    out[#out+1]={probes=pr,started=#st2>0 and st2 or json.null,jobs=#jobs>0 and jobs or json.null,map=#mp>0 and mp or json.null}
+    out[#out+1]={probes=pr,started=#st2>0 and st2 or json.null,jobs=#jobs>0 and jobs or json.null,map=#mp>0 and mp or json.null,cached=#ca>0 and ca or json.null}
   end
   io.write(json.encode(out),'\n')
 end

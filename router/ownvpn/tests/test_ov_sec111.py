@@ -178,6 +178,30 @@ class Sec2PinLock(unittest.TestCase):
             self.assertEqual(one_gate(twin, conf, ram, '1234', wait=1), C('OWN-USB-PIN-BUSY'), (twin, 'nor accepted'))
             shutil.rmtree(lock)
 
+    def test_stale_taken_over_at_the_wait_limit(self):
+        """142 (CI a13142-ea0991ef py39, twice: VPN-OWN-633 for a stale plain file): the Lua twin checked the wait limit BEFORE it took
+        a stale lock over, on os.time (whole seconds) - a slow stat crossing a second boundary refused the right PIN although nobody held
+        the lock. py takes a stale lock over at once. wait=0 makes the old order fail every time: a stale lock (a plain file of an hour,
+        a directory of a dead pid) is taken over once even at the limit, in both twins."""
+        dead = 4194300
+        while os.path.exists('/proc/%d' % dead):
+            dead -= 1
+        for twin in TWINS:
+            for kind in ('file', 'dead'):
+                conf, ram = box(self.d, 'limit-%s-%s' % (kind, twin))
+                lock = os.path.join(ram, SK.PIN_LOCK)
+                if kind == 'file':
+                    with open(lock, 'w') as f:
+                        f.write('x')
+                    old = time.time() - 3600
+                    os.utime(lock, (old, old))
+                else:
+                    os.mkdir(lock)
+                    with open(os.path.join(lock, 'pid'), 'w') as f:
+                        f.write(str(dead))
+                self.assertIsNone(one_gate(twin, conf, ram, '1234', wait=0), (twin, kind, 'a stale lock is taken over even at the limit'))
+                self.assertFalse(os.path.lexists(lock), (twin, kind, 'the lock is released'))
+
     def test_mkdir_failing_for_another_reason_is_bounded(self):
         """Nano -111 R4: mkdir of the lock fails NOT because a lock directory stands there. A dangling link = «nothing there» (like a
         full / read-only tmpfs): VPN-OWN-633 within the wait, nothing checked. An OLD plain file at the path = a stale lock: taken over

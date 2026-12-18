@@ -328,6 +328,14 @@ class PV3Decide(unittest.TestCase):
         a, s3 = tick(m3, s3, pr3, 200, CFG, None, f3)
         self.assertNotEqual(a.get('do'), 'tier')
         self.assertIn(C('OWN-PROVIDER-RESERVE-HOLD'), [e['code'] for e in PC.ev_of(s3)])
+        self.assertEqual([e.get('why') for e in PC.ev_of(s3) if e['code'] == C('OWN-PROVIDER-RESERVE-HOLD')], ['hold'])
+        # a13-142 F2 (MT3000 18.12 19:12:58): no hold, the reserve answers but has no fresh site «yes» -> 573 says why=unconfirmed
+        m5, s5, pr5, f5 = self.dead_world()
+        pr5['t3'] = {'ok': True, 'ready': False}
+        a, s5 = tick(m5, s5, pr5, 200, CFG, None, f5)
+        self.assertNotEqual(a.get('do'), 'tier')
+        self.assertEqual([(e.get('why'), e.get('country')) for e in PC.ev_of(s5) if e['code'] == C('OWN-PROVIDER-RESERVE-HOLD')],
+                         [('unconfirmed', None)])
         # manual: the owner's «switch here» on the answering reserve while the main one works
         m4 = base()
         a, s4 = tick(m4, {}, probes(), 50, CFG, None, {'manual': {'tier': 'reserve', 'tunnel': 't3'}})

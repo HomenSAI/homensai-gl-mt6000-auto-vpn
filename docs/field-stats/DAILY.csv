@@ -1,0 +1,17 @@
+day,device,version,probes,ok,success_pct,probe_errors,lan_loss_n,lan_loss_s,lan_loss_max_s,transitions,transition_kinds,c052,c396,c669,c676,c706,c707,c073,c065,c113,c054,c127,c244,c290,c091,c148,c149,c665,c175,c203,c712
+2026-12-07,MT3000,-129>-130 20:47,,,,,104,676.2,9.9,156,provider-bridge=21 provider-failover=8 provider-return=25 recovered=14 server-change=88,0,5,171,104,0,3,232,154,98,105,49,97,86,57,77,26,2,0,156,0
+2026-12-07,MT6000,2.1.0-alpha13-130,,,,,140,898.0,9.9,166,bridge-back=27 bridge-end=1 bridge-start=28 recovered=6 server-change=104,1,1,161,140,0,0,12,33,6,15,0,30,20,157,677,257,34,28,166,0
+2026-12-08,MT3000,-130..-132 (time not recorded),,,,,99,557.1,9.8,149,provider-bridge=25 provider-failover=21 provider-return=32 recovered=38 server-change=30 walk-exhausted=3,0,0,280,99,537,22,32,23,33,162,46,137,105,387,412,155,0,0,149,0
+2026-12-08,MT6000,2.1.0-alpha13-130,,,,,246,1185.2,9.3,76,bridge-back=6 bridge-start=6 recovered=4 server-change=60,12,0,281,246,0,0,8,13,2,6,0,6,12,484,567,161,13,6,76,0
+2026-12-09,MT3000,"-132; -135 failed 16:11, installed ~19:00",3638,1740,47.828,dns_no_public_a=1898,41,224.6,9.2,4,recovered=1 server-change=3,0,1,80,41,330,2,304,255,99,57,50,1,47,126,0,0,1,0,4,0
+2026-12-09,MT6000,2.1.0-alpha13-130,3628,3626,99.945,curl_error=2,198,765.5,6.6,2,bridge-back=1 bridge-start=1,0,0,201,198,0,0,0,0,0,1,0,3,1,212,712,4,0,1,2,0
+2026-12-10,MT3000,2.1.0-alpha13-135,5754,5751,99.948,curl_error=1 dns_no_public_a=2,229,1177.4,8.4,0,-,0,0,233,229,1327,0,330,283,97,56,50,0,47,369,0,0,1,0,0,0
+2026-12-10,MT6000,2.1.0-alpha13-130,5750,5739,99.809,curl_error=6 dns_no_public_a=1 not_bound=4,91,359.2,9.9,6,bridge-back=2 bridge-start=2 protocol-change=1 server-change=1,2,0,97,91,0,0,0,2,0,6,0,10,13,109,364,60,18,2,6,0
+2026-12-11,MT3000,2.1.0-alpha13-135,5756,5752,99.931,dns_no_public_a=4,47,241.3,7.8,0,-,0,0,49,47,732,0,329,281,95,51,49,0,47,198,0,0,2,0,0,0
+2026-12-11,MT6000,2.1.0-alpha13-130,5756,5749,99.878,curl_error=2 dns_no_public_a=5,0,0.0,0.0,0,-,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2026-12-12,MT3000,-135>-136 18:58,5756,5739,99.705,curl_error=2 dns_no_public_a=15,23,121.6,7.8,10,provider-failover=4 provider-return=2 recovered=3 server-change=1,0,1,32,23,366,1,306,260,110,64,51,4,51,128,0,0,2,0,10,0
+2026-12-12,MT6000,-130 + counter fix 12:16,5756,5717,99.322,curl_error=7 dns_no_public_a=32,8,50.8,9.9,9,bridge-back=1 bridge-start=1 server-change=7,3,2,12,8,214,29,0,0,0,18,0,29,21,110,486,240,25,1,9,0
+2026-12-13,MT3000,2.1.0-alpha13-136,5756,5752,99.931,curl_error=1 dns_no_public_a=3,6,35.1,7.8,2,server-change=2,0,0,9,6,85,8,320,270,93,48,46,0,45,38,0,0,0,0,2,0
+2026-12-13,MT6000,2.1.0-alpha13-130,5754,5751,99.948,curl_error=1 dns_no_public_a=2,420,1621.0,5.8,2,server-change=2,0,0,425,420,1295,14,6,1,0,48,0,75,44,604,1387,7,29,0,2,0
+2026-12-14,MT3000,2.1.0-alpha13-137 13:07,5746,5551,96.606,curl_error=27 dns_no_public_a=164 not_bound=4,10,67.3,9.6,14,provider-failover=1 recovered=4 server-change=9,2,4,38,10,278,14,344,275,106,69,53,0,44,164,0,0,3,0,14,0
+2026-12-14,MT6000,2.1.0-alpha13-137 18:23,5756,5752,99.931,curl_error=2 dns_no_public_a=2,67,333.6,9.5,10,bridge-back=1 bridge-start=1 server-change=8,0,1,72,67,767,27,2,1,0,56,0,120,49,505,1328,95,41,1,10,0

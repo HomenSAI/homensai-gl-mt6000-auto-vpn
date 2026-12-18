@@ -10,6 +10,9 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         if path=='/':self.send_response(302);self.send_header('Location','/qa/ui-preview/index.html');self.end_headers();return
+        if path=='/preview-router.js':
+            self.send_response(200);self.send_header('Content-Type','application/javascript');self.end_headers()
+            self.wfile.write(b'window.HOMENSAI_PREVIEW_ROUTER_ORIGIN=null;');return
         if path=='/preview-module.js':
             menu=json.loads((ROOT/'router/files/usr/share/luci/menu.d/luci-app-homensai-vpn.json').read_text(encoding='utf-8-sig'))
             name=menu['admin/services/homensai-vpn']['action']['path'].split('/')[-1]

@@ -46,7 +46,7 @@ HEAD = {
     'hold-wait': ('bad', 'VPN-OWN-194', 'Держим страну: ждём сервер', 'Holding the country: waiting for a server'),
     'bridge': ('ok', 'VPN-OWN-175', 'Мост: трафик идёт через резерв', 'Bridge: traffic goes through the reserve'),
     'bridge-wait': ('warn', 'VPN-OWN-175', 'Мост: ждём ответ резерва', 'Bridge: waiting for the reserve to answer'),
-    'all-dead': ('bad', 'VPN-OWN-055', 'Все серверы не отвечают: защита держит', 'No server answers: the protection holds'),
+    'all-dead': ('bad', 'VPN-OWN-055', 'Основной и резервный каналы не отвечают', 'Primary and reserve channels are not responding'),
     'connecting': ('warn', None, 'VPN подключается', 'VPN is connecting'),
     'sites': ('warn', None, 'Проверяем сайты через туннель', 'Checking the sites through the tunnel'),
     'carrier-down': ('warn', None, 'Основной канал не отвечает', 'The carrying channel does not answer'),
@@ -151,7 +151,7 @@ def verdict_of(st, tid, need=None):
             return 'checking', 'attempt'
         if _num(t.get('ok_since')):
             good = _d(ctl.get('good')).get(tid)
-            if good is None or good == t.get('server'):
+            if good is None or good == t.get('server') or t.get('sites_confirmed') is True:
                 return 'alive', None
             return 'unchecked', 'server-changed'
         return 'unchecked', 'no-check'
@@ -234,7 +234,8 @@ def _ready(inp):
         rows.append({'key': x['key'], 'tunnel': _s(x.get('tunnel')), 'server': _s(x.get('server')), 'state': state, 'why': _s(x.get('why')),
                      'kind': _s(x.get('kind')), 'at': _wall(inp, at), 'age': age,
                      'ok': int(x['ok']) if _num(x.get('ok')) else None, 'asked': int(x['asked']) if _num(x.get('asked')) else None,
-                     'fresh': state == 'yes' and age is not None and fs is not None and 0 <= age <= fs})
+                     'remaining_s': max(0, math.floor(fs - (now - at))) if age is not None and fs is not None else None,
+                     'fresh': state == 'yes' and age is not None and fs is not None and 0 <= now - at <= fs})
     return {'carrier_s': rv.get('carrier_s') if _num(rv.get('carrier_s')) else None,
             'reserve_s': rv.get('reserve_s') if _num(rv.get('reserve_s')) else None,
             'sweep_s': rv.get('sweep_s') if _num(rv.get('sweep_s')) else None, 'fresh_s': fs, 'items': rows}
@@ -419,6 +420,14 @@ def _pair_ids(inp):
     return {'channel': pc.get('id'), 'carrier_tid': car, 'reserve_tid': res}
 
 
+def _auth_wait(st, tid, state):
+    row = _d(_members(st).get(tid))
+    wait = row.get('auth_wait_s')
+    if state == 'dead' and row.get('code') == 'VPN-OWN-126' and _num(wait) and wait > 0:
+        return wait
+    return None
+
+
 def _route(inp, tid, servers, lanes_in):
     st = _d(inp.get('st'))
     if not isinstance(tid, str):
@@ -502,6 +511,7 @@ def _lanes(inp, servers):
         h = _d(hold.get(ln['channel']))
         out.append({'id': ln['channel'], 'n': n, 'set': _s(ln.get('set')), 'name': _s(ln.get('name')), 'enabled': ln.get('enabled') is not False,
                     'state': state, 'why': why,
+                    'auth_wait_s': _auth_wait(st, via, state),
                     'via': {'tunnel': via, 'server': server, 'name': name, 'proto': _proto(st, via) if via else None, 'follow': bool(fo.get('via'))},
                     'country': _s(ln.get('country')) or (_l(ln.get('home'))[0] if _l(ln.get('home')) and isinstance(_l(ln.get('home'))[0], str) else None),
                     'targets': {'domains': dom, 'nets': nets},
@@ -558,7 +568,7 @@ def _headline(inp, pair, carrier, reserve):
             key, code = 'bridge-wait', 'VPN-OWN-255'
     elif pair['carrier_tid'] is None:
         key = 'none'
-    elif carrier['state'] == 'dead' and reserve['state'] != 'alive':
+    elif carrier['state'] == 'dead' and reserve['state'] in ('dead', 'empty', 'off'):
         key = 'all-dead'
     elif carrier['state'] == 'wait_sites':
         key = 'sites'
@@ -566,13 +576,16 @@ def _headline(inp, pair, carrier, reserve):
         key = 'connecting'
     elif carrier['state'] == 'dead':
         key = 'carrier-down'
-        evs = [e for e in _l(st.get('events')) if isinstance(e, list) and len(e) > 1 and isinstance(e[1], str)]
-        code = evs[-1][1] if evs else None
     elif carrier['state'] == 'alive':
         key = 'ok'
     else:
         key = 'unchecked'
     lv, c0, ru, en = HEAD[key]
+    guard_ok = _d(st.get('guard')).get('ok') is True
+    if st.get('mode') == 'on' and not guard_ok:
+        lv = 'bad' if isinstance(st.get('guard'), dict) or lv == 'bad' else 'warn'
+        if key in ('ok', 'bridge'):
+            ru, en = 'Защита VPN не подтверждена', 'VPN protection unconfirmed'
     code = code or c0
     if key == 'hold-wait' and _s(ph.get('cc')):
         ru, en = ru + ' ' + ph['cc'].upper(), en + ' ' + ph['cc'].upper()
@@ -590,7 +603,7 @@ def _headline(inp, pair, carrier, reserve):
             (carrier['state'] == 'alive' and ((isinstance(_d(st.get('pending')).get(carrier['tunnel']), list) and _d(st.get('pending')).get(carrier['tunnel']))
                                             or reserve['state'] == 'checking')):
         icons.append('switch')
-    if key in ('all-dead', 'hold-wait', 'gl-hold', 'mode-unknown'):
+    if guard_ok and key in ('all-dead', 'hold-wait', 'gl-hold', 'mode-unknown'):
         icons.append('lock')
     return {'level': lv, 'key': key, 'code': code, 'numeric': numeric(code), 'text': ru, 'text_en': en, 'icons': icons}
 
@@ -601,7 +614,7 @@ def _internet(inp, head, carrier):
     lan = NET.get(head['key'], 'unknown')
     if head['key'] == 'gl':
         lan = 'unknown'
-    return {'lan': lan, 'wan': 'down' if w == 'down' else ('up' if w in ('up', 'ok') or (w is None and st.get('mode') == 'on') else 'unknown'),
+    return {'lan': lan, 'wan': 'down' if w == 'down' else ('up' if w in ('up', 'ok') else 'unknown'),
             'via': {'tunnel': carrier['tunnel'], 'server': carrier['server'], 'name': carrier['name'], 'host': carrier['host'],
                     'proto': carrier['proto']} if lan == 'up' else None,
             'down_since': _d(inp.get('_s24')).get('gaps', {}).get('now_down_since')}
@@ -635,6 +648,7 @@ def _stats24(inp):
            'gaps': {'n': 0, 'longest_s': 0, 'now_down_since': None}, 'transitions': None, 'hours': [], 'traffic': None}
     if _num(tl.get('now')) and tl['now'] > 0:
         to = (int(tl['now']) + 1) * B
+        start = to - 86400
         h0 = (to - 1) // 3600 * 3600 - 23 * 3600
         hours = [{'from': h0 + i * 3600, 'to': h0 + (i + 1) * 3600, 'observed_s': 0, 'down_s': 0, 'by_path': {}} for i in range(24)]
         longest = 0
@@ -642,8 +656,11 @@ def _stats24(inp):
             if not isinstance(r, list) or len(r) < 5 or not _num(r[0]) or r[0] > tl['now']:
                 continue
             t0 = int(r[0]) * B
-            if t0 < h0:
+            if t0 < start:
                 continue
+            if t0 < h0:  # oldest partial clock hour
+                h0 -= 3600
+                hours.insert(0, {'from': h0, 'to': h0 + 3600, 'observed_s': 0, 'down_s': 0, 'by_path': {}})
             hr = hours[(t0 - h0) // 3600]
             d = int(r[1]) if _num(r[1]) and r[1] > 0 else 0
             hr['down_s'] += d
@@ -660,13 +677,16 @@ def _stats24(inp):
                     out['vpn_s'] += int(v)
         out['gaps']['longest_s'] = min(longest, 86400)
         out['observed_s'] = out['vpn_s'] + out['down_s']
-        out['window'] = {'from': h0, 'to': to}
+        out['window'] = {'from': start, 'to': to}
         out['hours'] = hours
         if out['observed_s'] > 0:
             out['vpn_pct'] = math.floor(out['vpn_s'] * 1000 / out['observed_s'] + 0.5) / 10
         dn = tl.get('dn')
         if _num(dn) and dn > 0 and _num(inp.get('wall')) and inp.get('synced'):
             out['gaps']['now_down_since'] = _r(inp['wall'] - dn)
+    out['switch_kinds'] = [dict({'kind': r['kind'], 'n': int(r['n'])},
+                                **{k: r[k] for k in ('avg_ds', 'max_ds', 'last_ds', 'last_wall') if _num(r.get(k))}) for r in _l(_d(st.get('transitions')).get('kinds'))
+                           if isinstance(r, dict) and isinstance(r.get('kind'), str) and _num(r.get('n')) and r['n'] > 0]
     day = _d(_d(st.get('transitions')).get('day'))
     if _num(day.get('n')):
         n = int(day['n'])
@@ -744,6 +764,15 @@ def build(inp):
     lanes_in = [x for x in _l(st.get('lanes')) if isinstance(x, dict)]
     carrier = _route(inp, pair['carrier_tid'], servers, lanes_in)
     reserve = _route(inp, pair['reserve_tid'], servers, lanes_in)
+    for member in (carrier, reserve):
+        member['auth_wait_s'] = _auth_wait(st, member['tunnel'], member['state'])
+    # Only a recent site check of this exact member can confirm the standby.
+    reserve['ready_for_s'] = None
+    for item in _l(_d(ready).get('items')):
+        if (reserve['state'] == 'alive' and item['key'] == reserve['tunnel'] and item['fresh']
+                and (reserve['proto'] == 'ovpn' or (reserve['server'] and item['server'] == reserve['server']))):
+            reserve['ready_for_s'] = item['remaining_s']
+            break
     s24 = _stats24(inp)
     inp['_s24'] = s24
     head = _headline(inp, pair, carrier, reserve)
@@ -773,6 +802,16 @@ def build(inp):
         'news': _news(inp.get('news')),
         'detail': st,
     }
+    # A working primary does not imply a functioning standby or every policy lane.
+    if head['key'] == 'ok' and head['level'] == 'ok':
+        lost = sum(1 for lane in out['lanes'] if lane['state'] == 'dead')
+        if reserve['state'] == 'dead' or lost:
+            ru, en = 'Основной VPN работает', 'Primary VPN is up'
+            if reserve['state'] == 'dead':
+                ru, en = ru + ' · резерв недоступен', en + ' · backup unavailable'
+            if lost:
+                ru, en = ru + ' · недоступно линий: ' + str(lost), en + ' · lines down: ' + str(lost)
+            head.update(level='warn', text=ru, text_en=en)
     del inp['_s24']
     del inp['_ready']
     return out

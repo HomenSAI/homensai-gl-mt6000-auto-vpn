@@ -399,6 +399,8 @@ class Summary(Twin):
         old = [{'k': 'server-change', 'ds': 70, 'w': now - 86400 - i} for i in range(3)] + [{'k': 'recovered', 'ds': 9}]
         extra = [{'k': 'bridge-start', 'ds': 11, 'w': now - 5, 'b': 1}, {'k': 'bridge-back', 'ds': 13, 'w': now - 4},
                  {'k': 'return-primary', 'ds': 17, 'w': now - 3}]
+        # A wall-clock correction must not pull future switches into the current day.
+        extra.append({'k': 'server-change', 'ds': 77, 'w': now + 60})
         sm1 = {'v': 1, 'kinds': {}, 'recent': old + day_rec + extra}
         full = {'v': 1, 'kinds': {}, 'recent': [{'k': 'server-change', 'ds': 10, 'w': now - 10 * i} for i in range(60)][::-1]}
         cases = [{'sm': sm1, 'now': now}, {'sm': full, 'now': now}, {'sm': {'v': 1, 'kinds': {}, 'recent': []}, 'now': now},

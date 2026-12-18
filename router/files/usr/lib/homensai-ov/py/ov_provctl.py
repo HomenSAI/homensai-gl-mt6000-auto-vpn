@@ -562,7 +562,12 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
         if live is None and any(_ok_now(rp, rst, m) for m in r['members']):
             if prov.get('said573') != ep:
                 prov['said573'] = ep
-                _ev(s, 'OWN-PROVIDER-RESERVE-HOLD', country=(ov_model.hold_of(c) or {}).get('country'))
+                # a13-142 F2 (MT3000 18.12 19:12:58: VPN-OWN-573 without a country - no hold was on, the answering reserve only lacked a
+                # fresh site «yes»): the line says which of the two kept the reserve unused - why=hold (the held country) | unconfirmed
+                h = ov_model.hold_of(c)
+                _ev(s, 'OWN-PROVIDER-RESERVE-HOLD', country=(h or {}).get('country'),
+                    why='hold' if h is not None and not any(_ok_now(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members'])
+                    else 'unconfirmed')
             return act, s
         if live is not None:
             why = 'test' if prov.get('said566') is not None and prov.get('said566') == ep else 'walk'

@@ -604,7 +604,7 @@ function M.pin_lock(app,wait)
   local depth=app.pin_depth or 0
   if depth>0 then app.pin_depth=depth+1;return true end
   local path=app:r(M.PIN_LOCK)
-  local t0=os.time()
+  local t0,broke=os.time(),false
   while true do
     local rc=os.execute("mkdir '"..path.."' 2>/dev/null")
     if rc==0 or rc==true then
@@ -625,9 +625,12 @@ function M.pin_lock(app,wait)
       local mt=(okr and rc2==0) and tonumber(string.match(out or '','^(%d+)')) or nil
       stale=mt~=nil and os.time()-mt>10
     end
-    -- Nano -111 R4: the wait limit holds for every failed mkdir (held, a plain file, a takeover that keeps failing): bounded like py
-    if os.time()-t0>=wait then return false end
-    if stale then app:lock_break(path,pid or '')
+    -- 142: a stale lock is taken over ONCE at once, like py, before the wait limit (os.time counts whole seconds: a slow stat crossing a
+    -- second boundary refused the right PIN with nobody holding the lock); then mkdir again
+    if stale and not broke then app:lock_break(path,pid or '');broke=true
+    -- Nano -111 R4: the wait limit holds for every other failed mkdir (held, a takeover that keeps failing): bounded like py
+    elseif os.time()-t0>=wait then return false
+    elseif stale then app:lock_break(path,pid or '')
     else app.ctx:sleep(0.05) end  -- held: wait (released meanwhile: mkdir again at once)
   end
 end

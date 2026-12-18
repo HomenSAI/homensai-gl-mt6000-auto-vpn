@@ -34,14 +34,24 @@ function recoEmpty(){return '<div class="mt10" data-reco></div>';}
    settings / providers / variants widgets). The page decides no colour itself: every lamp, card and number of «Свой VPN» is a field of the state. */
 var OVS={st:null,state:null,t:0,rt:0,busy:false,fail:false};
 function ovIsState(r){return !!r&&typeof r==='object'&&!Array.isArray(r)&&!!r.meta&&typeof r.meta==='object'&&'headline' in r;}
-function ovTakeState(x){if(!ovIsState(x))return false;OVS.state=x;OVS.st=x.detail&&typeof x.detail==='object'&&!Array.isArray(x.detail)?x.detail:null;OVS.rt=Date.now();OVS.fail=false;return true;}
+/* a13-142 F4 (task 142 «не позволяй запоздалому ответу перезаписать новый»): a state of the SAME boot with a lower sequence number (or an older
+   made_at) than the one the store holds is a late answer (a write's status, a poll that crossed a newer read) - it never replaces the newer one;
+   another boot or another daemon process (meta.daemon.pid: the sequence starts anew after a restart or an install) is always taken */
+function ovRun(m){var d=m&&m.daemon;return (m&&m.boot||'')+'|'+(d&&typeof d.pid==='number'?d.pid:'');}
+function ovNewer(x){var c=ovState();if(!c)return true;var a=c.meta||{},b=x.meta||{};if(!a.boot||ovRun(a)!==ovRun(b))return true;
+  if(typeof a.seq==='number'&&typeof b.seq==='number')return b.seq>=a.seq;
+  return !(typeof a.made_at==='number'&&typeof b.made_at==='number'&&b.made_at<a.made_at);}
+function ovTakeState(x){if(!ovIsState(x))return false;if(!ovNewer(x))return false;OVS.state=x;OVS.st=x.detail&&typeof x.detail==='object'&&!Array.isArray(x.detail)?x.detail:null;OVS.rt=Date.now();OVS.fail=false;return true;}
 /* a write answer (its `status`) never feeds the store while the state is read: the next poll comes at once (OVS.t=0) and brings the new state */
 function ovTake(r){if(ovIsState(r))return ovTakeState(r);var ok=!!r&&typeof r==='object'&&!Array.isArray(r);if(ok&&OVS.state){OVS.t=0;return true;}
   OVS.st=ok?r:null;OVS.rt=Date.now();OVS.fail=!ok;return ok;}
 function ovSt(){var s=OVS.st;return s&&typeof s==='object'&&!Array.isArray(s)?s:null;}
 function ovState(){var x=OVS.state;return ovIsState(x)?x:null;}
 /* the state is not fresh (the router said so: meta.fresh false - old, the service not running, another boot) or the page has no answer for INFO_STALE s */
-function ovStale(){var x=ovState();if(!x)return false;if(x.meta.fresh===false)return true;return OVS.rt?Date.now()-OVS.rt>(typeof INFO_STALE==='number'?INFO_STALE:90)*1000:false;}
+function ovStale(){var x=ovState();if(!x)return false;if(x.meta.fresh===false)return true;
+  if(OVS.rt&&typeof x.meta.age_s==='number'&&typeof x.meta.stale_after_s==='number')
+    return x.meta.age_s+Math.max(0,Date.now()-OVS.rt)/1000>x.meta.stale_after_s;
+  return OVS.rt?Date.now()-OVS.rt>(typeof INFO_STALE==='number'?INFO_STALE:90)*1000:false;}
 function ovRefresh(){
   if(OVS.busy||(OVS.t&&Date.now()-OVS.t<20000))return;
   OVS.busy=true;
@@ -298,10 +308,11 @@ function ovArr(v){return Array.isArray(v)?v:[];}
 function ovObj(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
 function ovWall(t){var s=ovSt();if(!s||typeof s.clock!=='number'||typeof t!=='number')return null;return Math.round((OVS.rt-(s.clock-t)*1000)/1000);}
 var OV_SWITCH={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-712':1,'VPN-OWN-012':1,'VPN-OWN-063':1};  // L5: real moves only (051 / 055 / 059 / 159 move nothing)
-function ovEvents(only){return ovArr((ovSt()||{}).events).filter(function(e){return Array.isArray(e)&&typeof e[1]==='string'&&(!only||OV_SWITCH[e[1]]);});}
-function ovEvRow(e){var w=ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2])+'</div>':'')+'</span></li>';}
+function ovEvents(only){var x=ovState(),rows=x?ovArr(ovObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number';}).map(function(e){return [e.t,e.code,e.fields,e.n];}).reverse():ovArr((ovSt()||{}).events);
+  return rows.filter(function(e){return Array.isArray(e)&&typeof e[1]==='string'&&(!only||OV_SWITCH[e[1]]);});}
+function ovEvRow(e){var w=ovState()?e[0]:ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2])+'</div>':'')+'</span></li>';}
 var OV_ST_LAMP={alive:'g',checking:'y',wait_sites:'y',dead:'r'};
-LAMP.ov=(function(base){return function(){if(ovShown()!=='own')return base();var x=ovState();if(x)return ovStale()?'n':OV_ST_LAMP[((x.pair||{}).carrier||{}).state]||'n';var s=ovSt();if(!s)return 'n';var c=ovPair(s).carrier;return c&&c.ok===true?'g':c&&c.connecting?'y':c&&c.ok===false?'r':'n';};})(LAMP.ov);
+LAMP.ov=(function(base){return function(){if(ovShown()!=='own')return base();var x=ovState();if(x)return ovStale()?'n':ovLanLamp(x);var s=ovSt();if(!s)return 'n';var c=ovPair(s).carrier;return c&&c.ok===true?'g':c&&c.connecting?'y':c&&c.ok===false?'r':'n';};})(LAMP.ov);
 /* -81: the lanes of the module with the button of the address window (the same block on the home page and the console tab Channels; the window
    itself is ui/ownvpn.js laneOpen). Nothing is shown without lanes. */
 function ovLanesHTML(s){
@@ -310,7 +321,7 @@ function ovLanesHTML(s){
 }
 B.ovch=function(){
   ovRefresh();var s=ovSt();if(!s)return '<p class="small mute">'+t('Нет ответа от модуля.','No answer from the module.')+'</p>';
-  var p=ovPair(s),sw=ovEvents(true),last=sw.length?sw[sw.length-1]:null,lw=last?ovWall(last[0]):null;
+  var p=ovPair(s),sw=ovEvents(true),last=sw.length?sw[sw.length-1]:null,lw=last?(ovState()?last[0]:ovWall(last[0])):null;
   var head='<section class="card hero" data-g="ovlast"><h2>'+t('Последний переход','Last switch')+'</h2>'+(last?'<div class="big">'+(lw!=null?esc(fmtTime(lw)):'—')+'</div><p>'+ovCodeLine(last[1])+'</p>'+(last[2]?'<p class="tiny mute mono">'+esc(String(last[2]))+'</p>':''):'<p class="small mute">'+t('В последних событиях модуля переходов нет.','No switches among the last events of the module.')+'</p>')+'</section>';
   return '<div class="gold"><div class="gcol gl">'+head+'</div><div class="gcol gr"><div class="chpair">'+ovMemberCard(p.carrier,'c')+ovMemberCard(p.reserve,'r')+'</div>'+
     (sw.length>1?'<section class="card"><h2>'+t('Переходы модуля','Module switches')+'</h2><ul class="evl">'+sw.slice(-10).reverse().map(ovEvRow).join('')+'</ul></section>':'')+(ovLanesHTML(s)?'<section class="card">'+ovLanesHTML(s)+'</section>':'')+'</div></div>';
@@ -400,10 +411,21 @@ function ovBridgeSet(on){
    database) and the group name printed as a «numeric code» are gone */
 function ovCodeLine(code){return codeOk(code)?codeFull(code):'';}
 /* a13-137: the pair member of the state -> the card member (proto, tunnel, server, host, latency/loss facts with their time, ok = the router's verdict) */
+function ovLanLamp(x){var lan=ovObj(x.internet).lan;return lan==='up'?'g':lan==='down'?'r':ovObj(x.headline).level==='warn'?'y':'n';}
+function ovElapsed(x){return (x.meta.age_s||0)+Math.max(0,Date.now()-OVS.rt)/1000;}
+function ovAuthLeft(x,row){return row&&typeof row.auth_wait_s==='number'&&!ovStale()?Math.max(0,Math.ceil(row.auth_wait_s-ovElapsed(x))):0;}
+function ovReady(x,r){
+  if('ready_for_s' in r)return typeof r.ready_for_s==='number'&&ovElapsed(x)<=r.ready_for_s;
+  // Cached state from 140 during an upgrade.
+  var ready=ovObj(x.ready);
+  return ovArr(ready.items).some(function(v){return v&&v.key===r.tunnel&&(r.proto==='ovpn'||(v.server&&v.server===r.server))&&
+    v.fresh===true&&v.state==='yes'&&typeof v.age==='number'&&v.age+ovElapsed(x)<=ready.fresh_s;});
+}
 function ovStateMember(r,stale){if(!r||(r.state==='empty'&&!r.tunnel))return null;var f=ovObj(ovObj(r.facts).tunnel),ic=ovObj(ovObj(r.facts).icmp);
-  return {proto:r.proto==='ovpn'?'OpenVPN':'WireGuard',tunnel:r.tunnel||null,dev:null,server:r.name||r.server||null,host:r.host?String(r.host)+(r.port?':'+r.port:''):null,
+  var x=ovState(),standby=x&&ovObj(x.pair).reserve===r,wait=x?ovAuthLeft(x,r):0;
+  return {awaiting:!!(standby&&!stale&&r.state==='alive'&&!ovReady(x,r)),authWait:wait,proto:r.proto==='ovpn'?'OpenVPN':'WireGuard',tunnel:r.tunnel||null,dev:null,server:r.name||r.server||null,host:r.host?String(r.host)+(r.port?':'+r.port:''):null,
     rtt:typeof f.ms==='number'?f.ms:typeof ic.ms==='number'?ic.ms:null,loss:typeof f.loss==='number'?f.loss:typeof ic.loss==='number'?ic.loss:null,
-    ok:stale?null:r.state==='alive'?true:r.state==='dead'?false:null,connecting:!stale&&(r.state==='checking'||r.state==='wait_sites'),code:null,
+    ok:stale?null:r.state==='alive'?true:r.state==='dead'?false:null,connecting:!stale&&(r.state==='checking'||r.state==='wait_sites'),code:stale?null:wait?'VPN-OWN-113':codeOk(r.why)?r.why:null,
     down:r.state==='empty'||r.state==='unchecked',state:stale?'unknown':r.state,country:r.country||null,provider:r.provider||null,since:r.since,
     count:ovObj(r.servers).n||0,working:ovObj(r.servers).alive||0,unchecked:ovObj(r.servers).unchecked||0,lane:r.lane||null};}
 function ovPair(s){
@@ -429,12 +451,12 @@ function ovPair(s){
 function ovMemberCard(m,role){
   var head=role==='c'?t('Несущий канал','Carrying channel'):t('Горячий резерв','Hot reserve');
   if(!m)return '<section class="card chcard" data-ov-member="'+role+'"><div class="ch-h"><b>'+head+'</b></div><p class="small mute">'+t('Нет данных от модуля.','No data from the module.')+'</p></section>';
-  var lamp=m.connecting?'y':m.ok===false?'r':m.ok===true?'g':'n';  // Nano a1279ui X1: no report = grey, never «working»
+  var lamp=m.awaiting?'n':m.connecting?'y':m.ok===false?'r':m.ok===true?'g':'n';  // Nano a1279ui X1: no report = grey, never «working»
   return '<section class="card chcard" data-ov-member="'+role+'"><div class="ch-h"><i class="lamp l '+lamp+'"></i><div><div class="tiny mute">'+head+'</div><b>'+esc(m.proto)+'</b>'+(m.server?' · <span class="mono">'+esc(String(m.server))+'</span>':'')+'</div></div>'+
     '<dl class="kv small"><dt>'+t('Сервер','Server')+'</dt><dd class="mono">'+esc(m.host||'—')+'</dd><dt>'+t('Интерфейс','Interface')+'</dt><dd class="mono">'+esc(m.dev||'—')+'</dd>'+
     (m.rtt!=null?'<dt>'+t('Задержка','Latency')+'</dt><dd>'+esc(String(Math.round(m.rtt)))+' '+t('мс','ms')+'</dd>':'')+
     (m.loss!=null?'<dt>'+t('Потери','Loss')+'</dt><dd>'+esc(String(m.loss))+' %</dd>':'')+
-    '<dt>'+t('Состояние','State')+'</dt><dd>'+(m.connecting?t('подключается','connecting'):m.ok===false?t('не работает','failed'):m.ok===true?t('работает','working'):t('нет данных от модуля','no data from the module'))+'</dd></dl>'+
+    '<dt>'+t('Состояние','State')+'</dt><dd>'+(m.awaiting?t('ждём проверку сайтов','awaiting site check'):m.connecting?t('подключается','connecting'):m.ok===false?t('не работает','failed'):m.ok===true?t('работает','working'):t('нет данных от модуля','no data from the module'))+'</dd></dl>'+
     (m.code&&m.ok===false?'<p class="small">'+ovCodeLine(m.code)+'</p>':'')+'</section>';
 }
 function ownHomeHTML(){
@@ -462,7 +484,9 @@ B.ovhome=function(){return ownHomeHTML();};
 
 /* the console strip with «Свой VPN»: what carries the traffic now (not the Auto sentence) */
 B.ovstrip=function(){return esc(ovStripText());};
-function ovStripText(){var s=ovSt();if(!s)return t('Нет ответа от модуля.','No answer from the module.');var p=ovPair(s),c=p.carrier;  // plain text: also the words of the header lamp (L1)
+function ovStripText(){var x=ovState();
+  if(x)return ovStale()?t('Нет свежих данных','No fresh data'):t(x.headline.text||'',x.headline.text_en||x.headline.text||'');
+  var s=ovSt();if(!s)return t('Нет ответа от модуля.','No answer from the module.');var p=ovPair(s),c=p.carrier;  // plain text: also the words of the header lamp (L1)
   if(s.bridge&&typeof s.bridge==='object')return t('Мост: трафик идёт через резерв другого протокола, пока перебираются серверы.','Bridge: traffic goes through the reserve of the other protocol while servers are tried.');
   return c?(c.connecting?t('Несущий канал подключается: ','The carrying channel is connecting: '):c.ok===false?t('Несущий канал не отвечает: ','The carrying channel does not answer: '):c.ok===true?t('Трафик идёт через ','Traffic goes through '):t('Нет данных о несущем канале: ','No data on the carrying channel: '))+c.proto+(c.server?' · '+c.server:'')+(p.reserve?t(', резерв — ',', reserve: ')+p.reserve.proto:''):t('Канал ещё не поднят.','No channel up yet.');}
 B.ovgl=function(){return ownGlHTML();};

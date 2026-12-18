@@ -5197,6 +5197,7 @@ function App:ovpn_action(act,st,now,cfg,model)
   end
   if not (res~=nil and res.wait) then self.ovwait[act.tunnel]=nil end  -- a12-96: an attempt (or no executor) ends the wait that was said (see py)
   if res~=nil and res.pending then  -- stage B part 2: asynchronous (see py ovpn_action)
+    if self.ovnone then self.ovnone[act.tunnel]=nil end  -- a13-142 F3: a login was started (see py)
     self.ovjob[act.tunnel]=res.gen
     st=PC.start_pending_tier(st,a2,now,cfg)
     local f={{'tunnel',act.tunnel},{'live','pending'},{'ovpn',true},{'async',true},{'gen',res.gen}}
@@ -5217,6 +5218,14 @@ function App:ovpn_action(act,st,now,cfg,model)
   if not ok and res~=nil and res.wan_down then ok=nil  -- a12-82: no WAN - nothing was started, nobody failed
   elseif not ok and self:wan_up()==false then ok=nil end  -- owner decision 21.11 #11
   st=PC.after_tier(st,a2,ok,now,cfg,model)  -- a12-88: model scopes the account check
+  self.ovnone=self.ovnone or {}
+  if ok==false and res~=nil and res.code==C('OWN-OVPN-NO-CANDIDATE') and res.gen==nil then  -- a13-142 F3: no login made (see py)
+    local key=tostring(act.code)..'|'..tostring(res.code)
+    if self.ovnone[act.tunnel]==key then return st end
+    self.ovnone[act.tunnel]=key
+  else
+    self.ovnone[act.tunnel]=nil
+  end
   local f={{'tunnel',act.tunnel},{'live',ok},{'ovpn',true},{'code',res and res.code or nil}}
   if act.spare_fix then f[#f+1]={'spare',true} end  -- a12-111 lanespare (see py)
   self:say(act.code,f)
@@ -6620,13 +6629,16 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
     for _,job in pairs(self.jjob) do self.jlate[#self.jlate+1]=job.path end
     self.jjob={}
   end
-  local keys={}
+  local keys,known={},{}
   for _,it in ipairs(items) do
     local kp=type(kpeers)=='table' and kpeers[it[1]] or nil
-    keys[it[1]]=tostring(it[2])..'#'..tostring(App.judge_key_of(kp))  -- a13-137 C8 (see py)
+    local kk=App.judge_key_of(kp)
+    keys[it[1]]=tostring(it[2])..'#'..tostring(kk)  -- a13-137 C8 (see py)
+    known[it[1]]=kk~=nil
   end
   self.jdns=self.jdns or {}
-  for tid,entry in pairs(self.jdns) do if keys[tid]~=entry.key then self.jdns[tid]=nil end end
+  -- a13-142 F1: the readiness map learns addresses too - only a known judge key that differs drops an entry (see py)
+  for tid,entry in pairs(self.jdns) do if known[tid] and keys[tid]~=entry.key then self.jdns[tid]=nil end end
   for tid,job in pairs(self.jjob) do  -- trio R4: a check of an older device / peer frees the slot (see py)
     if keys[tid]~=job.key then self.jjob[tid]=nil;self.jlate[#self.jlate+1]=job.path end
   end
@@ -6814,6 +6826,17 @@ function App.online_failed(probes)  -- the map failed this tick: no map = no mov
   for _,p in pairs(probes or {}) do if type(p)=='table' and p.held~=true then p.ready=false end end
   return probes
 end
+function App:online_dns_learn(tid,key,text,start)  -- a13-142 F1 (see py online_dns_learn)
+  self.jdns=self.jdns or {}
+  local entry=self.jdns[tid]
+  Judge.dns_forget(text,entry,key)
+  local learned=Judge.dns_learn(text,start)
+  if next(learned) then
+    if entry==nil or entry.key~=key then entry={key=key,hosts={}};self.jdns[tid]=entry end
+    for host,x in pairs(learned) do entry.hosts[host]=x end
+  end
+end
+
 function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,st)  -- (see py online_tick)
   self.omap=self.omap or OL.new()
   self.ojob=self.ojob or {}
@@ -6870,6 +6893,7 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
       jobs[tid]=nil
       if not (late or cur==nil or cur[2]~=job.idn) then
         local sites=Judge.web_parse(text,job.only)
+        if sites~=nil then self:online_dns_learn(tid,tostring(cur[1])..'#'..tostring(cur[2]),text,job.start) end  -- a13-142 F1 (see py)
         OL.note(m,tid,tid,cur[3],cur[2],job.only~=nil and 'light' or 'full',sites,self:judge_rx10(tid,now),job.start)
       end
     end
@@ -6882,6 +6906,8 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
     end
   end
   OL.prune(m,tids)
+  self.jdns=self.jdns or {}
+  for tid in pairs(self.jdns) do if tun[tid]==nil then self.jdns[tid]=nil end end  -- a13-142 F1: no longer checked (see py)
   if not wan_down then  -- (2) the due checks (see py)
     local due={}
     for _,tid in ipairs(tids) do
@@ -6899,6 +6925,19 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
       if a[3]~=b[3] then return a[3]<b[3] end
       return a[4]<b[4]
     end)
+    -- Keep one slot fair under sustained carrier saturation (see Python).
+    local best,oldest=nil,nil
+    for i,d in ipairs(due) do
+      local e=m.items[d[3]] or {}
+      local at=(e.idn==tun[d[3]][2] and e.tried) or -1
+      if oldest==nil or at<oldest then best,oldest=i,at end
+    end
+    local occupied=0
+    for _ in pairs(jobs) do occupied=occupied+1 end
+    if best and #due+occupied>OL.JOBS and (oldest<0 or now-oldest>=c.online_reserve) then
+      local row=table.remove(due,best)
+      table.insert(due,1,row)
+    end
     local n=0
     for _ in pairs(jobs) do n=n+1 end
     for _,d in ipairs(due) do
@@ -13267,7 +13306,38 @@ end
 function App:state_build(source)
   local model=self:model() or {servers={},channels={},tunnels={},identities={}}
   local st=self:status_table()
-  return ST.build(self:state_inputs(st,model,source))
+  local inp=self:state_inputs(st,model,source)
+  -- 139: match the live map to the current peer and connection generation.
+  if source=='daemon' then
+    local by_id,proof,identities={},{},{}
+    for tid,dev in pairs(Mode.alive_devs(self.ovcheck)) do identities[tid]=self:online_ovpn_idn(tid,dev) end
+    for _,s in ipairs(model.servers or {}) do if type(s)=='table' and s.id then by_id[s.id]=s end end
+    for _,t in ipairs(model.tunnels or {}) do
+      if t.id and by_id[t.active] and self.omap then
+        local identity=App.judge_idn(t,by_id[t.active],st.ctl)
+        identities[t.id]=identity
+        if OL.fresh(self.omap,t.id,identity,inp.now,OL.cfg(self.settings))~=nil then proof[t.id]=t.active end
+      end
+    end
+    if type(inp.ready)=='table' and type(inp.ready.items)=='table' then
+      for _,item in ipairs(inp.ready.items) do
+        if type(item)=='table' and item.state=='yes' and type(item.key)=='string' and item.key==item.tunnel and
+            (not identities[item.key] or identities[item.key]~=item.idn) then
+          item.state,item.why,item.at,item.ok,item.asked='unchecked','identity',nil,nil,nil
+        end
+      end
+    end
+    for _,row in ipairs(st.tunnels or {}) do
+      if row.server and proof[row.tunnel]==row.server then row.sites_confirmed=true end
+    end
+    for tid,row in pairs(st.ovpn or {}) do
+      if type(row)=='table' and row.code=='VPN-OWN-126' and self.ovacct then
+        local until_t=(self.ovacct[self:ovacct_key(tid)] or {})['until']
+        if type(until_t)=='number' and until_t>inp.now then row.auth_wait_s=math.floor(until_t-inp.now)+1 end
+      end
+    end
+  end
+  return ST.build(inp)
 end
 function App.state_sig(core)  -- a13-137 F15: the cheap change signature of the loop's snapshot (see py state_sig)
   if type(core)~='table' then return nil end

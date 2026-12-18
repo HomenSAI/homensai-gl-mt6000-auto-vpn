@@ -19,6 +19,9 @@ def freeze_preview(repo):
     lazy_prefix='/router/files/www/luci-static/resources/homensai-vpn/'
     files.update({lazy_prefix+p.relative_to(lazy).as_posix():p.read_bytes() for p in lazy.rglob('*.js') if p.is_file()})
     files['/']=files['/qa/ui-preview/index.html']=(repo/'qa/ui-preview/index.html').read_bytes()
+    files['/qa/ui-preview/fixture-state.js']=(repo/'qa/ui-preview/fixture-state.js').read_bytes()
+    files['/qa/ui-preview/fixture-own.js']=(repo/'qa/ui-preview/fixture-own.js').read_bytes()
+    files[lazy_prefix+'errdb.txt']=(lazy/'errdb.txt').read_bytes()
     files['/qa/ui-preview/fixture-pair.js']=(repo/'qa/ui-preview/fixture-pair.js').read_bytes()
     files['/qa/ui-preview/stub.js']=(repo/'qa/ui-preview/stub.js').read_bytes().replace(b"version:'0.8.0-alpha2'",('version:'+json.dumps(app['version'])).encode())
     # Capture app-load failures before the persona can attach to a fully rendered document.

@@ -388,7 +388,7 @@ local NO_GAP={['bridge-back']=true,['return-primary']=true,['provider-return']=t
 function M.day(sm,now)
   local n,sum,gap,mx=0,0,0,0
   for _,r in ipairs(sm.recent) do
-    if r.w~=nil and now-r.w<M.DAY then
+    if r.w~=nil and now>=r.w and now-r.w<M.DAY then
       n=n+1;sum=sum+r.ds
       if r.ds>mx then mx=r.ds end  -- a13-137: the longest of the day (the core state's transitions.max_s; see py)
       if (r.b~=1 or r.k=='bridge-start' or r.k=='provider-bridge') and not NO_GAP[r.k] then gap=gap+r.ds end  -- a12-111: + provider-bridge  -- a12-110 golden3 X5: the bridge-start's dark time (see py gap_of)

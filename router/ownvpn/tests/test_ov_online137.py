@@ -9,6 +9,7 @@
   O-4  the settings: the defaults 5 / 15 / 30 / 120 s in both daemons, the bounds, the product UCI <key>_s
   O-5  the core state: `ready` + servers[].facts.sites (both twins: test_ov_core137 K-1 carries a map in every fixture)"""
 import copy
+import re
 import json
 import os
 from pathlib import Path
@@ -251,7 +252,9 @@ def run_py_app(steps):
             rows.append({'probes': {t: [p.get('ok') is True, p.get('ready'), p.get('judged')] for t, p in res.items()},
                          'started': ['%s:%s' % (s.split('if!')[1][:4], 'L' if s.count('reply=$(dig') == 1 else 'F') for s in started] or None,
                          'jobs': sorted(app.__dict__.get('_ojob') or {}) or None,
-                         'map': [[x['key'], x['state'], x['why'], x['kind']] for x in view['items']] or None})
+                         'map': [[x['key'], x['state'], x['why'], x['kind']] for x in view['items']] or None,
+                         # a13-142 F1: the checks started with a recent address of a site (the DNS failure path of ov_judge.web_script)
+                         'cached': [s.split('if!')[1][:4] for s in started if re.search(r"ip='[0-9]", s)] or None})
         return rows, d
     except Exception:
         shutil.rmtree(d, True)
@@ -271,6 +274,50 @@ class Daemon(unittest.TestCase):
             lua = run_lua({'op': 'app', 'conf': os.path.join(d2, 'conf'), 'ram': os.path.join(d2, 'ram'), 'steps': steps})
             self.assertEqual(norm(rows), norm(lua))
         return rows, d
+
+    def test_live_snapshot_matches_peer139(self):
+        import ov_main
+        import test_ov_core137 as fixtures
+        app = object.__new__(ov_main.App)
+        tunnel = {'id': 't1', 'active': 's1'}
+        server = {'id': 's1', 'pub': 'P', 'host': 'example.org', 'port': 1234}
+        model = {'servers': [server], 'tunnels': [tunnel]}
+        app.model = lambda: model
+        app.settings = {}
+        app._ovacct = {'test': {'until': 1050}}
+        app._ovacct_key = lambda tid: 'test'
+        for age, restart, expected in ((10, False, 'alive'), (121, False, 'unchecked'), (5, True, 'unchecked')):
+            inp = fixtures.variant('changed')
+            st = inp['st']
+            st['ovpn']['v1'].update(verdict='dead', code='VPN-OWN-126')
+            app.status_table = lambda: st
+            app.state_inputs = lambda *args: inp
+            app._omap = OL.new()
+            key = app.judge_idn(tunnel, server, st['ctl'])
+            OL.note(app._omap, 't1', 't1', 's1', key, 'full', {'asked': 6, 'ok': 6, 'net': 0}, None, 1000-age)
+            inp['ready'] = OL.view(app._omap, 1000, OL.cfg(app.settings))
+            if restart:
+                st['ctl']['restarts'] = {'t1': 999}
+            if LUA:
+                result = run_lua({'op': 'snapshot139', 'inp': inp, 'model': model, 'omap': app._omap})
+                self.assertEqual(result, [expected, 51, expected == 'alive'])
+            out = app.state_build('daemon')
+            self.assertEqual(out['pair']['carrier']['state'], expected)
+            self.assertEqual(out['ready']['items'][0]['fresh'], expected == 'alive')
+            self.assertEqual(out['detail']['ovpn']['v1']['auth_wait_s'], 51)
+            self.assertEqual(st['ctl']['good']['t1'], 's2')
+
+    def test_saturated_carriers_leave_room_for_reserve(self):
+        ids = ['t1', 't2', 't3', 't4', 't5']
+        steps = [step(i, items=[[k, 'ovw' + k[1:]] for k in ids],
+                      kp={k: ['P' + k, 1000, 'I' + k] for k in ids}, carriers=ids[:4],
+                      model={'tunnels': [{'id': k, 'active': 's' + k[1:]} for k in ids]},
+                      probes={k: {'ok': True, 'gen': 0} for k in ids},
+                      write=[{'tid': k, 'text': ALL_NET} for k in ids[:4] if i and i % 5 == 0]
+                      + [{'tid': 't5', 'text': ALL_OK}]) for i in range(16)]
+        rows, _ = self.both(steps)
+        self.assertTrue(any(row['probes']['t5'][1] is not False for row in rows))
+        self.assertTrue(all(len(row['jobs'] or []) <= OL.JOBS for row in rows))
 
     def test_cadence_through_the_daemon(self):
         rows, d = self.both(STEPS)

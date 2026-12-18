@@ -7779,6 +7779,7 @@ class App:
         if not (res and res.get('wait')):
             self._ovwait.pop(act['tunnel'], None)  # a12-96: an attempt (or no executor) ends the wait that was said
         if res and res.get('pending'):  # a running first-start job (busy) is adopted the same way
+            self.__dict__.setdefault('_ovnone', {}).pop(act['tunnel'], None)  # a13-142 F3: a login was started
             self._ovjob[act['tunnel']] = res['gen']
             st = ov_provctl.start_pending_tier(st, a2, now, cfg)
             self.say(act['code'], [['tunnel', act['tunnel']], ['live', 'pending'], ['ovpn', True], ['async', True],
@@ -7803,6 +7804,17 @@ class App:
         elif not ok and self.wan_up() is False:
             ok = None  # owner decision 21.11 #11: nobody is judged while the WAN is down
         st = ov_provctl.after_tier(st, a2, ok, now, cfg, model)  # the executor chose the host; a12-88: model scopes the account check
+        none = self.__dict__.setdefault('_ovnone', {})
+        if ok is False and res and res.get('code') == C('OWN-OVPN-NO-CANDIDATE') and res.get('gen') is None:
+            # a13-142 F3 (MT3000 02.12-18.12: `065 tunnel=v3 live=false ovpn=true code=VPN-OWN-126` every 300 s, ~575 lines a day, while the
+            # account pause held every host of the lane): no host was allowed, NO login was made - the controller still counts the failed
+            # step (the walk ends, the no-stall rule), but the line is said once per such run, again after any other outcome
+            key = (act['code'], res.get('code'))
+            if none.get(act['tunnel']) == key:
+                return st
+            none[act['tunnel']] = key
+        else:
+            none.pop(act['tunnel'], None)
         self.say(act['code'], [['tunnel', act['tunnel']], ['live', ok], ['ovpn', True],
                                ['code', (res or {}).get('code')]] + ([['spare', True]] if act.get('spare_fix') else []))
         return st
@@ -10856,7 +10868,9 @@ class App:
             keys[tid] = [dev, self.judge_key_of(kpeers.get(tid) if isinstance(kpeers, dict) else None)]  # a13-137 C8
         cache = self.__dict__.setdefault('_jdns', {})
         for tid, entry in list(cache.items()):
-            if keys.get(tid) != entry['key']:
+            # a13-142 F1: the readiness map learns addresses too (online_tick) - its entries of OpenVPN devices and of a tunnel without a
+            # read handshake are not the judge's to drop; online_tick drops the entries of tunnels it no longer checks
+            if tid in keys and keys[tid][1] is not None and keys[tid] != entry['key']:
                 del cache[tid]
         for tid, job in list(jobs.items()):  # trio R4 (Codex): a check of an older device / peer frees the slot at once
             if keys.get(tid) != job['key']:
@@ -11073,6 +11087,20 @@ class App:
         unmovable. Lua twin: App.online_failed"""
         return {tid: (dict(p, ready=False) if isinstance(p, dict) and p.get('held') is not True else p) for tid, p in (probes or {}).items()}
 
+    def online_dns_learn(self, tid, key, text, start):
+        """a13-142 F1 (stand 18.12 19:12-19:15, -140 MT3000: the pair carrier t1 died, the module DNS goes through the pair tunnels, so every
+        check of the alive Proton reserve t5 got no address - no fresh «yes», the LAN stayed dark 196 s): a check of the readiness map learns
+        the addresses of its sites like the judge's own check (ov_judge.dns_learn / dns_forget, the same lifetime); during a DNS failure the
+        next check of THAT tunnel reaches the site by the recent address over a certificate-verified HTTPS request (ov_judge.web_script)."""
+        cache = self.__dict__.setdefault('_jdns', {})
+        entry = cache.get(tid)
+        ov_judge.dns_forget(text, entry, key)
+        learned = ov_judge.dns_learn(text, start)
+        if learned:
+            if not entry or entry['key'] != key:
+                entry = cache[tid] = {'key': key, 'hosts': {}}
+            entry['hosts'].update(learned)
+
     def online_tick(self, probes, items, kpeers, now, wan_down, carriers, ovdevs, model, st=None):
         """Every tick, after the judge: (1) the finished checks of the map and the judge's own fresh six-site results go into the map;
         (2) the due checks start - every kept-up tunnel (the WireGuard items with a measured peer + the live OpenVPN devices): a carrier
@@ -11133,6 +11161,8 @@ class App:
             if late or cur is None or cur[1] != job['idn']:
                 continue  # a check of an older device / server proves nothing about the current one
             sites = ov_judge.web_parse(text, job['only'])
+            if sites is not None:
+                self.online_dns_learn(tid, [cur[0], cur[1]], text, job['start'])
             ov_online.note(m, tid, tid, cur[2], cur[1], 'light' if job['only'] is not None else 'full', sites,
                            self.judge_rx10(tid, now), job['start'])
         for tid, r in (self.__dict__.get('_jres') or {}).items():  # the judge's own six-site results (the ping silent) count too
@@ -11141,6 +11171,9 @@ class App:
                 r['omap'] = True
                 ov_online.note(m, tid, tid, cur[2], cur[1], 'full', r.get('sites'), self.judge_rx10(tid, now), r.get('t'))
         ov_online.prune(m, list(tun))
+        dc = self.__dict__.setdefault('_jdns', {})
+        for tid in [k for k in dc if k not in tun]:  # a13-142 F1: no longer checked by the map (nor by the judge: tun has every WG item)
+            del dc[tid]
         if not wan_down:  # (2) the due checks
             due = []
             for tid in sorted(tun):
@@ -11150,7 +11183,17 @@ class App:
                 if kind is not None and tid not in jobs:
                     e = (m['items'].get(tid) or {})
                     due.append((0 if e.get('urgent') and e.get('idn') == idn else 1, 0 if role == 'carrier' else 1, tid, kind))
-            for _u, _r, tid, kind in sorted(due):
+            # One slot for the longest waiting tunnel, even at sustained carrier saturation.
+            due.sort()
+            if len(due) + len(jobs) > ov_online.JOBS and due:
+                def priority(row):
+                    e = m['items'].get(row[2]) or {}
+                    at = e.get('tried') if e.get('idn') == tun[row[2]][1] else None
+                    return at if at is not None else -1
+                first = min(due, key=priority)
+                if priority(first) < 0 or now - priority(first) >= c['online_reserve']:
+                    due.insert(0, due.pop(due.index(first)))
+            for _u, _r, tid, kind in due:
                 if len(jobs) >= ov_online.JOBS:
                     break
                 dev, idn, sid = tun[tid]
@@ -15090,7 +15133,37 @@ class App:
     def state_build(self, source):
         model = self.model() or {'servers': [], 'channels': [], 'tunnels': [], 'identities': []}
         st = self.status_table()
-        return ov_state.build(self.state_inputs(st, model, source))
+        inp = self.state_inputs(st, model, source)
+        # 139: good is historical walk memory. Confirm the current peer only from
+        # this daemon's live site map, including endpoint and restart generation.
+        if source == 'daemon':
+            now = inp['now']
+            by_id = {s['id']: s for s in model.get('servers') or [] if isinstance(s, dict) and s.get('id')}
+            proof = {}
+            identities = {tid: self.online_ovpn_idn(tid, dev) for tid, dev in ov_mode.alive_devs(getattr(self, '_ovcheck', None)).items()}
+            for t in model.get('tunnels') or []:
+                tid, sid = t.get('id'), t.get('active')
+                if tid and sid in by_id:
+                    identity = identities[tid] = self.judge_idn(t, by_id[sid], st.get('ctl'))
+                    if ov_online.fresh(getattr(self, '_omap', None), tid, identity, now, ov_online.cfg(self.settings)) is not None:
+                        proof[tid] = sid
+            # A saved positive probe cannot certify a different connection generation.
+            ready = inp.get('ready')
+            if isinstance(ready, dict) and isinstance(ready.get('items'), list):
+                for item in ready['items']:
+                    if isinstance(item, dict) and item.get('state') == 'yes' and isinstance(item.get('key'), str):
+                        tid = item['key']
+                        if tid == item.get('tunnel') and (not identities.get(tid) or identities[tid] != item.get('idn')):
+                            item.update(state='unchecked', why='identity', at=None, ok=None, asked=None)
+            for row in st.get('tunnels') or []:
+                if row.get('server') and proof.get(row.get('tunnel')) == row['server']:
+                    row['sites_confirmed'] = True
+            for tid, row in (st.get('ovpn') or {}).items():
+                if isinstance(row, dict) and row.get('code') == 'VPN-OWN-126' and getattr(self, '_ovacct', None):
+                    until = (self._ovacct.get(self._ovacct_key(tid)) or {}).get('until')
+                    if _numv(until) and until > now:
+                        row['auth_wait_s'] = int(until - now) + 1
+        return ov_state.build(inp)
 
     @staticmethod
     def state_sig(core):

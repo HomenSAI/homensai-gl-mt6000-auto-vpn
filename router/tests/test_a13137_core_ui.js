@@ -107,6 +107,47 @@ async function page(lang,st){
       assert(T.B['sh.stats24']().includes('data-s24-asof'),lang+' the history says «по состоянию на»');
     }
   }
+  {
+    const st=state();st.mode.raw='unknown';st.headline={level:'bad',key:'mode-unknown',code:'VPN-OWN-227',text:'Режим неизвестен'};
+    const x=(await page('ru',st)).T.infoSnap();
+    assert.strictEqual(x.band.code,'VPN-OWN-227');assert.notStrictEqual(x.src,'gl');
+    const fresh=state();fresh.pair.reserve.state='alive';
+    const y=(await page('ru',fresh)).T.infoSnap();
+    assert.notStrictEqual(y.reserve.lamp,'g');
+    assert.strictEqual(y.primary.rows.find(r=>r[0]==='Страна')[1],'Германия');
+  }
+  {
+    const st=state();st.internet.lan='down';
+    Object.assign(st.pair.reserve,{proto:'wg',server:'s2',tunnel:'t2',state:'alive'});
+    st.ready={fresh_s:120,items:[{key:'t2',server:'s1',state:'yes',age:5,fresh:true}]};
+    const o=(await page('ru',st)).T.infoSnap();
+    assert(!o.primary.active&&!o.primary.label.includes('несёт трафик'));
+    assert.notStrictEqual(o.reserve.lamp,'g');
+    st.ready.items[0].server='s2';
+    assert.strictEqual((await page('ru',st)).T.infoSnap().reserve.lamp,'g');
+  }
+  for(const lang of ['ru','en']){
+    const st=state();
+    st.internet.lan='down';st.headline={key:'wan',level:'bad',text:'WAN',text_en:'WAN',code:'VPN-OWN-060',icons:[]};
+    st.detail.guard={ok:true};st.protection={state:'broken',why:'ipt'};
+    st.detail.events=[[400,'VPN-OWN-034','']];st.journal.tail=[];
+    st.detail.transitions={day:{n:999},kinds:[{kind:'obsolete',n:999}]};
+    st.stats24.switch_kinds=[{kind:'fresh',n:3}];
+    st.detail.traffic={now:1,minutes:1,bins:[[1,2],[3,4]]};
+    Object.assign(st.pair.reserve,{why:'VPN-OWN-126',auth_wait_s:800});
+    Object.assign(st.lanes[1],{why:'VPN-OWN-126',auth_wait_s:800});
+    const T=(await page(lang,st)).T,o=T.infoSnap(),html=T.B['sh.stats24']();
+    assert.strictEqual(o.events.length,0);assert.strictEqual(o.hdr.net.lamp,'r');
+    assert.strictEqual(o.lanes.pair.lamp,'r');assert.strictEqual(o.hdr.net.code,'VPN-OWN-060');
+    assert.strictEqual(o.reserve.sw,null);
+    assert.deepStrictEqual(o.trans.rows.map(r=>r.kind),['fresh']);
+    assert.strictEqual(o.reserve.pick,null);assert.strictEqual(o.reserve.code,'VPN-OWN-113');assert.strictEqual(o.lanes.list[1].code,'VPN-OWN-113');
+    assert(!/IPv6/.test(o.band.prot));assert(html.includes('data-s24-kind="fresh"')&&!html.includes('obsolete'));
+    assert(html.includes('data-s24-tr="none"'));assert(!T.B.ovstrip().includes('WireGuard'));
+    st.pair.reserve.state='alive';st.pair.reserve.ready_for_s=null;
+    st.ready={fresh_s:120,items:[{key:'v1',age:1,state:'yes',fresh:true}]};
+    assert.strictEqual((await page(lang,st)).T.infoSnap().reserve.lamp,'n');
+  }
   // ---------------- (3) the journal: the stable id cursor ----------------
   {const p=load({lang:'ru'}),T=p.T;T.JF.rows=[];T.JF.ids={};
     T.jfAdd([[1765599990,'VPN-OWN-034','a=1',1,'1765599990|490#1'],[1765599990,'VPN-OWN-034','a=2',1,'1765599990|490#2']]);
@@ -115,6 +156,20 @@ async function page(lang,st){
     const sh=fs.readFileSync(path.join(UI,'shell.js'),'utf8');
     assert(/if\(tok!==JF\.tok\)return;/.test(sh)&&/var tok=\+\+JF\.tok;/.test(sh),'C16: the answer of an older period is dropped by its token');
     assert(/JF\.loading&&!reset/.test(sh),'C16: a new period never waits for the old answer');
+  }
+  // a13-142 F4: a late answer (same boot, same daemon process, a lower seq) never replaces the newer state; another daemon run / boot is taken
+  {
+    const st=state();st.meta.seq=9;
+    const T=(await page('ru',st)).T;
+    const old=state();old.meta.seq=8;old.headline=Object.assign({},old.headline,{text:'OLD'});
+    assert.strictEqual(T.ovTakeState(old),false,'F4: a late answer of the same daemon run is dropped');
+    assert.strictEqual(T.ovState().meta.seq,9,'F4: the newer state stays');
+    const same=state();same.meta.seq=9;
+    assert.strictEqual(T.ovTakeState(same),true,'F4: the same snapshot read again is taken (its age changed)');
+    const re=state();re.meta.seq=1;re.meta.daemon=Object.assign({},re.meta.daemon,{pid:10});
+    assert.strictEqual(T.ovTakeState(re),true,'F4: another daemon process (a restart / an install) is taken');
+    const nb=state();nb.meta.seq=0;nb.meta.boot='b2';
+    assert.strictEqual(T.ovTakeState(nb),true,'F4: another boot is taken');
   }
   console.log('PASS: a13-137 the page draws only the state (one read, same percent, stable journal cursor, stale = grey)');
 })().catch(e=>{console.error(e);process.exit(1);});
