@@ -1,7 +1,19 @@
 {
  "v": 1,
- "updated": "2026-12-18T10:35:00Z",
+ "updated": "2026-12-18T17:17:00Z",
  "items": [
+  {
+   "id": "2026-12-18-a140-test",
+   "kind": "work",
+   "date": "2026-12-18T17:17:00Z",
+   "version": "2.1.0-alpha13-140",
+   "channel": "alpha",
+   "text": {
+    "ru": "На MT3000 проверили тестовую сборку 140. Исправили индикацию защиты и готовности резерва. Суточная статистика теперь учитывает все 288 пятиминутных интервалов. WireGuard работает. Резерв OpenVPN пока недоступен после отказа входа.",
+    "en": "Test build 140 was verified on MT3000. We corrected protection and standby indicators. Daily statistics now include all 288 five-minute intervals. WireGuard is working. OpenVPN backup remains unavailable after a rejected login."
+   },
+   "until": "2027-01-01"
+  },
   {
    "id": "2026-12-18-a139-test",
    "kind": "work",
@@ -253,20 +265,6 @@
     "en": "The order of the variants in its own frame with equal cards; 1 main, 2 reserve, 3-4 lower reserve. Journal: filters over 24 h, repeated events folded."
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-125",
-   "until": "2026-12-19"
-  },
-  {
-   "id": "2026-12-05-a124-ready",
-   "kind": "ready",
-   "date": "2026-12-05T13:31:00Z",
-   "version": "2.1.0-alpha13-124",
-   "for": "<2.1.0-alpha13-124",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-124: Порядок вариантов теперь таблица «провайдер × протокол»: нажали номер — вариант встал на место, повторно — снят; перебор, мост и возврат как раньше. Кнопка «Сбросить» у статистики переключений.…",
-    "en": "2.1.0-alpha13-124 is ready: The order of the variants is a table provider x protocol: click a number to place a variant, click again to remove it; the walk, the bridge and the way back are unchanged. «Reset» for the switch statistics.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-124",
    "until": "2026-12-19"
   }
  ]
