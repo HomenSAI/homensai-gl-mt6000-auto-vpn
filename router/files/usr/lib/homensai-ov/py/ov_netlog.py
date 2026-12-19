@@ -57,6 +57,13 @@ STEP_TXT = 100  # characters of one step's fields
 # whole time since the previous tick (its own verdicts cover it). Not observed = only a pause longer than OBS_GAP between two ticks of ONE
 # daemon (a stalled tick) or the pause across a daemon restart (obs 'fresh': the first observation of a new daemon process)
 OBS_GAP = 30  # s
+# a13-143 (MT3000 field log 19.12.2026 03:21, version -142: a 22.5 s WAN drop of the uplink apclix0, VPN-OWN-060 .. 061 in the journal,
+# recorded as VPN-OWN-670 cause=unknown wan_s=0): an episode starts at the last answer, but it OPENS only at the tick >= OPEN_S s later
+# (with 1 s ticks: the second tick without an answer). The ticks in between (the tracker's flag 'f') saw the outage too - their WAN verdict
+# and the journal lines said meanwhile (VPN-OWN-060 is said ONCE per WAN outage, note_once, in the first tick without an answer) belong to
+# the episode: kept as PRE facts (the tracker's 'pw' / 'pg' seconds, the recorder's 'pre' lines, at most PRE_MAX) and given to the episode
+# when it opens; the opening tick's own WAN verdict counts too (its interval lies inside the episode). Never a new episode, never a decision.
+PRE_MAX = 12
 TG_WIN = 3600
 HIST_DAYS, HIST_MAX, HIST_WRITES = 8, 600, 12
 KLOG_WIN, KLOG_MAX = 600, 5
@@ -265,6 +272,16 @@ def _open(s, ch, c, now, wall, obs):
     return ep
 
 
+def _pre(s, ep, t, tw, tg):
+    """a13-143: the episode that opens now takes its PRE facts - the WAN / not-observed seconds of the ticks since its start (the last
+    answer) and of this tick, the journal lines said since its start"""
+    ep['wan_s'] += (t.pop('pw', None) or 0) + tw
+    ep['gap_s'] += (t.pop('pg', None) or 0) + tg
+    for x in s.get('pre') or []:
+        if isinstance(x, dict) and _num(x.get('u')) and x['u'] >= ep['u0']:
+            _step_of(ep, x)
+
+
 def _close(s, ep, now, wall, c, end, min_ds):
     ch = ep['ch']
     s['open'].pop(ch, None)
@@ -316,6 +333,7 @@ def step(s, now, wall, obs, cfg=None):
     chans = obs.get('chans') if obs.get('mode') == 'on' and isinstance(obs.get('chans'), dict) else None
     if chans is None:
         s['trk'] = {}
+        s.pop('pre', None)
         if obs.get('mode') in HOLD_MODES:
             return ev  # the LAN is not given to GL yet (the return / the hold): the open episodes go on
         end = 'gl' if obs.get('mode') in GL_MODES else 'off'
@@ -343,12 +361,15 @@ def step(s, now, wall, obs, cfg=None):
         if d is not None and dt is not None and not fresh:
             d[0] += tenths(min(dt, OBS_GAP))
         ep = s['open'].get(ch)
+        tw = tg = 0  # this tick's interval: WAN-down seconds, not observed seconds
+        if dt is not None:
+            if fresh or dt > OBS_GAP:
+                tg = int(math.floor(dt - 1))
+            if obs.get('wan') is False and not fresh:
+                tw = int(math.floor(min(dt, OBS_GAP) + 0.5))
         if ep is not None:
-            if dt is not None:
-                if fresh or dt > OBS_GAP:
-                    ep['gap_s'] += int(math.floor(dt - 1))
-                if obs.get('wan') is False and not fresh:
-                    ep['wan_s'] += int(math.floor(min(dt, OBS_GAP) + 0.5))
+            ep['gap_s'] += tg
+            ep['wan_s'] += tw
             if obs.get('bridge'):
                 ep['bridge'] = 1
             if _int(obs.get('mem')) and (ep['mem'] is None or obs['mem'] < ep['mem']):
@@ -362,24 +383,35 @@ def step(s, now, wall, obs, cfg=None):
             if (ep is None and t.get('f') is True and _num(t['ok']) and now - t['ok'] >= OPEN_S
                     and t.get('c') is not None and t.get('c') == c.get('carrier')):
                 ep = _open(s, ch, c, now, wall, obs)  # rc3: found late (see the docstring)
+                _pre(s, ep, t, tw, tg)
                 ev.append(['lost', ep])
             if ep is not None:
                 ev.append([_close(s, ep, now, wall, c, 'answer', mds), ep])
             t['ok'] = now
             t.pop('f', None)
+            t.pop('pw', None)
+            t.pop('pg', None)
             if _id(c.get('carrier')) is not None and _id(c['carrier']) == c['carrier']:
                 t['c'] = c['carrier']
             else:
                 t.pop('c', None)
         elif ep is None and _num(t['ok']) and now - t['ok'] >= OPEN_S:
-            ev.append(['lost', _open(s, ch, c, now, wall, obs)])
+            ep = _open(s, ch, c, now, wall, obs)
+            _pre(s, ep, t, tw, tg)
+            ev.append(['lost', ep])
             t.pop('f', None)
         elif ep is None and _num(t['ok']):
             t['f'] = True
+            if tw:  # a13-143: the PRE facts (see PRE_MAX)
+                t['pw'] = (t.get('pw') or 0) + tw
+            if tg:
+                t['pg'] = (t.get('pg') or 0) + tg
         t['t'] = now
     for ch in sorted(s['trk']):
         if ch not in chans:
             s['trk'].pop(ch)
+    if not pending(s):
+        s.pop('pre', None)
     b = s.get('boot_ep')
     if isinstance(b, dict) and _num(b.get('u1')) and ((_num(wall) and wall > 0) or now - b['u1'] >= BOOT_WAIT):
         ev.append(['back', _boot_close(s, now, wall)])
@@ -440,31 +472,61 @@ def _txt(fields):
     return ' '.join(out)
 
 
-def feed(s, now, code, fields):
-    """A journal line of the module while episodes are open: a step of each open episode (its code is a step code), the classes seen,
-    the attempts. The recorder's own codes are never steps."""
-    if not s['open'] or code in OWN or code not in STEPS or not _num(now):
-        return False
+def pending(s):
+    """a13-143: a channel without an answer whose episode is not open yet (the tracker's flag 'f') - the journal lines go to feed()"""
+    return any(isinstance(t, dict) and t.get('f') is True for t in (s.get('trk') or {}).values())
+
+
+def _line(now, code, fields):
+    """a journal line -> the facts of one step (also kept as a PRE line: only the step text, never a secret-like field)"""
     f = {p[0]: p[1] for p in fields or () if isinstance(p, (list, tuple)) and len(p) == 2}
     cl = _CLASS_OF.get(code)
     if code == C('OWN-KLOG'):
         cl = KLOG_CLASS.get(f.get('kind'))
+    x = {'u': tenths(now) / 10.0, 'c': code, 'x': _txt(fields)}
+    if cl is not None:
+        x['cl'] = cl
+    if code in TRY and f.get('to') is None and f.get('ovpn') is not True:
+        x['try'] = 1
+    if code == C('OWN-TRANSITION'):
+        if _int(f.get('tried')):
+            x['n'] = f['tried']
+        if f.get('channel') is not None:
+            x['ch'] = f['channel']
+    return x
+
+
+def _step_of(ep, x):
+    if x['c'] == C('OWN-TRANSITION') and x.get('ch') not in (None, ep['ch']):
+        return  # another channel's transition
+    cl = x.get('cl')
+    if cl is not None and cl not in ep['cz']:
+        ep['cz'][cl] = x['c']
+    if x.get('try'):
+        ep['tried'] += 1
+    if _int(x.get('n')):
+        ep['t203'] = (ep['t203'] or 0) + x['n']
+    st = [max(0, tenths(x['u']) - tenths(ep['u0'])), x['c'], x['x']]
+    if len(ep['steps']) < STEPS_HEAD + STEPS_TAIL:
+        ep['steps'].append(st)
+    else:
+        ep['steps'] = ep['steps'][:STEPS_HEAD] + ep['steps'][STEPS_HEAD + 1:] + [st]
+        ep['more'] += 1
+
+
+def feed(s, now, code, fields):
+    """A journal line of the module while episodes are open: a step of each open episode (its code is a step code), the classes seen,
+    the attempts. The recorder's own codes are never steps. a13-143: while a channel is pending (pending(): no answer, its episode not
+    open yet) the line is kept as a PRE line (at most PRE_MAX) - the episode takes it when it opens (-> False: no step yet)."""
+    if code in OWN or code not in STEPS or not _num(now):
+        return False
+    if not s['open']:
+        if pending(s):
+            s['pre'] = (s.get('pre') or [])[-(PRE_MAX - 1):] + [_line(now, code, fields)]
+        return False
+    x = _line(now, code, fields)
     for ch in sorted(s['open']):
-        ep = s['open'][ch]
-        if code == C('OWN-TRANSITION') and f.get('channel') not in (None, ch):
-            continue  # another channel's transition
-        if cl is not None and cl not in ep['cz']:
-            ep['cz'][cl] = code
-        if code in TRY and f.get('to') is None and f.get('ovpn') is not True:
-            ep['tried'] += 1
-        if code == C('OWN-TRANSITION') and _int(f.get('tried')):
-            ep['t203'] = (ep['t203'] or 0) + f['tried']
-        st = [max(0, tenths(now) - tenths(ep['u0'])), code, _txt(fields)]
-        if len(ep['steps']) < STEPS_HEAD + STEPS_TAIL:
-            ep['steps'].append(st)
-        else:
-            ep['steps'] = ep['steps'][:STEPS_HEAD] + ep['steps'][STEPS_HEAD + 1:] + [st]
-            ep['more'] += 1
+        _step_of(s['open'][ch], x)
     return True
 
 

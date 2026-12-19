@@ -161,6 +161,21 @@ def variant(name):
     elif name == 'unchecked':
         st['tunnels'][0]['ok_since'] = None
         st['ctl']['stats']['t1']['ok_since'] = None
+        x['ready']['items'][1]['at'] = 700.0  # no fresh site check of the judge either (a13-143 A)
+    elif name in ('judged143', 'judged143x', 'judged143f', 'judged143r', 'judged143p', 'judged143c'):  # a13-143 A: the controller does not probe it, the judge confirmed its sites
+        st['tunnels'][0]['ok_since'] = None
+        st['ctl']['stats'].pop('t1')
+        if name == 'judged143x':
+            x['ready']['items'][1]['server'] = 's2'  # the judge's «yes» is for another server
+        if name == 'judged143f':
+            st['tunnels'][0]['fails'] = 1  # never against a failure
+        if name == 'judged143r':  # the reserve tier (ctl.prov.rst) counts the tunnel dead: never hidden by the judge's «yes» (review)
+            st['ctl']['prov'] = {'rst': {'fails': {'t1': 2}}}
+        if name == 'judged143p':
+            st['ctl']['prov'] = {'rst': {'fails': {'t1': 0}, 'pending': {'t1': ['server', 's1', 995.0, 0, 0, False]}}}
+        if name == 'judged143c':  # the reserve PROVIDER carries, the pair's other member (the main provider's) is dead
+            st['providers']['state'] = 'carrying'
+            st['ovpn']['v1'].update(verdict='dead', code='VPN-OWN-126')
     elif name == 'onefail':
         st['tunnels'][0]['fails'] = 1
     elif name == 'dead':
@@ -175,6 +190,9 @@ def variant(name):
         st['tunnels'][0]['sites_confirmed'] = True
     elif name == 'changed':
         st['ctl']['good'] = {'t1': 's2'}
+        x['ready']['items'][1]['at'] = 700.0
+    elif name == 'changed143':
+        st['ctl']['good'] = {'t1': 's2'}  # the server changed, the judge's fresh «yes» is for the NEW server: alive (a13-143 A)
     elif name == 'bridge':
         st['bridge'] = {'from': 'v1', 'since': 980.0}
         st['events'].append([985.0, 'VPN-OWN-255', ''])
@@ -201,7 +219,7 @@ def variant(name):
     return x
 
 
-VARIANTS = ('auth141', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
+VARIANTS = ('auth141', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'judged143', 'judged143x', 'judged143f', 'judged143r', 'judged143p', 'judged143c', 'changed143', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
             'restoring', 'nores', 'ovcarrier', 'pending', 'wandown', 'unknownmode')
 
 
@@ -298,6 +316,22 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(s['headline']['level'], 'nodata')  # grey, never «VPN работает»
         self.assertEqual(s['internet']['lan'], 'unknown')
         self.assertEqual(by_id(s['servers'], 's1')['state'], 'unchecked')
+
+    def test_judged_carrier143(self):
+        """a13-143 A (MT3000 19.12 -142: the reserve provider's t5 carried the LAN ~7 h, «Канал ещё не проверен» while the judge said 6/6)"""
+        s = S.build(variant('judged143'))
+        self.assertEqual((s['pair']['carrier']['state'], s['pair']['carrier']['why']), ('alive', 'sites'))
+        self.assertNotEqual(s['headline']['level'], 'nodata')
+        self.assertEqual(s['internet']['lan'], 'up')
+        self.assertEqual(by_id(s['servers'], 's1')['state'], 'alive')
+        self.assertEqual(S.build(variant('judged143x'))['pair']['carrier']['state'], 'unchecked')
+        self.assertEqual(S.build(variant('judged143f'))['pair']['carrier']['state'], 'checking')
+        self.assertEqual(S.build(variant('changed143'))['pair']['carrier']['state'], 'alive')
+        self.assertEqual(S.build(variant('judged143r'))['pair']['carrier']['state'], 'dead')
+        self.assertEqual(S.build(variant('judged143p'))['pair']['carrier']['state'], 'checking')
+        h = S.build(variant('judged143c'))['headline']
+        self.assertEqual(h['level'], 'warn')
+        self.assertTrue(h['text'].startswith('VPN работает через резервного провайдера · основной недоступен'), h['text'])
 
     def test_one_failure_is_checking_not_red(self):
         s = S.build(variant('onefail'))

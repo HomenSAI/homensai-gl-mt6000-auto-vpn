@@ -17,6 +17,7 @@ M.BLIPS=50
 M.STEPS_HEAD,M.STEPS_TAIL=12,12
 M.STEP_TXT=100
 M.OBS_GAP=30  -- rc3: s - a longer pause between two ticks of ONE daemon = not observed (a slow tick during a loss observed; see py)
+M.PRE_MAX=12  -- a13-143: the PRE facts of an episode not open yet (field log 19.12 03:21: a 22.5 s WAN drop said cause=unknown wan_s=0; see py)
 M.TG_WIN=3600
 M.HIST_DAYS,M.HIST_MAX,M.HIST_WRITES=8,600,12
 M.KLOG_WIN,M.KLOG_MAX=600,5
@@ -221,6 +222,20 @@ local function close(s,ep,now,wall,c,end_,mds)
   return 'back'
 end
 
+local step_of  -- a13-143: defined with feed (below)
+function M.pending(s)  -- a13-143: a channel without an answer whose episode is not open yet (see py)
+  for _,t in pairs(s.trk or {}) do if type(t)=='table' and t.f==true then return true end end
+  return false
+end
+local function pre_take(s,ep,t,tw,tg)  -- a13-143: the episode that opens now takes its PRE facts (see py _pre)
+  ep.wan_s=ep.wan_s+(t.pw or 0)+tw
+  ep.gap_s=ep.gap_s+(t.pg or 0)+tg
+  t.pw,t.pg=nil,nil
+  for _,x in ipairs(s.pre or {}) do
+    if type(x)=='table' and num(x.u) and x.u>=ep.u0 then step_of(ep,x) end
+  end
+end
+
 function M.step(s,now,wall,obs,cfg)
   cfg=type(cfg)=='table' and cfg or {}
   local mds=M.min_s(cfg.min_s)
@@ -237,6 +252,7 @@ function M.step(s,now,wall,obs,cfg)
   local chans=(obs.mode=='on' and type(obs.chans)=='table') and obs.chans or nil
   if chans==nil then
     s.trk={}
+    s.pre=nil
     if M.HOLD_MODES[obs.mode] then return ev end  -- the return / the hold: the open episodes go on (see py)
     local end_=M.GL_MODES[obs.mode] and 'gl' or 'off'
     for _,ch in ipairs(keys(s.open)) do
@@ -265,11 +281,14 @@ function M.step(s,now,wall,obs,cfg)
       local d=day(s,ch)
       if d~=nil and dt~=nil and not fresh then d[1]=d[1]+tenths(math.min(dt,M.OBS_GAP)) end
       local ep=s.open[ch]
+      local tw,tg=0,0  -- this tick's interval: WAN-down seconds, not observed seconds
+      if dt~=nil then
+        if fresh or dt>M.OBS_GAP then tg=floor(dt-1) end
+        if obs.wan==false and not fresh then tw=floor(math.min(dt,M.OBS_GAP)+0.5) end
+      end
       if ep~=nil then
-        if dt~=nil then
-          if fresh or dt>M.OBS_GAP then ep.gap_s=ep.gap_s+floor(dt-1) end
-          if obs.wan==false and not fresh then ep.wan_s=ep.wan_s+floor(math.min(dt,M.OBS_GAP)+0.5) end
-        end
+        ep.gap_s=ep.gap_s+tg
+        ep.wan_s=ep.wan_s+tw
         if obs.bridge then ep.bridge=1 end
         if int(obs.mem) and (ep.mem==nil or obs.mem<ep.mem) then ep.mem=obs.mem end
         if int(obs.load) and (ep.load==nil or obs.load>ep.load) then ep.load=obs.load end
@@ -278,22 +297,28 @@ function M.step(s,now,wall,obs,cfg)
         -- rc3: found late; rc3b: never across a carrier change (the new carrier's own start after a switch, see py)
         if ep==nil and t.f==true and num(t.ok) and now-t.ok>=M.OPEN_S and t.c~=nil and t.c==c.carrier then
           ep=open(s,ch,c,now,wall,obs)
+          pre_take(s,ep,t,tw,tg)
           ev[#ev+1]={'lost',ep}
         end
         if ep~=nil then ev[#ev+1]={close(s,ep,now,wall,c,'answer',mds),ep} end
         t.ok=now
-        t.f=nil
+        t.f,t.pw,t.pg=nil,nil,nil
         t.c=(id(c.carrier)~=nil and id(c.carrier)==c.carrier) and c.carrier or nil
       elseif ep==nil and num(t.ok) and now-t.ok>=M.OPEN_S then
-        ev[#ev+1]={'lost',open(s,ch,c,now,wall,obs)}
+        ep=open(s,ch,c,now,wall,obs)
+        pre_take(s,ep,t,tw,tg)
+        ev[#ev+1]={'lost',ep}
         t.f=nil
       elseif ep==nil and num(t.ok) then
         t.f=true
+        if tw~=0 then t.pw=(t.pw or 0)+tw end  -- a13-143: the PRE facts (see py)
+        if tg~=0 then t.pg=(t.pg or 0)+tg end
       end
       t.t=now
     end
   end
   for _,ch in ipairs(keys(s.trk)) do if chans[ch]==nil then s.trk[ch]=nil end end
+  if not M.pending(s) then s.pre=nil end
   local b=s.boot_ep
   if type(b)=='table' and num(b.u1) and ((num(wall) and wall>0) or now-b.u1>=M.BOOT_WAIT) then ev[#ev+1]={'back',M.boot_close(s,now,wall)} end
   return ev
@@ -345,30 +370,47 @@ local function txt(fields)
   return table.concat(out,' ')
 end
 
-function M.feed(s,now,code,fields)
-  if next(s.open)==nil or OWN[code] or not STEPS[code] or not num(now) then return false end
+local function line(now,code,fields)  -- a13-143: a journal line -> the facts of one step (see py _line)
   local f={}
   for _,p in ipairs(fields or {}) do if type(p)=='table' and p[1]~=nil then f[p[1]]=p[2] end end
   local cl=CLASS_OF[code]
   if code==C('OWN-KLOG') then cl=M.KLOG_CLASS[f.kind] end
-  for _,ch in ipairs(keys(s.open)) do
-    local ep=s.open[ch]
-    if not (code==C('OWN-TRANSITION') and f.channel~=nil and f.channel~=ch) then
-      if cl~=nil and ep.cz[cl]==nil then ep.cz[cl]=code end
-      if TRY[code] and f.to==nil and f.ovpn~=true then ep.tried=ep.tried+1 end
-      if code==C('OWN-TRANSITION') and int(f.tried) then ep.t203=(ep.t203 or 0)+f.tried end
-      local st={math.max(0,tenths(now)-tenths(ep.u0)),code,txt(fields)}
-      if #ep.steps<M.STEPS_HEAD+M.STEPS_TAIL then
-        ep.steps[#ep.steps+1]=st
-      else
-        local o=slice(ep.steps,1,M.STEPS_HEAD)
-        for i=M.STEPS_HEAD+2,#ep.steps do o[#o+1]=ep.steps[i] end
-        o[#o+1]=st
-        ep.steps=o
-        ep.more=ep.more+1
-      end
-    end
+  local x={u=tenths(now)/10,c=code,x=txt(fields),cl=cl}
+  if TRY[code] and f.to==nil and f.ovpn~=true then x.try=1 end
+  if code==C('OWN-TRANSITION') then
+    if int(f.tried) then x.n=f.tried end
+    if f.channel~=nil then x.ch=f.channel end
   end
+  return x
+end
+step_of=function(ep,x)
+  if x.c==C('OWN-TRANSITION') and x.ch~=nil and x.ch~=ep.ch then return end  -- another channel's transition
+  if x.cl~=nil and ep.cz[x.cl]==nil then ep.cz[x.cl]=x.c end
+  if x.try then ep.tried=ep.tried+1 end
+  if int(x.n) then ep.t203=(ep.t203 or 0)+x.n end
+  local st={math.max(0,tenths(x.u)-tenths(ep.u0)),x.c,x.x}
+  if #ep.steps<M.STEPS_HEAD+M.STEPS_TAIL then
+    ep.steps[#ep.steps+1]=st
+  else
+    local o=slice(ep.steps,1,M.STEPS_HEAD)
+    for i=M.STEPS_HEAD+2,#ep.steps do o[#o+1]=ep.steps[i] end
+    o[#o+1]=st
+    ep.steps=o
+    ep.more=ep.more+1
+  end
+end
+function M.feed(s,now,code,fields)
+  if OWN[code] or not STEPS[code] or not num(now) then return false end
+  if next(s.open)==nil then  -- a13-143: a PRE line while a channel is pending (see py)
+    if M.pending(s) then
+      local p=last(s.pre or {},M.PRE_MAX-1)
+      p[#p+1]=line(now,code,fields)
+      s.pre=p
+    end
+    return false
+  end
+  local x=line(now,code,fields)
+  for _,ch in ipairs(keys(s.open)) do step_of(s.open[ch],x) end
   return true
 end
 

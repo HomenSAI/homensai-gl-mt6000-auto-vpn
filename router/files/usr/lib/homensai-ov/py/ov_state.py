@@ -7,7 +7,8 @@ shared fixtures: tests/test_ov_core137.py).
   build(inp) -> state {meta, headline, mode, internet, protection, pair, lanes, servers, ovpn_hosts, ready, stats24, journal, news, detail}
     ready (a13-137 stage 5) = the readiness map: every tunnel's last site check (yes / unsure / no / unchecked, when, fresh)
   serve(state, now_up, boot, alive, mode) -> the same object with meta.age_s / fresh / stale_reason; a stale one says headline nodata ONCE
-  verdict_of(st, tid, need) -> (state, why) of one tunnel: the controller's threshold, never a raw ping
+  verdict_of(st, tid, need, ready) -> (state, why) of one tunnel: the controller's threshold, never a raw ping (a13-143: or the judge's fresh
+    site «yes» for a WireGuard tunnel the controller does not probe, why 'sites')
 
 The vocabulary of every server / tunnel / lane (one for the whole page): alive | checking | wait_sites | dead | unchecked | paused | off | empty.
   alive      a fresh confirmation for THIS tunnel and server: the answer window of the controller (ok_since) and no failure, its last good server
@@ -132,8 +133,21 @@ def _need(st):
     return int(n) if _num(n) and n >= 1 else 2
 
 
-def verdict_of(st, tid, need=None):
-    """one tunnel -> (state, why) by the controller's own rule (ov_ctl: fails vs fails_needed, the judge's wait, ok_since + good)"""
+def _judged_yes(ready, tid, sid):
+    """a13-143 A: a fresh ACTIVE site «yes» of the readiness map for THIS tunnel and THIS server (the items of _ready)"""
+    if not isinstance(tid, str) or not isinstance(sid, str):
+        return False
+    for x in _l(ready):
+        if isinstance(x, dict) and x.get('key') == tid and x.get('tunnel') == tid and x.get('server') == sid and x.get('fresh') is True:
+            return True
+    return False
+
+
+def verdict_of(st, tid, need=None, ready=None):
+    """one tunnel -> (state, why) by the controller's own rule (ov_ctl: fails vs fails_needed, the judge's wait, ok_since + good).
+    ready = the readiness map items (_ready): a WireGuard tunnel the controller does not probe (a13-143 A, MT3000 19.12 -142: the reserve
+    provider's member t5 carried the LAN ~7 h with no ctl.stats, the page said «Канал ещё не проверен» while the judge confirmed 6/6 sites
+    every 5 s) is alive by a fresh site «yes» of the judge for this tunnel and server - never against a failure or an attempt"""
     need = _need(st) if need is None else need
     ctl = _d(st.get('ctl'))
     pend = _d(st.get('pending')).get(tid) if isinstance(tid, str) else None
@@ -149,11 +163,27 @@ def verdict_of(st, tid, need=None):
             return 'checking', 'fails %d/%d' % (fails, need)
         if isinstance(pend, list) and pend:
             return 'checking', 'attempt'
+        if tid not in _d(ctl.get('stats')):
+            # a13-143 A (review): a tunnel the main controller does not probe (the reserve provider's member) is counted by the reserve
+            # tier (ctl.prov.rst) - its failures / attempt come first, the judge's «yes» never hides them
+            rst = _d(_d(ctl.get('prov')).get('rst'))
+            rf = _d(rst.get('fails')).get(tid)
+            rf = int(rf) if _num(rf) else 0
+            if rf >= need:
+                return 'dead', 'fails %d/%d' % (rf, need)
+            if rf > 0:
+                return 'checking', 'fails %d/%d' % (rf, need)
+            if isinstance(_d(rst.get('pending')).get(tid), list) and _d(rst.get('pending')).get(tid):
+                return 'checking', 'attempt'
         if _num(t.get('ok_since')):
             good = _d(ctl.get('good')).get(tid)
             if good is None or good == t.get('server') or t.get('sites_confirmed') is True:
                 return 'alive', None
+            if _judged_yes(ready, tid, t.get('server')):
+                return 'alive', 'sites'
             return 'unchecked', 'server-changed'
+        if _judged_yes(ready, tid, t.get('server')):
+            return 'alive', 'sites'
         return 'unchecked', 'no-check'
     if m is not None:
         fails = int(_d(ctl.get('fails')).get(tid)) if _num(_d(ctl.get('fails')).get(tid)) else 0
@@ -324,7 +354,7 @@ def _servers(inp, pair):
         elif _num(blocked.get(sid)) and (not _num(clock) or blocked[sid] > clock):
             state, why = 'paused', 'held'
         elif act:
-            state, why = verdict_of(st, act[0], need)
+            state, why = verdict_of(st, act[0], need, _d(inp.get('_ready')).get('items'))
         else:
             w = _d(warm.get(sid))
             if w.get('fresh') is False or not w:
@@ -435,7 +465,7 @@ def _route(inp, tid, servers, lanes_in):
                 'country': None, 'provider': None, 'since': None, 'facts': {'tunnel': None, 'icmp': None},
                 'servers': {'n': 0, 'alive': 0, 'unchecked': 0, 'dead': 0}, 'lane': None}
     proto = _proto(st, tid)
-    state, why = verdict_of(st, tid)
+    state, why = verdict_of(st, tid, None, _d(inp.get('_ready')).get('items'))
     t = _tunnels(st).get(tid)
     m = _members(st).get(tid)
     sid = host = port = None
@@ -493,7 +523,7 @@ def _lanes(inp, servers):
         elif via is None:
             state, why = 'unchecked', 'no-tunnel'
         else:
-            state, why = verdict_of(st, via)
+            state, why = verdict_of(st, via, None, _d(inp.get('_ready')).get('items'))
             pq = _d(st.get('pending')).get(tid) if tid is not None else None
             if state in ('alive', 'unchecked') and tid is not None and isinstance(pq, list) and pq:
                 state, why = 'checking', 'attempt'
@@ -805,9 +835,14 @@ def build(inp):
     # A working primary does not imply a functioning standby or every policy lane.
     if head['key'] == 'ok' and head['level'] == 'ok':
         lost = sum(1 for lane in out['lanes'] if lane['state'] == 'dead')
-        if reserve['state'] == 'dead' or lost:
+        prov = _d(st.get('providers')).get('state') == 'carrying'
+        if reserve['state'] == 'dead' or lost or prov:
             ru, en = 'Основной VPN работает', 'Primary VPN is up'
-            if reserve['state'] == 'dead':
+            if prov:  # a13-143 A (review): the reserve PROVIDER carries - the pair's other member is the main provider's
+                ru, en = 'VPN работает через резервного провайдера', 'VPN works via the backup provider'
+                if reserve['state'] == 'dead':
+                    ru, en = ru + ' · основной недоступен', en + ' · primary unavailable'
+            elif reserve['state'] == 'dead':
                 ru, en = ru + ' · резерв недоступен', en + ' · backup unavailable'
             if lost:
                 ru, en = ru + ' · недоступно линий: ' + str(lost), en + ' · lines down: ' + str(lost)

@@ -929,7 +929,9 @@ class App:
         line = ov_journal.line(code, list(fields))
         self._event(line)
         self.glog_put('E', line)  # a12-111 glog: every line of every process into the state journal (RAM; the copiers take it)
-        if self._nl is not None and self._nl['open']:  # a12-111 stick week: a step of the open internet-loss episodes
+        # a12-111 stick week: a step of the open internet-loss episodes; a13-143: + a PRE line while a channel has no answer and its
+        # episode is not open yet (ov_netlog.PRE_MAX)
+        if self._nl is not None and (self._nl['open'] or ov_netlog.pending(self._nl)):
             try:
                 ov_netlog.feed(self._nl, self.ctx.clock(), code, fields)
                 self._nl_dirty = True
@@ -7794,10 +7796,13 @@ class App:
             # a12-96 (stand -93 27.11: `065 tunnel=v3 live=wait` every tick = 346 of 1090 events.log lines, the rotation pushed the evidence out):
             # said once per wait - again only when the wait code / retry_at changes or after an attempt
             key = (act['code'], res.get('code'), res.get('retry_at'))
+            self.__dict__.setdefault('_ovnone', {}).pop(act['tunnel'], None)  # a13-143 (review): a wait is another outcome - it ends the F3 run
             if self._ovwait.get(act['tunnel']) != key:
                 self._ovwait[act['tunnel']] = key
                 self.say(act['code'], [['tunnel', act['tunnel']], ['live', 'wait'], ['ovpn', True], ['code', res.get('code')],
                                        ['retry_at', res.get('retry_at')]])
+            else:
+                self._ovquiet = True  # a13-143 C: nothing new was done or said (the lane keeps its said note)
             return st
         if not ok and res and res.get('wan_down'):
             ok = None  # a12-82: no WAN - nothing was started, nobody failed
@@ -7811,6 +7816,7 @@ class App:
             # step (the walk ends, the no-stall rule), but the line is said once per such run, again after any other outcome
             key = (act['code'], res.get('code'))
             if none.get(act['tunnel']) == key:
+                self._ovquiet = True  # a13-143 C: nothing new was done or said (the lane keeps its said note)
                 return st
             none[act['tunnel']] = key
         else:
@@ -9735,6 +9741,7 @@ class App:
         st['_note'] = code
 
     _guard_note = None
+    _ovquiet = False  # a13-143 C: the last ovpn_action repeated a said refusal and did nothing
 
     def tick_guard(self, full):
         """The safety self-check of every tick: ONE kernel read (the one the tick then steers with) -> are the kill switch objects there?
@@ -10298,6 +10305,10 @@ class App:
                 return code
         elif code == C('OWN-RETURN-PRIMARY') or code == C('OWN-RECOVERED') or code == C('OWN-WAN-BACK'):
             self.say(code, [['channel', act.get('channel')]])
+        elif code != C('OWN-PLAN-NOOP') and act.get('carried') is True:
+            # a13-143 B: the main pair's «all dead» while the reserve provider carries the LAN - no outage, not said; its own marker, so the
+            # real «all dead» (the reserve died too) right after it is said at once
+            st['_note'] = 'carried:' + str(code)
         elif code != C('OWN-PLAN-NOOP'):
             self.note_once(st, code, [['all_dead', act['all_dead']], ['retry_at', act.get('retry_at')],
                                       ['tunnel', act.get('tunnel')]] + ([['rule', act['rule']]] if act.get('rule') else []))
@@ -10326,8 +10337,10 @@ class App:
                 st['_lnote'][n['channel']] = n['code']
             if la['do'] in ('restart', 'server', 'switch') and not self.refuse_skip(model, la):  # a12-83 R82-07
                 seen.append(la['channel'])
+                prior = st['_lnote'].get(la['channel'])
                 st['_lnote'][la['channel']] = None
                 keep = (st.get('_note'), st['_lnote'])
+                self._ovquiet = False
                 if la['do'] == 'switch':  # the second stage: the lane moves to its member of another protocol
                     st = self.lane_switch(full, la, st, now, cfg)
                 elif ov_mode.is_ovpn(model, la['tunnel']):  # an OpenVPN lane: the executor rotates its hosts / restarts
@@ -10335,6 +10348,12 @@ class App:
                 else:
                     st = self.run_action(full, la, st, now, cfg, bool(la.get('async')))
                 st['_note'], st['_lnote'] = keep  # ov_ctl keeps only its own keys
+                if self._ovquiet:
+                    # a13-143 C (MT3000 18-19.12, -142: `073 lane=c3 tunnel=v3` every 300 s, 181 lines in 13.4 h): the lane's OpenVPN step
+                    # was a repeat of a said refusal (no host allowed / the same account wait) - nothing was started, so the lane's
+                    # state note stays said; it is said again after a real step or when its code changes
+                    st['_lnote'][la['channel']] = prior
+                    self._ovquiet = False
             for ch in list(st['_lnote']):
                 if ch not in seen:
                     st['_lnote'].pop(ch)

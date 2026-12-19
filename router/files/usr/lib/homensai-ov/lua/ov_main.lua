@@ -601,7 +601,7 @@ function App:say(code,fields)
   local line=J.line(code,fields or {})
   self:event(line)
   self:glog_put('E',line)  -- a12-111 glog: every line of every process into the state journal (see py)
-  if self.nl~=nil and next(self.nl.open)~=nil then  -- a12-111 stick week: a step of the open loss episodes (see py)
+  if self.nl~=nil and (next(self.nl.open)~=nil or NL.pending(self.nl)) then  -- a12-111 stick week: a step of the open loss episodes; a13-143: + a PRE line (see py)
     if pcall(NL.feed,self.nl,self.ctx:clock(),code,fields or {}) then self.nl_dirty=true end
   end
   if self.trans~=nil then pcall(App.trans_feed,self,code,fields or {}) end  -- a12-82: the statistics never break the module
@@ -5209,9 +5209,12 @@ function App:ovpn_action(act,st,now,cfg,model)
   if ok then self.ovcheck[act.tunnel]={dev=t.dev,verdict='alive',code=res.code} end  -- see py ovpn_action
   if not ok and res~=nil and res.wait then  -- a12-82: nothing was attempted - no attempt for ov_ctl either (see py)
     local key=tostring(act.code)..'|'..tostring(res.code)..'|'..tostring(res.retry_at)  -- a12-96: said once per wait (see py)
+    if self.ovnone then self.ovnone[act.tunnel]=nil end  -- a13-143 (review): a wait ends the F3 run (see py)
     if self.ovwait[act.tunnel]~=key then
       self.ovwait[act.tunnel]=key
       self:say(act.code,{{'tunnel',act.tunnel},{'live','wait'},{'ovpn',true},{'code',res.code},{'retry_at',res.retry_at}})
+    else
+      self.ovquiet=true  -- a13-143 C: nothing new was done or said (see py)
     end
     return st
   end
@@ -5221,7 +5224,7 @@ function App:ovpn_action(act,st,now,cfg,model)
   self.ovnone=self.ovnone or {}
   if ok==false and res~=nil and res.code==C('OWN-OVPN-NO-CANDIDATE') and res.gen==nil then  -- a13-142 F3: no login made (see py)
     local key=tostring(act.code)..'|'..tostring(res.code)
-    if self.ovnone[act.tunnel]==key then return st end
+    if self.ovnone[act.tunnel]==key then self.ovquiet=true; return st end  -- a13-143 C (see py)
     self.ovnone[act.tunnel]=key
   else
     self.ovnone[act.tunnel]=nil
@@ -9717,6 +9720,8 @@ function App:cmd_tick()
     if code~=C('OWN-RESTORE-GIVEN-UP') and code~=C('OWN-FLASH-RO-REFUSED') then return code end  -- a12-107 critic M-2
   elseif code==C('OWN-RETURN-PRIMARY') or code==C('OWN-RECOVERED') or code==C('OWN-WAN-BACK') then
     self:say(code,{{'channel',act.channel}})
+  elseif code~=C('OWN-PLAN-NOOP') and act.carried==true then
+    st._note='carried:'..tostring(code)  -- a13-143 B: the reserve provider carries the LAN - not said, its own marker (see py)
   elseif code~=C('OWN-PLAN-NOOP') then
     local nf={{'all_dead',act.all_dead},{'retry_at',act.retry_at},{'tunnel',act.tunnel}}
     if act.rule then nf[#nf+1]={'rule',act.rule} end
@@ -9751,12 +9756,15 @@ function App:cmd_tick()
     end
     if (la['do']=='restart' or la['do']=='server' or la['do']=='switch') and not self:refuse_skip(model,la) then  -- R82-07
       seen[#seen+1]=la.channel
+      local prior=st._lnote[la.channel]
       st._lnote[la.channel]=nil
       local keep_n,keep_l=st._note,st._lnote
+      self.ovquiet=false
       if la['do']=='switch' then st=self:lane_switch(full,la,st,now,cfg)  -- the second stage: another protocol
       elseif Mode.is_ovpn(model,la.tunnel) then st=self:ovpn_action(la,st,now,cfg,model)  -- an OpenVPN lane
       else st=self:run_action(full,la,st,now,cfg,la.async==true) end
       st._note,st._lnote=keep_n,keep_l  -- ov_ctl keeps only its own keys
+      if self.ovquiet then st._lnote[la.channel]=prior; self.ovquiet=false end  -- a13-143 C: a repeated refusal keeps the said note (see py)
     end
     for ch in pairs(st._lnote) do if not contains(seen,ch) then st._lnote[ch]=nil end end
   end

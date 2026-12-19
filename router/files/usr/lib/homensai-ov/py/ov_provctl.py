@@ -671,8 +671,17 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
             return _session_guard(model, r, prov, a_r, ovids, s), s
         return act, s
     prov.pop('rdown', None)
+
+    def carried(a):
+        # a13-143 B (MT3000 19.12 -142: `055 all_dead=true rule=kill_switch` «no server of the pair answers, no internet» every ~30 min after
+        # each OpenVPN retry of the main pair - 15 lines + held Telegram notices - while the reserve provider's t5 carried the LAN with 6/6
+        # sites): the main provider's «all dead» behind a LIVE reserve is no outage of the LAN - the plan keeps its code (the controller's
+        # own bookkeeping) and says it is carried; ov_main logs / tells it only when nothing carries. Only while the reserve carrier HAS
+        # a probe of this tick (review: without one its failures never grow and the outage would stay unsaid)
+        live = rp.get(ra) is not None
+        return dict(a, carried=True) if live and a.get('do') == 'none' and a.get('all_dead') is True else a
     if prov.get('manual'):
-        return act, s
+        return carried(act), s
     if prov.get('mode') == 'bridge':
         # G17: a main member answering bridge_confirm s = back at once; the main walk exhausted = the bridge becomes a full move
         for m in [c.get('primary')] + list(c.get('members') or []):
@@ -693,7 +702,7 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
                         why=info['why'], provider=ov_prov.primary_name(model))
                 prov['mode'] = 'full'
                 _ev(s, 'OWN-PROVIDER-FAILOVER', why='from-bridge', to=ra, to_provider=r.get('provider'), from_provider=ov_prov.primary_name(model))
-        return act, s
+        return carried(act), s
     # G15: the way back after provider_return_after s of steady answers (and switch_hold after the last move)
     after = (prov.get('ret') or {}).get('after')
     after = after if _num(after) and after > 0 else pc['provider_return_after']
@@ -716,7 +725,7 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
         g = _session_guard(model, r, dict(prov), dict(a_r), ovids, {'ev': []})
         if not any(_ok_now(rp, rs, x) for x in g.get('down') or []):
             return _session_guard(model, r, prov, a_r, ovids, s), s
-    return act, s
+    return carried(act), s
 
 
 # -- the daemon's bookkeeping of an executed action on the right tier's state (both twins; st['prov'] is kept as it is) -------------

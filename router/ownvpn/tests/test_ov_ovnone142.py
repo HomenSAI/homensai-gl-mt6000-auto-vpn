@@ -92,6 +92,17 @@ class NoHost(unittest.TestCase):
         if LUA:
             self.assertEqual(run_lua(STEPS), rows)
 
+    def test_wait_ends_the_run143(self):
+        """a13-143 (review of 143): an account wait (VPN-OWN-243) is another outcome - the next «no host» is said again"""
+        wait = {'ok': False, 'wait': True, 'code': C('OWN-OVPN-LOGIN-GAP'), 'retry_at': 777}
+        steps = [{'now': 300, 'res': NONE}, {'now': 600, 'res': wait}, {'now': 900, 'res': NONE}]
+        rows = run_py(steps)
+        self.assertEqual(rows[1][0][1][1], ['live', 'wait'])
+        self.assertIsNotNone(rows[2])
+        self.assertEqual(rows[2], rows[0])
+        if LUA:
+            self.assertEqual(run_lua(steps), rows)
+
 
 if __name__ == '__main__':
     unittest.main()

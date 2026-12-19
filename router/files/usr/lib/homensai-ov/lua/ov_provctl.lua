@@ -595,7 +595,11 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
     return act,s
   end
   prov.rdown=nil
-  if T(prov.manual) then return act,s end
+  local function carried(a)  -- a13-143 B: the main pair's «all dead» behind a LIVE reserve is no LAN outage (see py)
+    if rp[ra]~=nil and a['do']=='none' and a.all_dead==true then local b=copy(a);b.carried=true;return b end  -- only with a probe of ra (see py)
+    return a
+  end
+  if T(prov.manual) then return carried(act),s end
   if prov.mode=='bridge' then
     for _,m in ipairs(prim_first(c)) do
       local x=(s.stats or {})[m] or {}
@@ -621,7 +625,7 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
         ev(s,'OWN-PROVIDER-FAILOVER',{why='from-bridge',to=ra,to_provider=r.provider,from_provider=Pv.primary_name(model)})
       end
     end
-    return act,s
+    return carried(act),s
   end
   local after=(prov.ret or {}).after
   if not (num(after) and after>0) then after=pc.provider_return_after end
@@ -648,7 +652,7 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
     for _,x in ipairs(g.down or {}) do if ok_now(rp,rs,x) then hit=true end end
     if not hit then return session_guard(model,r,prov,a_r,ovids,s),s end
   end
-  return act,s
+  return carried(act),s
 end
 
 function M.decide_providers(model,st,probes,now,cfg,wan,facts)

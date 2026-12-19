@@ -105,7 +105,15 @@ local function need_of(st)
   return 2
 end
 
-function M.verdict_of(st,tid,need)
+local function judged_yes(ready,tid,sid)  -- a13-143 A: a fresh site «yes» of the judge for THIS tunnel and server (see py _judged_yes)
+  if not str(tid) or not str(sid) then return false end
+  for _,x in ipairs(l(ready)) do
+    if type(x)=='table' and x.key==tid and x.tunnel==tid and x.server==sid and x.fresh==true then return true end
+  end
+  return false
+end
+
+function M.verdict_of(st,tid,need,ready)  -- a13-143 A: ready = the readiness map items (see py verdict_of)
   need=need or need_of(st)
   local ctl=d(st.ctl)
   local pend=str(tid) and d(st.pending)[tid] or nil
@@ -120,11 +128,21 @@ function M.verdict_of(st,tid,need)
       return 'checking',string.format('fails %d/%d',fails,need)
     end
     if is_list(pend) then return 'checking','attempt' end
+    if d(ctl.stats)[tid]==nil then  -- a13-143 A (review): the reserve tier counts this tunnel (see py)
+      local rst=d(d(ctl.prov).rst)
+      local rf=d(rst.fails)[tid]
+      rf=num(rf) and math.floor(rf) or 0
+      if rf>=need then return 'dead',string.format('fails %d/%d',rf,need) end
+      if rf>0 then return 'checking',string.format('fails %d/%d',rf,need) end
+      if is_list(d(rst.pending)[tid]) then return 'checking','attempt' end
+    end
     if num(t.ok_since) then
       local good=d(ctl.good)[tid]
       if isnull(good) or good==t.server or t.sites_confirmed==true then return 'alive',nil end
+      if judged_yes(ready,tid,t.server) then return 'alive','sites' end
       return 'unchecked','server-changed'
     end
+    if judged_yes(ready,tid,t.server) then return 'alive','sites' end
     return 'unchecked','no-check'
   end
   if m~=nil then
@@ -282,7 +300,7 @@ local function servers_of(inp,pair)
       local state,why
       if s.usable==false or s.enabled==false then state,why='off','disabled'
       elseif num(blocked[sid]) and (not num(clock) or blocked[sid]>clock) then state,why='paused','held'
-      elseif act[1] then state,why=verdict_of(st,act[1],need)
+      elseif act[1] then state,why=verdict_of(st,act[1],need,d(inp._ready).items)
       else
         local w=warm[sid]
         local has=type(w)=='table' and next(w)~=nil
@@ -383,7 +401,7 @@ local function route(inp,tid,servers,lanes_in)
       since=NULL,facts={tunnel=NULL,icmp=NULL},servers={n=0,alive=0,unchecked=0,dead=0},lane=NULL}
   end
   local proto=proto_of(st,tid)
-  local state,why=verdict_of(st,tid)
+  local state,why=verdict_of(st,tid,nil,d(inp._ready).items)
   local t=tunnels(st)[tid]
   local m=members(st)[tid]
   local sid,host,port=nil,nil,nil
@@ -437,7 +455,7 @@ local function lanes_of(inp,servers)
       elseif dom==0 and nets==0 then state,why='empty','no-targets'
       elseif via==nil then state,why='unchecked','no-tunnel'
       else
-        state,why=verdict_of(st,via)
+        state,why=verdict_of(st,via,nil,d(inp._ready).items)
         local p=tid and d(st.pending)[tid] or nil
         if (state=='alive' or state=='unchecked') and tid~=nil and type(p)=='table' and p[1]~=nil then state,why='checking','attempt' end
       end
@@ -746,9 +764,13 @@ function M.build(inp)
   if head.key=='ok' and head.level=='ok' then
     local lost=0
     for _,lane in ipairs(out.lanes) do if lane.state=='dead' then lost=lost+1 end end
-    if reserve.state=='dead' or lost>0 then
+    local prov=d(d(inp.st).providers).state=='carrying'
+    if reserve.state=='dead' or lost>0 or prov then
       local ru,en='Основной VPN работает','Primary VPN is up'
-      if reserve.state=='dead' then ru,en=ru..' · резерв недоступен',en..' · backup unavailable' end
+      if prov then  -- a13-143 A (review): the reserve PROVIDER carries (see py)
+        ru,en='VPN работает через резервного провайдера','VPN works via the backup provider'
+        if reserve.state=='dead' then ru,en=ru..' · основной недоступен',en..' · primary unavailable' end
+      elseif reserve.state=='dead' then ru,en=ru..' · резерв недоступен',en..' · backup unavailable' end
       if lost>0 then ru,en=ru..' · недоступно линий: '..lost,en..' · lines down: '..lost end
       head.level,head.text,head.text_en='warn',ru,en
     end

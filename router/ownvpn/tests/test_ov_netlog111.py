@@ -84,7 +84,7 @@ UNIT = [
     {'op': 'step', 'now': 100.0, 'wall': W0 + 100, 'obs': obs(True), 'cfg': {'min_s': 10}},
     {'op': 'step', 'now': 101.0, 'wall': W0 + 101, 'obs': obs(True)},
     {'op': 'step', 'now': 102.0, 'wall': W0 + 102, 'obs': obs(False)},
-    {'op': 'feed', 'now': 102.5, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'), ('server', 's1'))},  # no episode yet
+    {'op': 'feed', 'now': 102.5, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'), ('server', 's1'))},  # no episode yet: a PRE line
     {'op': 'step', 'now': 103.0, 'wall': W0 + 103, 'obs': obs(False)},
     {'op': 'step', 'now': 104.0, 'wall': W0 + 104, 'obs': obs(False, mem=250000, load=180)},  # 3 s since the last answer: opens
     {'op': 'feed', 'now': 104.2, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'), ('server', 's1'), ('rtt', 1.5))},
@@ -159,7 +159,7 @@ class NL1Unit(unittest.TestCase):
         out = unit_py(UNIT)
         r = out['r']
         self.assertEqual(r[2], [])
-        self.assertFalse(r[3])  # no open episode: no step
+        self.assertFalse(r[3])  # no open episode: no step yet (a13-143: kept as a PRE line, the episode takes it when it opens)
         lost = r[5]
         self.assertEqual([e[0] for e in lost], ['lost'])
         self.assertEqual(lost[0][1]['u0'], 101.0)
@@ -175,15 +175,16 @@ class NL1Unit(unittest.TestCase):
         self.assertEqual(ep['code'], C('OWN-SETTING-SAVED'))
         self.assertEqual(ep['mem'], 250000)
         self.assertEqual(ep['load'], 180)
-        self.assertEqual([x[1] for x in ep['steps']], [C('OWN-PROBE-FAIL'), C('OWN-SERVER-CHANGE'), C('OWN-SETTING-SAVED'),
-                                                     C('OWN-OVPN-HOST-TRY'), C('OWN-TRANSITION')])
-        self.assertEqual(ep['steps'][0][0], 32)  # 104.2 - 101.0
+        self.assertEqual([x[1] for x in ep['steps']], [C('OWN-PROBE-FAIL'), C('OWN-PROBE-FAIL'), C('OWN-SERVER-CHANGE'),
+                                                     C('OWN-SETTING-SAVED'), C('OWN-OVPN-HOST-TRY'), C('OWN-TRANSITION')])
+        self.assertEqual((ep['steps'][0][0], ep['steps'][1][0]), (15, 32))  # a13-143: the PRE line 102.5 - 101.0; 104.2 - 101.0
         self.assertNotIn('x' * 32, json.dumps(ep))  # a secret-like field is never a step field
         self.assertEqual(r[15], [1, 1, 1])
         self.assertEqual([e[0] for e in r[18]], ['blip'])
         wan_ep = r[28][0][1]
         self.assertEqual(wan_ep['cause'], 'wan')
-        self.assertEqual(wan_ep['wan_s'], 23)  # rc3: the slow tick's WAN verdict covers its 8 s
+        self.assertEqual(wan_ep['wan_s'], 27)  # rc3: the slow tick's WAN verdict covers its 8 s; a13-143: + the PRE tick 148 (1) and the
+        # opening tick 151 (3) - 147 .. 174 under a WAN-down verdict (was 23: the two ticks before the episode opened were dropped)
         self.assertEqual(wan_ep['gap_s'], 0)
         self.assertIsNone(r[29])  # held by the budget
         st = r[30]
@@ -340,6 +341,53 @@ class NL1Unit(unittest.TestCase):
         self.assertIsNone(r[5])  # the lane's episode is never told on its own
         self.assertEqual([(e[0], e[1]['role']) for e in r[8]], [('back', 'lane')])
         self.assertIsNone(r[9])  # a lane-only loss: no notice
+
+    def test_a143_short_wan_drop_before_the_open_says_wan(self):
+        """a13-143 (MT3000 field log 19.12.2026 03:21, version -142): the uplink apclix0 dropped for ~20 s; VPN-OWN-060 .. 061 in the
+        journal, but VPN-OWN-670 said cause=unknown wan_s=0 (seconds=22.5). The episode starts at the last answer yet opens only at the
+        tick >= OPEN_S s later: the first tick without an answer (1.5 s after it) gave the WAN-down verdict and the daemon said 060 then
+        (note_once: ONCE per WAN outage) - both were dropped, and the opening slow tick's own verdict too. Now the PRE facts (the
+        verdicts, the lines said since the last answer) belong to the episode: cause wan, code 060, wan_s 10 - both twins alike"""
+        steps = [{'op': 'step', 'now': 1000.0, 'wall': W0 + 1000, 'obs': obs(True), 'cfg': {'min_s': 10}},
+                 {'op': 'step', 'now': 1001.5, 'wall': W0 + 1001, 'obs': obs(False, wan=False), 'cfg': {'min_s': 10}},  # 1.5 s: no open
+                 {'op': 'feed', 'now': 1001.6, 'code': C('OWN-WAN-DOWN'), 'fields': F(('all_dead', False), ('password', 'x' * 40))},
+                 {'op': 'state'},
+                 {'op': 'step', 'now': 1009.0, 'wall': W0 + 1009, 'obs': obs(False, wan=False), 'cfg': {'min_s': 10}},  # opens (slow tick)
+                 {'op': 'step', 'now': 1016.5, 'wall': W0 + 1016, 'obs': obs(False, wan=True), 'cfg': {'min_s': 10}},  # the WAN is back
+                 {'op': 'feed', 'now': 1016.6, 'code': C('OWN-WAN-BACK'), 'fields': F(('channel', 'c0'))},
+                 {'op': 'step', 'now': 1022.5, 'wall': W0 + 1022, 'obs': obs(True), 'cfg': {'min_s': 10}},  # the tunnel answers again
+                 {'op': 'state'}]
+        r = self.rc3(steps)
+        self.assertFalse(r[2])  # no episode yet: kept as a PRE line, no step
+        self.assertEqual([x['c'] for x in r[3]['pre']], [C('OWN-WAN-DOWN')])
+        self.assertNotIn('x' * 32, json.dumps(r[3]))  # a secret-like field never reaches the state file
+        self.assertEqual(r[3]['trk']['c0'].get('pw'), 2)
+        self.assertEqual([e[0] for e in r[4]], ['lost'])
+        ep = r[7][0][1]
+        self.assertEqual((r[7][0][0], ep['ds'], ep['cause'], ep['code'], ep['wan_s']), ('back', 225, 'wan', C('OWN-WAN-DOWN'), 10))
+        self.assertEqual([x[1] for x in ep['steps']], [C('OWN-WAN-DOWN'), C('OWN-WAN-BACK')])
+        self.assertEqual(ep['steps'][0][0], 16)  # 1001.6 - 1000.0
+        self.assertNotIn('pre', r[8])
+        self.assertNotIn('pw', r[8]['trk']['c0'])
+        # the verdicts alone (060 said in an earlier outage): the PRE tick + the opening tick count -> 7 of 10 s (was 3: unknown)
+        r = self.rc3([{'op': 'step', 'now': 100.0, 'wall': W0 + 100, 'obs': obs(True)},
+                      {'op': 'step', 'now': 101.0, 'wall': W0 + 101, 'obs': obs(False, wan=False)},
+                      {'op': 'step', 'now': 104.0, 'wall': W0 + 104, 'obs': obs(False, wan=False)},
+                      {'op': 'step', 'now': 107.0, 'wall': W0 + 107, 'obs': obs(False, wan=False)},
+                      {'op': 'step', 'now': 110.0, 'wall': W0 + 110, 'obs': obs(True)}])
+        ep = r[4][0][1]
+        self.assertEqual((ep['ds'], ep['wan_s'], ep['cause']), (100, 7, 'wan'))
+        # a channel that answers again before OPEN_S: nothing opens, the PRE line and facts go with the answer
+        r = self.rc3([{'op': 'step', 'now': 200.0, 'wall': W0 + 200, 'obs': obs(True)},
+                      {'op': 'step', 'now': 201.0, 'wall': W0 + 201, 'obs': obs(False, wan=False)},
+                      {'op': 'feed', 'now': 201.5, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'))},
+                      {'op': 'step', 'now': 202.0, 'wall': W0 + 202, 'obs': obs(True)},
+                      {'op': 'feed', 'now': 202.5, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'))},  # nothing pending: dropped
+                      {'op': 'state'}])
+        self.assertEqual(r[0:5], [[], [], False, [], False])
+        self.assertEqual((r[5]['items'], r[5]['blips'], r[5]['open']), ([], [], {}))
+        self.assertNotIn('pre', r[5])
+        self.assertEqual(r[5]['trk']['c0'], {'ok': 202.0, 't': 202.0, 'c': 't1'})
 
     def test_hold_keeps_the_episode(self):
         """stick week 2: the return to GL / the hold until GL's VPN answers keeps the LAN dark - the episode goes on through it and ends
@@ -721,6 +769,31 @@ class NL5App(unittest.TestCase):
             self.assertEqual(_norm(b), _norm(a), name)
         self.assertEqual(_norm(ov_exec.read_json(os.path.join(cl['conf'], 'netloss-hist.json'))),
                          _norm(ov_exec.read_json(os.path.join(cp['conf'], 'netloss-hist.json'))))
+
+    def test_a143_short_wan_drop_app(self):
+        """a13-143 (field log 19.12.2026 03:21): the App - VPN-OWN-060 said right after the first tick without an answer (the daemon's
+        order: observe, then decide / say) reaches the episode that opens at the next tick: VPN-OWN-670 cause=wan code=VPN-OWN-060 wan_s=10
+        seconds=22.5 (was cause=unknown wan_s=0) - both twins alike"""
+        ticks = [{'now': 998 + i, 'probes': {'t1': {'ok': True}}} for i in range(3)]
+        ticks += [{'now': 1001.5, 'probes': {'t1': {'ok': False}}, 'wan': False},
+                  {'now': 1001.6, 'say': [C('OWN-WAN-DOWN'), [['all_dead', False]]]},
+                  {'now': 1009.0, 'probes': {'t1': {'ok': False}}, 'wan': False},
+                  {'now': 1016.5, 'probes': {'t1': {'ok': False}}, 'wan': True},
+                  {'now': 1016.6, 'say': [C('OWN-WAN-BACK'), [['channel', 'c0']]]},
+                  {'now': 1022.5, 'probes': {'t1': {'ok': True}}}]
+        outs = []
+        for name, run in (('py', app_py), ('lua', lua)):
+            if name == 'lua' and LUA is None:
+                continue
+            c = self.case('a143' + name, ticks=ticks)
+            out = run(c)
+            back = [x for x in out['said'] if x.startswith(C('OWN-NET-BACK'))]
+            self.assertEqual(len(back), 1, name)
+            for want in ('seconds=22.5', 'cause=wan', 'code=' + C('OWN-WAN-DOWN'), 'wan_s=10', 'steps=2'):
+                self.assertIn(want, back[0], name)
+            outs.append(_live(out['said']))
+        if len(outs) == 2:
+            self.assertEqual(outs[1], outs[0])
 
     def test_daemon_restart(self):
         """a restart in the same boot: the open episode goes on (closed by the next answer); the predecessor's last answers never open a
