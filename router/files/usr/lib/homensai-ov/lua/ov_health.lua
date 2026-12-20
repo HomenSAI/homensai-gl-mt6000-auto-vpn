@@ -293,6 +293,36 @@ function M.quality(q,tid,sid,ok,rtt,now,cfg,dead,carrier)
   q2[tid]=r
   return q2,out
 end
+M.Q_SITE=30  -- a13-145 (owner 20.12, see py)
+M.SITE_RETRY=60  -- Codex 145 H2 (see py)
+M.SITE_TRIES=3
+local function fin(v) return type(v)=='number' and v==v and v~=math.huge and v~=-math.huge end
+function M.site_due(memo,tid,carrier,ok,noyes,now)  -- a13-145 (see py)
+  local m={}
+  if type(memo)=='table' then
+    for k,v in pairs(memo) do
+      if type(k)=='string' and type(v)=='table' and #v==3 and fin(v[1]) and fin(v[2]) and fin(v[3]) then m[k]={v[1],v[2],math.floor(v[3])} end
+    end
+  end
+  if not (fin(noyes) and noyes>=0 and fin(now)) then return m,false end
+  if carrier~=true or ok~=true or noyes<M.Q_SITE then return m,false end
+  local start=now-noyes
+  local r=m[tid]
+  if r~=nil and math.abs(r[1]-start)<1.0 then
+    if r[3]>=M.SITE_TRIES or now-r[2]<M.SITE_RETRY then return m,false end
+    m[tid]={r[1],now,r[3]+1}
+    return m,true
+  end
+  m[tid]={start,now,1}
+  return m,true
+end
+function M.site_uncount(memo,tid)  -- a13-145 (Codex 145 r2 H2, see py)
+  local m={}
+  if type(memo)=='table' then for k,v in pairs(memo) do m[k]=v end end
+  local r=m[tid]
+  if type(r)=='table' and #r==3 and fin(r[3]) then m[tid]={r[1],r[2],math.max(0,math.floor(r[3])-1)} end
+  return m
+end
 function M.quality_keep(q,tids)
   local o={}
   if type(q)~='table' then return o end

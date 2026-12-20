@@ -147,7 +147,7 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at):
         else:
             # a13-137 R2-8 (Codex 6.3 re-review №8): a light miss is inconclusive too - it breaks the row of full failures
             e.update({'state': 'unsure', 'why': 'light-miss', 'full': True, 'urgent': True, 'fails': 0, 'rxlive': False})
-        return e['state']
+        return _nos(e, at)
     j = ov_judge.judge({'ping': False, 'rx10': rx10, 'sites': sites})
     if j['verdict'] == 'alive' and j['kind'] == 'active':
         e.update({'state': 'yes', 'why': 'sites', 'fails': 0, 'full': False, 'urgent': False, 'rxlive': False})
@@ -161,7 +161,29 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at):
     else:
         # a13-137 F8 (review C8 / P6): an inconclusive check between two failures breaks the row («DEAD_N in a row» is in a row)
         e.update({'state': 'unsure', 'why': j['why'], 'full': True, 'urgent': False, 'fails': 0, 'rxlive': False})
+    return _nos(e, at)
+
+
+NOYES_FRESH = 20  # s: a13-145 (Codex 145 M2) - noyes goes on the probe only while the last check started at most this long ago
+
+
+def _nos(e, at):
+    """a13-145: e['nos'] = the start of the current row of checks through which NO site opened (None while «yes»); a check where any
+    site opened (Codex 145 M2: two of six = «unsure», yet the sites open) starts the row anew at its own start"""
+    if e.get('state') == 'yes':
+        e['nos'] = None
+    elif not _num(e.get('nos')) or (_num(e.get('ok')) and e['ok'] >= 1):
+        e['nos'] = at
     return e['state']
+
+
+def noyes(m, key, idn, now):
+    """a13-145 (owner 20.12): -> s since the map last saw no site «yes» start for this identity (the checks since then all missed,
+    rounded to 0.1 s), else None (a «yes» now, never checked, a new identity)"""
+    e = _get(m, key, idn)
+    if e is None or e.get('state') == 'yes' or not _num(e.get('nos')) or now < e['nos']:
+        return None
+    return math.floor((now - e['nos']) * 10 + 0.5) / 10.0
 
 
 def none_opened(sites):
@@ -209,6 +231,13 @@ def stamp(probes, m, idns, now, c):
         idn = (idns or {}).get(tid)
         age = fresh(m, tid, idn, now, c) if idn is not None else None
         q['ready'] = (math.floor(age * 10 + 0.5) / 10.0) if age is not None else False
+        ny = noyes(m, tid, idn, now) if idn is not None else None
+        le = _get(m, tid, idn) if ny is not None else None
+        if ny is not None and _num(le.get('net')) and le['net'] >= 1 and _num(le.get('at')) and 0 <= now - le['at'] <= NOYES_FRESH:
+            # the last check failed on the NETWORK (not DNS / the check) and is recent (Codex 145 M2: a stalled check proves nothing new)
+            q['noyes'] = ny  # a13-145: s without a site «yes» (ov_health.site_due: a carrier leaves after Q_SITE s)
+        else:
+            q.pop('noyes', None)
         if idn is not None and dead(m, tid, idn):
             q['dead'] = True  # a13-137 (Nano a137r4 X1): the map's confirmed death (DEAD_N active failures) - evidence for the provider level
         if idn is not None and dead(m, tid, idn) and q.get('ok') is True:

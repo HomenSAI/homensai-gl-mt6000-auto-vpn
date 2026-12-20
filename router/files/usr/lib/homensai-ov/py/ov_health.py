@@ -344,6 +344,57 @@ def quality(q, tid, sid, ok, rtt, now, cfg=None, dead=False, carrier=False):
     return q, out
 
 
+# a13-145 (owner 20.12.2026 «Да, разрешаю, делай уход при потерях 70 %»; MT3000 night matrix 144: loss70 kept the LAN 123-181 s without
+# sites, the tunnel alive by the odd ping / its traffic, so neither the dead path nor the loss window above ever fired): a CARRIER whose
+# readiness map (ov_online) has opened no site for Q_SITE s - every check of the run failed and the last one failed on the network
+# (ov_online.stamp 'noyes') - gives ONE failure signal per such run, whatever q_switch says: VPN-OWN-522 why=sites -> ov_ctl.signal_target
+# -> the normal server change to the next live server of the same protocol (never a dead verdict, a bridge or «all dead»; signal_max/h).
+Q_SITE = 30
+
+
+SITE_RETRY = 60  # s: Codex 145 H2 - the same run signals again after this long (the controller may have refused the change: a gate)
+SITE_TRIES = 3  # at most this many signals per run (each one also spends the hourly signal_max budget)
+
+
+def _fin(v):
+    return _num(v) and math.isfinite(v)
+
+
+def site_due(memo, tid, carrier, ok, noyes, now):
+    """a13-145: memo = {tid: [the start of the run, the time of its last signal, signals]} (health.json 'qs') -> (memo2, fire).
+    fire = a carrier whose probe answered on this tick (a failed one is the dead path's business), noyes >= Q_SITE, and this run (now -
+    noyes, to 1 s) not signalled yet - or (Codex 145 H2: the controller may have refused the change) signalled SITE_RETRY s ago and fewer
+    than SITE_TRIES times. A missing noyes never clears the memo. Only finite numbers count (Codex 145 L1: the same in Lua)."""
+    m = {}
+    if isinstance(memo, dict):
+        for k, v in memo.items():
+            if isinstance(k, str) and isinstance(v, list) and len(v) == 3 and all(_fin(x) for x in v):
+                m[k] = [v[0], v[1], int(v[2])]
+    if not (_fin(noyes) and noyes >= 0 and _fin(now)):
+        return m, False
+    if carrier is not True or ok is not True or noyes < Q_SITE:
+        return m, False
+    start = now - noyes
+    r = m.get(tid)
+    if r is not None and abs(r[0] - start) < 1.0:
+        if r[2] >= SITE_TRIES or now - r[1] < SITE_RETRY:
+            return m, False
+        m[tid] = [r[0], now, r[2] + 1]
+        return m, True
+    m[tid] = [start, now, 1]
+    return m, True
+
+
+def site_uncount(memo, tid):
+    """a13-145 (Codex 145 r2 H2): a site signal that was NOT issued (nothing to change to, the hourly budget held, the probe failed) gives
+    its try back - it stays paced by SITE_RETRY (the time is kept) but never uses up the run's SITE_TRIES"""
+    m = dict(memo) if isinstance(memo, dict) else {}
+    r = m.get(tid)
+    if isinstance(r, list) and len(r) == 3 and _fin(r[2]):
+        m[tid] = [r[0], r[1], max(0, int(r[2]) - 1)]
+    return m
+
+
 def quality_keep(q, tids):
     """Only the records of the tunnels that still exist."""
     return {k: v for k, v in q.items() if k in tids} if isinstance(q, dict) else {}

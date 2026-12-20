@@ -150,10 +150,10 @@ class Pure(unittest.TestCase):
         self.assertEqual(r[10], 'unsure')  # a light miss
         self.assertEqual(r[11], 'full')  # ... the full judge at once
         self.assertIsNone(r[12])  # the latest answer is not «yes»: no move
-        self.assertEqual(r[13], {'t1': {'ok': True, 'ready': False}, 't2': {'ok': True, 'ready': False}})
+        self.assertEqual(r[13], {'t1': {'ok': True, 'ready': False, 'noyes': 1.0}, 't2': {'ok': True, 'ready': False}})  # a13-145: 1 s without a site
         self.assertIsNone(r[15])  # the urgent check started: not due again at once
         self.assertEqual((r[16], r[17], r[18], r[19]), ('no', False, 'no', True))  # DEAD_N = 2 active failures
-        self.assertEqual(r[20], {'t1': {'ok': False, 'ready': False, 'judged': 'dead-active', 'dead': True}})  # the ping / traffic «ok» loses
+        self.assertEqual(r[20], {'t1': {'ok': False, 'ready': False, 'judged': 'dead-active', 'dead': True, 'noyes': 3.0}})  # the ping / traffic «ok» loses
         self.assertEqual((r[21], r[22]), ('no', True))  # an older result is ignored
         # a13-137 F2: data arriving no longer saves a tunnel through which no site opens - it only asks DEAD_N + 1 failures (3rd here)
         self.assertEqual((r[23], r[24]), ('no', True))

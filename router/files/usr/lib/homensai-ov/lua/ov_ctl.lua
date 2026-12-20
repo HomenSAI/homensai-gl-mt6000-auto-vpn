@@ -472,6 +472,7 @@ local function answer_void(s,tid,sid,now)  -- a12-112 F3: taken on a check's ans
   local b=s.blocked[sid]
   return num(tk) and num(fa) and fa>=tk and num(b) and b>now
 end
+M.TAKE_PROVEN=30  -- a13-145 (see py)
 M.TVOID_WINDOW=60  -- a12-112 H1 (see py)
 local function tvoid_note(s,sid,ok,now,cfg)  -- a12-112 H1: a failed real attempt taken on a check's answer voids the answers (see py)
   local tk=(s.ttake or {})[sid]
@@ -1111,6 +1112,17 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
       if num(x.ok_since) and now-x.ok_since>=cfg.walk_fresh and (tonumber(s.fails[tid]) or 0)==0 then s.walk_ep[tid]=nil end
     end
     if next(s.walk_ep)==nil then s.walk_ep=nil end
+  end
+  if s.ttake~=nil then  -- a13-145: a take on a check's answer proven by real carrying is dropped (see py)
+    for _,t in ipairs(model.tunnels or {}) do
+      local tid,sid=t.id,t.active
+      local x=s.stats[tid] or {}
+      local tk=type(sid)=='string' and s.ttake[sid] or nil
+      if num(tk) and s.pending[tid]==nil and (tonumber(s.fails[tid]) or 0)==0 and parsed[tid]~=nil and parsed[tid].ok
+        and num(x.ok_since) and x.ok_since>=tk and now-x.ok_since>=M.TAKE_PROVEN and M._fresh_answer(probes,tid)
+        and type(probes[tid])=='table' and num(probes[tid].ready) then s.ttake[sid]=nil end  -- Codex 145 M1 (see py)
+    end
+    if next(s.ttake)==nil then s.ttake=nil end
   end
   if s.ovdone~=nil then  -- a12-110 seed590: the walk-end latch of a member WITHOUT an episode ends when it answers (see py)
     for _,tid in ipairs(tids) do

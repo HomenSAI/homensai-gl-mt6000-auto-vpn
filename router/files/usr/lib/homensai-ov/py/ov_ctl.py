@@ -741,6 +741,7 @@ def answer_void(s, tid, sid, now):
     return _num(tk) and _num(fa) and fa >= tk and _num(b) and b > now
 
 
+TAKE_PROVEN = 30  # s: a13-145 - a take on a check's answer is proven by this long unbroken carrying with a fresh active answer (decide)
 TVOID_WINDOW = 60  # s: a12-112 H1 - a failed real attempt this soon after its take on a check's answer voids the answer (pending / cold waits)
 
 
@@ -1528,6 +1529,23 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
             s['walk_ep'].pop(tid)
     if 'walk_ep' in s and not s['walk_ep']:
         s.pop('walk_ep')
+    if s.get('ttake'):
+        # a13-145 (MT3000 20.12 matrix r1-01 reserve_dies_main_ok: s52 was taken on the test's answer at 454898, CARRIED the LAN ~110 s with
+        # its sites, then died with the whole provider; its take still stood, so answer_void read that ordinary later failure as «the
+        # attempt on an answer failed» and voided every new answer of s52 for its ~1800 s block - the test said 542 s52 every ~15 s for
+        # 167 s, the reserve died meanwhile and the LAN stayed dark): a take is PROVEN once its server carried real traffic - the tunnel with
+        # that server active answered TAKE_PROVEN s unbroken (no miss, nothing pending) with a fresh ACTIVE answer now (a handshake-only
+        # server never gets one) - the take is dropped; a later failure of that server is an ordinary failure, its answers count again
+        for tp_t in model.get('tunnels', []):
+            tp_id, tp_sid = tp_t.get('id'), tp_t.get('active')
+            tp_x = s['stats'].get(tp_id) or {}
+            tp_k = s['ttake'].get(tp_sid) if isinstance(tp_sid, str) else None
+            if _num(tp_k) and tp_id not in s['pending'] and int(s['fails'].get(tp_id) or 0) == 0 and parsed.get(tp_id, (False,))[0] \
+                    and _num(tp_x.get('ok_since')) and tp_x['ok_since'] >= tp_k and now - tp_x['ok_since'] >= TAKE_PROVEN \
+                    and _fresh_answer(probes, tp_id) and isinstance(probes.get(tp_id), dict) and _num(probes[tp_id].get('ready')):  # Codex 145 M1: a STAMPED site «yes»
+                s['ttake'].pop(tp_sid)
+        if not s['ttake']:
+            s.pop('ttake')
     if s.get('ovdone'):
         # a12-110 seed590 (Fable stage 5, the stateful seed 590 on the -111 tree: G-OV): the walk-end latch of an OpenVPN member WITHOUT a
         # failure episode (a dead reserve: its latch key is 0) ends when the member answers - its next death is a new walk whose end must be

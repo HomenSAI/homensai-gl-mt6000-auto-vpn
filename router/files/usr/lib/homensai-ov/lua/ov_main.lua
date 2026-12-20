@@ -6531,6 +6531,19 @@ function App:analog_step(model,probes,st,now,hf)
     if o.force then signals[#signals+1]={tid,'OWN-QUALITY-FAIL',plus({{'hold',cfg.q_hold}})} end
   end
   hf.q=q
+  local qs=H.quality_keep(hf.qs,tids)
+  for _,tid in ipairs(tids) do  -- a13-145 (owner 20.12, see py): no site through a carrier for Q_SITE s = one signal per run
+    local p=probes[tid]
+    local fire
+    qs,fire=H.site_due(qs,tid,cset[tid]==true and pending[tid]==nil,p.ok==true,p.noyes,now)
+    local had=false
+    for _,x in ipairs(signals) do if x[1]==tid then had=true end end
+    if fire and not had then
+      signals[#signals+1]={tid,'OWN-QUALITY-FAIL',{{'tunnel',tid},{'server',wg[tid] and wg[tid].active or nil},{'carrier',true},
+        {'hold',H.Q_SITE},{'why','sites'},{'noyes',p.noyes}}}
+    end
+  end
+  hf.qs=qs
   local tp={}
   if type(hf.tp)=='table' then for k,v in pairs(hf.tp) do tp[k]=v end end
   local run=type(tp.run)=='table' and tp.run or nil
@@ -6598,6 +6611,12 @@ function App:analog_step(model,probes,st,now,hf)
           {'limit',math.floor(cfg.signal_max)}},now)
       end
     end
+  end
+  for _,sg in ipairs(signals) do  -- a13-145 (Codex 145 r2 H2, see py): a site signal not issued gives its try back
+    local site=false
+    for _,v in ipairs(sg[3]) do if v[1]=='why' and v[2]=='sites' then site=true end end
+    local p=probes[sg[1]]
+    if site and not (type(p)=='table' and p.force==sg[2]) then hf.qs=H.site_uncount(hf.qs,sg[1]) end
   end
   return probes
 end
@@ -9795,7 +9814,7 @@ function App:cmd_tick()
   end
   -- stage A (№2): the next tick's lateness is measured from the END of this one
   local hw={h=H.tick_end(h,self.ctx:clock()),notes=notes}
-  for _,x in ipairs({'q','tp','sig','once'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
+  for _,x in ipairs({'q','qs','tp','sig','once'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
   E.write_json(self:r('health.json'),hw,false)
   return code
 end

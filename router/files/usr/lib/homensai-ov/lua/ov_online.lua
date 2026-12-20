@@ -13,6 +13,7 @@ M.UCI={online_carrier='online_carrier_s',online_reserve='online_reserve_s',onlin
   online_strict='online_strict'}  -- the product UCI option of each key (see py)
 M.SWEEP_ACTIVE=false  -- owner 13.12: the sweep is not wired in -137 (see py)
 M.DEAD_N=2
+M.NOYES_FRESH=20  -- a13-145 (Codex 145 M2, see py)
 M.JOBS=4
 M.JOB_MAX=Judge.WEB_TMO+12
 M.STATES={'unchecked','yes','unsure','no'}
@@ -101,7 +102,7 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at)  -- (see py)
     else
       e.state='unsure';e.why='light-miss';e.full=true;e.urgent=true;e.fails=0;e.rxlive=false  -- a13-137 R2-8 (see py)
     end
-    return e.state
+    return M._nos(e,at)
   end
   local j=Judge.judge({ping=false,rx10=rx10,sites=sites})
   if j.verdict=='alive' and j.kind=='active' then
@@ -113,7 +114,18 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at)  -- (see py)
   else  -- a13-137 F8: an inconclusive check breaks the row (see py)
     e.state='unsure';e.why=j.why;e.full=true;e.urgent=false;e.fails=0;e.rxlive=false
   end
+  return M._nos(e,at)
+end
+
+function M._nos(e,at)  -- a13-145 (see py)
+  if e.state=='yes' then e.nos=nil elseif not num(e.nos) or (num(e.ok) and e.ok>=1) then e.nos=at end  -- Codex 145 M2 (see py)
   return e.state
+end
+
+function M.noyes(m,key,idn,now)  -- a13-145 (see py)
+  local e=get(m,key,idn)
+  if e==nil or e.state=='yes' or not num(e.nos) or now<e.nos then return nil end
+  return r1(now-e.nos)
 end
 
 function M.none_opened(sites)  -- (see py)
@@ -147,6 +159,11 @@ function M.stamp(probes,m,idns,now,c)  -- (see py)
       local age=nil
       if idn~=nil then age=M.fresh(m,tid,idn,now,c) end
       if age~=nil then q.ready=r1(age) else q.ready=false end
+      local ny=nil
+      if idn~=nil then ny=M.noyes(m,tid,idn,now) end
+      local le=ny~=nil and get(m,tid,idn) or nil
+      if le==nil or not num(le.net) or le.net<1 or not num(le.at) or now-le.at<0 or now-le.at>M.NOYES_FRESH then ny=nil end  -- the last check failed on the NETWORK (see py)
+      q.noyes=ny  -- a13-145: s without a site «yes» (see py)
       if idn~=nil and M.dead(m,tid,idn) then q.dead=true end  -- a13-137 (Nano X1): the map's confirmed death (see py)
       if idn~=nil and M.dead(m,tid,idn) and q.ok==true then
         q.ok=false;q.judged='dead-active';q.passive=nil;q.nocap=nil;q.web_age=nil

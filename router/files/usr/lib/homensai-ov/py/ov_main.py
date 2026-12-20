@@ -10384,7 +10384,7 @@ class App:
                 pass
         # stage A (№2): the next tick's lateness is measured from the END of this one (a plan inside a tick is no stall)
         hw = {'h': ov_health.tick_end(h, self.ctx.clock()), 'notes': notes}
-        for x in ('q', 'tp', 'sig', 'once'):  # a12-110: the quality windows, the throughput memory, the signal budget, the hourly codes (RAM)
+        for x in ('q', 'qs', 'tp', 'sig', 'once'):  # a13-145 (Codex 145 H1): + qs, the site-signal memo; a12-110: the quality windows, the throughput memory, the signal budget, the hourly codes (RAM)
             if hf.get(x) is not None:
                 hw[x] = hf[x]
         ov_exec.write_json(self.r('health.json'), hw, sync=False)
@@ -10797,6 +10797,16 @@ class App:
             if o['force']:
                 signals.append((tid, 'OWN-QUALITY-FAIL', f + [['hold', cfg['q_hold']]]))
         hf['q'] = q
+        qs = ov_health.quality_keep(hf.get('qs'), sorted(probes))
+        for tid in sorted(probes):  # a13-145 (owner 20.12): a carrier through which no site opened for Q_SITE s = one signal per run
+            p = probes[tid]
+            qs, fire = ov_health.site_due(qs, tid, tid in carriers and tid not in st.get('pending', {}), p.get('ok') is True,
+                                          p.get('noyes'), now)
+            if fire and tid not in [x[0] for x in signals]:
+                signals.append((tid, 'OWN-QUALITY-FAIL', [['tunnel', tid], ['server', wg[tid]['active'] if tid in wg else None],
+                                                          ['carrier', True], ['hold', ov_health.Q_SITE], ['why', 'sites'],
+                                                          ['noyes', p.get('noyes')]]))
+        hf['qs'] = qs
         tp = dict(hf['tp']) if isinstance(hf.get('tp'), dict) else {}
         run = tp.get('run') if isinstance(tp.get('run'), dict) else None
         if run is not None:
@@ -10850,6 +10860,9 @@ class App:
             else:
                 self.say_hourly(hf, 'signal-held', C('OWN-SIGNAL-HELD'), [['tunnel', tid], ['why', key], ['used', len(sig)],
                                                                          ['limit', int(cfg['signal_max'])]], now)
+        for tid, key, f in signals:  # a13-145 (Codex 145 r2 H2): a site signal not issued gives its try back
+            if ['why', 'sites'] in f and not (isinstance(probes.get(tid), dict) and probes[tid].get('force') == key):
+                hf['qs'] = ov_health.site_uncount(hf.get('qs'), tid)
         return probes
 
     # a13-130 judge of a tunnel's liveness (owner 07.12: one function in its own file, one call; design reviewed with Codex) ------------
