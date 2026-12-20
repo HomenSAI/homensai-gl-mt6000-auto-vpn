@@ -17,9 +17,9 @@ import json
 import re
 import sys
 
-UI_MODULE='dashboard354'
-STYLESHEET='ui320.css'
-LEGACY_STYLESHEET='ui320.css'  # the in-memory legacy pipeline names the same file (scripts/bump-version.py renames both)
+UI_MODULE='dashboard355'
+STYLESHEET='ui321.css'
+LEGACY_STYLESHEET='ui321.css'  # the in-memory legacy pipeline names the same file (scripts/bump-version.py renames both)
 HERE=Path(__file__).resolve().parent
 VIEW=HERE/'files/www/luci-static/resources/view/homensai-vpn'
 LAZY=HERE/'files/www/luci-static/resources/homensai-vpn'

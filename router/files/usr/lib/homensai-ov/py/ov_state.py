@@ -55,6 +55,7 @@ HEAD = {
     'unchecked': ('nodata', None, 'Канал ещё не проверен', 'The channel is not checked yet'),
     'none': ('nodata', None, 'Канал ещё не поднят', 'No channel up yet'),
 }
+OFF_RU, OFF_EN = ' · серверы WireGuard основного выключены в настройках', ' · the primary WireGuard servers are switched off in the settings'  # a13-144 E
 NET = {'ok': 'up', 'bridge': 'up', 'all-dead': 'down', 'hold-wait': 'down', 'gl-hold': 'down', 'wan': 'down', 'mode-unknown': 'down'}
 STALE_TEXT = {'no-state': ('служба ещё не записала состояние', 'the service has not written the state yet'),
               'daemon': ('служба модуля не работает', 'the module service is not running'),
@@ -175,6 +176,18 @@ def verdict_of(st, tid, need=None, ready=None):
                 return 'checking', 'fails %d/%d' % (rf, need)
             if isinstance(_d(rst.get('pending')).get(tid), list) and _d(rst.get('pending')).get(tid):
                 return 'checking', 'attempt'
+            # a13-144 A2 (MT3000 matrix 19.12 -143: loss 30/70 % and a 20-s ISP drop on the reserve carrier t5 - the page said «Канал ещё не
+            # проверен», nodata, the LAN lamp unknown, while the reserve tier had t5's answer window): the reserve tier's own answer window
+            # (rst.stats ok_since) = alive by the same rule as the main tier's (its good server, else the judge's fresh «yes»)
+            rs = _d(_d(rst.get('stats')).get(tid))
+            if _num(rs.get('ok_since')):
+                rg = rst.get('good')
+                good = rg.get(tid) if isinstance(rg, dict) else None
+                if good is None or good == t.get('server') or t.get('sites_confirmed') is True:
+                    return 'alive', 'reserve'
+                if _judged_yes(ready, tid, t.get('server')):
+                    return 'alive', 'sites'
+                return 'unchecked', 'server-changed'
         if _num(t.get('ok_since')):
             good = _d(ctl.get('good')).get(tid)
             if good is None or good == t.get('server') or t.get('sites_confirmed') is True:
@@ -335,6 +348,19 @@ def _roles(inp, pair):
     return out
 
 
+def main_wg_off(inp, pair):
+    """a13-144 E (MT3000 matrix 19.12 -143: every WireGuard server of the pair's main member t1 was switched off in the settings; t1 kept
+    the LAN only as the active one (ov_model.effective), after the move to the reserve provider it left the channel - its tunnel went
+    down, no way back for 3 h and no rescue when the reserve died, while the page showed those servers as «не проверен»): True when the
+    pair has a WireGuard member with server rows and every such row is switched off (enabled / usable False)."""
+    st = _d(inp.get('st'))
+    ch = next((c for c in _l(inp.get('chans')) if isinstance(c, dict) and c.get('id') == pair['channel']), None)
+    if ch is None:
+        return False
+    rows = [s for s in _l(st.get('servers')) if isinstance(s, dict) and s.get('tunnel') in _l(ch.get('members'))]
+    return bool(rows) and all(s.get('usable') is False or s.get('enabled') is False for s in rows)
+
+
 def _servers(inp, pair):
     st = _d(inp.get('st'))
     need = _need(st)
@@ -349,7 +375,11 @@ def _servers(inp, pair):
         sid = s['id']
         act = sorted(k for k, t in tun.items() if t.get('server') == sid)
         tid = act[0] if act else s.get('tunnel')
-        if s.get('usable') is False or s.get('enabled') is False:
+        off = s.get('usable') is False or s.get('enabled') is False
+        if off and act:
+            # a13-144 E: switched off by the owner but it still holds the tunnel (VPN-OWN-179 semantics: until the move) - its real verdict
+            state, why = verdict_of(st, act[0], need, _d(inp.get('_ready')).get('items'))[0], 'disabled'
+        elif off:
             state, why = 'off', 'disabled'
         elif _num(blocked.get(sid)) and (not _num(clock) or blocked[sid] > clock):
             state, why = 'paused', 'held'
@@ -833,10 +863,13 @@ def build(inp):
         'detail': st,
     }
     # A working primary does not imply a functioning standby or every policy lane.
+    off = main_wg_off(inp, pair)
+    if head['key'] == 'all-dead' and off:
+        head.update(text=head['text'] + OFF_RU, text_en=head['text_en'] + OFF_EN)
     if head['key'] == 'ok' and head['level'] == 'ok':
         lost = sum(1 for lane in out['lanes'] if lane['state'] == 'dead')
         prov = _d(st.get('providers')).get('state') == 'carrying'
-        if reserve['state'] == 'dead' or lost or prov:
+        if reserve['state'] == 'dead' or lost or prov or off:
             ru, en = 'Основной VPN работает', 'Primary VPN is up'
             if prov:  # a13-143 A (review): the reserve PROVIDER carries - the pair's other member is the main provider's
                 ru, en = 'VPN работает через резервного провайдера', 'VPN works via the backup provider'
@@ -846,6 +879,8 @@ def build(inp):
                 ru, en = ru + ' · резерв недоступен', en + ' · backup unavailable'
             if lost:
                 ru, en = ru + ' · недоступно линий: ' + str(lost), en + ' · lines down: ' + str(lost)
+            if off:
+                ru, en = ru + OFF_RU, en + OFF_EN
             head.update(level='warn', text=ru, text_en=en)
     del inp['_s24']
     del inp['_ready']

@@ -14990,7 +14990,8 @@ class App:
         # owner 25.11 («данные из единого источника»): with «Наш VPN» the page's Channels / Servers / Journal show the module's own data -
         # the server list of the copy (id, host, country, its tunnel) and the last events of events.log (uptime s, code, fields)
         # a12-82 (the page's one information module, read only): the display name of a server (the owner's label, else the GL name)
-        srv = [{'id': s['id'], 'name': s.get('label') or s.get('name'), 'host': s.get('host'), 'country': s.get('country'), 'usable': s.get('usable') is not False,
+        srv = [{'id': s['id'], 'name': s.get('label') or s.get('name'), 'host': s.get('host'), 'country': s.get('country'), 'usable': s.get('usable') is not False, 'enabled': ov_ovprof.on(s),  # a13-144 E: the owner's switch (the page showed «не проверен»)
+               
                 'tunnel': next((t['id'] for t in model.get('tunnels', []) if s['id'] in (t.get('servers') or [])), None)}
                for s in model.get('servers', []) if isinstance(s, dict) and isinstance(s.get('id'), str)]
         evs = self.events_tail(40)

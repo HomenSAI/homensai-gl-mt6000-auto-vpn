@@ -83,14 +83,15 @@ class StatusFields(Base):
     def test_servers_events_and_clock(self):
         m = model_owner(3)
         m['servers'][1]['usable'] = False
+        m['servers'][2]['enabled'] = False  # a13-144 E: the owner's switch travels with the row
         m['servers'].append({'id': 'z1', 'host': None, 'pub': 'Z'})  # no tunnel, no country
         with open(os.path.join(self.conf, 'model.json'), 'w') as f:
             json.dump(m, f)
         self.log(['10 VPN-OWN-015', '11. VPN-OWN-015 bad=stamp', 'x VPN-OWN-015', '12.5 VPN-OWN-175 channel=c1 to=v1', '13.000 VPN-SYS-001 a=b',
                   '14.000 VPN-OWN-012x', '15.000 VPN-OWN-034 ' + 'a' * 300])
         # a12-82: + the display name (label / GL name; None here) for the page's information module
-        want = {'servers': [{'id': 's%d' % i, 'name': None, 'host': '10.9.0.%d' % i, 'country': 'de', 'usable': i != 2, 'tunnel': 't1'} for i in (1, 2, 3)]
-                + [{'id': 'z1', 'name': None, 'host': None, 'country': None, 'usable': True, 'tunnel': None}],
+        want = {'servers': [{'id': 's%d' % i, 'name': None, 'host': '10.9.0.%d' % i, 'country': 'de', 'usable': i != 2, 'enabled': i != 3, 'tunnel': 't1'} for i in (1, 2, 3)]
+                + [{'id': 'z1', 'name': None, 'host': None, 'country': None, 'usable': True, 'enabled': True, 'tunnel': None}],
                 'events': [[10.0, 'VPN-OWN-015', ''], [12.5, 'VPN-OWN-175', 'channel=c1 to=v1'], [15.0, 'VPN-OWN-034', 'a' * 200]], 'clock': 5000.25}
         for twin in TWINS:
             st = self.status(twin)

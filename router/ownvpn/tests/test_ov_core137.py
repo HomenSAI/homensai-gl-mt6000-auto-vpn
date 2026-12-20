@@ -216,11 +216,32 @@ def variant(name):
     elif name == 'unknownmode':
         st['mode'] = 'unknown'
         st['code'] = 'VPN-OWN-227'
+    elif name in ('rstats144', 'rstats144g', 'rstats144f'):
+        # a13-144 A2 (MT3000 matrix 19.12 -143: loss / a short ISP drop on the reserve carrier t5 = «Канал ещё не проверен»): the main
+        # controller does not probe it, the judge has no fresh «yes» for its server, the RESERVE tier has its answer window
+        st['tunnels'][0]['ok_since'] = None
+        st['ctl']['stats'].pop('t1')
+        x['ready']['items'][1]['at'] = 700.0
+        x['ready']['items'][1]['fresh'] = False
+        st['ctl']['prov'] = {'rst': {'fails': {'t1': 1 if name == 'rstats144f' else 0}, 'stats': {'t1': {'ring': '1111', 'ok_since': 950.0}},
+                                     'good': {'t1': 's2'} if name == 'rstats144g' else []}}
+    elif name in ('wgoff144', 'wgoff144c', 'wgoff144d'):
+        # a13-144 E (MT3000 matrix 19.12 -143: every WireGuard server of the main member switched off, the page said «не проверен»)
+        for r in st['servers']:
+            if r['tunnel'] == 't1':
+                r['enabled'] = False
+        if name == 'wgoff144c':
+            st['providers']['state'] = 'carrying'
+        if name == 'wgoff144d':
+            st['tunnels'][0]['fails'] = 2
+            st['ovpn']['v1']['verdict'] = 'dead'
+            st['ovpn']['v1']['code'] = 'VPN-OWN-109'
     return x
 
 
 VARIANTS = ('auth141', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'judged143', 'judged143x', 'judged143f', 'judged143r', 'judged143p', 'judged143c', 'changed143', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
-            'restoring', 'nores', 'ovcarrier', 'pending', 'wandown', 'unknownmode')
+            'restoring', 'nores', 'ovcarrier', 'pending', 'wandown', 'unknownmode', 'rstats144', 'rstats144g', 'rstats144f', 'wgoff144', 'wgoff144c',
+            'wgoff144d')
 
 
 def by_id(rows, i):
@@ -332,6 +353,32 @@ class Verdicts(unittest.TestCase):
         h = S.build(variant('judged143c'))['headline']
         self.assertEqual(h['level'], 'warn')
         self.assertTrue(h['text'].startswith('VPN работает через резервного провайдера · основной недоступен'), h['text'])
+
+    def test_reserve_tier_window144(self):
+        """a13-144 A2: the reserve tier's answer window (ctl.prov.rst.stats ok_since) = alive, its failure = checking, another good = unchecked"""
+        s = S.build(variant('rstats144'))
+        self.assertEqual((s['pair']['carrier']['state'], s['pair']['carrier']['why']), ('alive', 'reserve'))
+        self.assertEqual(s['internet']['lan'], 'up')
+        self.assertNotEqual(s['headline']['level'], 'nodata')
+        self.assertEqual(S.build(variant('rstats144g'))['pair']['carrier']['state'], 'unchecked')
+        self.assertEqual(S.build(variant('rstats144f'))['pair']['carrier']['state'], 'checking')
+        self.assertEqual(S.build(variant('unchecked'))['pair']['carrier']['state'], 'unchecked')  # nothing at all = still grey
+
+    def test_main_wg_switched_off144(self):
+        """a13-144 E: the main member's WireGuard servers all switched off - said in the headline, the rows say off, the one that still
+        holds the tunnel keeps its real verdict"""
+        s = S.build(variant('wgoff144'))
+        self.assertEqual(s['headline']['level'], 'warn')
+        self.assertEqual(s['headline']['text'], 'Основной VPN работает · серверы WireGuard основного выключены в настройках')
+        self.assertEqual((by_id(s['servers'], 's1')['state'], by_id(s['servers'], 's1')['why']), ('alive', 'disabled'))
+        self.assertEqual(by_id(s['servers'], 's2')['state'], 'off')
+        self.assertTrue(S.build(variant('wgoff144c'))['headline']['text'].startswith('VPN работает через резервного провайдера'))
+        self.assertTrue(S.build(variant('wgoff144c'))['headline']['text'].endswith('выключены в настройках'))
+        d = S.build(variant('wgoff144d'))['headline']
+        self.assertEqual(d['key'], 'all-dead')
+        self.assertTrue(d['text'].endswith(' · серверы WireGuard основного выключены в настройках'), d['text'])
+        self.assertNotIn('выключены', S.build(variant('rich'))['headline']['text'])
+        self.assertNotIn('выключены', S.build(variant('dead'))['headline']['text'])
 
     def test_one_failure_is_checking_not_red(self):
         s = S.build(variant('onefail'))

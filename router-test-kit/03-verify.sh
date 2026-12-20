@@ -10,7 +10,7 @@ ok()  { echo "PASS  $*"; }
 bad() { echo "FAIL  $*"; FAIL=1; }
 
 INST=$(opkg status homensai-auto-vpn 2>/dev/null | sed -n 's/^Version: //p')
-# 05.12 (owner «исправь сразу»): the package is <version>-<release revision> (2.1.0-alpha13-143), not always -1 - any numeric revision of THIS version passes
+# 05.12 (owner «исправь сразу»): the package is <version>-<release revision> (2.1.0-alpha13-144), not always -1 - any numeric revision of THIS version passes
 REV=${INST#${EXPECTED_VERSION}-}
 # C14 (136 review): after 02-install.sh the EXACT package it installed ($KIT/version.expected) must be the installed one - opkg can return
 # 0 while the previous package refused its removal and stays; only without that file (a standalone run) any numeric revision passes

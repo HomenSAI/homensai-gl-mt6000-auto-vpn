@@ -13163,7 +13163,7 @@ function App:status_table()
     if type(s)=='table' and type(s.id)=='string' then
       local tun=nil
       for _,t in ipairs(model.tunnels or {}) do for _,x in ipairs(t.servers or {}) do if x==s.id and tun==nil then tun=t.id end end end
-      srv[#srv+1]={id=s.id,name=s.label or s.name or json.null,host=s.host or json.null,country=s.country or json.null,usable=s.usable~=false,tunnel=tun or json.null}
+      srv[#srv+1]={id=s.id,name=s.label or s.name or json.null,host=s.host or json.null,country=s.country or json.null,usable=s.usable~=false,enabled=PF.on(s),tunnel=tun or json.null}  -- a13-144 E (see py)
     end
   end
   local st={code=C('OWN-PLAN-NOOP'),flash_ro=self:flash_ro_view() or json.null,mode=self:mode(),fw=self:fw_backend(),dns_ct=(self.fwct==nil) and json.null or self.fwct,channels=chans,tunnels=tunnels,wan=cs.wan,bridge=cs.bridge,blocked=cs.blocked,

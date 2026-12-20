@@ -39,6 +39,7 @@ M.HEAD={
   none={'nodata',nil,'Канал ещё не поднят','No channel up yet'},
 }
 local HEAD=M.HEAD
+local OFF_RU,OFF_EN=' · серверы WireGuard основного выключены в настройках',' · the primary WireGuard servers are switched off in the settings'  -- a13-144 E
 local NET={ok='up',bridge='up',['all-dead']='down',['hold-wait']='down',['gl-hold']='down',wan='down',['mode-unknown']='down'}
 local STALE_TEXT={['no-state']={'служба ещё не записала состояние','the service has not written the state yet'},
   daemon={'служба модуля не работает','the module service is not running'},
@@ -135,6 +136,13 @@ function M.verdict_of(st,tid,need,ready)  -- a13-143 A: ready = the readiness ma
       if rf>=need then return 'dead',string.format('fails %d/%d',rf,need) end
       if rf>0 then return 'checking',string.format('fails %d/%d',rf,need) end
       if is_list(d(rst.pending)[tid]) then return 'checking','attempt' end
+      local rs=d(d(rst.stats)[tid])  -- a13-144 A2: the reserve tier's own answer window (see py)
+      if num(rs.ok_since) then
+        local good=d(rst.good)[tid]
+        if isnull(good) or good==t.server or t.sites_confirmed==true then return 'alive','reserve' end
+        if judged_yes(ready,tid,t.server) then return 'alive','sites' end
+        return 'unchecked','server-changed'
+      end
     end
     if num(t.ok_since) then
       local good=d(ctl.good)[tid]
@@ -283,6 +291,23 @@ local function sites_fact(inp,sid,tid)
   return {state=best.state,ok=nn(best.ok),asked=nn(best.asked),kind=nn(best.kind),at=nn(best.at),age=nn(best.age),fresh=best.fresh}
 end
 
+function M.main_wg_off(inp,pair)  -- a13-144 E: every server row of the pair's members switched off (see py main_wg_off)
+  local st=d(inp.st)
+  local ch=nil
+  for _,c in ipairs(l(inp.chans)) do if type(c)=='table' and c.id==pair.channel then ch=c break end end
+  if ch==nil then return false end
+  local mem={}
+  for _,m in ipairs(l(ch.members)) do mem[m]=true end
+  local n=0
+  for _,s in ipairs(l(st.servers)) do
+    if type(s)=='table' and s.tunnel~=nil and mem[s.tunnel] then
+      n=n+1
+      if not (s.usable==false or s.enabled==false) then return false end
+    end
+  end
+  return n>0
+end
+
 local function servers_of(inp,pair)
   local st=d(inp.st)
   local need=need_of(st)
@@ -298,7 +323,9 @@ local function servers_of(inp,pair)
       for _,k in ipairs(sorted_keys(tun)) do if tun[k].server==sid then act[#act+1]=k end end
       local tid=act[1] or s.tunnel
       local state,why
-      if s.usable==false or s.enabled==false then state,why='off','disabled'
+      local off=s.usable==false or s.enabled==false
+      if off and act[1] then state=verdict_of(st,act[1],need,d(inp._ready).items) why='disabled'  -- a13-144 E (see py)
+      elseif off then state,why='off','disabled'
       elseif num(blocked[sid]) and (not num(clock) or blocked[sid]>clock) then state,why='paused','held'
       elseif act[1] then state,why=verdict_of(st,act[1],need,d(inp._ready).items)
       else
@@ -761,17 +788,20 @@ function M.build(inp)
     news=news(inp.news),
     detail=st,
   }
+  local off=M.main_wg_off(inp,pair)  -- a13-144 E (see py)
+  if head.key=='all-dead' and off then head.text,head.text_en=head.text..OFF_RU,head.text_en..OFF_EN end
   if head.key=='ok' and head.level=='ok' then
     local lost=0
     for _,lane in ipairs(out.lanes) do if lane.state=='dead' then lost=lost+1 end end
     local prov=d(d(inp.st).providers).state=='carrying'
-    if reserve.state=='dead' or lost>0 or prov then
+    if reserve.state=='dead' or lost>0 or prov or off then
       local ru,en='Основной VPN работает','Primary VPN is up'
       if prov then  -- a13-143 A (review): the reserve PROVIDER carries (see py)
         ru,en='VPN работает через резервного провайдера','VPN works via the backup provider'
         if reserve.state=='dead' then ru,en=ru..' · основной недоступен',en..' · primary unavailable' end
       elseif reserve.state=='dead' then ru,en=ru..' · резерв недоступен',en..' · backup unavailable' end
       if lost>0 then ru,en=ru..' · недоступно линий: '..lost,en..' · lines down: '..lost end
+      if off then ru,en=ru..OFF_RU,en..OFF_EN end
       head.level,head.text,head.text_en='warn',ru,en
     end
   end
