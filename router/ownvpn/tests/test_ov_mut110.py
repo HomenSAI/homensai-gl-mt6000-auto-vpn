@@ -533,7 +533,7 @@ class TransSummary(Twin):
         self.assertEqual(sm, {'v': 1, 'kinds': {'server-change': {'n': 3, 'sum': 0, 'max': 0, 'last': 0},
                                                 'bridge-end': {'n': 2, 'sum': 0, 'max': INT_MAX, 'last': 1, 'lw': 0}},
                               'recent': [{'k': 'recovered', 'ds': 0, 'fs': 'azAZ09_.:-______', 'n': 0, 'w': INT_MAX, 'wan': 1},
-                                         {'k': 'server-change', 'ds': INT_MAX}]})
+                                         {'k': 'server-change', 'ds': INT_MAX}], 'd': [[INT_MAX, 'recovered', 0, 1, '']]})  # a13-149: + the day rows
         self.assertEqual(self.call('ov_trans.summary_clean', {'v': 1, 'kinds': 'bogus', 'recent': 'bogus'}), ov_trans.summary_new())
 
     def test_add_guards(self):
@@ -562,7 +562,8 @@ class TransSummary(Twin):
         def sm(ws):
             return {'v': 1, 'kinds': {}, 'recent': [{'k': 'server-change', 'ds': 10 + i, 'w': w} for i, w in enumerate(ws)]}
         day = self.call('ov_trans.day', sm([now - 86400, now - 86399]), now)
-        self.assertEqual(day, {'n': 1, 'sum_ds': 11, 'gap_ds': 11, 'partial': False, 'max_ds': 11})
+        self.assertEqual(day, {'n': 1, 'sum_ds': 11, 'gap_ds': 11, 'partial': False, 'max_ds': 11, 'lanes': 0,
+                               'kinds': [{'kind': 'server-change', 'n': 1, 'avg_ds': 11, 'max_ds': 11}]})
         self.assertTrue(self.call('ov_trans.day', sm([now - 10] * 50), now)['partial'])
         self.assertFalse(self.call('ov_trans.day', sm([now - 10] * 49), now)['partial'])
         self.assertFalse(self.call('ov_trans.day', sm([now - 86400] + [now - 10] * 49), now)['partial'])
@@ -570,7 +571,8 @@ class TransSummary(Twin):
         self.assertFalse(self.call('ov_trans.day', sm([now - 90000] + [now - 10] * 49), now)['partial'])
         nw = sm([now - 10] * 50)
         nw['recent'][0].pop('w')  # an oldest record without a wall time: «>= n», never a crash
-        self.assertEqual(self.call('ov_trans.day', nw, now), {'n': 49, 'sum_ds': sum(range(11, 60)), 'gap_ds': sum(range(11, 60)), 'partial': True, 'max_ds': 59})
+        self.assertEqual(self.call('ov_trans.day', nw, now), {'n': 49, 'sum_ds': sum(range(11, 60)), 'gap_ds': sum(range(11, 60)), 'partial': True, 'max_ds': 59, 'lanes': 0,
+                                                              'kinds': [{'kind': 'server-change', 'n': 49, 'avg_ds': sum(range(11, 60)) // 49, 'max_ds': 59}]})
 
     def test_rows_and_the_journal_text(self):
         """ov_trans.py:44 (SHOW = 10 records in the status), 373 (a kind without a wall time), 378 (a bool is no wall clock), 384 (the
@@ -578,7 +580,7 @@ class TransSummary(Twin):
         sm = {'v': 1, 'kinds': {'recovered': {'n': 2, 'sum': 9, 'max': 5, 'last': 4}},
               'recent': [{'k': 'recovered', 'ds': i} for i in range(12)]}
         r = self.call('ov_trans.rows', sm, True)
-        self.assertEqual(r['kinds'], [{'kind': 'recovered', 'n': 2, 'avg_ds': 4, 'max_ds': 5, 'last_ds': 4}])
+        self.assertEqual(r['kinds'], [{'kind': 'recovered', 'n': 2, 'avg_ds': 5, 'max_ds': 5, 'last_ds': 4}])  # 4.5 -> 5: one rounding everywhere (a13-149)
         self.assertEqual([x['ds'] for x in r['recent']], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2])
         self.assertNotIn('day', r)
         rec = {'kind': 'recovered', 'channel': 'c1', 'from': 't1', 'from_server': 's1', 'to': 't1', 'to_server': 's1', 'from_proto': None,

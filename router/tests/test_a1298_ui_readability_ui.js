@@ -1,5 +1,5 @@
 // a12-98 (review UI-WALK-96 U-03, U-05, U-06, U-07, U-10, U-11, U-12, U-13 and the «GL + Авто» -> «GL» label), on the SHIPPED page:
-//   U-03  a lane / server is shown by a human name («Полоса 1 · Украина»), the technical ids (dst_net676, t2, v1 ...) sit in the collapsed
+//   U-03  a lane / server is shown by a human name («Линия 1 · Украина»), the technical ids (dst_net676, t2, v1 ...) sit in the collapsed
 //         «★ для разработчиков» block, the country is a word
 //   U-07  before the first answer of the module the page says «Загрузка…» with VPN-PAIR-163 (005-001-163), never the GL view
 //   U-11  no raw «(on)» after the mode words        U-12  plural forms, one noun for the same count     U-13  no «).).»
@@ -86,8 +86,8 @@ assert(/On top of GL'/.test(UI('views.js')),'the wizard card says «On top of GL
                {channel:'copy83_ch',set:'copy83',tunnel:'v1',country:'de',name:'copy83'},
                {channel:'work_ch',set:'dst_net7',tunnel:'t3',country:'nl',name:'Банк'}]});
       const S=P.T.infoSnap(),names=S.lines.map(x=>x.name);
-      assert(names.includes(W('Полоса 1 · Украина','Lane 1 · Ukraine')),lang+' lane 1 is «Полоса 1 · Украина»: '+names.join('|'));
-      assert(names.includes(W('Полоса 2 · Германия','Lane 2 · Germany')),lang+' lane 2 is «Полоса 2 · Германия»');
+      assert(names.includes(W('Линия 1 · Украина','Line 1 · Ukraine')),lang+' lane 1 is «Линия 1 · Украина»: '+names.join('|'));
+      assert(names.includes(W('Линия 2 · Германия','Line 2 · Germany')),lang+' lane 2 is «Линия 2 · Германия»');
       assert(names.includes('Банк'),lang+' a lane with a real name keeps it');
       assert(!names.some(n=>/dst_net|copy83/.test(n)),lang+' no technical id as a name');
       const ua=S.lines.find(x=>/1/.test(x.name)&&x.dev&&x.dev.set==='dst_net676');

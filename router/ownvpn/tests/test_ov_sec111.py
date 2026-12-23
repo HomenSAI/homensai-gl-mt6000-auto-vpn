@@ -425,6 +425,8 @@ class Sec5Forget(unittest.TestCase):
                 self.assertEqual(os.stat(os.path.join(conf, 'secrets.prev.json')).st_mode & 0o077, 0, twin)
             # cut before the model was saved (the new secrets written): the torn copy goes back whole, the removal never happened
             conf = self.world('before-' + twin, {'rev': 1}, {'rev': 1}, new_sec, old_sec)
+            with open(os.path.join(conf, 'store.writing'), 'w') as f:
+                f.write('999999 other-boot')  # a13-149: the mark of the cut store_write
             self.assertTrue(self.recover(twin, conf), twin)
             self.assertEqual(ov_exec.read_json(os.path.join(conf, 'secrets.json')), old_sec, twin)  # the old model keeps its key
             self.assertFalse(os.path.exists(os.path.join(conf, ov_main.FORGET_FILE)), twin)

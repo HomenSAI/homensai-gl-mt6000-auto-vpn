@@ -507,7 +507,7 @@ class Codes(unittest.TestCase):
             self.assertEqual(ov_codes.CODES[c]['number'], '005-015-' + num)
             self.assertEqual(ov_codes.CODES[c]['class'], cls)
             self.assertTrue(ov_codes.describe(c).startswith(c + ' (005-015-' + num + '): '))
-        self.assertIn('VPN-OWN-157', ov_codes.CODES['VPN-OWN-152']['ru'])      # 152 no longer says «the module does not stop them»
+        self.assertIn('что GL включил сам, модуль выключает снова', ov_codes.CODES['VPN-OWN-152']['ru'])  # 152 no longer says «the module does not stop them»
         self.assertNotIn('does not stop them', ov_codes.CODES['VPN-OWN-152']['en'])
 
     def test_the_error_database_and_the_help_know_them(self):

@@ -354,7 +354,7 @@ class Wait(Twin):
         self.assertEqual(ov_ctl.hold_out(st), {'c1': 1})
         # the pair answers on a pl server: away; the return delay (return_after 120 s) ends the leave
         tun(m, 't1')['active'] = 's6'
-        st['fails'], st['ev'] = {'t1': 0}, []
+        st['fails'], st['ev'], st['stats'] = {'t1': 0}, [], {'t1': {'ok_since': 405}}  # a13-150 F11: a probe answered (no counter alone)
         st = track(self, m, st, 410)
         self.assertEqual((st['hold']['c1'].get('away'), ov_ctl.hold_out(st)), (410, {'c1': 1}))
         st = track(self, m, st, 529)
@@ -377,6 +377,8 @@ class Wait(Twin):
         # the wait ends with a server of the country: back as well
         st = track(self, m, dead_pair(), 700)
         st['fails'], st['ev'] = {'t1': 0}, []
+        self.assertEqual(codes(track(self, m, st, 750)), [])  # a13-150 F11: the counter starts anew with a changed server - no answer yet
+        st['stats'] = {'t1': {'ok_since': 755}}
         st = track(self, m, st, 760)
         self.assertEqual(codes(st), [C('OWN-HOLD-BACK')])
 

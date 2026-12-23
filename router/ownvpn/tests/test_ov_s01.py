@@ -269,8 +269,8 @@ class CodeRow(unittest.TestCase):
         self.assertEqual(C('OWN-LOCAL-IS-WAN'), CODE)
         row = ov_codes.CODES[CODE]
         self.assertEqual(row['class'], 'perm')
-        self.assertTrue(row['ru'].startswith('Устройство WAN не может быть локальным или прямым выходом; пропущено.'))
-        self.assertTrue(row['en'].startswith('A WAN device cannot be a local or direct exit; skipped.'))
+        self.assertTrue(row['ru'].startswith('В настройках модуля интернет-порт роутера указан как местная сеть. Это открыло бы интернет мимо VPN, поэтому модуль его пропускает.'))
+        self.assertTrue(row['en'].startswith('The module settings name the internet port of the router as a local network. This would open the internet outside the VPN, so the module skips it.'))
 
 
 if __name__ == '__main__':

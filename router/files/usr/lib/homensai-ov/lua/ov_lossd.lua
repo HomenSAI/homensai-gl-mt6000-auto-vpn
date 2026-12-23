@@ -140,7 +140,7 @@ function M.run(app,token)
       local got=L.parse(out,b)
       for _ in pairs(got) do n=n+1 end
       attempted=attempted+#b
-      doc=L.merge(doc,got,app.ctx:clock())
+      doc=L.merge(doc,got,app.ctx:clock(),L.pair_s(setting(app,'loss_every'),#allh))
       doc.cur=L.advance(mdl,cur0,attempted);doc.done=attempted
       E.write_json(app:r(L.FILE),doc,false)
     end

@@ -8,10 +8,10 @@ local S=require('ov_stops')
 local OP=require('ov_ovprof')
 local M={}
 
-M.SETTINGS={provider_failover=1,provider_return_after=120,provider_bridge=1,provider_bridge_after=180,reserve_plan=1,reserve_keep=0}
-M.BOUNDS={provider_failover={0,1},provider_return_after={30,1800},provider_bridge={0,1},provider_bridge_after={60,1800},
+M.SETTINGS={provider_failover=1,provider_return_after=120,provider_bridge=1,provider_bridge_after=180,provider_bridge_silent=1,reserve_plan=1,reserve_keep=0}
+M.BOUNDS={provider_failover={0,1},provider_return_after={30,1800},provider_bridge={0,1},provider_bridge_after={60,1800},provider_bridge_silent={0,1},
   reserve_plan={1,10},reserve_keep={0,2}}
-M.KEYS={'provider_failover','provider_return_after','provider_bridge','provider_bridge_after','reserve_plan','reserve_keep'}
+M.KEYS={'provider_failover','provider_return_after','provider_bridge','provider_bridge_after','provider_bridge_silent','reserve_plan','reserve_keep'}
 M.KEEP={'wg','ovpn','both'}
 M.NAMES={'nordvpn','proton','mullvad','other'}
 M.TITLE={nordvpn='NordVPN',proton='Proton',mullvad='Mullvad',other='VPN'}
@@ -461,7 +461,7 @@ function M.attach_reserve(model,keep_mode,plan,rank)
       local act=by_id(m.servers,first)
       local sv={}
       for i,x in ipairs(wg) do sv[i]=x end
-      t={id='t'..(1+nmax),dev='ovw'..(1+dmax),kind='wg',identity=act.identity,servers=sv,active=first,countries={},cost=0,provider=name}
+      t={id='t'..(1+nmax),dev='ovw'..(1+dmax),kind='wg',identity=act.identity,servers=sv,active=first,cost=0,provider=name}  -- a13-149: no countries = any (see py)
       m.tunnels=m.tunnels or {}
       m.tunnels[#m.tunnels+1]=t
     else
@@ -567,7 +567,7 @@ function M.variant_member(model,provider,proto,create)
   local act=by_id(model.servers,wg[1])
   local sv={}
   for i,x in ipairs(wg) do sv[i]=x end
-  local t={id='t'..(1+nmax),dev='ovw'..(1+dmax),kind='wg',identity=act.identity,servers=sv,active=wg[1],countries={},cost=0,provider=provider}
+  local t={id='t'..(1+nmax),dev='ovw'..(1+dmax),kind='wg',identity=act.identity,servers=sv,active=wg[1],cost=0,provider=provider}  -- a13-149 (see py)
   model.tunnels=model.tunnels or {}
   model.tunnels[#model.tunnels+1]=t
   return t.id

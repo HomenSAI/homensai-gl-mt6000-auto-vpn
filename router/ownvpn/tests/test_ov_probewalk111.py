@@ -479,8 +479,11 @@ class End(Twin):
         self.assertEqual(walk_end(s2, tunnel='v1'), [])
 
     def test_the_code_text_names_probe_dead(self):
-        for lang in ('ru', 'en'):
-            self.assertIn('probe_dead', ov_codes.describe(C('OWN-WALK-DONE'), lang))
+        # a13-149 texts: the code says what happened in plain words; the page says why=probe_dead of the line in words (ui/info.js EV_WHY)
+        for lang, w in (('ru', 'закончен, рабочий не найден'), ('en', 'is over, none works')):
+            self.assertIn(w, ov_codes.describe(C('OWN-WALK-DONE'), lang))
+        info = (HERE.parent.parent / 'ui' / 'info.js').read_text(encoding='utf-8')
+        self.assertIn("probe_dead:['остальные не ответили на проверку','the others did not answer the check']", info)
 
 
 class Harness(unittest.TestCase):

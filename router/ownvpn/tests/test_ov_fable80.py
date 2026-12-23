@@ -90,13 +90,15 @@ class StatusFields(Base):
         self.log(['10 VPN-OWN-015', '11. VPN-OWN-015 bad=stamp', 'x VPN-OWN-015', '12.5 VPN-OWN-175 channel=c1 to=v1', '13.000 VPN-SYS-001 a=b',
                   '14.000 VPN-OWN-012x', '15.000 VPN-OWN-034 ' + 'a' * 300])
         # a12-82: + the display name (label / GL name; None here) for the page's information module
-        want = {'servers': [{'id': 's%d' % i, 'name': None, 'host': '10.9.0.%d' % i, 'country': 'de', 'usable': i != 2, 'enabled': i != 3, 'tunnel': 't1'} for i in (1, 2, 3)]
-                + [{'id': 'z1', 'name': None, 'host': None, 'country': None, 'usable': True, 'enabled': True, 'tunnel': None}],
+        want = {'servers': [{'id': 's%d' % i, 'name': None, 'host': '10.9.0.%d' % i, 'country': 'de', 'usable': i != 2, 'enabled': i != 3, 'tunnel': 't1', 'tunnels': ['t1']} for i in (1, 2, 3)]
+                + [{'id': 'z1', 'name': None, 'host': None, 'country': None, 'usable': True, 'enabled': True, 'tunnel': None, 'tunnels': []}],
                 'events': [[10.0, 'VPN-OWN-015', ''], [12.5, 'VPN-OWN-175', 'channel=c1 to=v1'], [15.0, 'VPN-OWN-034', 'a' * 200]], 'clock': 5000.25}
         for twin in TWINS:
             st = self.status(twin)
             self.assertEqual(st['product']['applied'].get('return_primary'), 'never', twin)  # the settings were really read here
             del st['product']
+            for r in st['servers']:
+                r['tunnels'] = r['tunnels'] or []  # cjson: an empty list is {}
             self.assertEqual(st, want, twin)
 
     def test_the_rank_record_is_what_the_page_reads(self):

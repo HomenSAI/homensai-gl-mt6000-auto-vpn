@@ -808,7 +808,7 @@ class HoldUntilGlVpn(Twins):
                 'glog': 0, 'glog_flash': 2, 'glog_flash_mb': 8, 'glog_usb_mb': 64, 'glog_flash_hours': 6, 'glog_flash_hours_nostick': 48,
                 'glog_usb_days': 30, 'flash_rated_cycles': 60000, 'gl_ui': 0, 'nord_keys': 0, 'shadow': 0, 'shadow_days': 14,  # a12-111 nordkeys; a12-111 glui; a12-111 glog / wear / shadow
                 'outage_max': 240, 'ovpn_fail_hold': 300, 'ovpn_later_round': 120,  # a12-112 outage: the outage guard, the hold of a failed OpenVPN host
-                'provider_failover': 0, 'provider_return_after': 300, 'provider_bridge': 0, 'provider_bridge_after': 240, 'reserve_plan': 2,
+                'provider_failover': 0, 'provider_return_after': 300, 'provider_bridge': 0, 'provider_bridge_after': 240, 'provider_bridge_silent': 0, 'reserve_plan': 2,
                 'reserve_keep': 2,  # a12-111 item 31: the reserve provider
                 'net_min_s': 30,  # a12-111 stick week: the short-drop threshold
                 'loss_every': 600, 'loss_bad': 30,  # a12-112 loss: the background loss probe

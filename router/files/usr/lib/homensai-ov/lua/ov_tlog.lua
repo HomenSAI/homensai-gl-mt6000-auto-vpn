@@ -214,7 +214,7 @@ function M.merge(rows,lg,b,since)
   local kinds=type(rows.kinds)=='table' and rows.kinds or {}
   local last=0
   for _,r in ipairs(cut) do if (r.w or 0)>last then last=r.w end end
-  local line={kind='power-cut',n=#cut,avg_ds=0,max_ds=0,last_ds=0}
+  local line={kind='power-cut',n=#cut}  -- a13-149 (Codex r6 #20, see py)
   if last>0 then line.last_wall=last end
   kinds[#kinds+1]=line
   rows.kinds=kinds

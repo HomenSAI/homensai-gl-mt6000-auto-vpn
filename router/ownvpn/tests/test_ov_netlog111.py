@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -472,6 +473,83 @@ class NL1Unit(unittest.TestCase):
         self.assertEqual(_norm(lua({'op': 'unit', 'steps': UNIT})), _norm(unit_py(UNIT)))
 
 
+def two(pair, lane):
+    return {'mode': 'on', 'chans': {'c1': ch(pair), 'c2': ch(lane, carrier='t3', server='s9', role='lane')}, 'wan': True}
+
+
+# a13-149 (self-audit 22.12 A2; matrices 148 / 148b r0-07, r0-13, r0-10): the pair c1 and the lane c2 are dark together
+FOREIGN = [
+    {'op': 'step', 'now': 100.0, 'wall': W0 + 100, 'obs': two(True, True)},
+    {'op': 'step', 'now': 101.0, 'wall': W0 + 101, 'obs': two(False, False)},
+    {'op': 'feed', 'now': 101.5, 'code': C('OWN-OVPN-AUTH-ACCOUNT'), 'fields': F(('lane', 'c2'), ('tunnel', 'v2'), ('retry_at', 160))},  # PRE
+    {'op': 'step', 'now': 104.0, 'wall': W0 + 104, 'obs': two(False, False)},  # both episodes open
+    {'op': 'feed', 'now': 104.5, 'code': C('OWN-OVPN-AUTH-ACCOUNT'), 'fields': F(('lane', 'c2'), ('tunnel', 'v2'), ('retry_at', 160))},
+    {'op': 'feed', 'now': 105.0, 'code': C('OWN-ONLINE-MOVE'), 'fields': F(('channel', 'c2'), ('to', 't4'), ('lane', True))},
+    {'op': 'feed', 'now': 105.5, 'code': C('OWN-SERVER-CHANGE'), 'fields': F(('tunnel', 't3'), ('server', 's8'), ('lane', 'c2'))},
+    {'op': 'feed', 'now': 106.0, 'code': C('OWN-PROBE-FAIL'), 'fields': F(('tunnel', 't1'), ('server', 's1'))},  # no lane: as before, both
+    {'op': 'feed', 'now': 107.0, 'code': C('OWN-PROVIDER-BRIDGE'), 'fields': F(('channel', 'c1'), ('to', 't5'), ('seconds', 5))},
+    {'op': 'step', 'now': 115.0, 'wall': W0 + 115, 'obs': two(True, True)},
+]
+
+
+class NL9Foreign(unittest.TestCase):
+    def test_a_lane_line_never_enters_another_episode(self):
+        ep = {e[1]['ch']: e[1] for e in unit_py(FOREIGN)['r'][-1] if e[0] == 'back'}
+        self.assertEqual((ep['c1']['cause'], ep['c1']['code'], ep['c1']['tried']), ('provider', C('OWN-PROVIDER-BRIDGE'), 0))
+        self.assertEqual([x[1] for x in ep['c1']['steps']], [C('OWN-PROBE-FAIL'), C('OWN-PROVIDER-BRIDGE')])
+        self.assertEqual((ep['c2']['cause'], ep['c2']['code'], ep['c2']['tried']), ('auth', C('OWN-OVPN-AUTH-ACCOUNT'), 1))
+        self.assertEqual([x[1] for x in ep['c2']['steps']], [C('OWN-OVPN-AUTH-ACCOUNT')] * 2 + [C('OWN-ONLINE-MOVE'), C('OWN-SERVER-CHANGE'),
+                                                                                           C('OWN-PROBE-FAIL')])
+
+    @unittest.skipIf(LUA is None, 'no lua5.1')
+    def test_lua_alike(self):
+        self.assertEqual(_norm(lua({'op': 'unit', 'steps': FOREIGN})), _norm(unit_py(FOREIGN)))
+
+
+def logline(wall, text):
+    return time.strftime('%a %b ', time.localtime(wall)) + '%2d' % time.localtime(wall).tm_mday + time.strftime(' %H:%M:%S %Y ',
+                                                                                                                time.localtime(wall)) + text
+
+
+class NL10Window(unittest.TestCase):
+    """a13-149 (self-audit 22.12 B2): the syslog excerpt of a loss carries only the lines of that loss."""
+    NOW = 5000.0  # uptime; the wall clock = W0 + uptime
+    S = {'v': 1, 'seq': 9, 'open': {'c0': {'id': 9, 'u0': 4950.4, 'from': {}}}, 'items': [{'id': 8, 'u0': 4000.0, 'u1': 4030.0}]}
+
+    def pure(self, f, *a):
+        case = [{'f': f, 'a': list(a)}]
+        out = pure_py(case)['r'][0]
+        if LUA:
+            self.assertEqual(_norm(lua({'op': 'pure', 'items': case})['r'][0]), _norm(out))
+        return out
+
+    def text(self, *rows):
+        return '\n'.join(logline(W0 + u, 'kern.info kernel: %s' % t) for u, t in rows) + '\n'
+
+    def names(self, lines):
+        return [x.rsplit(' ', 1)[1] for x in lines]
+
+    def test_window(self):
+        self.assertEqual(self.pure('syslog_win', self.S, 9, self.NOW, W0 + self.NOW), [W0 + 4950, W0 + 5000, W0])  # open: until now
+        self.assertEqual(self.pure('syslog_win', self.S, 8, self.NOW, W0 + self.NOW), [W0 + 4000, W0 + 4030, W0])
+        for eid, wall in ((7, W0), (None, W0), (9, 0), (9, None)):  # a restart / boot excerpt has no episode: as before, no window
+            self.assertIsNone(self.pure('syslog_win', self.S, eid, self.NOW, wall))
+
+    def test_only_the_lines_of_the_loss(self):
+        text = self.text((3961, 'old989'), (4940, 'before'), (4951, 'down'), (4990, 'up'), (5003, 'after'))
+        self.assertEqual(self.names(self.pure('syslog_in', text, [W0 + 4950, W0 + 5000, W0])), ['down', 'up'])
+        self.assertEqual(self.names(self.pure('syslog_in', text, None)), ['old989', 'before', 'down', 'up', 'after'])
+
+    def test_the_clock_jumped_at_the_boot(self):
+        # the lines before NTP carry the clock of the last boot (days back): the loss began at uptime 20, the clock was set at ~40
+        old = -5 * 86400
+        text = self.text((old + 10, 'presync1'), (old + 30, 'presync2'), (45, 'synced'), (60, 'later'))
+        self.assertEqual(self.names(self.pure('syslog_in', text, [W0 + 20, W0 + 50, W0])), ['presync1', 'presync2', 'synced'])
+        # a loss long after the clock was set: a newer line is older than its start - the lines before the jump are older still
+        text = self.text((old + 10, 'presync1'), (45, 'synced'), (4960, 'down'))
+        self.assertEqual(self.names(self.pure('syslog_in', text, [W0 + 4950, W0 + 5000, W0])), ['down'])
+
+
 EP = {'id': 7, 'ch': 'c0', 'role': 'pair', 'u0': 10.0, 'u1': 51.3, 'w0': W0, 'w1': W0 + 41, 'ds': 413, 'cause': 'server',
       'code': C('OWN-PROBE-FAIL'), 'end': 'answer', 'from': {'t': 't1', 's': 's1', 'p': 'wg'}, 'to': {'t': 'o1', 's': 'h2', 'p': 'ovpn'},
       'wan_s': 0, 'gap_s': 0, 'tried': 3, 'bridge': 1, 'steps': [[5, C('OWN-PROBE-FAIL'), 'tunnel=t1']], 'more': 2, 'mem': 1000,
@@ -537,7 +615,7 @@ def pure_py(items):
         if f == 'klog_kind':
             r.append(N.klog_kind(a[0]))
         elif f == 'status_view':  # integ -111
-            r.append(N.status_view(a[0], a[1], a[2]))
+            r.append(N.status_view(*a))
         elif f == 'klog_line':
             r.append(N.klog_line(a[0]))
         elif f == 'syslog_pick':
@@ -568,6 +646,10 @@ def pure_py(items):
         elif f == 'offload':
             s = N.new()
             r.append([[N.offload_view(x, y, z), N.offload_change(s, N.offload_view(x, y, z))] for x, y, z in a[0]])
+        elif f == 'syslog_win':
+            r.append(N.syslog_win(N.clean(a[0]), a[1], a[2], a[3]))
+        elif f == 'syslog_in':
+            r.append(N.syslog_pick(a[0], a[1]))
         elif f == 'dns_name':
             r.append(N.dns_name(a[0], a[1]))
         elif f == 'fields':
@@ -748,6 +830,17 @@ class NL5App(unittest.TestCase):
         self.assertEqual([r[2] for r in hist['e']].count('blip'), 1)
         self.assertEqual(_norm(out['core_net']), {'ok': {}, 'lost': {}})  # the mode left «on»: nothing observed, nothing open
         return kinds
+
+    def test_an_old_line_never_rides_a_loss(self):
+        for twin, run in (('py', app_py), ('lua', lua)):
+            if twin == 'lua' and LUA is None:
+                continue
+            c = self.case('old-' + twin, syslog=logline(W0 + 5, 'kern.info kernel: eth1: old-in-this-boot') + '\n' + SYSLOG)
+            run(c)
+            with open(os.path.join(c['ram'], 'events.log'), encoding='utf-8') as f:
+                ev = f.read()
+            self.assertIn("syslog 1 Tue Dec 1 16:02:33 2026 daemon.notice netifd: Interface 'wan' is now down", ev, twin)
+            self.assertNotIn('old-in-this-boot', ev, twin)
 
     def test_app_py(self):
         c = self.case('py')
@@ -952,14 +1045,38 @@ class StatusField(unittest.TestCase):
         h = {'v': N.VERSION, 'e': [[W - 8 * 86400, 30, 'loss', 'c0', 1], [W - 86400, 30, 'loss', 'c0', 2], [W - 50, 413, 'loss', 'c0', 3],
                                    [W - 40, 20, 'blip', 'c0', 9], [W - 10, 40, 'loss', 'c1', 4]]}
         items = [{'f': 'status_view', 'a': [x, h, W]}, {'f': 'status_view', 'a': [x, h, None]}, {'f': 'status_view', 'a': [None, h, W]},
-                 {'f': 'status_view', 'a': [{'v': 99}, h, W]}, {'f': 'status_view', 'a': [N.new(), None, W]}]
+                 {'f': 'status_view', 'a': [{'v': 99}, h, W]}, {'f': 'status_view', 'a': [N.new(), None, W]},
+                 {'f': 'status_view', 'a': [x, h, W, 'c0', 15]}, {'f': 'status_view', 'a': [x, {'v': N.VERSION, 'e': []}, W, 'c1', None]},
+                 {'f': 'status_view', 'a': [x, {'v': N.VERSION, 'e': [[W - 1000 + i, 200, 'loss', 'c0', 100 + i] for i in range(N.HIST_MAX)]}, W, 'c0', None]}]
         py = pure_py(items)['r']
-        self.assertEqual(py[0], {'day': 3, 'week': 3, 'last': {'w0': W - 10, 'ds': 40, 'cause': 'wan', 'code': 'VPN-OWN-061'}})
-        self.assertEqual(py[1]['week'], 4)  # no synchronised clock: every loss row
+        # a13-149: the last 24 h by the clock (not the UTC day), the row 24 h old is out; every channel when no pair is named
+        # the 4-s record of c1 is a short drop by the limit the page shows, whatever it was called when it was recorded (Codex r6 #10)
+        self.assertEqual(py[0], {'min_s': 10, 'day': 1, 'short': 2, 'longest_ds': 413, 'lanes': 0, 'week': 1, 'week_part': False, 'last': {'w0': W - 10, 'ds': 40, 'cause': 'wan', 'code': 'VPN-OWN-061'}})
+        self.assertEqual(py[1]['week'], 1)  # no synchronised clock: every loss row
         self.assertEqual(py[2:4], [None, None])  # no file / not ours: the page says «нет данных»
-        self.assertEqual(py[4], {'day': 0, 'week': 0})  # a new recorder: nothing lost, no last
+        self.assertEqual(py[4], {'min_s': 10, 'day': 0, 'short': 0, 'longest_ds': 0, 'lanes': 0, 'week': 0, 'week_part': False})  # a new recorder: nothing lost, no last
+        self.assertEqual(py[5], {'min_s': 15, 'day': 1, 'short': 1, 'longest_ds': 413, 'lanes': 0, 'week': 1, 'week_part': False,
+                                 'last': {'w0': W - 50, 'ds': 413, 'cause': 'server', 'code': 'VPN-OWN-012'}})  # the pair alone
+        self.assertEqual((py[6]['day'], py[6]['short'], py[6]['lanes'], py[6]['longest_ds']), (0, 1, 1, 40))  # not on flash yet: counted from RAM
+        self.assertEqual((py[7]['week_part'], py[7]['week']), (True, N.HIST_MAX + 1))  # the history is full: «at least»
         if LUA:
             self.assertEqual(_norm(lua({'op': 'pure', 'items': items})['r']), _norm(py))
+
+    def test_149r6_short_drops_and_the_last_loss_survive(self):
+        """Codex r6 #9 / #11: a short drop the flash budget did not write yet is counted (once); the last loss of the pair is read from flash when
+        RAM no longer holds it"""
+        W = 1764600000
+        x = N.new()
+        x['blips'] = [[W - 300, 55, 'c0'], [W - 200, 61, 'c0'], [W - 100, 70, 'c1']]
+        x['items'] = [{'id': 9, 'w0': W - 60, 'ds': 300, 'cause': 'server', 'code': 'VPN-OWN-012', 'ch': 'c1'}]
+        h = {'v': N.VERSION, 'e': [[W - 5000, 812, 'loss', 'c0', 4], [W - 300, 55, 'blip', 'c0', 5]]}
+        items = [{'f': 'status_view', 'a': [x, h, W, 'c0', 10]}]
+        py = pure_py(items)['r']
+        self.assertEqual((py[0]['day'], py[0]['short'], py[0]['longest_ds'], py[0]['lanes']), (1, 2, 812, 1))
+        self.assertEqual(py[0]['last'], {'w0': W - 5000, 'ds': 812, 'cause': None, 'code': None})
+        if LUA:
+            self.assertEqual(_norm(lua({'op': 'pure', 'items': items})['r']), _norm(py))
+
 
 if __name__ == '__main__':
     unittest.main()

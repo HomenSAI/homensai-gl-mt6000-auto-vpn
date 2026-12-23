@@ -236,18 +236,26 @@ def _prov_title(inp, tid):
     return PROV_TITLE.get(name, name)
 
 
+def _tstats(st, tid):
+    """the controller's window of tunnel `tid`: the main tier's, else the reserve provider's own tier (a13-149, Codex r6 #14: the card of the
+    reserve fell back to an old background ping)"""
+    ctl = _d(st.get('ctl'))
+    x = _d(_d(ctl.get('stats')).get(tid))
+    return x if x else _d(_d(_d(_d(ctl.get('prov')).get('rst')).get('stats')).get(tid))
+
+
 def _ok_since(st, tid):
     t = _tunnels(st).get(tid)
     if t is not None and _num(t.get('ok_since')):
         return t['ok_since']
-    x = _d(_d(_d(st.get('ctl')).get('stats')).get(tid))
+    x = _tstats(st, tid)
     return x.get('ok_since') if _num(x.get('ok_since')) else None
 
 
 def _tunnel_fact(st, tid):
     """the controller's probe through the tunnel (rtt, loss of its ring) - a fact, not a verdict"""
     t = _tunnels(st).get(tid)
-    x = _d(_d(_d(st.get('ctl')).get('stats')).get(tid))
+    x = _tstats(st, tid)
     ms = t.get('rtt') if t is not None and _num(t.get('rtt')) else (x.get('rtt') if _num(x.get('rtt')) else None)
     loss = t.get('loss') if t is not None and _num(t.get('loss')) else _ring_loss(x.get('ring'))
     if ms is None and loss is None:
@@ -398,7 +406,8 @@ def _servers(inp, pair):
         since = _wall(inp, _ok_since(st, act[0])) if act and state == 'alive' else None
         rows.append({'id': sid, 'name': _s(s.get('name')) or _s(s.get('host')) or sid, 'host': _s(s.get('host')), 'proto': 'wg',
                      'provider': _prov_title(inp, tid) if isinstance(tid, str) else None, 'country': _s(s.get('country')),
-                     'tunnel': tid if isinstance(tid, str) else None, 'role': (roles.get(act[0]) if act else None) or 'spare',
+                     'tunnel': tid if isinstance(tid, str) else None, 'tunnels': [x for x in _l(s.get('tunnels')) if isinstance(x, str)] or None,
+                     'role': (roles.get(act[0]) if act else None) or 'spare',
                      'state': state, 'why': why, 'since': since,
                      'facts': {'icmp': _icmp(inp, s.get('host')), 'tunnel': _tunnel_fact(st, act[0]) if act else None, 'probe': None,
                                'sites': _sites_fact(inp, sid=sid)}})
@@ -438,16 +447,25 @@ def _servers(inp, pair):
 
 
 def _ovpn_hosts(inp, servers):
+    """The OpenVPN servers the module may use, each ONE once (a13-149: the pair and every line list the same hosts - 156 «servers» were 48): a
+    host answers when it answered for any of them, is silent when every check of it said so, else it is not checked."""
     total = answer = silent = unchecked = 0
     names = []
     at = None
+    best = {}
     for r in servers:
-        if r['proto'] != 'ovpn' or r['state'] == 'off':
+        if r['proto'] == 'ovpn' and r['state'] != 'off':
+            k = r.get('host') or r['name']
+            o = best.get(k)
+            if o is None or (o['state'] != 'alive' and (r['state'] == 'alive' or (o['state'] == 'dead' and r['state'] != 'dead'))):
+                best[k] = r
+            pr = r['facts']['probe']
+            if pr is not None and pr.get('at') is not None and (at is None or pr['at'] > at):
+                at = pr['at']
+    for r in servers:
+        if r['proto'] != 'ovpn' or r['state'] == 'off' or best.get(r.get('host') or r['name']) is not r:
             continue
         total += 1
-        pr = r['facts']['probe']
-        if pr is not None and pr.get('at') is not None and (at is None or pr['at'] > at):
-            at = pr['at']
         if r['state'] == 'alive':
             answer += 1
         elif r['state'] == 'dead':
@@ -483,7 +501,7 @@ def _pair_ids(inp):
 def _auth_wait(st, tid, state):
     row = _d(_members(st).get(tid))
     wait = row.get('auth_wait_s')
-    if state == 'dead' and row.get('code') == 'VPN-OWN-126' and _num(wait) and wait > 0:
+    if state == 'dead' and _num(wait) and wait > 0:
         return wait
     return None
 
@@ -512,7 +530,7 @@ def _route(inp, tid, servers, lanes_in):
         if r['tunnel'] == tid and ((sid is not None and r['id'] == sid) or (host is not None and r['host'] == host)):
             row = r
             break
-    mine = [r for r in servers if r['tunnel'] == tid]
+    mine = [r for r in servers if r['tunnel'] == tid or tid in (r.get('tunnels') or [])]  # Codex r6 #13: a server of the pair and of a line
     lane = None
     for i, ln in enumerate(lanes_in):
         if isinstance(ln, dict) and ln.get('tunnel') == tid:
@@ -747,12 +765,23 @@ def _stats24(inp):
     out['switch_kinds'] = [dict({'kind': r['kind'], 'n': int(r['n'])},
                                 **{k: r[k] for k in ('avg_ds', 'max_ds', 'last_ds', 'last_wall') if _num(r.get(k))}) for r in _l(_d(st.get('transitions')).get('kinds'))
                            if isinstance(r, dict) and isinstance(r.get('kind'), str) and _num(r.get('n')) and r['n'] > 0]
+    # a13-149 (owner 22.12 «всю статистику верно»): the losses are counted in ONE place (the loss recorder, status.netloss): the statistics page,
+    # the status panel and the lamp show the same number; the timeline gives the seconds
+    nl = _d(st.get('netloss'))
+    if _num(nl.get('day')) and _num(nl.get('longest_ds')):
+        out['gaps'].update({'n': int(nl['day']), 'longest_s': int(math.floor(nl['longest_ds'] / 10 + 0.5)),
+                            'short': int(nl['short']) if _num(nl.get('short')) else 0, 'min_s': int(nl['min_s']) if _num(nl.get('min_s')) else 10,
+                            'lanes': int(nl['lanes']) if _num(nl.get('lanes')) else 0})
     day = _d(_d(st.get('transitions')).get('day'))
     if _num(day.get('n')):
         n = int(day['n'])
         out['transitions'] = {'n': n, 'avg_s': (math.floor(day['sum_ds'] / n + 0.5) / 10) if n and _num(day.get('sum_ds')) else None,
                               'max_s': math.floor(day['max_ds'] + 0.5) / 10 if _num(day.get('max_ds')) else None, 'gap_s': math.floor(day['gap_ds'] + 0.5) / 10 if _num(day.get('gap_ds')) else 0,
-                              'complete': day.get('partial') is not True}
+                              'complete': day.get('partial') is not True, 'lanes': int(day['lanes']) if _num(day.get('lanes')) else 0,
+                              'kinds': [{'kind': r['kind'], 'n': int(r['n']), 'avg_s': math.floor((r.get('avg_ds') or 0) + 0.5) / 10,
+                                         'max_s': math.floor((r.get('max_ds') or 0) + 0.5) / 10} for r in _l(day.get('kinds'))
+                                        if isinstance(r, dict) and isinstance(r.get('kind'), str) and _num(r.get('n')) and r['n'] > 0]}
+    out['switch_since'] = int(st['transitions']['since']) if _num(_d(st.get('transitions')).get('since')) else None
     tr = _d(st.get('traffic'))
     bins = _l(tr.get('bins'))
     if _num(tr.get('now')) and bins:

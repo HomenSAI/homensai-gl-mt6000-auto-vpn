@@ -2,24 +2,24 @@
   "schema": 1,
   "application": {
     "version": "2.1.0-alpha13",
-    "package_revision": 145,
-    "package_version": "2.1.0-alpha13-145",
+    "package_revision": 150,
+    "package_version": "2.1.0-alpha13-150",
     "release_tag": "v2.1.0-alpha13",
-    "ui_module": "dashboard356",
-    "ui_stylesheet": "ui322.css",
-    "artifact": "homensai-auto-vpn_2.1.0-alpha13-145_all.ipk",
-    "sha256": "f38604e11d6752cb4e271df2b67997b6e46c0984aeea62ed1d7b8cb159d12198",
-    "source_fingerprint": "6ae4e15f556d3785092adaf2b80f9acaf3815e9178da0c651a327fac7e5f30d8",
+    "ui_module": "dashboard361",
+    "ui_stylesheet": "ui327.css",
+    "artifact": "homensai-auto-vpn_2.1.0-alpha13-150_all.ipk",
+    "sha256": "2f8cb737930071359346a6f374874bf67f84c4748623573b6080d3a33555a3f4",
+    "source_fingerprint": "fb9f57d40dd66546394a70cf764140a5ff91e3c18598e42b5515cb02f45634cb",
     "ui_lazy_modules": [
-      "homensai-vpn/exp356.js",
-      "homensai-vpn/help356.js",
-      "homensai-vpn/lanes356.js",
-      "homensai-vpn/restore356.js",
-      "homensai-vpn/srv356.js",
-      "homensai-vpn/vpnadd356.js"
+      "homensai-vpn/exp361.js",
+      "homensai-vpn/help361.js",
+      "homensai-vpn/lanes361.js",
+      "homensai-vpn/restore361.js",
+      "homensai-vpn/srv361.js",
+      "homensai-vpn/vpnadd361.js"
     ],
-    "data_tar_sha256": "6b93735380e49a044cd5eacf1c70074d79fdcd1ffe03ea8963366373fdc8ce45",
-    "control_tar_sha256": "3f8c509678235fde79f30c55170bf57d4eed627132ef81b69fcfa5773d7b2f89"
+    "data_tar_sha256": "0efc5e9d3a904e258a90447994f4311e7101fef14f81695558db6083c4168f15",
+    "control_tar_sha256": "8d529a77ae34727cb0e2280b0b4f0494c9d98a7b73b66c412795b0531651d45a"
   },
   "handoff": {
     "version": "1.0.0",

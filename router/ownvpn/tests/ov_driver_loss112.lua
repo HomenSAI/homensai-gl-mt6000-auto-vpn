@@ -59,6 +59,7 @@ for i,c in ipairs(strip(json.decode(io.read('*a')))) do
   elseif c.fn=='ended' then r=L.ended(a[1],a[2],a[3],a[4]) or json.null
   elseif c.fn=='every' then r=L.every(a[1])
   elseif c.fn=='stale_s' then r=L.stale_s(a[1])
+  elseif c.fn=='pair_s' then r=L.pair_s(a[1],a[2])
   elseif c.fn=='merge' then r=L.merge(a[1],a[2],a[3]).hosts
   elseif c.fn=='rank_facts_bad' then r=L.rank_facts(a[1],L.table(a[2]),a[3],a[4],a[5])
   elseif c.fn=='summary' then local s=L.summary(a[1],a[2],a[3]);r={s.n,s.bad,s.worst or json.null,s.best_ms or json.null}

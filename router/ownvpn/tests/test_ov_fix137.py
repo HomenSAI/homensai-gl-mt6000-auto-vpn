@@ -297,17 +297,18 @@ class F3TierFresh(Twin):
         fresh = dict(pr, t5={'ok': True, 'ready': 2.0})
         a = self.call('ov_provctl.decide_lane_reserve', m2, st2, fresh, 420, PV.CFG, lc, {}, None)[0]
         self.assertEqual((a['tunnel'], a['why'], a['code']), ('t5', 'steady', R.C('OWN-LANE-RESERVE-BACK')))
+        self.assertNotIn('forced', a)
         # the reserve dies: home at once (forced) - onto the member it came from (the kill switch holds the LAN, its walk goes on).
         # R4-4 (Codex 6.3 r4 №4, owner 13.12): only a CONFIRMED death (fails_needed counted misses, PV.CFG 3) - no evidence or fewer: it stays
         dead = dict(stale, t3={'ok': False, 'ready': False})
         self.assertIsNone(self.call('ov_provctl.decide_lane_reserve', m2, st2, dead, 420, PV.CFG, lc, {}, None)[0])
         self.assertIsNone(self.call('ov_provctl.decide_lane_reserve', m2, dict(st2, fails={'t3': 2}), dead, 420, PV.CFG, lc, {}, None)[0])
         a = self.call('ov_provctl.decide_lane_reserve', m2, dict(st2, fails={'t3': 3}), dead, 420, PV.CFG, lc, {}, None)[0]
-        self.assertEqual((a['tunnel'], a['why']), ('t5', 'reserve_dead'))
+        self.assertEqual((a['tunnel'], a['why'], a.get('forced')), ('t5', 'reserve_dead', True))  # a13-150 F10
         # Nano a137r4 X1: a member no tier counts (the pair on the reserve walks only its own) - the readiness map's confirmed death
         mapdead = dict(stale, t3={'ok': False, 'ready': False, 'dead': True})
         a = self.call('ov_provctl.decide_lane_reserve', m2, st2, mapdead, 420, PV.CFG, lc, {}, None)[0]
-        self.assertEqual((a['tunnel'], a['why']), ('t5', 'reserve_dead'))
+        self.assertEqual((a['tunnel'], a['why'], a.get('forced')), ('t5', 'reserve_dead', True))  # a13-150 F10
 
     def test_criterion(self):
         import ov_provctl

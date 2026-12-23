@@ -35,12 +35,13 @@ import ov_stops as S
 # provider_return_after = s of steady answers of a main member before the way back (flapping doubles it up to return_max);
 # provider_bridge 1 = the reserve as a bridge after provider_bridge_after s without internet while the bridge is on (owner 30.11 ~22:05: ON);
 # reserve_plan = the reserve account's simultaneous connections (Proton Free 1, Plus 10); reserve_keep 0 WireGuard | 1 OpenVPN | 2 both
-# (2 only with >= 2 connections); the lane key 'reserve' (ov_lanes.lane_cfg) is off by default (owner В2)
-SETTINGS = {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180, 'reserve_plan': 1,
+# (2 only with >= 2 connections); provider_bridge_silent 1 = the bridge at once when a server of the main provider failed silently within the
+# outage (a13-146, owner 20.12: ON; a13-149, owner 21.12: one server, was 2); the lane key 'reserve' (ov_lanes.lane_cfg) is off by default (owner В2)
+SETTINGS = {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180, 'provider_bridge_silent': 1, 'reserve_plan': 1,
             'reserve_keep': 0}
-BOUNDS = {'provider_failover': (0, 1), 'provider_return_after': (30, 1800), 'provider_bridge': (0, 1), 'provider_bridge_after': (60, 1800),
+BOUNDS = {'provider_failover': (0, 1), 'provider_return_after': (30, 1800), 'provider_bridge': (0, 1), 'provider_bridge_after': (60, 1800), 'provider_bridge_silent': (0, 1),
           'reserve_plan': (1, 10), 'reserve_keep': (0, 2)}
-KEYS = ('provider_failover', 'provider_return_after', 'provider_bridge', 'provider_bridge_after', 'reserve_plan', 'reserve_keep')
+KEYS = ('provider_failover', 'provider_return_after', 'provider_bridge', 'provider_bridge_after', 'provider_bridge_silent', 'reserve_plan', 'reserve_keep')
 KEEP = ('wg', 'ovpn', 'both')
 NAMES = ('nordvpn', 'proton', 'mullvad', 'other')
 TITLE = {'nordvpn': 'NordVPN', 'proton': 'Proton', 'mullvad': 'Mullvad', 'other': 'VPN'}
@@ -431,7 +432,7 @@ def attach_reserve(model, keep_mode=0, plan=None, rank=None):
             first = best_start(wg, wg[0], rank)  # a13-119: the best measured server, not the first by id
             act = _by_id(m.get('servers'), first)
             t = {'id': 't%d' % n, 'dev': 'ovw%d' % d, 'kind': 'wg', 'identity': act.get('identity'), 'servers': list(wg), 'active': first,
-                 'countries': [], 'cost': 0, 'provider': name}
+                 'cost': 0, 'provider': name}  # a13-149: no 'countries' = any country (an empty list = none: never walked)
             m.setdefault('tunnels', []).append(t)
         else:
             best = best_start(wg, t.get('active'), rank)  # a13-119: a kept server of 20 % loss and more is replaced by a measured good one
@@ -513,7 +514,7 @@ def variant_member(model, provider, proto, create=False):
     d = 1 + max([_numof(x.get('dev'), 'ovw') for x in model.get('tunnels') or [] if isinstance(x, dict)] + [0])
     act = _by_id(model.get('servers'), wg[0])
     t = {'id': 't%d' % n, 'dev': 'ovw%d' % d, 'kind': 'wg', 'identity': act.get('identity'), 'servers': list(wg), 'active': wg[0],
-         'countries': [], 'cost': 0, 'provider': provider}
+         'cost': 0, 'provider': provider}  # a13-149: no 'countries' = any country
     model.setdefault('tunnels', []).append(t)
     return t['id']
 

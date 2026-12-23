@@ -75,7 +75,7 @@ function page(lang,ms){const P=load({lang});const s=JSON.parse(JSON.stringify(F)
     // ---------- the switches ----------
     const sw=strip((h.match(/<table class="shtab shcards" data-s24-sw>[\s\S]*?<\/table>/)||[''])[0]);
     assert(sw.includes(W('Смена сервера 3','Server change 3'))&&sw.includes(W('Уход на мост 1','To the bridge 1'))&&!sw.includes(W('Тот же сервер','The same server')),lang+' switches per kind, zero counts left out');
-    assert(h.includes('VPN-OWN-203')&&strip(h).includes(W('За 24 часа: 4','In 24 h: 4')),lang+' the 24 h count and the code');
+    assert(h.includes('VPN-OWN-203')&&strip(h).includes(W('Всего за 24 часа: 4','In 24 hours: 4')),lang+' the 24 h count and the code');
     if(!ru)assert(!/[А-Яа-яЁё]/.test(strip(h)),'EN: no Cyrillic: '+strip(h).match(/.{0,40}[А-Яа-яЁё].{0,40}/));
     // ---------- the ongoing loss, escaping, the Lua twin's {} ----------
     const P2=page(lang,s=>{const tl=timeline();tl.dn=75;tl.b=tl.b.filter(r=>r[0]!==NOW);tl.b.push([NOW,30,1,75,{'<x>|wg|0|0':5}]);s.timeline=tl;s.transitions={};});

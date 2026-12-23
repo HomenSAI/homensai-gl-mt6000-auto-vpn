@@ -278,7 +278,7 @@ def merge(rows, lg, boot=None, since=None):
     rows['recent'] = [both[i] for i in order][:show]
     kinds = rows.get('kinds') if isinstance(rows.get('kinds'), list) else []
     last = max([r.get('w') or 0 for r in cut])
-    line = {'kind': 'power-cut', 'n': len(cut), 'avg_ds': 0, 'max_ds': 0, 'last_ds': 0}
+    line = {'kind': 'power-cut', 'n': len(cut)}  # a13-149 (Codex r6 #20): how long it took is not known - no «0 s»
     if last > 0:
         line['last_wall'] = last
     rows['kinds'] = kinds + [line]

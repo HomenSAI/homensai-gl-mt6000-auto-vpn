@@ -62,7 +62,7 @@ M.RULES={
    "Сколько ждать интернет (WAN) при включении режима.",
    "How long to wait for the internet (WAN) when the mode is enabled.",false,true,false,"s"),
  R("fails_needed","ping",2,"OWN-PROBE-FAIL","ov_ctl fails_needed",
-   "Сколько неудачных проверок связи подряд через туннель = туннель мёртв (начало перебора и моста; полоса «стабильная» +1, «быстрая» -1, но не меньше 2). По умолчанию 2 (решение владельца 02.12: отказ сервера замечается примерно за 15 с вместо 25 с; с 26.11 по 02.12 было 3).",
+   "Сколько неудачных проверок связи подряд через туннель = туннель мёртв (начало перебора и моста; линия «стабильная» +1, «быстрая» -1, но не меньше 2). По умолчанию 2 (решение владельца 02.12: отказ сервера замечается примерно за 15 с вместо 25 с; с 26.11 по 02.12 было 3).",
    "How many failed probes in a row through a tunnel = the tunnel is dead (the walk and the bridge start; a «stable» lane +1, a «fast» one -1, but at least 2). Default 2 (owner 02.12: a server failure is seen in about 15 s instead of 25 s; 3 from 26.11 to 02.12).",false,true,false,""),
  R("probe_timeout_max","ping",3,"OWN-PROBE-FAIL","ov_ctl.probe_timeout",
    "Предел ожидания ответа одной проверки (3 x средняя задержка + 0,2 с, от 1 до 3 с).",
@@ -128,7 +128,7 @@ M.RULES={
    "Окно, в котором повторные отказы хоста OpenVPN удлиняют его исключение.",
    "The window in which repeated failures of an OpenVPN host extend its hold.",false,true,false,"s"),
  R("warm_dead_skip","cooldown",300,"OWN-SERVER-CHANGE","ov_ctl.walk_pick, ov_ctl._skip (decide_lanes)",
-   "Перебор (пары и полосы) пропускает сервер, который фоновая проверка нашла мёртвым меньше walk_fresh (120 с) назад: он известно мёртв (правило владельца 23.11). Более старый вердикт (до 300 с) только ставит сервер последним среди непробованных. Выключено — фоновый вердикт никогда не пропускает сервер.",
+   "Перебор (пары и линии) пропускает сервер, который фоновая проверка нашла мёртвым меньше walk_fresh (120 с) назад: он известно мёртв (правило владельца 23.11). Более старый вердикт (до 300 с) только ставит сервер последним среди непробованных. Выключено — фоновый вердикт никогда не пропускает сервер.",
    "The walk (of the pair and of a lane) skips a server the background check found dead less than walk_fresh (120 s) ago: it is known dead (the owner rule 23.11). An older verdict (up to 300 s) only puts the server last among the untried ones. Off = a background verdict never skips a server.",true,false,false,"s"),
  R("ovpn_kill_pause","cooldown",60,"OWN-OVPN-STOP-KILL","ov_ovpn kill_pause",
    "Хост OpenVPN, процесс которого пришлось убить SIGKILL, ждёт 60 с до нового сеанса (у сервера мог остаться старый).",
@@ -152,7 +152,7 @@ M.RULES={
    "Темп входов OpenVPN (решение владельца 25.11): не больше 6 входов аккаунта за 10 минут - следующий вход ждёт, а не получает отказ NordVPN AUTH_FAILED с паузой 5 минут (замер стенда 24.11: около 7 входов за 10 минут проходят, дальше отказ) (VPN-OWN-174).",
    "The OpenVPN login pace (owner 25.11): at most 6 account logins per 10 minutes - the next login waits instead of getting the NordVPN AUTH_FAILED refusal with a 5-minute pause (stand 24.11: about 7 logins per 10 minutes pass, then refusals) (VPN-OWN-174).",true,true,false,""),  -- owner 25.11 (see py)
  R("ovpn_login_gap","account",120,"OWN-OVPN-LOGIN-GAP","ov_ovpn.may_login (login_gap; settings ovpn.login_gap)",
-   "Наименьший промежуток между двумя входами OpenVPN одного аккаунта (решение владельца 26.11, по умолчанию 120 с): следующий вход по любой причине (старт, смена хоста, перезапуск хоста, перезапуск модуля, правка владельца, мост, полоса) ждёт, пока с начала предыдущего не пройдёт это время (VPN-OWN-243). Стенд 26.11: NordVPN отказал четвёртому входу за 70 с. Настройка ovpn.login_gap (0 или выкл - без промежутка; темп 6 входов за 10 минут остаётся).",
+   "Наименьший промежуток между двумя входами OpenVPN одного аккаунта (решение владельца 26.11, по умолчанию 120 с): следующий вход по любой причине (старт, смена хоста, перезапуск хоста, перезапуск модуля, правка владельца, мост, линия) ждёт, пока с начала предыдущего не пройдёт это время (VPN-OWN-243). Стенд 26.11: NordVPN отказал четвёртому входу за 70 с. Настройка ovpn.login_gap (0 или выкл - без промежутка; темп 6 входов за 10 минут остаётся).",
    "The least gap between two OpenVPN logins of one account (owner 26.11, 120 s by default): the next login for any cause (a start, a host change, a restart of the host, a restart of the module, an owner edit, the bridge, a lane) waits until this time has passed since the previous one began (VPN-OWN-243). Stand 26.11: NordVPN refused the fourth login within 70 s. Setting ovpn.login_gap (0 or off = no gap; the pace of 6 logins per 10 minutes stays).",true,true,false,"s"),  -- a12-82 (see py)
  -- a12-111 lateround (owner 01.12 ~07:00): a later round's login at most once per later_gap s (see py)
  R("ovpn_later_round","account",0,"OWN-OVPN-HOST-PAUSE","ov_ovpn.may_try (later_gap; settings ovpn.later_gap)",
@@ -174,7 +174,7 @@ M.RULES={
    "Общий предел перебора внутри канала (0 = нет, по умолчанию). Пока есть непробованный сервер - не действует.",
    "A cap on the whole walk inside the channel (0 = none, the default). Never acts while an untried server is left.",true,false,false,"s"),
  R("budget_lane","count",10,"OWN-BUDGET","ov_ctl.decide_lanes (budget_lane / budget_window)",
-   "Бюджет починок одной полосы: 10 за 10 мин (VPN-OWN-064). Перебор непробованных серверов полосы не держит.",
+   "Бюджет починок одной линии: 10 за 10 мин (VPN-OWN-064). Перебор непробованных серверов линии не держит.",
    "The repair budget of one lane: 10 per 10 min (VPN-OWN-064). It never holds a walk of the lane's untried servers.",true,false,false,""),
  R("budget_optional","count",6,"OWN-BUDGET","ov_ctl.decide (budget_optional / budget_window)",
    "Бюджет необязательных починок (починка запасного члена пары, который не везёт): 6 за 10 мин на туннель. Перебор канала, который везёт, не ограничивает; возврат на основной идёт из своего бюджета budget_return (-73 indep).",
@@ -229,7 +229,7 @@ M.RULES={
    "A check's answer (the handshake of the continuous or the background check) voided by a real failure: a server taken on such an answer (VPN-OWN-542 / 543) passed no traffic - its next check answers are not taken for this many seconds (300 -> 600 -> 1800 on repeats), whether or not the failure left a block (a suspect account, an unsynchronised clock, block_steps off). So a «handshake yes, traffic no» server is not taken every 12 s. The usual walk does not skip it. Off = no void.",true,true,false,"s"),
  -- a12-107 (stand -106 again82 --bridge on): isolated misses keep the answer window, two in a row / too many restart it (see py)
  R("steady_miss","ping",2,"OWN-CHANNEL-SWITCH","ov_ctl.decide (ok_since: bridge way back, return_after, lane home, walk_fresh), settings steady_miss",
-   "Одиночный пропуск пробы не рвёт отсчёт ответов туннеля (путь назад с моста bridge_confirm, возврат на основной return_after, возврат полосы домой, конец эпизода отказа): отсчёт начинается заново только при двух пропусках подряд или если пропусков больше этого числа среди последних 20 проб. Выкл (или 0) - любой пропуск начинает отсчёт заново. Проба модуля теряет одиночные ответы и на живом туннеле (стенд -106: пропуск каждые ~62 с, а ПК через тот же туннель без потерь): без этого правила трафик не возвращался с моста на исправный туннель WireGuard.",
+   "Одиночный пропуск пробы не рвёт отсчёт ответов туннеля (путь назад с моста bridge_confirm, возврат на основной return_after, возврат линии домой, конец эпизода отказа): отсчёт начинается заново только при двух пропусках подряд или если пропусков больше этого числа среди последних 20 проб. Выкл (или 0) - любой пропуск начинает отсчёт заново. Проба модуля теряет одиночные ответы и на живом туннеле (стенд -106: пропуск каждые ~62 с, а ПК через тот же туннель без потерь): без этого правила трафик не возвращался с моста на исправный туннель WireGuard.",
    "A single lost probe does not break the count of a tunnel's answers (the way back from the bridge bridge_confirm, the return to the primary return_after, a lane's return home, the end of a failure episode): the count starts anew only on two misses in a row or when more than this many of the last 20 probes were lost. Off (or 0) = any miss starts the count anew. The module's probe loses single answers on a live tunnel too (stand -106: a miss every ~62 s while the LAN had no loss through the same tunnel): without this rule the traffic never came back from the bridge to a working WireGuard tunnel.",true,true,false,""),
  R("return_after","time",120,"OWN-RETURN-PRIMARY","ov_ctl return_after",
    "Возврат на основной канал - после 120 с его безотказной работы (только если возврат разрешён настройкой).",
@@ -244,7 +244,7 @@ M.RULES={
    "30 мин на основном возвращают обычную задержку возврата.",
    "30 min on the primary bring the usual return delay back.",false,true,false,"s"),
  R("lane_return","time",{fast=120,normal=300,stable=900},"OWN-LANE-HOME","ov_lanes.CHAR_RETURN",
-   "Возврат полосы домой по характеру: стабильный 15 мин, обычный 5 мин, быстрый 2 мин.",
+   "Возврат линии домой по характеру: стабильный 15 мин, обычный 5 мин, быстрый 2 мин.",
    "The return of a lane home by its character: stable 15 min, normal 5 min, fast 2 min.",false,true,false,"s"),
  R("round_pause","time",0,"OWN-ALL-DEAD","ov_ctl.gate (later=True), settings round_pause",
    "Когда перебраны ВСЕ серверы обоих протоколов (159, другой протокол мёртв или не может работать) - следующий круг идёт под Kill Switch; это правило - наименьший промежуток между его попытками (VPN-OWN-055 rule=round_pause). 0 (по умолчанию) = без отдельной паузы: темп = сама попытка (11 с без рукопожатия у WireGuard, на стенде ~23 с) + страж штурма и пауза аккаунта.",
@@ -349,9 +349,11 @@ function M.active(id,cfg)
   local r=M.BY_ID[id]
   if not r then error('ov_stops: unknown rule '..tostring(id),2) end
   if r.safety or not r.switchable then return true end
-  local c=M.conf(cfg)
-  if c.rules[id]~=nil then return c.rules[id] end
-  return c.master=='on'
+  -- a13-150: the answer of M.conf(cfg) for one rule without building its tables (5 % of the daemon's time on the MT3000)
+  local s=type(cfg)=='table' and cfg or {}
+  local x=type(s.stops)=='table' and s.stops or ((s.master~=nil or s.rules~=nil) and s or {})
+  if type(x.rules)=='table' and type(x.rules[id])=='boolean' then return x.rules[id] end
+  return not (x.master=='off' or x.master==false)
 end
 function M.event(id,how,extra)
   local r=M.BY_ID[id]

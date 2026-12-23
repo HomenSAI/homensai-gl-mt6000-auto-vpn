@@ -40,17 +40,17 @@ class Lines(unittest.TestCase):
         self.assertEqual(out[0], 'VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся', 'the code line first')
         self.assertEqual(out[1], '🌐 Интернет пропадал — №2 за сутки (3 за неделю)')
         self.assertEqual(out[2], 'Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с')
-        self.assertEqual(out[3], 'Канал: Пара · был WG de1538 DE (WireGuard)')
-        self.assertEqual(out[4], 'Причина: не отвечал ни один сервер канала')
+        self.assertEqual(out[3], 'Где: Основной VPN · был WG de1538 DE (WireGuard)')
+        self.assertEqual(out[4], 'Причина: не отвечал ни один сервер')
         self.assertEqual(out[5], 'VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла', 'the code of the cause')
         self.assertIn('Серверов перебрано: 5 · мост: да', out)
         self.assertIn('+00:04 смена сервера → de1402 DE · VPN-OWN-012 (005-015-012)', out, 'the step names the server it moved to')
         self.assertIn('+00:09 мост включён · VPN-OWN-175 (005-015-175)', out)
-        self.assertIn('+00:25 попытка хоста OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)', out)
+        self.assertIn('+00:25 попытка подключиться к серверу OpenVPN → es45 ES · VPN-OWN-290 (005-015-290)', out)
         self.assertIn('+02:01 переход на резервного провайдера · VPN-OWN-560 (005-015-560)', out)
         self.assertIn('+03:05 VPN-OWN-999', out, 'an unknown step code: its bare code when the table has no row')
         self.assertIn('Шагов не показано: 3 (они в журнале на странице)', out, '`more` of the module')
-        self.assertEqual(out[-2], 'Итог: канал работает через OVPN es45 ES (OpenVPN)')
+        self.assertEqual(out[-2], 'Итог: снова работает через OVPN es45 ES (OpenVPN)')
         self.assertEqual(out[-1], 'Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)')
 
     def test_one_episode_en(self):
@@ -58,7 +58,7 @@ class Lines(unittest.TestCase):
         self.assertEqual(out[1], '🌐 Internet was lost — No. 2 today (3 this week)')
         self.assertEqual(out[2], 'Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s')
         self.assertIn('+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)', out)
-        self.assertEqual(out[-2], 'Result: the channel works through OVPN es45 ES (OpenVPN)')
+        self.assertEqual(out[-2], 'Result: works again through OVPN es45 ES (OpenVPN)')
         self.assertEqual(out[-1], 'Short drops since the last message: 4 (11.1 s in total)')
 
     def test_handover_to_gl(self):
@@ -69,9 +69,9 @@ class Lines(unittest.TestCase):
         self.assertIn('Result: handed to GL', OUT['episode-gl']['en'])
 
     def test_lane_and_wan_cause(self):
-        self.assertIn('Канал: Полоса netflix · был WG ro12 RO (WireGuard)', OUT['episode-lane']['ru'])
-        self.assertIn('Причина: пропал внешний интернет у роутера (WAN, вне VPN)', OUT['episode-wan-short']['ru'])
-        self.assertIn('+00:02 WAN пропал · VPN-OWN-060 (005-015-060)', OUT['episode-wan-short']['ru'])
+        self.assertIn('Где: Линия netflix · был WG ro12 RO (WireGuard)', OUT['episode-lane']['ru'])
+        self.assertIn('Причина: пропал интернет у самого роутера, ещё до VPN', OUT['episode-wan-short']['ru'])
+        self.assertIn('+00:02 пропал интернет у самого роутера · VPN-OWN-060 (005-015-060)', OUT['episode-wan-short']['ru'])
 
     def test_blips_between_the_previous_episode_and_this_one(self):
         self.assertEqual(OUT['episode-wan-short']['ru'][-1], 'Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)')
@@ -81,26 +81,26 @@ class Lines(unittest.TestCase):
     def test_overlapping_lane_losses_go_into_the_pair_message(self):
         # owner 01.12: ONE message per loss of the LAN's internet; the lanes that lost theirs meanwhile are a section of it, never a message
         out = OUT['lanes-overlap']['ru']
-        i = out.index('Полосы, потерявшие интернет в это время:')
-        self.assertEqual(out[i + 1], '• Полоса netflix: с +00:05, длилось 20,0 с · VPN-сервер перестал отвечать')
+        i = out.index('Линии, потерявшие интернет в это время:')
+        self.assertEqual(out[i + 1], '• Линия netflix: с +00:05, длилось 20,0 с · VPN-сервер перестал отвечать')
         self.assertEqual(out[i + 2], '  VPN-OWN-054 (005-015-054) OWN-PROBE-FAIL — Проба трафика не прошла', 'the cause code line of the lane')
         self.assertIn('  +00:06 смена сервера → ro12 RO · VPN-OWN-012 (005-015-012)', out, 'the lane steps are compact and indented')
-        self.assertIn('• Полоса netflix: с -00:10, длилось 1 мин 10 с · не отвечал DNS', out, 'a lane that began before the LAN loss')
+        self.assertIn('• Линия netflix: с -00:10, длилось 1 мин 10 с · не отвечал DNS', out, 'a lane that began before the LAN loss')
         self.assertIn('  Шагов не показано: 6 (они в журнале на странице)', out, 'at most 6 steps of a lane')
         self.assertEqual(len([x for x in out if x.startswith('🌐 Интернет пропадал')]), 1, 'one message, one header')
         en = OUT['lanes-overlap']['en']
-        self.assertIn('Lanes that lost their internet meanwhile:', en)
-        self.assertIn('• Lane netflix: from +00:05, lasted 20.0 s · the VPN server stopped answering', en)
+        self.assertIn('Lines that lost their internet meanwhile:', en)
+        self.assertIn('• Line netflix: from +00:05, lasted 20.0 s · the VPN server stopped answering', en)
 
     def test_a_lane_loss_alone_is_counted_in_the_next_pair_message(self):
         out = OUT['lanes-overlap']['ru']
-        self.assertIn('Потери полос с прошлого сообщения: 1 (всего 8,0 с)', out, 'lane 31 lost its internet while the LAN had it')
-        self.assertEqual(out.index('Потери полос с прошлого сообщения: 1 (всего 8,0 с)') + 1, len(out) - 1, 'right before the short drops line')
-        self.assertIn('Lane losses since the last message: 1 (8.0 s in total)', OUT['lanes-overlap']['en'])
+        self.assertIn('Пропажи на линиях с прошлого сообщения: 1 (всего 8,0 с)', out, 'lane 31 lost its internet while the LAN had it')
+        self.assertEqual(out.index('Пропажи на линиях с прошлого сообщения: 1 (всего 8,0 с)') + 1, len(out) - 1, 'right before the short drops line')
+        self.assertIn('Losses on the lines since the last message: 1 (8.0 s in total)', OUT['lanes-overlap']['en'])
         for name in ('lanes-none', 'episode-full', 'fold-lanes'):
-            ln = [x for x in OUT[name]['ru'] if x.startswith('Потери полос')]
-            self.assertEqual(ln, [] if name != 'fold-lanes' else ['Потери полос с прошлого сообщения: 1 (всего 8,0 с)'], name)
-        self.assertNotIn('Полосы, потерявшие', ' '.join(OUT['lanes-none']['ru']), 'a pair loss without a lane overlapping it has no section')
+            ln = [x for x in OUT[name]['ru'] if x.startswith('Пропажи на линиях')]
+            self.assertEqual(ln, [] if name != 'fold-lanes' else ['Пропажи на линиях с прошлого сообщения: 1 (всего 8,0 с)'], name)
+        self.assertNotIn('Линии, потерявшие', ' '.join(OUT['lanes-none']['ru']), 'a pair loss without a lane overlapping it has no section')
 
     def test_a_fold_of_pair_losses_does_not_count_lane_ids_as_missing(self):
         out = OUT['fold-lanes']['ru']
@@ -110,7 +110,7 @@ class Lines(unittest.TestCase):
 
     def test_a_lane_asked_for_alone_still_gets_its_block(self):
         out = OUT['lane-only-request']['ru']
-        self.assertIn('Канал: Полоса netflix · был WG ro12 RO (WireGuard)', out)
+        self.assertIn('Где: Линия netflix · был WG ro12 RO (WireGuard)', out)
 
     def test_fold_is_one_block_per_episode(self):
         out = OUT['fold']['ru']
@@ -151,11 +151,11 @@ class Lines(unittest.TestCase):
         self.assertIn('Причина: нет данных', out)
         self.assertIn('Шаги: нет данных', out)
         self.assertEqual(out[-3], 'Итог: нет данных')
-        self.assertEqual(out[-2], 'Потери полос с прошлого сообщения: 1 (всего 5,5 с)', 'lane 19 lost its internet since the last message')
+        self.assertEqual(out[-2], 'Пропажи на линиях с прошлого сообщения: 1 (всего 5,5 с)', 'lane 19 lost its internet since the last message')
         noclock = OUT['episode-noclock']['ru']
         self.assertEqual(noclock[1], '🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных')
         self.assertTrue(noclock[2].startswith('Время: нет данных (часы не сверены) – нет данных (часы не сверены) · длилось 30,0 с'))
-        self.assertIn('Канал: Пара · был WG de1538 DE (WireGuard)', noclock)
+        self.assertIn('Где: Основной VPN · был WG de1538 DE (WireGuard)', noclock)
 
     def test_unknown_key_and_missing_code_table(self):
         self.assertEqual(OUT['unknown-key']['ru'][0], 'OWN-NOT-IN-TABLE')
@@ -258,8 +258,8 @@ class Rounds(unittest.TestCase):
         state, sent = self.run_notice([('net-loss', 'OWN-NET-BACK', '32')], config={'telegram_what': 'loss'}, files=G.LANE_FILES)
         self.assertEqual(len(sent), 1)
         self.assertEqual(sent[0], '\n'.join(OUT['lanes-overlap']['ru']))
-        self.assertIn('Полосы, потерявшие интернет в это время:', sent[0])
-        self.assertIn('Потери полос с прошлого сообщения: 1', sent[0])
+        self.assertIn('Линии, потерявшие интернет в это время:', sent[0])
+        self.assertIn('Пропажи на линиях с прошлого сообщения: 1', sent[0])
         self.assertEqual(state['ownvpn_told'], '%d:1' % (NOW - 99))
 
     def test_a_damaged_file_still_sends_no_data(self):

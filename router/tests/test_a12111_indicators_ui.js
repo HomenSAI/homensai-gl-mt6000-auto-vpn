@@ -46,7 +46,7 @@ const CASES={
   later:{on:[s=>{ST(s).ovpn_later_round=180;},null,'не чаще 1 входа за 180 с','at most 1 login per 180 s'],off:[null,null,'выкл','off'],nd:[s=>{delete ST(s).ovpn_later_round;},null,'нет данных','no data']},
   spare:{on:[s=>{s.stops=STOPS;},null,'вкл · по шагам правила ovpn_self_retry','on · by the steps of the rule ovpn_self_retry'],
     off:[s=>{s.stops={master:'on',on:[],off:['ovpn_self_retry']};},null,'вкл · сразу','on · at once',null,null,'on'],nd:[null,null,'нет данных','no data']},
-  lanes:{on:[null,null,'2 · с OpenVPN 1','2 · on OpenVPN 1'],bad:[null,null,'· блокировка 1','· blocked 1','VPN-OWN-073',F8],off:[s=>{s.lanes=[];},null,'нет полос','no lanes'],nd:[s=>{s.mode='off';},null,'нет данных','no data']},
+  lanes:{on:[null,null,'2 · с OpenVPN 1','2 · on OpenVPN 1'],bad:[null,null,'· блокировка 1','· blocked 1','VPN-OWN-073',F8],off:[s=>{s.lanes=[];},null,'нет линий','no lanes'],nd:[s=>{s.mode='off';},null,'нет данных','no data']},
   provider:{on:[s=>{s.providers={primary:'nordvpn',reserve:'proton',state:'kept',code:'VPN-OWN-567',list:[{name:'proton',title:'Proton'}]};ST(s).provider_bridge=1;ST(s).provider_bridge_after=180;},null,'Proton: готов, поднят и отвечает · резерв как мост через 180 с','Proton: ready, up and answering · reserve as a bridge after 180 s'],
     off:[s=>{s.providers={primary:'nordvpn',reserve:null,state:'none',list:[]};},null,'не выбран','not chosen'],
     bad:[s=>{s.providers={primary:'nordvpn',reserve:'proton',state:'down',code:'VPN-OWN-565',list:[{name:'proton',title:'Proton'}]};},null,'Proton: не отвечает','Proton: does not answer','VPN-OWN-565',null,'warn'],  // a12-112 (owner 02.12): a chosen reserve that does not answer = amber (attention, the pair carries)
@@ -71,8 +71,8 @@ const CASES={
   telegram:{on:[null,i=>{i.telegram_enabled=true;i.telegram_configured=true;i.telegram_what='loss';},'только пропажа интернета','only the internet losses'],
     off:[null,i=>{i.telegram_enabled=false;},'выкл','off'],warn:[null,i=>{i.telegram_enabled=true;i.telegram_configured=false;},'вкл, но бот не настроен','on, but the bot is not set up'],
     nd:[null,i=>{delete i.telegram_enabled;},'нет данных','no data']},
-  netloss:{on:[s=>{s.netloss={day:0,week:2};},null,'записываются · за сутки 0 · за неделю 2','recorded · today 0 · this week 2'],warn:[s=>{s.netloss={day:1,week:3};},null,'за сутки 1','today 1'],nd:[null,null,'нет данных','no data']},
-  autopool:{on:[s=>{ST(s).autopool=1;s.autopool={on:1,max:3,last_refresh_ago:null};},null,'вкл · 3 на город/протокол','on · 3 per city/protocol'],off:[s=>{ST(s).autopool=0;ST(s).nord_keys=0;},null,'выкл','off'],nd:[s=>{delete ST(s).autopool;delete ST(s).nord_keys;},null,'нет данных','no data']},  // integ -111: nordpool's status.autopool {on, max, ...} and the setting autopool
+  netloss:{on:[s=>{s.netloss={day:0,week:2};},null,'записываются · за 24 часа 0 · за 7 дней 2','recorded · in 24 hours 0 · in 7 days 2'],warn:[s=>{s.netloss={day:1,week:3};},null,'за 24 часа 1','in 24 hours 1'],nd:[null,null,'нет данных','no data']},
+  autopool:{on:[s=>{ST(s).autopool=1;s.clock=1000;s.autopool={on:1,max:3,last_refresh_ago:7200};},null,'вкл · 3 на город/протокол · обновлён 2 ч 0 мин назад','on · 3 per city/protocol · updated 2 h 0 min ago'],off:[s=>{ST(s).autopool=0;ST(s).nord_keys=0;},null,'выкл','off'],nd:[s=>{delete ST(s).autopool;delete ST(s).nord_keys;},null,'нет данных','no data']},  // integ -111: nordpool's status.autopool {on, max, ...} and the setting autopool
   errdb:{on:[null,null,'по запросу — ещё не понадобилась','on demand - not needed yet']},  // integ -111: errdb-final is in (ERRDB_DONE): on demand; the read states are page-side
   holdgl:{on:[s=>{ST(s).hold_gl=true;},null,'вкл — при возврате сеть ждёт VPN GL','on - on the return'],off:[null,null,'выкл','off'],nd:[s=>{delete ST(s).hold_gl;},null,'нет данных','no data']},
   test:{on:[null,null,'вкл — когда все серверы молчат','on - when no server answers'],off:[s=>{ST(s).test='off';},null,'выкл','off'],nd:[s=>{delete ST(s).test;},null,'нет данных','no data']},
@@ -146,7 +146,7 @@ const IDS=['own','bridge','probe','sessions','sessgap','later','spare','lanes','
     assert.deepStrictEqual(ord.slice(0,2),['fw','sessions'],lang+' red first, then amber');
     assert.deepStrictEqual(ord.slice(2,5),['own','bridge','probe'],lang+' then the fixed order');
     // the summary names the problem
-    assert(new RegExp('1 '+(ru?'проблем':'problems')+' · 1 '+(ru?'внимание':'attention')).test(Pp.T.B['sh.ind']()),lang+' summary with the problems');
+    assert(new RegExp('1 '+(ru?'проблема':'problem')+' · 1 '+(ru?'внимание':'attention')).test(Pp.T.B['sh.ind']()),lang+' summary with the problems');
 
     // ---------- no answer from the module: no invented value ----------
     const Pn=load({lang,ownUnread:true});Pn.T.HV.page='home';Pn.T.snap();

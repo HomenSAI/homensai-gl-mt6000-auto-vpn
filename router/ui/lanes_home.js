@@ -24,7 +24,7 @@ function lhTime(l){
   var a=ageText(l.since);return l.st==='ok'?t('без сбоев ','no failure for ')+a:l.st==='sw'?t('перебор ','trying for ')+a:l.st==='dead'?t('нет связи ','down for ')+a:a;}
 function lhCode(l){
   if(l.code)return codeFull(l.code)+(l.authWait?' · '+esc(t('Повтор через ','Retry in ')+l.authWait+t(' с',' s')):'');
-  if(l.st==='none')return t('модуль ещё не прислал проверку этой полосы','the module has not reported a check of this lane yet');
+  if(l.st==='none')return t('модуль ещё не прислал проверку этой линии','the module has not reported a check of this lane yet');
   return '';}
 function lhPct(l){return l.count?Math.round(100*l.working/l.count):0;}
 function lhMeter(l){if(!l.count||l.st==='off')return '';var p=lhPct(l);return '<span class="lhmeter '+(p>=50?'ok':p>0?'warn':'bad')+'" role="img" aria-label="'+esc(lhSrvN(l))+'"><i data-pct="'+p+'"></i></span>';}
@@ -35,7 +35,7 @@ function lhCC(l){return l.cc?'<span class="lhcc mono">'+esc(String(l.cc).toUpper
 function lhProto(l,short){return l.proto?(short?(l.proto==='WireGuard'?'WG':'OVPN'):l.proto):'—';}
 /* the buttons of one lane: «Переключить…» opens the lane on «Серверы и линии»; «Выключить» / «Включить» write through the existing edit */
 function lhBtns(l){
-  var go='<button type="button" class="btn sm" data-act="lhgo" data-l="'+esc(l.id)+'" title="'+esc(t('Смена сервера полосы — на странице «Серверы и линии»','The lane\'s server is changed on «Servers and lines»'))+'">'+t('Переключить…','Switch…')+'</button>';
+  var go='<button type="button" class="btn sm" data-act="lhgo" data-l="'+esc(l.id)+'" title="'+esc(t('Смена сервера линии — на странице «Серверы и линии»','The lane\'s server is changed on «Servers and lines»'))+'">'+t('Переключить…','Switch…')+'</button>';
   if(!l.enabled)return '<button type="button" class="btn sm pri" data-act="lhonoff" data-l="'+esc(l.id)+'" data-on="1">'+t('Включить','Switch on')+'</button>';
   return go+' <button type="button" class="btn sm ghost" data-act="lhonoff" data-l="'+esc(l.id)+'" data-on="0">'+t('Выключить','Switch off')+'</button>';}
 
@@ -45,10 +45,10 @@ function lhSummary(x){
   var line=parts.filter(function(p,i){return p[0]||i<3||p[1]==='off';}).map(function(p){return '<b class="lhs-'+p[1]+'">'+p[0]+' '+esc(p[2])+'</b>';}).join(' · ');
   var bar=parts.filter(function(p){return p[0];}).map(function(p){return '<i class="lhs-'+p[1]+'" data-pct="'+(100*p[0]/n).toFixed(2)+'" title="'+esc(p[2]+' '+p[0])+'"></i>';}).join('');
   var leg=parts.filter(function(p){return p[0]||p[1]!=='none';}).map(function(p){return '<span>'+lampI(LH_ST[p[1]][3])+' '+esc(lhStName(p[1]))+' '+p[0]+'</span>';}).join('');
-  return '<div class="lhsum"><div class="lhsum-t" data-lh-sum>'+lhPl(n,'полоса','полосы','полос','lane','lanes')+': '+line+'</div>'+
-    '<div class="lhsum-r"><span class="lhbar" role="img" aria-label="'+esc(t('доли состояний полос','shares of the lane states'))+'">'+bar+'</span><span class="lhleg">'+leg+'</span></div></div>';}
+  return '<div class="lhsum"><div class="lhsum-t" data-lh-sum>'+lhPl(n,'линия','линии','линий','lane','lanes')+': '+line+'</div>'+
+    '<div class="lhsum-r"><span class="lhbar" role="img" aria-label="'+esc(t('доли состояний линий','shares of the lane states'))+'">'+bar+'</span><span class="lhleg">'+leg+'</span></div></div>';}
 function lhSwitch(v){
-  return '<span class="seg lhsw" role="group" aria-label="'+esc(t('Вид полос','Lanes view'))+'" data-lh-switch>'+LH_VIEWS.map(function(x){return '<button type="button" data-act="lhview" data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+esc(t(x[1],x[2]))+'</button>';}).join('')+'</span>';}
+  return '<span class="seg lhsw" role="group" aria-label="'+esc(t('Вид линий','Lanes view'))+'" data-lh-switch>'+LH_VIEWS.map(function(x){return '<button type="button" data-act="lhview" data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+esc(t(x[1],x[2]))+'</button>';}).join('')+'</span>';}
 
 /* ---------- A: the table ---------- */
 function lhRow(l){
@@ -67,7 +67,7 @@ function lhTable(x){
     '<td data-l="'+esc(t('Страна · протокол','Country · protocol'))+'">'+lhCC(p)+esc(p.proto||'—')+'</td><td class="mono lhsrv" data-l="'+esc(t('Сервер','Server'))+'">'+lhSrvShort(p.server)+'</td>'+
     '<td data-l="'+esc(t('Задержка · потери','Latency · loss'))+'">'+esc(lhMs(p.rtt))+' · '+esc(lhLoss(p.loss))+'</td><td data-l="'+esc(t('Серверов','Servers'))+'">'+esc(p.count?p.working+t(' из ',' of ')+p.count:'—')+'</td>'+
     '<td data-l="'+esc(t('На сервере','On the server'))+'">'+esc(p.since!=null?t('без сбоев ','no failure for ')+ageText(p.since):'—')+'</td><td data-l="'+esc(t('Состояние','State'))+'">'+lhChip(p.lamp==='g'?'ok':p.lamp==='y'?'sw':p.lamp==='r'?'dead':'none')+'</td><td class="lhc-b tiny mute">'+t('карточки выше','the cards above')+'</td></tr>':'';
-  var th=[t('Полоса · адреса','Lane · addresses'),t('Страна','Country'),t('Сервер','Server'),t('Задержка · потери','Latency · loss'),t('Рабочих','Working'),t('На сервере','On the server'),t('Состояние','State'),''];
+  var th=[t('Линия · адреса','Lane · addresses'),t('Страна','Country'),t('Сервер','Server'),t('Задержка · потери','Latency · loss'),t('Рабочих','Working'),t('На сервере','On the server'),t('Состояние','State'),''];
   return '<table class="lhtab" data-lh-view-body="table"><thead><tr>'+th.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr></thead><tbody>'+pin+
     '<tr class="lhsep"><td colspan="8">'+t('Работают','Working')+' · '+ok.length+'</td></tr>'+ok.map(lhRow).join('')+
     (bad.length?'<tr class="lhsep"><td colspan="8">'+t('Проблемы и выключенные','Problems and switched off')+' · '+bad.length+' — '+t('всегда внизу','always at the bottom')+'</td></tr>'+bad.map(lhRow).join(''):'')+'</tbody></table>';}
@@ -99,19 +99,19 @@ function lhMap(x){
     '<div class="lhmap" data-lh-view-body="map">'+'<div class="lhrt"><div class="lhrti">⌂ '+t('Роутер','Router')+'</div><div class="tiny">'+esc(v.model||'')+'</div><div class="tiny">'+t('трафик LAN','LAN traffic')+'</div></div>'+
     '<div class="lhcol lhl"><div class="lhgrp">'+t('Пара и работающие','The pair and working')+'</div>'+left.join('')+'</div>'+
     '<div class="lhcol lhrr"><div class="lhgrp">'+t('Работающие, затем проблемы','Working, then problems')+'</div>'+right.join('')+'</div></div>'+
-    '<div class="tiny mute mt8">'+t('Линия от роутера — путь трафика полосы: цвет и штрих — состояние; проблемные полосы всегда внизу справа.','The line from the router is the lane\'s traffic path: colour and dash = the state; problem lanes always at the bottom right.')+'</div>';}
+    '<div class="tiny mute mt8">'+t('Линия от роутера — путь трафика линии: цвет и штрих — состояние; проблемные линии всегда внизу справа.','The line from the router is the lane\'s traffic path: colour and dash = the state; problem lanes always at the bottom right.')+'</div>';}
 
 /* ---------- the card ---------- */
 function shLanes(){
   var s=S0(),x=s.lanes;if(s.src!=='own'||!x)return '';
   var add='<button type="button" class="btn sm" data-act="lhgo" data-l="">'+t('Серверы и линии →','Servers and lines →')+'</button>';
   if(x.list.length<2){
-    var one=x.list[0],txt=one?t('Одна полоса — ','One lane — ')+'«'+esc(one.name)+'» ('+esc(lhStName(one.st))+(one.code?'; '+codeFull(one.code):'')+'); '+t('весь остальной трафик идёт по основной паре.','all other traffic goes through the main pair.'):
-      t('Полос нет — весь трафик идёт по основной паре.','No lanes — all traffic goes through the main pair.');
-    return '<section class="card lhcard mt13" data-lh-card data-lh-few="'+x.list.length+'"><div class="lhhead"><div class="lbl">'+t('Полосы','Lanes')+'</div></div><p class="small" data-lh-none>'+txt+'</p>'+
-      '<p class="tiny mute">'+t('Полосы приходят из GL («Обновить из GL»); их серверы и адреса — на странице «Серверы и линии».','Lanes come from GL («Update from GL»); their servers and addresses are on «Servers and lines».')+' '+add+'</p></section>';}
+    var one=x.list[0],txt=one?t('Одна линия — ','One lane — ')+'«'+esc(one.name)+'» ('+esc(lhStName(one.st))+(one.code?'; '+codeFull(one.code):'')+'); '+t('весь остальной трафик идёт по основной паре.','all other traffic goes through the main pair.'):
+      t('Линий нет — весь трафик идёт по основной паре.','No lanes — all traffic goes through the main pair.');
+    return '<section class="card lhcard mt13" data-lh-card data-lh-few="'+x.list.length+'"><div class="lhhead"><div class="lbl">'+t('Линии','Lanes')+'</div></div><p class="small" data-lh-none>'+txt+'</p>'+
+      '<p class="tiny mute">'+t('Линии приходят из GL («Обновить из GL»); их серверы и адреса — на странице «Серверы и линии».','Lanes come from GL («Update from GL»); their servers and addresses are on «Servers and lines».')+' '+add+'</p></section>';}
   var v=lhView(),body=v==='table'?lhTable(x):v==='map'?lhMap(x):lhTiles(x);
-  return '<section class="card lhcard mt13" data-lh-card data-lh-view="'+v+'"><div class="lhhead"><div class="lbl">'+t('Полосы','Lanes')+'</div>'+lhSwitch(v)+'</div>'+lhSummary(x)+body+
+  return '<section class="card lhcard mt13" data-lh-card data-lh-view="'+v+'"><div class="lhhead"><div class="lbl">'+t('Линии','Lanes')+'</div>'+lhSwitch(v)+'</div>'+lhSummary(x)+body+
     '<div class="tiny mute mt8">'+t('Порядок: рабочие сверху (по задержке), проблемные и выключенные внизу. ','Order: working on top (by latency), problem and switched-off lanes at the bottom. ')+add+'</div></section>';}
 B['sh.lanes']=shLanes;
 /* a13-137 (owner 12.12, mockup private/design-lanes-main-20261212): «Работающие линии · N» - green tiles of the lanes the ROUTER says are alive
@@ -126,7 +126,7 @@ function shWork(){
   if(al.length)out+='<section class="card lhwork mt13" data-lh-work="'+al.length+'"><div class="lhwhead"><b>'+t('Работающие линии','Working lanes')+' <i>· '+al.length+'</i></b>'+
     '<button type="button" class="btn sm ghost" data-act="lhgo" data-l="">'+t('Все линии →','All lanes →')+'</button></div><div class="lhwgrid">'+al.map(function(l){
       var v=l.via&&typeof l.via==='object'?l.via:{},f=l.facts&&l.facts.tunnel&&typeof l.facts.tunnel==='object'?l.facts.tunnel:{},d=l.targets&&typeof l.targets.domains==='number'?l.targets.domains:0;
-      var nm=l.name&&!infoTechName(l.name)?l.name:t('Полоса ','Lane ')+l.n+(l.country?' · '+(infoCountry(l.country)||l.country):'');
+      var nm=l.name&&!infoTechName(l.name)?l.name:t('Линия ','Line ')+l.n+(l.country?' · '+(infoCountry(l.country)||l.country):'');
       return '<div class="lhwtile" data-lh-w="'+esc(String(l.id))+'"><div class="lhw1"><i class="lamp g"></i><span>'+esc(nm)+'</span></div><div class="lhw2 mono">'+esc(String(v.name||v.server||'—'))+'</div>'+
         '<div class="lhw3"><span><span class="lhwp">'+(v.proto==='ovpn'?'OVPN':'WG')+'</span> '+(typeof f.ms==='number'?Math.round(f.ms)+' '+t('мс','ms'):'—')+' · '+(typeof f.loss==='number'?f.loss+' %':'—')+'</span><span>'+esc(lhSites(d))+'</span></div></div>';}).join('')+'</div></section>';
   var oh=x.ovpn_hosts&&typeof x.ovpn_hosts==='object'?x.ovpn_hosts:null;
@@ -150,9 +150,9 @@ function lhGo(id){
 /* «Выключить» / «Включить»: the same write as «Серверы и линии» (op lane), after the owner's confirmation; nothing else changes */
 function lhOnOff(id,on){
   var x=(S0().lanes||{list:[]}).list.filter(function(l){return l.id===id;})[0];if(!x||LH.busy)return;
-  var body='<p>'+(on?t('Полоса «','The lane «')+esc(x.name)+t('» снова повезёт свои адреса через свой туннель.','» carries its addresses through its own tunnel again.'):
-    t('Полоса «','The lane «')+esc(x.name)+t('» выключится: её адреса пойдут через основную пару.','» is switched off: its addresses go through the main pair.'))+'</p><p class="small mute">'+t('То же, что выключатель полосы на странице «Серверы и линии». Записывается сразу.','The same as the lane switch on «Servers and lines». Written at once.')+'</p>';
-  modal({title:on?t('Включить полосу?','Switch the lane on?'):t('Выключить полосу?','Switch the lane off?'),body:body,
+  var body='<p>'+(on?t('Линия «','The lane «')+esc(x.name)+t('» снова повезёт свои адреса через свой туннель.','» carries its addresses through its own tunnel again.'):
+    t('Линия «','The lane «')+esc(x.name)+t('» выключится: её адреса пойдут через основную пару.','» is switched off: its addresses go through the main pair.'))+'</p><p class="small mute">'+t('То же, что выключатель линии на странице «Серверы и линии». Записывается сразу.','The same as the lane switch on «Servers and lines». Written at once.')+'</p>';
+  modal({title:on?t('Включить линию?','Switch the lane on?'):t('Выключить линию?','Switch the lane off?'),body:body,
     buttons:[{t:t('Отмена','Cancel'),cls:'ghost'},{t:on?t('Включить','Switch on'):t('Выключить','Switch off'),cls:on?'pri':'danger',fn:function(){lhWrite(x,on);}}]});}
 function lhRid(){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='lh';for(var i=0;i<22;i++)s+=a.charAt(Math.floor(Math.random()*36));return s;}
 /* a12-108 UI audit: a refusal says its reason (why of ov_main cmd_edit: revision / mode / busy / no_copy / ops + the first error), the module lock
@@ -160,13 +160,13 @@ function lhRid(){var a='abcdefghijklmnopqrstuvwxyz0123456789',s='lh';for(var i=0
 var LH_WHY={revision:['копия на роутере изменилась, пока страница была открыта: состояние прочитано заново, повторите','the copy on the router changed while the page was open: the state was read again, repeat'],
   mode:['режим «Свой VPN» сейчас переключается','«Own VPN» is switching now'],busy:['модуль занят другой операцией: ничего не начиналось, повторите через минуту','the module is busy with another operation: nothing began, repeat in a minute'],
   no_copy:['копии модуля ещё нет: нажмите «Обновить из GL»','there is no module copy yet: press «Update from GL»'],form:['страница отправила неполный запрос','the page sent an incomplete request'],
-  ops:['роутер не принял изменение','the router did not accept the change'],lane:['у полосы порядок ухода — её «другая страна»','the lane leaves by its «other country»']};
+  ops:['роутер не принял изменение','the router did not accept the change'],lane:['у линии порядок ухода — её «другая страна»','the lane leaves by its «other country»']};
 function lhWhy(r){var w=r&&typeof r.why==='string'?r.why:'',e=r&&Array.isArray(r.errors)&&r.errors[0]&&typeof r.errors[0]==='object'?r.errors[0]:null,
   k=e&&typeof e.why==='string'&&LH_WHY[e.why]?e.why:w;return LH_WHY[k]?t(LH_WHY[k][0],LH_WHY[k][1]):k;}
 function lhWrite(x,on){
   if(LH.busy)return;LH.busy=true;
   var again=function(){if(typeof OVS!=='undefined')OVS.t=0;paintLive();};
-  var fail=function(code,r){LH.busy=false;again();failModal(on?t('Полоса не включена','The lane was not switched on'):t('Полоса не выключена','The lane was not switched off'),codeOk(code)?code:'AUTO-CONTROL-UNVERIFIED',
+  var fail=function(code,r){LH.busy=false;again();failModal(on?t('Линия не включена','The lane was not switched on'):t('Линия не выключена','The lane was not switched off'),codeOk(code)?code:'AUTO-CONTROL-UNVERIFIED',
     r?lhWhy(r):(code?'':t('нет ответа роутера: результат неизвестен, состояние прочитано заново','no answer from the router: the result is unknown, the state was read again')));};
   var rid=lhRid(),later=typeof setTimeout==='function'?setTimeout:function(f){f();};
   /* a13-126 (walk -125 on MT3000: «Полоса не выключена — VPN-PAIR-012 … нет ответа роутера»): switching a lane restarts its tunnel and the

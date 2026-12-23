@@ -23,7 +23,7 @@ for(const lang of ['ru','en']){
   const h=api.html({st:{lanes:view}});
   assert(h.includes(lang==='ru'?'свободный маршрут: свои серверы недоступны':'free route: own servers unavailable'),lang+' free-route reason in words');
   assert(h.includes('<b>DE → PL</b> <a class="code" href="#" data-act="code" data-code="LANE-COUNTRY-CHANGED">'),lang+' country change with its code');
-  assert(h.includes(lang==='ru'?'взял бы туннель 7003 полосы 7003':'would borrow the tunnel 7003 of lane 7003')&&h.includes('data-code="FREE-ROUTE-L2-PENDING"'),lang+' level 2 decision only');
+  assert(h.includes(lang==='ru'?'взял бы туннель 7003 линии 7003':'would borrow the tunnel 7003 of lane 7003')&&h.includes('data-code="FREE-ROUTE-L2-PENDING"'),lang+' level 2 decision only');
   assert(h.includes(lang==='ru'?'(в этой версии не выполняется)':'(not applied in this version)'),lang+' says it is not applied');
   const s=api.lw.statsHTML({st:{lanes:view},inv:{settings:{lanes_config:[{lane_id:7001,free_route:2,check_url:'',purpose:'Видео',priority:5}]}}},
     {summary:[{lane_id:7001,lamp:'r',current:null,switches:0,minutes_without_vpn:0}],lanes:{'7001':{ladder:[],switches:{count:0,by_reason:{},last:[]},latency:{count:0}}},audit:[]});

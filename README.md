@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [English](README.md)
 
-**Version 2.1.0-alpha13-111 «Own VPN» — a test build (pre-release), not a stable release.** Tag `v2.1.0-alpha13`, package `homensai-auto-vpn_2.1.0-alpha13-111_all.ipk`. The last stable version is 2.0.0-beta5. Version 2.1.0-alpha11 and the intermediate alpha12 builds (-1 … -110) were never published; everything from them is included here. What changed, what was verified and what was not: [release notes](releases/v2.1.0-alpha13.md).
+**The current published version is 2.1.0-alpha13-145 «Own VPN»: an alpha, not a stable release.** Tag `v2.1.0-alpha13-145`, package `homensai-auto-vpn_2.1.0-alpha13-145_all.ipk`; the newest version is always on the [releases page](https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/latest). The last stable version is 2.0.0-beta5. The first public build of this line was -111: [what it contains, what was verified and what was not](releases/v2.1.0-alpha13.md); the changes of every later build are in its release notes.
 
 Author and copyright holder: **Serhii Khomenko / HomenS.AI** — [homensai.com](https://homensai.com).
 

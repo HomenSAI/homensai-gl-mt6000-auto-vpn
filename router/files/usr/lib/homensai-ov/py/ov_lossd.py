@@ -188,7 +188,7 @@ def run(app, token):
         got = L.parse(out, b)
         n += len(got)
         attempted += len(b)
-        doc = L.merge(doc, got, app.ctx.clock())
+        doc = L.merge(doc, got, app.ctx.clock(), L.pair_s(_every(app), len(allh)))
         doc['cur'], doc['done'] = L.advance(mdl, cur0, attempted), attempted
         ov_exec.write_json(app.r(L.FILE), doc, sync=False)
     doc['end'] = app.ctx.clock()

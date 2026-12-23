@@ -54,7 +54,7 @@ for(const lang of ['en','ru']){
     assert(html.includes('rule off in GL'),'a switched-off rule is named');
     assert(html.includes('PROFILE-IDENTITY-CHANGED'),'last event');
   }else{
-    assert(m.modals[0].title==='Полосы');
+    assert(m.modals[0].title==='Линии');
     assert(html.includes('весь трафик')&&html.includes('только адреса и домены (1)')&&html.includes('ведёт Auto (пара)'),'Russian texts');
     assert(html.includes('Доступность: 99.3 %'),'Russian statistics');
   }
@@ -115,7 +115,7 @@ for(const lang of ['en','ru']){
   h=ru.api.html({st:{lanes:Object.assign({},c.view,{dispatch:c.expect,apply:{phase:'ROLLED-BACK',kind:'server',lane_id:c.expect.lane_id,time:1,note:'PAIR-LANE-ABORTED-BY-OWNER'}})}});
   assert(h.includes('проверку прервала команда владельца'),'owner abort shown RU');
   c=pickd('wan');h=ru.api.html({st:{lanes:Object.assign({},c.view,{dispatch:c.expect})}});
-  assert(h.includes('Диспетчер</span> <span class="chip">обычная</span> упали все полосы'),'wan decision RU');
+  assert(h.includes('Диспетчер</span> <span class="chip">обычная</span> упали все линии'),'wan decision RU');
   c=pickd('pair-busy');h=en.api.html({st:{lanes:Object.assign({},c.view,{dispatch:c.expect})}});
   assert(h.includes('waits its turn: the pair is switching now ('),'queued decision');
   // step 4: every chosen lane has its own line with its character; the server line hook of feat/server-display

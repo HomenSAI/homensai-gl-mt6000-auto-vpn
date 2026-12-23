@@ -408,7 +408,7 @@ class Fl3Unit(unittest.TestCase):
         self.assertEqual([x.get('w') for x in m['recent']], [W0 + 30, W0 + 25, W0 + 20, None, None])
         self.assertEqual(m['recent'][1], {'k': 'power-cut', 'ds': 0, 'ch': 'p', 'f': 't1', 'fs': 's1', 'fp': 'wg', 'w': W0 + 25,
                                           'a': 'continue'})
-        self.assertEqual(m['kinds'][-1], {'kind': 'power-cut', 'n': 2, 'avg_ds': 0, 'max_ds': 0, 'last_ds': 0, 'last_wall': W0 + 25})
+        self.assertEqual(m['kinds'][-1], {'kind': 'power-cut', 'n': 2, 'last_wall': W0 + 25})  # a13-149: its length is not known - no «0 s»
         self.assertEqual(m['total'], 5)
         self.assertEqual(m['flash']['interrupted'], 3)
         self.assertIsNone(h[6][0])

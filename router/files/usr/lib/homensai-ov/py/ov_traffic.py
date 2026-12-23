@@ -3,17 +3,23 @@
 в мегабитах в минуту, максимальную и среднюю, трафик за сутки, гистограммой»): the 24-hour TRAFFIC of the tunnels. Pure (it only observes).
 Lua twin: lua/ov_traffic.lua (shared cases tests/test_ov_traffic117.py).
 
-Every tick of the daemon gives the CUMULATIVE byte counters of all our tunnel devices (ovw*, ovo*: rx = what came from the VPN = the
-download of the LAN, tx = the upload). The delta since the previous tick goes to the one-minute bucket of the wall clock. A counter that went
+Every tick of the daemon gives the CUMULATIVE byte counters of each of our tunnel devices (ovw*, ovo*: rx = what came from the VPN = the
+download of the LAN, tx = the upload). The delta of EACH device since its previous reading goes to the one-minute bucket of the wall clock
+(a13-149, audit A3: the sum of all devices was compared before - one unreadable file made the whole history of that device «new» traffic at
+its next reading, one recreated device dropped the traffic of the others). A device seen for the first time, a counter that went
 backwards (an interface recreated), a gap longer than MAX_DT seconds (a stalled / restarted daemon) and an unsynchronised wall clock
-count nothing (the traffic is lost, never misplaced or invented). 1440 buckets = 24 h are kept (RAM file every RAM_EVERY s and at a
+count nothing (the traffic is lost, never misplaced or invented). The minutes really measured (no traffic included) are counted in 'm'
+(audit A4): the average speed is over them, a gap is no measured time. A clock set back: ov_tline.rebase (audit A5). 1440 buckets = 24 h are kept (RAM file every RAM_EVERY s and at a
 new minute; flash at most every FLASH_EVERY s - the flash-wear rule of the summaries).
 
-state = {'v': 1, 'b': [[idx, dl_bytes, ul_bytes], ...] (ascending idx = wall // 60), 'c': [rx, tx] counters of the previous tick | None,
-         'last': whole monotonic seconds of the previous tick | None (process only, never saved)}
-API: new() clean(x) saved(tr) tick(tr, mono, wall, rx, tx) -> bool (changed)  view(tr, wall)  read_counters()  observe(app, now)  status(app, st)"""
+state = {'v': 1, 'b': [[idx, dl_bytes, ul_bytes], ...] (ascending idx = wall // 60), 'm': [[wall // 600, bits of its measured minutes], ...],
+         'c': {device: [rx, tx, whole monotonic seconds]} | None,
+         'last': whole monotonic seconds of the previous tick | None ('c', 'last': process only, never saved)}
+API: new() clean(x) saved(tr) tick(tr, mono, wall, devs) -> bool (changed)  view(tr, wall)  read_devs()  observe(app, now)  status(app, st)"""
 import math
 import os
+
+import ov_tline
 
 BUCKET = 60
 KEEP = 1440
@@ -23,11 +29,12 @@ FLASH_EVERY = 3600
 FILE = 'traffic.json'
 SCHEMA = 1
 BINS = 144  # the histogram: 10-minute bars over 24 h
+SPAN = KEEP // BINS  # minutes of one bar, also of one 'm' entry
 MAX_BYTES = 2 ** 40  # one bucket can never hold more than a terabyte: a damaged number is dropped
 
 
 def new():
-    return {'v': SCHEMA, 'b': [], 'c': None, 'last': None}
+    return {'v': SCHEMA, 'b': [], 'm': [], 'c': None, 'last': None}
 
 
 def _int(v, lo, hi):
@@ -50,36 +57,83 @@ def clean(x):
     if out:
         out = [r for r in out if r[0] > out[-1][0] - KEEP]
     tr['b'] = out
+    cov = []
+    for r in x.get('m') if isinstance(x.get('m'), list) else []:
+        if isinstance(r, list) and len(r) == 2 and _int(r[0], 0, 2 ** 31 - 1) and _int(r[1], 1, 2 ** SPAN - 1) and not (cov and r[0] <= cov[-1][0]):
+            cov.append([r[0], r[1]])
+    tr['m'] = [r for r in cov if r[0] >= cov[-1][0] - BINS]
     return tr
 
 
 def saved(tr):
-    return {'v': SCHEMA, 'b': tr['b']}
+    return {'v': SCHEMA, 'b': tr['b'], 'm': tr['m']}
 
 
-def tick(tr, mono, wall, rx, tx):
-    """One sample: the cumulative counters rx / tx (whole numbers) of all tunnel devices. -> True when the state changed."""
-    if not isinstance(mono, (int, float)) or isinstance(mono, bool) or not _int(rx, 0, 2 ** 63) or not _int(tx, 0, 2 ** 63):
+def _deltas(tr, m, devs):
+    """The bytes since the previous reading of every device -> (dl, ul, any device comparable); the baselines move. A device not read now keeps its baseline for
+    MAX_DT s: it comes back with its real delta, never with its whole history."""
+    old, new_ = tr.get('c') or {}, {}
+    dl = ul = 0
+    seen = False
+    for d in sorted(devs):
+        rx, tx = devs[d]
+        p = old.get(d)
+        new_[d] = [rx, tx, m]
+        if p is not None and 0 < m - p[2] <= MAX_DT and rx >= p[0] and tx >= p[1]:
+            dl += rx - p[0]
+            ul += tx - p[1]
+            seen = True
+    for d in old:
+        if d not in new_ and 0 <= m - old[d][2] <= MAX_DT:
+            new_[d] = old[d]
+    tr['c'] = new_
+    return dl, ul, seen
+
+
+def _measured(tr, idx):
+    """The minute `idx` was measured (counted once) -> True when it is a new one."""
+    cov, k, bit = tr['m'], idx // SPAN, 1 << (idx % SPAN)
+    if not cov or cov[-1][0] < k:
+        cov.append([k, 0])
+        while cov[0][0] < k - BINS:  # one group more than a day: the oldest one is partly inside the window (Codex r5 #10)
+            cov.pop(0)
+    if cov[-1][0] != k or cov[-1][1] & bit:
+        return False
+    cov[-1][1] |= bit
+    return True
+
+
+def _covered(cov, lo, hi):
+    """how many minutes lo..hi were measured"""
+    return sum(1 for k, bits in cov for i in range(SPAN) if bits >> i & 1 and lo <= k * SPAN + i <= hi)
+
+
+def tick(tr, mono, wall, devs):
+    """One sample: the cumulative counters {device: [rx, tx]} (whole numbers) of the tunnel devices. -> True when the state changed."""
+    if not isinstance(mono, (int, float)) or isinstance(mono, bool) or not isinstance(devs, dict) \
+            or not all(_int(v[0], 0, 2 ** 63) and _int(v[1], 0, 2 ** 63) for v in devs.values()):
         return False
     m = int(math.floor(mono))
     last, tr['last'] = tr.get('last'), m
-    prev, tr['c'] = tr.get('c'), [rx, tx]
+    dl, ul, seen = _deltas(tr, m, devs)
     if not isinstance(wall, (int, float)) or isinstance(wall, bool) or wall <= 0:
         return False
-    if prev is None or not isinstance(last, int) or not 0 < m - last <= MAX_DT:
-        return False  # the first sample / a gap: only the baseline moves
-    if rx < prev[0] or tx < prev[1]:
-        return False  # a counter went backwards (an interface was recreated): a new baseline, no traffic invented
-    dl, ul = rx - prev[0], tx - prev[1]
-    if dl == 0 and ul == 0:
-        return False
+    if not isinstance(last, int) or not 0 < m - last <= MAX_DT:
+        return False  # the first sample / a gap: only the baselines move
     idx = int(wall // BUCKET)
     b = tr['b']
+    changed = ov_tline.rebase(b, idx) > 0
+    if ov_tline.rebase(tr['m'], idx // SPAN):
+        changed = True
+    if seen and _measured(tr, idx):  # Codex r5 #11: no device to compare = nothing was measured
+        changed = True
+    if dl == 0 and ul == 0:
+        return changed
     if not b or b[-1][0] < idx:
         b.append([idx, 0, 0])
         while b and b[0][0] <= idx - KEEP:
             b.pop(0)
-    bk = b[-1]  # a clock set back stays in the newest bucket (never rewrites the past)
+    bk = b[-1]  # a clock set back by one minute stays in the newest bucket (more: rebase)
     bk[1] = min(MAX_BYTES, bk[1] + dl)
     bk[2] = min(MAX_BYTES, bk[2] + ul)
     return True
@@ -94,8 +148,11 @@ def view(tr, wall):
     rows = [r for r in tr['b'] if now - KEEP < r[0] <= now]
     dl = sum(r[1] for r in rows)
     ul = sum(r[2] for r in rows)
-    first = rows[0][0] if rows else now
-    minutes = max(1, min(KEEP, now - first + 1)) if rows else 0
+    cov = [r for r in tr['m'] if r[0] >= now // SPAN - BINS]
+    if rows and (not cov or rows[0][0] // SPAN < cov[0][0]):
+        minutes = max(1, min(KEEP, now - rows[0][0] + 1))  # minutes written before a13-149: their coverage is not known - the span as before
+    else:
+        minutes = _covered(cov, now - KEEP + 1, now)  # audit A4 / Codex r6 #16: the measured minutes of exactly these 24 h
     mb = lambda nbytes, secs: round(nbytes * 8.0 / 1e6 / secs, 2)  # noqa: E731
     bins = []
     per = KEEP // BINS
@@ -118,11 +175,10 @@ def view(tr, wall):
 DEVS = ['ovw%d' % i for i in range(1, 9)] + ['ovo%d' % i for i in range(1, 9)] + ['ovo%d' % i for i in range(51, 59)]
 
 
-def read_counters(root='/sys/class/net'):
-    """(rx, tx) summed over the tunnel devices of the module (ovw1..8, ovo1..8, ovo51..58) - None when no device is there. Fixed names
+def read_devs(root='/sys/class/net'):
+    """{device: [rx, tx]} of the tunnel devices of the module (ovw1..8, ovo1..8, ovo51..58) - None when no device is there. Fixed names
     (no directory listing, no process per tick); the Lua twin reads the same ones."""
-    rx = tx = 0
-    found = False
+    out = {}
     for d in DEVS:
         try:
             with open(os.path.join(root, d, 'statistics', 'rx_bytes')) as f:
@@ -131,10 +187,8 @@ def read_counters(root='/sys/class/net'):
                 b = int(f.read().strip())
         except (OSError, ValueError):
             continue
-        rx += a
-        tx += b
-        found = True
-    return (rx, tx) if found else None
+        out[d] = [a, b]
+    return out or None
 
 
 def _read(app):
@@ -153,11 +207,11 @@ def observe(app, now):
         tr = app._traffic = _read(app)
         app._traffic_ram = app._traffic_fl = now
     w = app.ctx.wall() if app.clock_synced() else None
-    c = read_counters(getattr(app, 'root', None) and os.path.join(app.root, 'sys-class-net') or '/sys/class/net')
+    c = read_devs(getattr(app, 'root', None) and os.path.join(app.root, 'sys-class-net') or '/sys/class/net')
     if c is None:
         return
     n0 = len(tr['b']) and tr['b'][-1][0]
-    if not tick(tr, now, w, c[0], c[1]):
+    if not tick(tr, now, w, c):
         return
     roll = (len(tr['b']) and tr['b'][-1][0]) != n0
     if roll or not (0 <= now - app._traffic_ram < RAM_EVERY):

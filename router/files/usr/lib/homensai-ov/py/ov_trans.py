@@ -57,6 +57,7 @@ import ov_codes
 KINDS = ('server-change', 'protocol-change', 'bridge-start', 'bridge-back', 'bridge-end', 'return-primary', 'walk-exhausted',
          'recovered', 'provider-failover', 'provider-bridge', 'provider-return', 'provider-return-dark')  # a12-111 item 31: + the provider level
 KEEP = 50  # the last records in the summary
+DAY_KEEP = 600  # a13-149: the short rows of the last 24 h (every transition of a day, not only the last KEEP)
 SHOW = 10  # the last records in the status
 FLASH_EVERY = 600  # s: the flash copy is written at most once per finished transition and at most once per 10 minutes
 SCHEMA = 1
@@ -369,7 +370,7 @@ def feed(s, now, t, code, fields):
 
 # the summary (flash copy <conf>/transitions.json, RAM copy <ram>/transitions.json) --------------------------------------------
 def summary_new():
-    return {'v': SCHEMA, 'kinds': {}, 'recent': []}
+    return {'v': SCHEMA, 'kinds': {}, 'recent': [], 'd': []}
 
 
 def _id(v):
@@ -423,7 +424,29 @@ def summary_clean(x):
     sm['recent'] = [r for r in (_rec(z) for z in rec) if r is not None][-KEEP:]
     if _n(x.get('since')) is not None:  # a13-125: the wall time of the owner's «Сбросить»
         sm['since'] = _n(x['since'])
+    if x.get('d') == {}:
+        x = dict(x, d=[])  # the Lua twin's empty list
+    if isinstance(x.get('d'), list):
+        sm['d'] = [r[:5] for r in x['d'] if isinstance(r, list) and len(r) == 5 and _n(r[0]) is not None and r[1] in KINDS
+                   and _n(r[2]) is not None and r[3] in (0, 1) and isinstance(r[4], str)][-DAY_KEEP:]
+        if _n(x.get('dp')) is not None:
+            sm['dp'] = _n(x['dp'])
+    else:
+        _day_rows(sm)
     return sm
+
+
+def _day_rows(sm):
+    """a summary written before a13-149: its last KEEP records are all that is known of the day (in place)"""
+    old = [r for r in sm['recent'] if 'w' in r]
+    sm['d'] = [_drow(r) for r in old]
+    if len(sm['recent']) >= KEEP:
+        sm['dp'] = old[0]['w'] if old else INT_MAX
+
+
+def _drow(r):
+    """a record -> its short row [wall, kind, ds, counts as «without internet», channel]"""
+    return [r['w'], r['k'], r['ds'], 1 if gap_of(r) else 0, r.get('ch') or '']
 
 
 def add(sm, rec, wall):
@@ -448,6 +471,14 @@ def add(sm, rec, wall):
               'n': rec.get('tried'), 'nw': rec.get('tried_wg'), 'no': rec.get('tried_ovpn'), 'p': rec.get('probed'), 'w': w, 'b': rec.get('bridge'), 'wan': rec.get('wan'), 'lv': rec.get('leave'),
               'ag': rec.get('again')})
     sm['recent'] = (sm['recent'] + [r])[-KEEP:]
+    if w is not None and sm.get('dp') == INT_MAX:
+        sm['dp'] = w  # a13-149 (Codex r6 #19): the older records had no time - the day is whole again 24 h from now
+    if w is not None:
+        d = [x for x in sm.get('d') or [] if x[0] > w - DAY] + [_drow(r)]
+        if len(d) > DAY_KEEP:
+            d = d[-DAY_KEEP:]
+            sm['dp'] = d[0][0]
+        sm['d'] = d
     return sm
 
 
@@ -457,6 +488,7 @@ def flash_due(last, now, dirty):
 
 
 DAY = 86400
+STAY = ('walk-exhausted', 'recovered')  # a13-149 (Codex r6 #7): records of an outage in which the carrier did not change - no switch
 NO_GAP = ('bridge-back', 'return-primary', 'provider-return')  # a12-111: + provider-return  # the traffic flowed during these (the page's «без интернета» never counts them)
 
 
@@ -466,18 +498,30 @@ def gap_of(r):
     return (r.get('b') != 1 or r['k'] in ('bridge-start', 'provider-bridge')) and r['k'] not in NO_GAP  # a12-111: + provider-bridge
 
 
-def day(sm, now):
-    """E82-08 (review -82): «За 24 часа» from EVERY kept record (KEEP), not only the SHOW the status lists -> {'n', 'sum_ds', 'gap_ds',
-    'partial', 'max_ds'}: the records with a wall time younger than DAY s; max = the longest of them (a13-137 core state); gap = their time without internet (not a bridge, not a way back);
-    partial = the store is full and its oldest record is not older than the day (older ones of the same day were dropped: «>= n»)."""
-    rec = [r for r in sm['recent'] if 'w' in r and 0 <= now - r['w'] < DAY]
-    old = sm['recent'][0] if sm['recent'] else None
-    return {'n': len(rec), 'sum_ds': min(sum(r['ds'] for r in rec), INT_MAX),
-            'gap_ds': min(sum(r['ds'] for r in rec if gap_of(r)), INT_MAX), 'max_ds': min(max([r['ds'] for r in rec] or [0]), INT_MAX),
-            'partial': len(sm['recent']) >= KEEP and not ('w' in old and now - old['w'] >= DAY)}
+def day(sm, now, pair=None):
+    """E82-08 (review -82): «За 24 часа» -> {'n', 'sum_ds', 'gap_ds', 'max_ds', 'partial', 'lanes', 'kinds'}: the transitions with a wall time
+    younger than DAY s; max = the longest of them (a13-137 core state); gap = their time without internet (not a bridge, not a way back).
+    a13-149 (owner 22.12 «всю статистику верно»): from the rows of the WHOLE day (sm['d']; it was the last KEEP records: «>= 50» on a busy
+    day), of the pair channel `pair` alone - the lanes' ones are counted apart ('lanes'; None = every channel); kinds = the day per kind;
+    n / sum / max = the real switches (never STAY); kinds = every record, the same rounding as everywhere;
+    partial = rows of this day were dropped (more than DAY_KEEP, or the first day after the update)."""
+    if 'd' not in sm:
+        sm = dict(sm)
+        _day_rows(sm)
+    rec = [r for r in sm['d'] if 0 <= now - r[0] < DAY]
+    mine = [r for r in rec if pair is None or r[4] in ('', pair)]
+    own = [r for r in mine if r[1] not in STAY]
+    kinds = []
+    for k in KINDS:
+        x = [r[2] for r in mine if r[1] == k]
+        if x:
+            kinds.append({'kind': k, 'n': len(x), 'avg_ds': (2 * sum(x) + len(x)) // (2 * len(x)), 'max_ds': max(x)})
+    return {'n': len(own), 'sum_ds': min(sum(r[2] for r in own), INT_MAX), 'gap_ds': min(sum(r[2] for r in mine if r[3] == 1), INT_MAX),
+            'max_ds': max([r[2] for r in own] or [0]), 'partial': sm.get('dp') is not None and now - sm['dp'] < DAY,
+            'lanes': sum(1 for r in rec if pair is not None and r[4] not in ('', pair) and r[1] not in STAY), 'kinds': kinds}
 
 
-def rows(sm, now=None):
+def rows(sm, now=None, pair=None):
     """-> the status: {'kinds': [{'kind', 'n', 'avg_ds', 'max_ds', 'last_ds', 'last_wall'?}] (KINDS order, only seen kinds),
     'recent': the last SHOW records, newest first, 'total': n, 'day' (E82-08, when the wall clock `now` is given): see day}."""
     out, total = [], 0
@@ -486,14 +530,16 @@ def rows(sm, now=None):
         if not e:
             continue
         total += e['n']
-        r = {'kind': k, 'n': e['n'], 'avg_ds': e['sum'] // e['n'], 'max_ds': e['max'], 'last_ds': e['last']}
+        r = {'kind': k, 'n': e['n'], 'avg_ds': (2 * e['sum'] + e['n']) // (2 * e['n']), 'max_ds': e['max'], 'last_ds': e['last']}
         if 'lw' in e:
             r['last_wall'] = e['lw']
         out.append(r)
     rec = list(reversed(sm['recent'][-SHOW:]))
     res = {'kinds': out, 'recent': rec, 'total': total}
     if isinstance(now, (int, float)) and not isinstance(now, bool):
-        res['day'] = day(sm, now)
+        res['day'] = day(sm, now, pair)
+    if sm.get('since') is not None:
+        res['since'] = sm['since']  # a13-149: since when the totals per kind are counted (the owner's «Сбросить»)
     return res
 
 

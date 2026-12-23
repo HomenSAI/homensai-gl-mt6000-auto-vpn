@@ -215,7 +215,7 @@ class NativeTests(unittest.TestCase):
             if devices is not None and not devices:raise native.Refused('UNSAFE-GUARD-DEVICE')
             b.calls.append(('guard',devices))
         b.guard=guard
-        journal={'phase':'COMMITTED','tx':'fixture','started':0,'deadline':1000,'trial_nonce':'fixture','before':before,'after':after,'hash':b.fingerprint,'source':b.profiles[0]['id'],'target':b.profiles[1]['id'],'expected_exit':'9.9.9.9',
+        journal={'phase':'COMMITTED','before':before,'after':after,'hash':b.fingerprint,'source':b.profiles[0]['id'],'target':b.profiles[1]['id'],'expected_exit':'9.9.9.9',
                  'tx':'fixture','trial_nonce':'test','started':time.time(),'deadline':time.time()+60}
         with tempfile.TemporaryDirectory() as d,patch.object(native,'PERSIST',Path(d)),patch.object(native,'STATE',Path(d)/'status'),patch.object(native,'JOURNAL',Path(d)/'journal'),patch('pair_auto._log') as log:
             self.assertFalse(native.finish_committed(b,journal,'TRIAL-ENDED'))
@@ -238,7 +238,7 @@ class NativeTests(unittest.TestCase):
     def test_expiry_never_restores_onto_failed_source(self):
         b=Backend();before=b.current[:];after=before[:];after[-2],after[-1]=after[-1],after[-2];b.current=after
         b.health=lambda identifier: identifier==b.profiles[1]['id']
-        journal={'phase':'COMMITTED','tx':'fixture','started':0,'deadline':1000,'trial_nonce':'fixture','before':before,'after':after,'hash':b.fingerprint,'source':b.profiles[0]['id'],'target':b.profiles[1]['id'],'expected_exit':'9.9.9.9',
+        journal={'phase':'COMMITTED','before':before,'after':after,'hash':b.fingerprint,'source':b.profiles[0]['id'],'target':b.profiles[1]['id'],'expected_exit':'9.9.9.9',
                  'tx':'fixture','trial_nonce':'test','started':time.time(),'deadline':time.time()+60}
         with tempfile.TemporaryDirectory() as d,patch.object(native,'PERSIST',Path(d)),patch.object(native,'STATE',Path(d)/'status'),patch.object(native,'JOURNAL',Path(d)/'journal'):
             self.assertFalse(native.finish_committed(b,journal,'TRIAL-ENDED'))

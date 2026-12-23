@@ -65,6 +65,22 @@ async function page(lang,st){
 (async()=>{
   for(const lang of ['ru','en']){
     const ru=lang==='ru';
+    // a13-149 (owner 22.12 «чтобы интерфейс правильно показывал всю статистику»): the breaks are ONE number on the statistics page and the status
+    // panel; the statistics page lists the switches of the 24 hours per kind (never the totals since the last reset), the lines apart
+    {const S=state();S.stats24.gaps={n:45,longest_s:307,now_down_since:null,short:25,min_s:10,lanes:29};
+      S.stats24.transitions={n:33,avg_s:42.8,max_s:172,gap_s:741.6,complete:true,lanes:17,kinds:[{kind:'server-change',n:7,avg_s:22.9,max_s:118.4}]};
+      S.stats24.switch_kinds=[{kind:'server-change',n:914,avg_ds:879,max_ds:26354,last_ds:38,last_wall:1765599000}];S.stats24.switch_since=1765000000;
+      S.detail.netloss={day:45,short:25,longest_ds:3067,lanes:29,min_s:10,week:207,week_part:true,last:{w0:1765599000,ds:378,cause:'server',code:'VPN-OWN-092'}};
+      const p=await page(lang,S),h=p.T.B['sh.stats24'](),l=strip(p.T.B['sh.ploss']()),tr=strip(p.T.B['sh.trans']()),cell=k=>strip((h.match(new RegExp('<tr data-s24-row="'+k+'">.*?</tr>'))||[''])[0]);
+      assert(/ 45 *$/.test(cell('breaks'))&&/ 25 *$/.test(cell('short'))&&/10/.test(cell('breaks')),lang+' the breaks of the page: '+cell('breaks')+' / '+cell('short'));
+      assert(l.includes(ru?'за 24 часа: 45 · за 7 дней: не меньше 207':'in 24 hours: 45 · in 7 days: at least 207'),lang+' the same number on the panel: '+l);
+      assert(cell('longest').includes(ru?'5 мин 7 с':'5 min 7 s'),lang+' the longest: '+cell('longest'));
+      const sw=strip((h.match(/<table class="shtab shcards" data-s24-sw>[\s\S]*?<\/table>/)||[''])[0]);
+      assert(/ 7 /.test(sw)&&!sw.includes('914')&&strip(h).includes(ru?'Линии посчитаны отдельно: 17':'The lines are counted apart: 17'),lang+' the switches of the day: '+sw);
+      assert(tr.includes('914')&&/2025/.test(tr),lang+' the totals with the date of the last reset: '+tr.slice(-160));}
+    // Codex r7 #4: an empty list of the day comes from the Lua core as {}: a quiet pair with two switches of the lines shows them, never the totals
+    {const S=state();S.stats24.transitions={n:0,avg_s:null,max_s:0,gap_s:0,complete:true,lanes:2,kinds:{}};S.stats24.switch_kinds=[{kind:'server-change',n:914,avg_ds:879,max_ds:26354,last_ds:38}];
+      const p=await page(lang,S),x=strip(p.T.B['sh.stats24']());assert(!x.includes('914')&&x.includes(ru?'Линии посчитаны отдельно: 2':'The lines are counted apart: 2'),lang+' a quiet pair: '+x.slice(-200));}
     // fresh: the router's verdicts are drawn
     {const p=await page(lang,state()),T=p.T;
       assert(p.calls.some(c=>c.method==='ownvpn_state'),lang+' the state is read');
@@ -105,6 +121,17 @@ async function page(lang,st){
       const w=T.B['sh.work']();
       assert(!w.includes('data-lh-w=')&&!w.includes('data-ov-none'),lang+' no green tile, no red claim while stale');
       assert(T.B['sh.stats24']().includes('data-s24-asof'),lang+' the history says «по состоянию на»');
+    }
+    // a13-149 (Codex 149 #5): the guard chip of «Режим и мост» - green only on a fresh state
+    {const chip=async f=>{const st=state();st.detail.guard={nft:true,ipt:null,ok:true};f(st);const p=await page(lang,st),T=p.T;T.HV.page='settings';T.HV.sset='mode';
+        const h=T.pages.settingsOne(),m=h.match(/<span class="([a-z ]+)" id="st-net_lan" data-fixed="([a-z]+)">([^<]*)</);return m&&m.slice(1);};
+      const ok=await chip(()=>{});
+      assert.deepStrictEqual(ok&&ok.slice(0,2),['chip ok','on'],lang+' fresh and guard.ok = confirmed');
+      for(const [why,f] of [['the daemon stopped',st=>{st.meta.fresh=false;st.meta.stale_reason='daemon';}],['the age',st=>{st.meta.age_s=31;}]]){
+        const s=await chip(f);
+        assert.deepStrictEqual(s&&s.slice(0,2),['chip','stale'],lang+' '+why+': no green «confirmed» on old data');
+        assert(s[2].includes(ru?'нет свежих данных':'no fresh data')&&s[2].includes(ru?'по состоянию на':'as of'),lang+' '+why+': says so with the time');
+      }
     }
   }
   {

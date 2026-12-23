@@ -151,7 +151,7 @@ class Texts(unittest.TestCase):
         for lang in ('ru', 'en'):
             text = telegram_report.ownvpn_text(item, lang)
             self.assertTrue(text.startswith('VPN-OWN-139 (005-015-139) OWN-RESTORE-ROLLED-BACK — '), text)  # code + numeric + decoding
-            self.assertIn('the watchdog found' if lang == 'en' else 'сторож нашёл', text)  # E-25: plain words
+            self.assertIn('«Own VPN» stopped answering' if lang == 'en' else '«Свой VPN» перестал отвечать', text)  # E-25: plain words
 
     @unittest.skipUnless(LUA, 'lua5.1 not installed')
     def test_the_lua_texts_are_the_same(self):
@@ -237,12 +237,12 @@ class PlainWords(unittest.TestCase):
                 if not (raw == 'watchdog' and i % 2):
                     self.assertNotIn(raw, t)
         joined = '\n'.join(texts)
-        self.assertIn('«Свой VPN» включён', joined)
-        self.assertIn('«Own VPN» is ON', joined)
-        self.assertIn('Держим страну (страна DE, линия main)', joined)
-        self.assertIn('Держим страну (одна из линий)', joined)
-        self.assertIn('Снова в своей стране (одна из линий)', joined)
-        self.assertIn('(причина: сторож нашёл демон модуля молчащим или пропавшим)', joined)
+        self.assertIn('Домашняя сеть теперь идёт через туннели модуля, VPN в GL выключен', joined)
+        self.assertIn('The home network now goes through the module tunnels, the GL VPN is off', joined)
+        self.assertIn('Здесь не отвечает ни один сервер: страна DE, линия main.', joined)
+        self.assertIn('не было рабочего сервера в своей стране (одна из линий)', joined)
+        self.assertIn('Линия снова работает через сервер своей страны (одна из линий)', joined)
+        self.assertIn('(причина: «Свой VPN» перестал отвечать)', joined)
         self.assertIn('(причина: настройка «Свой VPN» выключена)', joined)
         self.assertIn('(reason: a failure of the module)', joined)  # an unknown or missing return reason
 

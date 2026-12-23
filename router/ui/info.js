@@ -64,9 +64,9 @@ var INFO_CC={de:['Германия','Germany'],nl:['Нидерланды','Nethe
   cz:['Чехия','Czechia'],es:['Испания','Spain'],it:['Италия','Italy'],no:['Норвегия','Norway'],dk:['Дания','Denmark'],be:['Бельгия','Belgium'],lt:['Литва','Lithuania'],
   lv:['Латвия','Latvia'],ee:['Эстония','Estonia'],ro:['Румыния','Romania'],jp:['Япония','Japan'],ca:['Канада','Canada']};
 function infoCountry(cc){if(typeof cc!=='string'||!cc)return null;var x=INFO_CC[cc.toLowerCase()];return x?t(x[0],x[1]):cc.toUpperCase();}
-/* a12-98 U-03: a lane is shown by its own name; when that is only a technical id (dst_net676, copy83, t2, ...) - «Полоса 2 · Украина» / «Lane 2 · Ukraine» */
+/* a12-98 U-03: a lane is shown by its own name; when that is only a technical id (dst_net676, copy83, t2, ...) - «Линия 2 · Украина» / «Line 2 · Ukraine» (a13-149: one word for it, as the page «Серверы и линии») */
 function infoTechName(n){return !n||/^(dst_net|copy|lane|line|ch|tun|tunnel|wg|ovo?|[tvsh])[_-]?[0-9]+$/i.test(String(n));}
-function infoLaneName(l,n,country){return !infoTechName(l.name)?String(l.name):t('Полоса ','Lane ')+n+' · '+(country||t('любая страна','any country'));}  // a12-110: never a bare «Полоса 2»
+function infoLaneName(l,n,country){return !infoTechName(l.name)?String(l.name):t('Линия ','Line ')+n+' · '+(country||t('любая страна','any country'));}  // a12-110: never a bare «Полоса 2»
 /* the order of every server list (owner 25.11, decision 26 (7)): working (fastest last ping first), not checked, paused, no answer, off */
 var SRV_TIER={work:0,unchecked:1,pause:2,dead:3,off:4};
 function srvTier(s){return SRV_TIER[s&&s.state]!=null?SRV_TIER[s.state]:1;}
@@ -80,7 +80,7 @@ function infoEvRow(e,real){var w=real?e[0]:ovWall(e[0]),code=e[1],cls=typeof OV_
     var title=codeTitle(code)||code,f=String(e[2]||''),km=f.match(/(?:^| )kind=([a-z-]+)/),sm=f.match(/(?:^| )seconds=([0-9.]+)/);
     /* a12-119 (owner 03.12 «проба есть, а результата нет»): the result of the OpenVPN host probe (VPN-OWN-664 n= alive= dead= refused= other= ms=) said in the line itself */
     if(code==='VPN-OWN-664'){var pf={};f.split(/\s+/).forEach(function(kv){var q=kv.match(/^([a-z_]+)=(-?\d+)$/);if(q)pf[q[1]]=Number(q[2]);});
-      if(typeof pf.n==='number'&&typeof pf.alive==='number')title+=' · '+t('проверено ','checked ')+pf.n+': '+t('живых ','alive ')+pf.alive+', '+t('не отвечают ','dead ')+(pf.dead||0)+(pf.refused?', '+t('отказ ','refused ')+pf.refused:'')+(pf.other?', '+t('прочее ','other ')+pf.other:'')+(typeof pf.ms==='number'?' · '+(pf.ms>=1000?(pf.ms/1000).toFixed(1)+' '+t('с','s'):pf.ms+' '+t('мс','ms')):'');}
+      if(typeof pf.n==='number'&&typeof pf.alive==='number')title+=' · '+t('ответили ','answered ')+pf.alive+t(' из ',' of ')+pf.n+(typeof pf.ms==='number'?' · '+secs(pf.ms/100):'');}  // a13-149: the split (dead / refused / other) stays in the developers' line
     /* a12-119 (owner 03.12): the auto-pool of the provider (VPN-OWN-684 added= dead= gone= unused= total=) says what it did: how many were added, how many removed, how many are left */
     if(code==='VPN-OWN-684'){var af={};f.split(/\s+/).forEach(function(kv){var q=kv.match(/^([a-z_]+)=(-?\d+)$/);if(q)af[q[1]]=Number(q[2]);});
       if(typeof af.added==='number'&&typeof af.total==='number'){var rm=(af.dead||0)+(af.gone||0)+(af.unused||0);
@@ -132,40 +132,104 @@ function infoHosts(s){
    tried=0 bridge=0 wan=0», «retry_at=… rule=ovpn_login_gap», «setting=set:fails_needed value=4 applies=now») is said in plain words for the
    common keys; the raw line itself is folded into «★ для разработчиков» (never deleted: the developer still sees every field). A text that
    is not key=value (a product reason) is shown as before. */
-var EV_WORDS={tunnel:['туннель','tunnel'],channel:['канал','channel'],server:['сервер','server'],from:['с','from'],to:['на','to'],host:['адрес','host'],
-  lane:['полоса','lane'],country:['страна','country'],code:['код','code'],seconds:['секунд','seconds'],tried:['попыток','tries'],
-  probed:['отсеяно проверкой без входа','skipped by the check without a login']};  /* a12-111 probeguard: VPN-OWN-203 probed (VPN-OWN-665 hosts, never tries) */
+var EV_WORDS={channel:['',''],lane:['',''],line:['',''],tunnel:['туннель','tunnel'],server:['сервер','server'],from:['с','from'],to:['на','to'],host:['адрес','host'],
+  country:['страна','country'],seconds:['длительность','duration'],cause:['причина:','reason:'],code:['код','code'],tried:['попыток','tries'],
+  probed:['пропущено, не ответили на проверку','skipped, no answer to the check'],loss:['потери','losses'],rtt:['задержка','delay'],hs_age:['сервер отвечал','the server answered'],
+  retry_in:['следующая попытка через','next attempt in']};  /* a12-111 probeguard: VPN-OWN-203 probed (VPN-OWN-665 hosts, never tries) */
 /* a13-122 (owner 04.12 «писать конкретно: с какого провайдера, какой канал, какой IP, на какой, какой протокол»): the end of a transition in words -
    provider · protocol · channel · IP (country); the tunnel / server ids of the module (t5 / s67, v1 / h9) are resolved from the status */
+/* a13-149 (owner 22.12 «чтобы человек мог понимать»): the ids of a journal line are said as the page names them: c1 = the main VPN, c2 = the name of the
+   line, t2 / v1 = the tunnel with its protocol, s29 = the server (name or address, country); an id the state does not know stays, with the word before it */
+function evLine(id){var l=null;if(id==='c1')return t('основной VPN','the main VPN');
+  try{l=infoArr(typeof S0==='function'?S0().lines:[]).filter(function(x){return x&&x.id===id;})[0]||null;}catch(e){l=null;}
+  if(!l)return t('линия ','line ')+id;return /^(Линия|Line) \d/.test(l.name)?l.name:t('линия «','line «')+l.name+'»';}
+function evTunnel(id){return t('туннель ','tunnel ')+id+(/^t\d+$/.test(id)?' (WireGuard)':/^v\d+$/.test(id)?' (OpenVPN)':'');}
+function evSrvName(id){var x=INFO_SRV[id];if(!x)return id;var ip=String(x.host||'').replace(/:\d+$/,'');
+  return (infoTechName(x.name)&&ip?ip:x.name||ip||id)+(x.country?' ('+infoCountry(x.country)+')':'');}
+/* why an interruption happened (VPN-OWN-670 cause=), as ov_netlog names it */
+var EV_CAUSE={wan:['нет интернета у самого роутера','the router itself had no internet'],server:['сервер перестал отвечать','the server stopped answering'],
+  'all-dead':['не отвечал ни один сервер','no server answered'],provider:['переход на резервного провайдера','the move to the reserve provider'],
+  auth:['провайдер не пустил OpenVPN','the provider refused OpenVPN'],gl:['управление передано GL','control went to GL'],restart:['модуль перезапускался','the module was restarting'],
+  kernel:['сбой сети роутера','a fault of the router network'],dns:['не отвечал DNS','DNS did not answer'],user:['ваше изменение настроек','your change of the settings'],
+  power:['отключение питания','a power loss'],reboot:['перезагрузка роутера','a reboot of the router'],unknown:['не определена','not determined']};
+/* the outcome words of single codes: VPN-OWN-290 (one OpenVPN server tried), 157, 631 */
+var EV_TRY={auth:['провайдер отказал во входе','the provider refused the login'],silent:['сервер не ответил','the server did not answer'],down:['соединение не установилось вовремя','no connection in time'],
+  probe:['подключился, но данные не идут','connected, but no data passes'],start:['OpenVPN не запустился','OpenVPN did not start'],cmd:['роутер не применил маршрут','the router did not apply the route']};
+var EV_OK={'VPN-OWN-290':[['подключиться удалось','connected'],['подключиться не удалось','not connected']],'VPN-OWN-157':[['выключено снова','turned off again'],['выключить не удалось, повтор через минуту','could not be turned off, retried in a minute']],
+  'VPN-OWN-631':[['флешка отключена, можно вынимать','the stick is disconnected, you can pull it out'],['флешка не отключена','the stick is not disconnected']]};
+/* a13-149: the reason (why= / reason=) of a line in words, by its code - the text of the code says what happened, the line says why this time;
+   a value that is not here stays in the developers' line */
+var EV_WHY={
+  'VPN-OWN-159':{tried:['испробован каждый сервер','every server was tried'],cap:['поиск шёл слишком долго','the search took too long'],probe_dead:['остальные не ответили на проверку','the others did not answer the check']},
+  'VPN-OWN-541':{recovered:['VPN снова работает','VPN works again'],wan:['у роутера пропал интернет','the router lost its internet'],off:['выключена в настройках','off in the settings']},
+  'VPN-OWN-560':{walk:['у основного не ответил ни один сервер','no server of the main provider answered'],test:['резервный ответил первым','the reserve one answered first'],'from-bridge':['мост стал полным переходом','the bridge became a full move']},
+  'VPN-OWN-562':{silent:['основной провайдер молчит','the main provider is silent']},
+  'VPN-OWN-563':{steady:['его сервер работает устойчиво','its server works steadily'],bridge:['нашёлся рабочий сервер','a working server was found'],reserve_dead:['резервный перестал отвечать','the reserve one stopped answering'],dark:['основной ответил первым','the main one answered first'],owner:['ваш выбор','your choice']},
+  'VPN-OWN-704':{off:['провайдер не выбран резервным','the provider is not chosen as the reserve'],noserv:['нет доступных серверов','no available servers']},
+  'VPN-OWN-710':{'no-server':['ни один сервер не ответил','no server answered'],timeout:['вышло время','the time ran out']},
+  'VPN-OWN-496':{'no-vpn':['нет работающего VPN','no working VPN'],net:['нет ответа через VPN','no answer through the VPN'],http:['GitHub ответил ошибкой','GitHub answered with an error'],size:['файл слишком большой','the file is too big'],format:['файл не прошёл проверку','the file did not pass the check']},
+  'VPN-OWN-685':{'no-vpn':['нет работающего VPN','no working VPN'],dns:['адрес NordVPN не найден','the NordVPN address was not found'],net:['нет ответа','no answer'],answer:['ответ непонятен','the answer is unclear']},
+  'VPN-OWN-193':{revision:['настройки изменились, пока страница была открыта','the settings changed while the page was open'],ops:['ошибка в самих изменениях','an error in the changes themselves'],mode:['управление сейчас переключается','control is being switched now'],no_copy:['настройки VPN ещё не взяты из GL','the VPN settings are not taken from GL yet'],write:['не удалось записать в память роутера','the router memory could not be written']},
+  'VPN-OWN-189':{form:['есть неподходящие строки','some rows do not fit'],empty:['список пуст','the list is empty'],size:['список слишком большой','the list is too big'],revision:['список изменился, пока окно было открыто','the list changed while the window was open'],lane:['такой линии нет','there is no such line'],nogl:['списка GL нет','there is no GL list'],write:['не удалось записать в память роутера','the router memory could not be written']},
+  'VPN-OWN-183':{size:['файл слишком большой','the file is too big'],type:['это не .conf, .ovpn или .zip','not a .conf, .ovpn or .zip file'],profile_other:['файл другого провайдера','a file of another provider'],client_cert:['нужен клиентский сертификат','a client certificate is needed']},
+  'VPN-OWN-663':{list_form:['в списке сайтов есть неподходящие строки','the list of sites holds rows that do not fit'],list_empty:['в списке нет ни одного сайта','the list holds no site'],size:['список слишком большой','the list is too big'],no_tunnel:['не выбран туннель','no tunnel is chosen'],proto:['выбраны два туннеля одного протокола','two tunnels of one protocol are chosen']},
+  'VPN-OWN-322':{mode:['«Свой VPN» не выключен','«Own VPN» is not off'],revision:['настройки изменились, пока страница была открыта','the settings changed while the page was open'],backup:['не удалось сохранить прежнюю копию','the former copy could not be saved']},
+  'VPN-OWN-400':{unmounted:['роутер не понимает её разметку','the router does not understand its format'],fs:['файловая система не подходит','the file system does not fit'],many:['вставлено несколько флешек','several sticks are plugged in'],unsafe:['на ней посторонние файлы в папке журналов','foreign files in its log folder'],tool:['в прошивке нет нужной программы','the firmware lacks a needed program']},
+  'VPN-OWN-461':{word:['не введено слово подтверждения','the confirmation word is missing'],dev:['такой флешки нет','there is no such stick'],system:['это накопитель системы роутера','this disk holds the router system'],small:['флешка меньше 3 ГБ','the stick is smaller than 3 GB'],big:['флешка больше 2 ТБ','the stick is bigger than 2 TB'],tool:['в прошивке нет нужной программы','the firmware lacks a needed program'],off:['журналы на флешку выключены','the logs on a stick are off'],stale:['запрос устарел','the request is outdated'],disk:['вставлена другая флешка','another stick is plugged in'],busy:['флешка занята','the stick is busy'],swap:['флешка занята системой','the system uses the stick'],bus:['это не USB-накопитель','not a USB disk'],writer:['запись на флешку не запущена','writing to the stick is not running']},
+  'VPN-OWN-440':{model:['комплект от другой модели роутера','the kit is of another router model'],firmware:['другая прошивка','another firmware'],'kit-bad':['комплект повреждён','the kit is damaged'],stale:['комплект устарел','the kit is outdated'],missing:['в комплекте нет нужного файла','a needed file is missing in the kit'],key:['нет ключа восстановления','the recovery key is missing'],unsigned:['комплект не защищён фразой','the kit is not protected by a phrase'],'kit-auth':['фраза неверна или комплект изменён','the phrase is wrong or the kit was changed'],phrase:['фраза не указана или коротка','the phrase is missing or too short'],off:['флешка выключена','the stick is off'],'read-only':['память роутера только для чтения','the router memory can only be read'],transition:['роутер сейчас переключает VPN','the router is switching VPN now'],opkg:['пакет не установился','the package did not install']},
+  'VPN-OWN-494':{gone:['флешка пропала','the stick is gone'],offline:['роутер отключил флешку','the router disconnected the stick'],io:['проверочная запись не удалась','the test write failed']}};
+function evNum(v){var n=Number(v);return String(v)!==''&&isFinite(n)?n:null;}
+function evSay(k,v){var n=evNum(v);  // the value of one field in words; null = nothing to say
+  if(k==='channel'||k==='lane'||k==='line')return evLine(v);
+  if(k==='tunnel')return evTunnel(v);
+  if(k==='server')return t('сервер ','server ')+evSrvName(v);
+  if(k==='country')return t('страна ','country ')+(infoCountry(v)||v);
+  if(k==='cause'){var c=EV_CAUSE[v];return c?t('причина: ','reason: ')+t(c[0],c[1]):null;}
+  if(k==='seconds'||k==='retry_in'||k==='hs_age'){if(n===null||n<0)return null;
+    if(k==='hs_age')return n<1?t('сервер ответил только что','the server answered just now'):t('сервер отвечал ','the server answered ')+secs(Math.round(n*10))+t(' назад',' ago');
+    return t(EV_WORDS[k][0],EV_WORDS[k][1])+' '+secs(Math.round(n*10));}
+  if(k==='loss')return n===null?null:t('потери ','losses ')+n+' %';
+  if(k==='rtt')return n===null?null:t('задержка ','delay ')+n+' '+t('мс','ms');
+  return t(EV_WORDS[k][0],EV_WORDS[k][1])+' '+v;}
 function evEnd(tid,sid){
   if(typeof tid!=='string'||!/^[tv][0-9]+$/.test(tid))return null;
   var s=(typeof ovSt==='function'&&ovSt())||{},ov=tid.charAt(0)==='v',prov=null;
   try{prov=infoProvider(s,{tunnel:tid,proto:ov?'OpenVPN':'WireGuard'});}catch(e){prov=null;}
   var x=sid&&INFO_SRV[sid]||null,parts=[];
-  if(prov)parts.push(prov);parts.push(ov?'OpenVPN':'WireGuard');parts.push(t('канал ','channel ')+tid);
+  if(prov)parts.push(prov);parts.push(ov?'OpenVPN':'WireGuard');parts.push(t('туннель ','tunnel ')+tid);
   if(x){var ip=String(x.host||'').replace(/:\d+$/,'');if(ip)parts.push(ip);else if(x.name)parts.push(x.name);if(x.country)parts.push(infoCountry(x.country));}
   else if(sid)parts.push(sid);
   return parts.join(' · ');}
-function evDetailHTML(raw){
+function evDetailHTML(raw,ev){  // ev = {time (wall clock), code} of the line, when the caller knows them
   var f=String(raw==null?'':raw).trim();if(!f)return '';
   if(!/(?:^|\s)[a-z_]+=/.test(f))return '<span class="small mute">'+esc(f)+'</span>';
   var kv={},words=[];f.split(/\s+/).forEach(function(p){var i=p.indexOf('=');if(i>0)kv[p.slice(0,i)]=p.slice(i+1);});
   if(kv.setting){var v=kv.value!==undefined?' = '+kv.value:'';words.push(t('настройка ','setting ')+kv.setting.replace(/^set:/,'')+v+(kv.applies==='now'?t(', действует сразу',', acts at once'):kv.applies==='next'?t(', со следующего включения',', from the next start'):''));}
   var evF=evEnd(kv.from,kv.from_server),evT=evEnd(kv.to,kv.to_server),evDone=false;
-  Object.keys(EV_WORDS).forEach(function(k){var v=kv[k];if(v===undefined||v===''||((k==='tried'||k==='probed')&&v==='0'))return;
+  Object.keys(EV_WORDS).forEach(function(k){var v=kv[k];if(v===undefined||v===''||v==='-'||((k==='tried'||k==='probed')&&v==='0'))return;
+    if(k==='seconds'&&kv.kind&&TRANS_KIND[kv.kind]||k==='server'&&ev&&ev.code==='VPN-OWN-012')return;  // said in the title already
+    if(k==='seconds'&&ev&&(ev.code==='VPN-OWN-670'||ev.code==='VPN-OWN-676')&&evNum(v)!==null){words.push(t('без интернета ','without internet ')+secs(Math.round(Number(v)*10)));return;}
+    if((k==='from'||k==='to')&&!(evF&&evT)){words.push(t(EV_WORDS[k][0],EV_WORDS[k][1])+' '+(/^[tv]\d+$/.test(v)?evTunnel(v):v));return;}
     if((k==='from'||k==='to')&&evF&&evT){if(!evDone){words.push(t('с ','from ')+evF+' → '+t('на ','to ')+evT);evDone=true;}return;}  // a13-122: both ends in words
     /* 30.11 a12-110 (owner): tried = every real attempt of the episode, split by protocol: «9 (WG 5 · OpenVPN 4)» */
     if(k==='tried'&&(kv.tried_wg!==undefined||kv.tried_ovpn!==undefined))v+=' (WG '+(kv.tried_wg||'0')+' · OpenVPN '+(kv.tried_ovpn||'0')+')';
-    words.push(t(EV_WORDS[k][0],EV_WORDS[k][1])+' '+v);});
-  if(kv.retry_at&&!isNaN(Number(kv.retry_at)))words.push(t('повтор позже','retry later'));
+    var w=evSay(k,v);if(w)words.push(w);});
+  /* a13-149: retry_at is the router's uptime - said as the clock time; only when it lies close after the line itself (a line of an earlier boot has another uptime) */
+  if(evNum(kv.retry_at)!==null){var rw=typeof ovWall==='function'?ovWall(Number(kv.retry_at)):null,at=ev&&typeof ev.time==='number'?ev.time:null;
+    words.push(rw!==null&&at!==null&&rw>=at-5&&rw<=at+10800?t('следующая попытка в ','next attempt at ')+fmtTime(rw):t('следующая попытка позже','next attempt later'));}
+  var wm=ev&&EV_WHY[ev.code],wv=wm&&(wm[kv.why]||wm[kv.reason]);if(wv)words.push(t(wv[0],wv[1]));else if(ev&&ev.code==='VPN-OWN-159'&&/^VPN-OWN-/.test(kv.why||''))words.push(t('остальные серверы пока на паузе','the other servers are paused for now'));
+  if(evNum(kv.asked)&&evNum(kv.answered)!==null)words.push(t('открылось сайтов: ','sites opened: ')+kv.answered+t(' из ',' of ')+kv.asked);
+  if(ev&&ev.code==='VPN-OWN-040'&&kv.live)words.push(kv.live==='true'?t('сервер ответил','the server answered'):kv.live==='false'?t('сервер не ответил','the server did not answer'):t('ответ покажет следующая запись','the next record shows the answer'));
+  var ok=ev&&EV_OK[ev.code],yes=/^(true|да|1)$/.test(kv.ok||'');
+  if(ok&&kv.ok!==undefined)words.push(t(ok[yes?0:1][0],ok[yes?0:1][1])+(!yes&&ev.code==='VPN-OWN-290'&&EV_TRY[kv.why]?' ('+t(EV_TRY[kv.why][0],EV_TRY[kv.why][1])+')':''));
   /* round 4 / Nano X1 (the window between the command's check and the daemon taking the owner's pick): when the daemon drops or refuses the queued request
      the journal says why, in words - the owner is not left waiting for a server change that will not come */
-  var PICK_WHY={'owner-pick-executor-not-ready':['запрос выбранного сервера не выполнен: канал остановился до запуска','the chosen-server request was not carried out: the channel stopped before it started'],
-    'stale-owner-pick':['запрос выбранного сервера устарел: сервер или настройки канала изменились','the chosen-server request is stale: the server or the channel settings changed'],
-    'owner-pick-not-started':['выбранный сервер не запущен: пауза хоста, лимит аккаунта или занятый исполнитель — запрос не повторяется','the chosen server was not started: host pause, account limit or a busy executor - the request is not repeated']};
+  var PICK_WHY={'owner-pick-executor-not-ready':['выбранный вами сервер не включён: туннель остановился раньше','the server you chose is not used: the tunnel stopped before'],
+    'stale-owner-pick':['ваш выбор сервера устарел: сервер или настройки изменились','your choice of a server is outdated: the server or the settings changed'],
+    'owner-pick-not-started':['выбранный вами сервер не включён: он на паузе, у аккаунта нет свободного подключения или роутер занят. Выберите его ещё раз','the server you chose is not used: it is paused, the account has no free connection or the router is busy. Choose it again']};
   if(PICK_WHY[kv.why])words.push(t(PICK_WHY[kv.why][0],PICK_WHY[kv.why][1]));
   /* a12-111 probeguard: VPN-OWN-542 / 543 probe=alive - the OpenVPN host answered the check without a login (a real login follows) */
-  if(kv.probe==='alive')words.push(t('хост OpenVPN ответил на проверку без входа','the OpenVPN host answered the check without a login')+(kv.rtt_ms?' ('+kv.rtt_ms+' '+t('мс','ms')+')':''));
+  if(kv.probe==='alive')words.push(t('сервер OpenVPN ответил на проверку','the OpenVPN server answered the check')+(kv.rtt_ms?' ('+kv.rtt_ms+' '+t('мс','ms')+')':''));
   return (words.length?'<span class="small mute" data-ev-words>'+esc(words.join(' · '))+'</span>':'')+
     '<details class="evdev small"><summary>'+t('★ для разработчиков','★ for developers')+'</summary><span class="mono tiny mute" data-ev-raw>'+esc(f)+'</span></details>';
 }
@@ -173,7 +237,7 @@ var TRANS_KIND={'provider-failover':['Переход на резервного �
   'provider-return':['Возврат на основного провайдера','Back to the main provider'],'provider-return-dark':['Возврат на основного провайдера (без трафика)','Back to the main provider (no traffic)'],
   'server-change':['Смена сервера','Server change'],'protocol-change':['Смена протокола','Protocol change'],'bridge-start':['Уход на мост','To the bridge'],
   'bridge-back':['Возврат с моста','Back from the bridge'],'bridge-end':['Мост: никто не ответил','Bridge: nobody answered'],'return-primary':['Возврат на основной','Back to the primary'],
-  'walk-exhausted':['Перебор без ответа','Walk without an answer'],'recovered':['Тот же сервер ответил','The same server answered'],
+  'walk-exhausted':['Ни один сервер не ответил','No server answered'],'recovered':['Тот же сервер ответил','The same server answered'],
   'power-cut':['Прервано отключением питания','Cut by a power loss']};  /* a12-103 flash: VPN-OWN-380, from the flash journal (ov_tlog.merge) */
 /* a12-110 (data accuracy): a duration of a minute and more is said in minutes («43 мин 55 с», «1 ч 12 мин»), never «2635 с» */
 function secs(ds){if(typeof ds!=='number'||!isFinite(ds))return '—';var v=ds/10;if(v<60)return (v<10?v.toFixed(1):String(Math.round(v))).replace('.',locale==='en'?'.':',')+' '+t('с','s');
@@ -364,9 +428,9 @@ function infoFromState(o,x){
     reserve:r?{proto:r.proto,ok:r.awaiting?null:r.ok,connecting:r.connecting}:null}:null};
   /* «За 24 часа»: the same numbers as the page «Статистика» (stats24 of the state) */
   var s24=infoObj(x.stats24),tr=infoObj(s24.transitions);
-  o.day={tiles:[[infoPct(s24.vpn_pct),t('время с VPN','time with VPN')],[typeof tr.n==='number'?(tr.complete===false?'≥ ':'')+tr.n:'—',t('переходов за 24 ч','transitions in 24 h')],
-    [typeof tr.avg_s==='number'?secs(Math.round(tr.avg_s*10)):'—',t('среднее переключение','average switch')],[typeof tr.gap_s==='number'?secs(Math.round(tr.gap_s*10)):'—',t('без интернета при переходах','without internet in transitions')]],
-    note:t('Время без WAN не учитывается.','Time without WAN is not counted.')+(o.asof?' '+o.asof.replace(/^ · /,''):''),pct:typeof s24.vpn_pct==='number'?s24.vpn_pct:null};
+  o.day={tiles:[[infoPct(s24.vpn_pct),t('время с VPN','time with VPN')],[typeof tr.n==='number'?(tr.complete===false?'≥ ':'')+tr.n:'—',t('переключений за 24 ч','switches in 24 h')],
+    [typeof tr.avg_s==='number'?secs(Math.round(tr.avg_s*10)):'—',t('среднее переключение','average switch')],[typeof tr.gap_s==='number'?secs(Math.round(tr.gap_s*10)):'—',t('без интернета при переключениях','without internet during switches')]],
+    note:t('В длительность переключений не входит время, когда интернета не было у самого провайдера.','The length of a switch does not include the time without internet from the provider itself.')+(o.asof?' '+o.asof.replace(/^ · /,''):''),pct:typeof s24.vpn_pct==='number'?s24.vpn_pct:null};
   /* the events: the journal tail of the state (wall clock, newest first) */
   var jt=infoArr(infoObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number'&&typeof e.code==='string';});
   o.events=jt.map(function(e){var row=infoEvRow([e.t,e.code,e.fields||'',e.n||1],true);row.id=e.id;if(e.short&&row.problem){row.problem=false;row.lamp='n';row.title+=' · '+t('короткий провал, не потеря','a short drop, not a loss');}return row;});
@@ -378,6 +442,7 @@ function infoFromState(o,x){
 }
 function infoOwnLayout(o,core){
   var s=(typeof ovSt==='function'?ovSt():null)||{},p=core?{carrier:ovStateMember(infoObj(core.pair).carrier,ovStale()),reserve:ovStateMember(infoObj(core.pair).reserve,ovStale())}:s.channels?ovPair(s):{carrier:null,reserve:null},srv=core?[]:infoServers(s),set=infoObj(s.settings);
+  if(core)infoArr(core.servers).forEach(function(x){if(x&&typeof x.id==='string')INFO_SRV[x.id]={name:x.name||x.host||x.id,country:x.country||null,host:x.host||null};});  // a13-149: before the transitions name their servers
   var byId={};srv.forEach(function(x){byId[x.id]=x;});
   var ctlLoss=infoObj(infoObj(s.ctl).loss);
   var hostSrv=function(h){var b=String(h||'').split(':')[0];return srv.filter(function(x){return x.host===b;})[0]||null;};
@@ -504,7 +569,7 @@ function infoOwnLayout(o,core){
   if(!core)o.events=infoBlipFix(evs.slice().reverse().slice(0,40).map(function(e){return infoEvRow(e,false);}));
   /* transitions VPN-OWN-203: the summary table and «За 24 часа» */
   var tr=infoObj(s.transitions),summary=core?infoObj(core.stats24):null,kinds=infoArr(core?summary.switch_kinds:tr.kinds),rec=infoArr(tr.recent),now=Date.now()/1000;
-  o.trans={day:core?infoObj(summary.transitions):null,rows:kinds.filter(function(k){return k&&(core||TRANS_KIND[k.kind]);}).map(function(k){var lr=null;
+  o.trans={day:core?infoObj(summary.transitions):null,since:core&&typeof summary.switch_since==='number'?summary.switch_since:null,rows:kinds.filter(function(k){return k&&(core||TRANS_KIND[k.kind]);}).map(function(k){var lr=null;
     for(var li=0;li<rec.length;li++){var event=rec[li];if(event&&(event.kind||event.k)===k.kind){
       lr=event.kind?event:{from:event.f,to:event.t,from_server:event.fs,to_server:event.ts};break;}}
     var ld=lr&&evEnd(lr.from,lr.from_server)&&evEnd(lr.to,lr.to_server)?t('с ','from ')+evEnd(lr.from,lr.from_server)+' → '+t('на ','to ')+evEnd(lr.to,lr.to_server):'';
@@ -541,7 +606,7 @@ function infoOwnLayout(o,core){
   /* a13-119 (owner 03.12): a card whose tunnel also carries a lane says so - «общий с полосой N» (the OpenVPN tunnel of the pair is the one of lane 1) */
   [['primary',c],['reserve',r]].forEach(function(z){var card=o[z[0]],m=z[1];if(!card||!m||!m.tunnel)return;var n=0,hit=0;
     if(core)hit=m.lane;else infoArr(s.lanes).forEach(function(l){if(!l||!l.channel)return;n++;if(!hit&&l.tunnel===m.tunnel)hit=n;});
-    if(hit)card.rows.splice(Math.min(card.rows.length,3),0,[t('Общий с','Shared with'),t('полосой ','lane ')+hit]);});
+    if(hit)card.rows.splice(Math.min(card.rows.length,3),0,[t('Общий с','Shared with'),t('линией ','lane ')+hit]);});
   if(!core){
   o.lanes=infoLanes(s,srv,c,r);  // a12-107 (owner 29.11 12:42): the lanes card of «Главная» (ui/lanes_home.js)
   o.servers={wg:srvSort(srv.filter(function(x){return x.proto==='wg';})),ovpn:srvSort(srv.filter(function(x){return x.proto==='ovpn';}))};
@@ -651,7 +716,7 @@ function infoGl(o){
   var lanes=infoArr(((V.st||{}).lanes||{}).lanes);
   o.lines=lanes.map(function(l){  // a12-118 (owner 03.12: the card «Линии» of GL was empty): the fields of lanes.py view (lane_id, group, purpose, protocols[{protocol,state,current,servers[{location,endpoint,current}]}])
     var ps=infoArr(l.protocols),p0=ps.filter(function(p){return p&&p.state==='up';})[0]||ps[0]||{},sv=infoArr(p0.servers).filter(function(x){return x&&x.current;})[0]||infoArr(p0.servers)[0]||{},
-        id=l.id!=null?l.id:l.lane_id!=null?l.lane_id:l.group,nm=l.name||l.purpose||(id!=null?t('Полоса ','Lane ')+id:'—'),
+        id=l.id!=null?l.id:l.lane_id!=null?l.lane_id:l.group,nm=l.name||l.purpose||(id!=null?t('Линия ','Line ')+id:'—'),
         stn={up:t('работает','up'),down:t('не работает','down'),idle:t('не используется','idle'),unknown:t('нет данных','no data')};
     return {id:id,name:nm,country:infoCountry(l.country||sv.country||sv.cc)||String(sv.location||'')||'—',hold:{key:'off',text:'—'},
       now:(l.state||stn[p0.state]||'—')+(p0.protocol?' · '+(/^open/i.test(String(p0.protocol))?'OpenVPN':'WireGuard'):'')+(sv.endpoint?' · '+String(sv.endpoint).replace(/:\d+$/,''):'')};});

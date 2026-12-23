@@ -796,10 +796,10 @@ function Tunnel:say_pskip(now)
     if type(i)=='number' and i>=0 and i<#srv then pd[#pd+1]=i end
   end
   table.sort(pd)
-  local hs,ins={},{}
+  local hs,ins,mem={},{},O.norm(self.st)
   for _,i in ipairs(pd) do
     local h=srv[i+1].host
-    if not ins[h] and not O.tried(self.st,h,now,self.ep) then ins[h]=true;hs[#hs+1]=h end
+    if not ins[h] and not O.tried(mem,h,now,self.ep) then ins[h]=true;hs[#hs+1]=h end
   end
   local ek=self.ep or 0
   local old=self.pskip or {}
@@ -1052,6 +1052,11 @@ function Tunnel:attempt(job,res)
     else f.why='down' end
   end
   self.log(C('OWN-OVPN-HOST-TRY'),f)
+  if not f.ok and (f.why=='silent' or f.why=='down' or f.why=='probe') and type(job.host)=='string'
+    and res.code~=C('OWN-OVPN-UNRUNNABLE') then  -- a13-148 (see py _attempt)
+    if self.sil==nil or self.sil[1]~=self.ep then self.sil={self.ep,{}} end
+    self.sil[2][job.host]=true
+  end
   if res.session_limit==true then  -- a12-111 (c): Proton refused - the account is connected elsewhere (one connection)
     self.log(C('OWN-PROVIDER-SESSION-LIMIT'),{tunnel=self.entry.id,server=s.id,provider=self.entry.provider})
   end

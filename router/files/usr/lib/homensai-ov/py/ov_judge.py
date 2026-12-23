@@ -7,7 +7,8 @@ the LAN client never lost the internet; only one ping per tick to 1.1.1.1 / 9.9.
 
 judge(ev) -> {'verdict': 'alive' | 'dead' | 'unknown', 'kind': 'active' | 'traffic' | 'partial' | None, 'need_sites': bool, 'why': str}
   ev = {'ping': bool, 'rx10': bytes of transport data over the last 10 s | None, 'hs_age': s | None, 'txnorx': bool,
-        'sites': web_parse() of a FRESH check | None, 'wan': True | False | None}
+        'sites': web_parse() of a FRESH check | None, 'wan': True | False | None,
+        'quiet': s since the tunnel's receive counter last grew | None, 'age': s since that check started}
   rules, the first that matches decides (design reviewed with Codex 07.12):
     1 the WAN is down            -> unknown (no tunnel is judged without the provider)
     2 the ping answered          -> alive / active
@@ -15,7 +16,10 @@ judge(ev) -> {'verdict': 'alive' | 'dead' | 'unknown', 'kind': 'active' | 'traff
     4 rx10 >= TRAFFIC_MIN -> alive / traffic (WireGuard keepalives and handshakes stay far below this threshold)
     5 one or two sites answered -> unknown / partial; keep the current carrier and renew its evidence before expiry
     6 all six sites failed on the network and RX is known -> dead
-    7 otherwise -> unknown, need_sites
+    7 a13-150 M1: no site was reached for want of an address (the module DNS goes through this very tunnel, so a dead one never gives
+      any), the known addresses the ping asks timed out over HTTPS too, and the tunnel received NOTHING for RX_WIN s and since the check
+      began -> dead. One byte received, one address that answers in any way, a check that failed for another reason = no such verdict
+    8 otherwise -> unknown, need_sites
   «active» counts everywhere a ping answer counts (the answer window, a bridge-back, a reserve); «traffic» only keeps the tunnel in the
   role it has (the daemon marks the probe passive without the cap).
 web_script(dev, dns_port, tmo) -> the shell command for the six parallel requests; web_parse(text) -> {'ok', 'net', 'asked'} | None"""
@@ -40,6 +44,8 @@ WEB_FRESH = 12  # s from its start, renewed at half age to allow time for a chec
 WAIT_MAX = 30  # s: a verdict waits at most this long for the sites (then the old rule)
 TRAFFIC_EVERY = 120  # s: with silent pings and a tunnel alive by its traffic the sites are checked this often (diagnostic, no verdict)
 TRAFFIC_MIN = 1024  # bytes of transport data over 10 s
+RX_WIN = 10  # s: the window of rx10
+ADDR_MIN = 2  # a13-150 M1: known addresses that must all time out (the pair's ping targets: two independent operators)
 HS_FRESH = ov_stops.val('hs_fresh')  # s: WireGuard rekeys every ~120 s; older = no session (ONE table, as ov_ctl - glm53 R2)
 DEV = re.compile(r'^[A-Za-z0-9_.-]{1,15}\Z')
 LINE = re.compile(r'^W ([a-z0-9.-]+) ([0-9a-z]+)$')
@@ -56,6 +62,10 @@ TEMPLATE = ("( reply=$(dig +noall +comments +answer +time=1 +tries=1 @127.0.0.1 
             "[ -n \"$c\" ] || c=err;@CHK@ ;; @NET@) c=000 ;; *) c=err ;; esac; "
             "if [ \"$port\" = 443 ]; then if [ \"$c\" = '@WANT@' ]; then echo 'H @HOST@'; else c=dns; fi; "
             "elif [ \"$c\" = '@WANT@' ]; then echo \"D @HOST@ $ip $ttl\"; fi; else c=dns; fi; echo \"W @HOST@ ${c:-err}\" ) &")
+# a13-150: HTTPS to an address the ping already asks (its certificate names the address): needs no DNS. 28 = no reply at all (M1: the only
+# outcome that is evidence of a dead tunnel); 0 = a reply with a valid certificate, any status (F16: addr_proven)
+ADDR_TEMPLATE = ("( curl -q -s -o /dev/null -m @TMO@ --noproxy '*' --interface 'if!@DEV@' https://@IP@/ 2>/dev/null; echo \"A @IP@ $?\" ) &")
+ADDR_LINE = re.compile(r'^A ([0-9.]+) ([0-9]+)$')
 CHK = (" [ \"$c\" = 200 ] && { b=$(printf '%s\\n' \"$r\" | sed '$d' | tr -d '\\r\\n'); [ \"$b\" = '@BODY@' ] || c=body; };")
 
 
@@ -87,18 +97,23 @@ def judge(ev):
         return out('unknown', 'partial', 'sites-partial')
     if s is not None and s.get('asked') == len(SITES) and s.get('net') == len(SITES) and s.get('ok') == 0 and _num(ev.get('rx10')):
         return out('dead', None, 'sites')  # every site failed on the network and the data window is known
+    if s is not None and s.get('asked') == len(SITES) and s.get('ok') == 0 and s.get('net', 0) + s.get('dns', 0) == len(SITES) \
+            and s.get('addr', 0) >= ADDR_MIN and s.get('addr_net') == s['addr'] and _num(ev.get('rx10')) and ev['rx10'] == 0 \
+            and _num(ev.get('quiet')) and _num(ev.get('age')) and ev['quiet'] >= max(RX_WIN, ev['age']):
+        return out('dead', None, 'address')  # a13-150 M1: nothing at all comes back through this tunnel (rule 7)
     # trio 07.12 (Codex F02 / dsflash F3): a complete check that proved nothing (dns / err / body / a mix) asks for the next one too - the
     # controller's WAIT_MAX bounds the wait, never the chance of an inconclusive answer
     return out('unknown', None, 'tx' if ev.get('txnorx') else 'silent', need=True)
 
 
-def web_script(dev, dns_port, tmo=WEB_TMO, cached=None, only=None):
+def web_script(dev, dns_port, tmo=WEB_TMO, cached=None, only=None, addrs=None):
     """every site at once through `dev`: its address from the module DNS ONLY (127.0.0.1#dns_port: through the pair tunnels; never the
     router resolver - that one asks over the WAN), or a recent positive address from the same probe path during a DNS failure.
     A fresh DNS address uses HTTP as before. A cached address requires a fresh, certificate-verified HTTPS response.
     W is the site result, D learns an address, N discards an address and H records a successful cache hit.
     000 = the site did not answer (a network failure), err = the check itself failed, dns = no address, body = a 200 page that is not
-    the site's own. Run by `sh -s` (the text on stdin: an argv with a quote is refused by ov_exec)."""
+    the site's own. Run by `sh -s` (the text on stdin: an argv with a quote is refused by ov_exec).
+    addrs (a13-150 M1, the judge's own check): the tunnel's ping targets, the first ADDR_MIN are asked over HTTPS too: A <address> <curl's code>."""
     if not DEV.match(str(dev or '')) or not _num(dns_port):
         return None
     if only is not None and not (_num(only) and 0 <= only < len(SITES) and int(only) == only):
@@ -110,18 +125,21 @@ def web_script(dev, dns_port, tmo=WEB_TMO, cached=None, only=None):
         parts.append(TEMPLATE.replace('@CHK@', chk).replace('@PORT@', str(int(dns_port))).replace('@TMO@', str(int(tmo)))
                      .replace('@DEV@', dev).replace('@PATH@', path).replace('@NET@', '|'.join(str(x) for x in NET_FAIL))
                      .replace('@CACHED@', address).replace('@WANT@', _want).replace('@HOST@', host))
+    for ip in list(dict.fromkeys(x for x in addrs or [] if ov_import.ipv4(x)))[:ADDR_MIN]:
+        parts.append(ADDR_TEMPLATE.replace('@TMO@', str(int(tmo))).replace('@DEV@', dev).replace('@IP@', ip))
     return ' '.join(parts) + ' wait\n'
 
 
 def web_parse(text, only=None):
     """-> {'ok': sites that gave their own page, 'net': sites that failed on the network, 'asked': 6, 'dns': sites without an address
-    (only when > 0), 'cache_hits'} | None (not every site reported once,
+    (only when > 0), 'cache_hits', 'addr' / 'addr_net': known addresses asked / without any reply (only when asked)} | None (not every site
+    reported once,
     or one site reported twice differently: the check did not run - unknown). only = the index of the one site of a light check
     (ov_online): asked 1, every other site's line is ignored"""
     if only is not None and not (_num(only) and 0 <= only < len(SITES) and int(only) == only):
         return None
     want = {h: w for h, _p, w, _m in (SITES if only is None else (SITES[int(only)],))}
-    seen, hits = {}, set()
+    seen, hits, addr = {}, set(), {}
     for ln in str(text or '').splitlines():
         m = LINE.match(ln.strip())
         if m and m.group(1) in want:
@@ -130,6 +148,9 @@ def web_parse(text, only=None):
             seen[m.group(1)] = m.group(2)
         elif ln.startswith('H ') and ln[2:] in want:
             hits.add(ln[2:])
+        elif ADDR_LINE.match(ln.strip()):
+            a = ADDR_LINE.match(ln.strip())
+            addr[a.group(1)] = a.group(2) == '28' and addr.get(a.group(1), True)
     if len(seen) < len(want):
         return None
     out = {'ok': sum(1 for h, c in seen.items() if c == want[h]), 'net': sum(1 for c in seen.values() if c == '000'),
@@ -140,7 +161,18 @@ def web_parse(text, only=None):
     dns = sum(1 for c in seen.values() if c == 'dns')  # a13-137 F2: sites never tried through the tunnel (no address): only when some
     if dns:
         out['dns'] = dns
+    if addr:
+        out['addr'], out['addr_net'] = len(addr), sum(addr.values())
     return out
+
+
+def addr_proven(text):
+    """a13-150 F16: every site that did not open had no usable address (the DNS answered nothing at all) and BOTH known addresses replied through
+    the tunnel over HTTPS with a valid certificate -> True. Only for the case ov_main.App.pin_case names"""
+    s = web_parse(text)
+    ips = [ln.split() for ln in text.splitlines() if ADDR_LINE.match(ln.strip())]
+    return s is not None and s.get('dns', 0) + s['ok'] == len(SITES) and not re.search(r'(?m)^N ', text) and len({x[1] for x in ips}) >= ADDR_MIN \
+        and all(x[2] == '0' for x in ips)
 
 
 def dns_learn(text, now):
@@ -158,6 +190,18 @@ def dns_cached(entry, key, now):
     if not entry or entry['key'] != key:
         return {}
     return {host: ip for host, (ip, start, lifetime) in entry['hosts'].items() if 0 <= now-start < lifetime}
+
+
+def dns_fresh(last, now):
+    """how many sites have an address some tunnel learned within its lifetime (a site that does not open there is evidence)"""
+    return sum(1 for _ip, start, lifetime in (last or {}).values() if 0 <= now - start < lifetime)
+
+
+def dns_known(last, entry, key, now):
+    """a13-150 F16: the addresses a check may fall back to when the DNS gives no answer: the tunnel's own recent ones, else the last one any
+    tunnel learned (last {host: (address, start, lifetime)}, one per site, used past its lifetime too). With the main provider dead the module DNS reaches no server, so a
+    reserve on a new server had no address and never got a «yes». A stale address can only miss: the reply counts over verified HTTPS."""
+    return dict({h: x[0] for h, x in (last or {}).items()}, **dns_cached(entry, key, now))
 
 
 def dns_forget(text, entry, key):

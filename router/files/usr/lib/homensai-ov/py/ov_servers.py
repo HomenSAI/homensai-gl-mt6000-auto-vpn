@@ -1324,6 +1324,16 @@ def _prov_hosts(m, a):
     return len([h for h in ov_import.ov_hosts(e) if h.get('del') is not True]) if e is not None else 0
 
 
+def _prov_ovpn(m, accs):
+    """a13-149: the OpenVPN servers of a provider = its different hosts: the pair and every line keep their own entry of the same list, the
+    page counted them once per entry (192 for 48 servers)"""
+    out = set()
+    for a in accs:
+        e = _entry(m, a['id'].split(':', 1)[1]) if a['kind'] == 'ovpn' else None
+        out |= {str(h.get('host')) for h in (ov_import.ov_hosts(e) if e is not None else []) if h.get('del') is not True}
+    return len(out)
+
+
 def _pair(m):
     for c in m.get('channels') or []:
         if isinstance(c, dict) and c.get('role') == 'pair':
@@ -1406,7 +1416,7 @@ def providers_view(model, facts=None):
             first = (ov_prov._roles(m).get(p['name']) or {}).get('proto')
             first = first if first in ('wg', 'ovpn') else ('wg' if any(a['kind'] == 'wg' for a in accs) else 'ovpn')
         rows.append({'name': p['name'], 'first': first, 'prefer': p['role'] == 'reserve' and (ov_prov._roles(m).get(p['name']) or {}).get('prefer') is True, 'title': ov_prov.TITLE.get(p['name']) or ov_prov.TITLE['other'], 'role': p['role'], 'accounts': accs,
-                     'wg': sum(a['servers'] for a in accs if a['kind'] == 'wg'), 'ovpn': sum(a['servers'] for a in accs if a['kind'] == 'ovpn'),
+                     'wg': sum(a['servers'] for a in accs if a['kind'] == 'wg'), 'ovpn': _prov_ovpn(m, accs),
                      'ok': ok, 'why': None if ok else ('primary' if p['role'] == 'primary' else RESERVE_WHY.get(key)),
                      'code': None if ok else C(key), **({'go': go, 'go_lan': {k: v in lan_ids for k, v in go.items()}} if go else {})})
     out = {'primary': prim, 'reserve': res, 'state': 'none', 'code': None, 'bridge': False, 'for_s': None, 'members': [], 'keep': [],

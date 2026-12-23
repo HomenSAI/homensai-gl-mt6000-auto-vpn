@@ -17,6 +17,8 @@ M.WEB_FRESH=12  -- (see py)
 M.WAIT_MAX=30
 M.TRAFFIC_EVERY=120
 M.TRAFFIC_MIN=1024
+M.RX_WIN=10  -- (see py)
+M.ADDR_MIN=2  -- a13-150 M1 (see py)
 M.HS_FRESH=require('ov_stops').val('hs_fresh')  -- ONE table, as ov_ctl (see py)
 M.NET_FAIL={7,28,35,52,55,56}
 M.TEMPLATE="( reply=$(dig +noall +comments +answer +time=1 +tries=1 @127.0.0.1 -p @PORT@ @HOST@ A 2>/dev/null); "..
@@ -29,6 +31,7 @@ M.TEMPLATE="( reply=$(dig +noall +comments +answer +time=1 +tries=1 @127.0.0.1 -
   "[ -n \"$c\" ] || c=err;@CHK@ ;; @NET@) c=000 ;; *) c=err ;; esac; "..
   "if [ \"$port\" = 443 ]; then if [ \"$c\" = '@WANT@' ]; then echo 'H @HOST@'; else c=dns; fi; "..
   "elif [ \"$c\" = '@WANT@' ]; then echo \"D @HOST@ $ip $ttl\"; fi; else c=dns; fi; echo \"W @HOST@ ${c:-err}\" ) &"
+M.ADDR_TEMPLATE="( curl -q -s -o /dev/null -m @TMO@ --noproxy '*' --interface 'if!@DEV@' https://@IP@/ 2>/dev/null; echo \"A @IP@ $?\" ) &"  -- a13-150 M1 (see py)
 M.CHK=" [ \"$c\" = 200 ] && { b=$(printf '%s\\n' \"$r\" | sed '$d' | tr -d '\\r\\n'); [ \"$b\" = '@BODY@' ] || c=body; };"
 local function num(v) return type(v)=='number' and v==v end
 local function rep(s,k,v) local i,j=string.find(s,k,1,true) while i do s=string.sub(s,1,i-1)..v..string.sub(s,j+1) i,j=string.find(s,k,i+#v,true) end return s end
@@ -46,6 +49,9 @@ function M.judge(ev)
   end
   if answered>0 and answered<M.SITE_QUORUM then return out('unknown','partial','sites-partial') end
   if s~=nil and s.asked==#M.SITES and s.net==#M.SITES and s.ok==0 and num(ev.rx10) then return out('dead',nil,'sites') end  -- all-variants (see py)
+  -- a13-150 M1: nothing at all comes back through this tunnel, its DNS included (see py rule 7)
+  if s~=nil and s.asked==#M.SITES and s.ok==0 and (s.net or 0)+(s.dns or 0)==#M.SITES and (s.addr or 0)>=M.ADDR_MIN and s.addr_net==s.addr
+    and num(ev.rx10) and ev.rx10==0 and num(ev.quiet) and num(ev.age) and ev.quiet>=math.max(M.RX_WIN,ev.age) then return out('dead',nil,'address') end
   return out('unknown',nil,ev.txnorx and 'tx' or 'silent',true)  -- trio 07.12: an inconclusive check asks for the next (see py)
 end
 
@@ -55,7 +61,7 @@ local function pick(only)  -- a13-137 stage 5: the one site of a light check (se
   return {M.SITES[only+1]}
 end
 
-function M.web_script(dev,dns_port,tmo,cached,only)  -- the module DNS only (see py)
+function M.web_script(dev,dns_port,tmo,cached,only,addrs)  -- the module DNS only (see py)
   dev=tostring(dev or '')
   if not string.match(dev,'^[A-Za-z0-9_.-]+$') or #dev>15 or not num(dns_port) then return nil end
   local list=pick(only)
@@ -79,6 +85,13 @@ function M.web_script(dev,dns_port,tmo,cached,only)  -- the module DNS only (see
     t=rep(t,'@HOST@',host)
     parts[#parts+1]=t
   end
+  local asked,n={},0
+  for _,ip in ipairs(addrs or {}) do  -- a13-150 M1: the ping's own addresses over HTTPS (see py)
+    if n<M.ADDR_MIN and I.ipv4(ip) and not asked[ip] then
+      asked[ip]=true;n=n+1
+      parts[#parts+1]=rep(rep(rep(M.ADDR_TEMPLATE,'@TMO@',tostring(tmo)),'@DEV@',dev),'@IP@',ip)
+    end
+  end
   return table.concat(parts,' ')..' wait\n'
 end
 
@@ -87,7 +100,7 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
   if list==nil then return nil end
   local want={}
   for _,s in ipairs(list) do want[s[1]]=s[3] end
-  local seen,hits,cnt={},{},0
+  local seen,hits,cnt,addr={},{},0,{}
   for ln in string.gmatch(tostring(text or ''),'[^\n]+') do
     local h,c=string.match(ln,'^%s*W ([a-z0-9.-]+) ([0-9a-z]+)%s*$')
     if h and want[h] then
@@ -97,6 +110,8 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
     else
       local hit=string.match(ln,'^H ([a-z0-9.-]+)$')
       if hit and want[hit] then hits[hit]=true end
+      local ip,rc=string.match(ln,'^%s*A ([0-9.]+) ([0-9]+)%s*$')
+      if ip then addr[ip]=rc=='28' and addr[ip]~=false end
     end
   end
   if cnt<#list then return nil end
@@ -112,7 +127,26 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
   local dns=0  -- a13-137 F2: sites never tried through the tunnel (see py)
   for _,c in pairs(seen) do if c=='dns' then dns=dns+1 end end
   if dns>0 then out.dns=dns end
+  if next(addr)~=nil then
+    out.addr,out.addr_net=0,0
+    for _,silent in pairs(addr) do out.addr=out.addr+1;if silent then out.addr_net=out.addr_net+1 end end
+  end
   return out
+end
+
+function M.addr_proven(text)  -- a13-150 F16 (see py)
+  local s=M.web_parse(text)
+  if s==nil or (s.dns or 0)+s.ok~=#M.SITES then return false end
+  local seen,n={},0
+  for ln in string.gmatch(text,'[^\n]+') do
+    if string.sub(ln,1,2)=='N ' then return false end
+    local ip,rc=string.match(ln,'^%s*A ([0-9.]+) ([0-9]+)%s*$')
+    if ip then
+      if rc~='0' then return false end
+      if not seen[ip] then seen[ip]=true;n=n+1 end
+    end
+  end
+  return n>=M.ADDR_MIN
 end
 
 function M.dns_learn(text,now)
@@ -134,6 +168,18 @@ function M.dns_cached(entry,key,now)
       if now-x[2]>=0 and now-x[2]<x[3] then out[host]=x[1] end
     end
   end
+  return out
+end
+
+function M.dns_fresh(last,now)  -- a13-150 F16 (see py)
+  local n=0
+  for _,x in pairs(last or {}) do if 0<=now-x[2] and now-x[2]<x[3] then n=n+1 end end
+  return n
+end
+
+function M.dns_known(last,entry,key,now)  -- a13-150 F16 (see py)
+  local out=M.dns_cached(entry,key,now)
+  for host,x in pairs(last or {}) do if out[host]==nil then out[host]=x[1] end end
   return out
 end
 

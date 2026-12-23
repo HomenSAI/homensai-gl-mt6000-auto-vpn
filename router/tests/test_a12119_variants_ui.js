@@ -59,7 +59,7 @@ const cellsOf=h=>h.split('<div class="vcell').slice(1).map(c=>({k:(c.match(/data
   s.clock=(Number(s.clock)||0)+10;
   const P2=load({lang});P2.T.ovTake(JSON.parse(JSON.stringify(s)));P2.T.HV.page='home';P2.T.snap();
   const h2=P2.T.B['sh.pair']();
-  assert(h2.includes(W('Общий с','Shared with'))&&h2.includes(W('полосой 1','lane 1')),lang+' the card of a tunnel shared with lane 1 says so');
+  assert(h2.includes(W('Общий с','Shared with'))&&h2.includes(W('линией 1','lane 1')),lang+' the card of a tunnel shared with lane 1 says so');
   // Nord carries, Proton WireGuard is kept up as the reserve provider: it is a spare variant with its own list and «Переключиться сюда»
   const sp=JSON.parse(JSON.stringify(F));
   sp.tunnels.push({tunnel:'t4',dev:'ovw4',server:'s30',cost:0,loss:0,rtt:120,fails:0,ok_since:(Number(sp.clock)||0)-100,provider:'proton'});

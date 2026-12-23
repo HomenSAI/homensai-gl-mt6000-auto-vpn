@@ -287,11 +287,11 @@ class KickShell(unittest.TestCase):
 class Texts(unittest.TestCase):
     def test_3_account_suspect_softened(self):
         en, ru = telegram_report.OWNVPN_TEXT['account-suspect']
-        self.assertIn('Если сейчас не идёт проверка роутера: вероятно, причина в аккаунте', ru)
-        self.assertIn('If the router is not being checked right now: the VPN account', en)
+        self.assertIn('Скорее всего, дело в аккаунте VPN, ключе или интернете роутера, а не в серверах', ru)
+        self.assertIn('Most likely the reason is the VPN account, the key or the internet of the router, not the servers', en)
         row = ov_codes.CODES[C('OWN-ACCOUNT-SUSPECT')]
-        self.assertIn('Если сейчас не идёт проверка роутера', row['ru'])
-        self.assertIn('If the router is not being checked right now', row['en'])
+        self.assertIn('Вероятно, дело в ключе, аккаунте или интернете роутера, а не в серверах', row['ru'])  # a13-149 texts: «likely», never a verdict
+        self.assertIn('Most likely the key, the account or the router internet is the reason, not the servers', row['en'])
 
     ITEM = {'n': 1, 't': 1800000000, 'kind': 'account-suspect', 'code': 'VPN-OWN-095', 'key': 'OWN-ACCOUNT-SUSPECT', 'reason': '', 'test': True}
 
@@ -330,8 +330,8 @@ class Sources(unittest.TestCase):
     def test_codes(self):
         self.assertEqual(C('OWN-WG-KICK'), 'VPN-OWN-373')
         self.assertEqual(ov_codes.CODES['VPN-OWN-373']['class'], 'info')
-        self.assertIn('settled_s', ov_codes.CODES['VPN-OWN-158']['en'])
-        self.assertIn('settled_s', ov_codes.CODES['VPN-OWN-158']['ru'])
+        self.assertIn('not all GL VPN settings are as before', ov_codes.CODES['VPN-OWN-158']['en'])  # a13-149 texts
+        self.assertIn('не все настройки VPN в GL как прежде', ov_codes.CODES['VPN-OWN-158']['ru'])
 
     def test_the_settle_runs_without_the_lock_and_the_kick_follows_a_committed_change(self):
         py = (PKG / 'py' / 'ov_main.py').read_text(encoding='utf-8')

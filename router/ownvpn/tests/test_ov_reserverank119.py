@@ -29,7 +29,7 @@ def model(with_tunnel):
                  'keepalive': 25, 'psk': None, 'name': 'US-FREE#%d' % (100 + i), 'provider': 'proton'} for i, x in enumerate(ps)]
     tun = [{'id': 't1', 'dev': 'ovw1', 'kind': 'wg', 'servers': list(ws), 'active': 'w1', 'identity': 'i1', 'countries': ['de']}]
     if with_tunnel:
-        tun.append({'id': 't3', 'dev': 'ovw2', 'kind': 'wg', 'servers': list(ps), 'active': 'p1', 'identity': 'i3', 'countries': []})
+        tun.append({'id': 't3', 'dev': 'ovw2', 'kind': 'wg', 'servers': list(ps), 'active': 'p1', 'identity': 'i3'})
     return {'identities': [{'id': 'i1', 'address': ['10.66.0.2/32'], 'mtu': 1420, 'provider': 'nordvpn'}] +
                           [{'id': 'i%d' % (3 + i), 'address': ['10.2.0.2/32'], 'mtu': 1420, 'provider': 'proton'} for i in range(4)],
             'servers': servers, 'tunnels': tun, 'openvpn': [],

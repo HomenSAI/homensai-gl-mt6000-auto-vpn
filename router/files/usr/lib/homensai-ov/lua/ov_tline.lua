@@ -59,10 +59,22 @@ function M.clean(x)
   end
   tl.b=out
   tl.dn=isint(x.dn,0,INT_MAX) and x.dn or nil
+  tl.w=tl.dn~=nil and isint(x.w,1,9007199254740992) and x.w or nil
   return tl
 end
 
-function M.saved(tl) return {v=M.SCHEMA,b=tl.b,dn=tl.dn} end
+function M.saved(tl) return {v=M.SCHEMA,b=tl.b,dn=tl.dn,w=tl.dn~=nil and tl.w or nil} end
+
+-- a13-149 (audit A5): the wall clock went back by 2 buckets or more -> the rows left in the future come back (see py rebase)
+function M.rebase(b,idx)
+  local d=#b>0 and b[#b][1]-idx or 0
+  if d<2 then return 0 end
+  local n=1
+  while b[n][1]<=idx do n=n+1 end
+  if n>1 and b[n][1]-d<=b[n-1][1] then n=1 end
+  for i=n,#b do b[i][1]=b[i][1]-d end
+  return d
+end
 
 -- a12-113 (review A MED-1): a loss only after smp.need (fails_needed; absent = 1) not-ok ticks in a row; skip = no verdict (see py)
 function M.tick(tl,mono,wall,smp)
@@ -77,10 +89,18 @@ function M.tick(tl,mono,wall,smp)
   end
   local dt=0
   if type(last)=='number' and m-last>0 and m-last<=M.MAX_DT then dt=m-last end
-  if type(wall)~='number' or wall<=0 then return false end
+  local changed=false
+  if type(last)=='number' and m-last>M.MAX_DT then  -- a13-149 (audit A6): a gap ends the loss before it (see py)
+    tl.f=0;tl.pd=0
+    changed=tl.dn~=nil
+    tl.dn=nil
+  end
+  if type(wall)~='number' or wall<=0 then return changed end
   local idx=math.floor(wall/M.BUCKET)
   local b=tl.b
-  local changed=false
+  if last==nil and tl.dn~=nil and not (wall-(tl.w or 0)>=0 and wall-(tl.w or 0)<=M.MAX_DT+M.RAM_EVERY) then tl.dn=nil;changed=true end  -- audit A6, Codex r5 #14 (see py)
+  tl.w=math.floor(wall)
+  if M.rebase(b,idx)~=0 then changed=true end
   if #b==0 or b[#b][1]<idx then
     b[#b+1]={idx,0,0,0,{}}
     while #b>0 and b[1][1]<=idx-M.KEEP do table.remove(b,1) end

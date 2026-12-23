@@ -723,106 +723,106 @@ def boot_online_notice(config,state,now,runtime=None,persist=None,io=None):
 OWNVPN_NOTICES='/var/run/homensai-ov/notices.json'
 OWNVPN_MAX_AGE=21600  # an older notice (Telegram was off, or the round did not run) is not sent any more
 OWNVPN_TEXT={
-    'fw-changed':('The router firmware was updated and the new firmware is in the compatibility list of this HomenS.AI version: «Own VPN» works as usual. When «Own VPN» was on before the upgrade, control went back to GL before the flash - turn it on again on the page when you want.',
-        'Прошивка роутера обновлена, и новая прошивка есть в списке совместимости этой версии HomenS.AI: «Свой VPN» работает как обычно. Если «Свой VPN» был включён до обновления, управление перед перепрошивкой вернулось GL - включите его снова на странице, когда захотите.'),  # a12-108 fw
-    'fw-incompatible':('This router firmware is not verified for this HomenS.AI version (%(reason)s): «Own VPN» does not work on it and stays off; GL runs VPN with its own settings and its own Kill Switch, nothing goes directly past the VPN, the enable is refused. What to do: install a HomenS.AI version whose list has this firmware, or go back to the previous GL firmware keeping the settings; then press «Check again» on the page.',
-        'Эта прошивка роутера не проверена для этой версии HomenS.AI (%(reason)s): «Свой VPN» на ней не работает и остаётся выключенным; VPN ведёт GL своими настройками и своим Kill Switch, напрямую мимо VPN ничего не идёт, включение отклоняется. Что делать: установить версию HomenS.AI, в списке которой есть эта прошивка, или вернуть прежнюю прошивку GL с сохранением настроек; затем нажать «Проверить снова» на странице.'),  # a12-108 fw
-    'fw-upgrade':('The router firmware was upgraded. Before the flash: %(reason)s. A firmware upgrade removes the HomenS.AI program (its settings stay on the router); this message comes from the package installed again.',
-        'Прошивка роутера обновлена. Перед перепрошивкой: %(reason)s. Обновление прошивки удаляет программу HomenS.AI (её настройки остаются на роутере); это сообщение - от снова установленного пакета.'),  # a12-108 fw
-    'enabled':('«Own VPN» is ON: the GL VPN client is off by its own settings, the module runs the tunnels. «Give control back to GL» is on the page.',
-        '«Свой VPN» включён: VPN-клиент GL выключен его же настройками, туннелями управляет модуль. «Вернуть управление GL» — на странице.'),
-    'gl-returned':("Control of VPN is back with GL (the owner's command). The GL VPN client runs with its own settings again.",
-        'Управление VPN возвращено GL (команда владельца). VPN-клиент GL снова работает со своими настройками.'),
-    'auto-return':('The module handed VPN back to GL by itself after a failure (reason: %(reason)s). GL runs VPN as before; turn «Own VPN» on again on the page after a check.',
-        'Модуль сам вернул управление VPN GL после сбоя (причина: %(reason)s). VPN снова ведёт GL; включить «Свой VPN» снова — на странице, после проверки.'),
-    'account-suspect':('Even the last working VPN server is silent. If the router is not being checked right now: the VPN account, the key or the WAN is the likely cause, not the servers. Check the subscription and the keys with the provider.',  # a12-100: softened (a stand test blocks every server on purpose)
-        'Молчит и последний рабочий VPN-сервер. Если сейчас не идёт проверка роутера: вероятно, причина в аккаунте VPN, ключе или WAN, а не в серверах. Проверьте подписку и ключи у провайдера.'),
-    'hold-wait':('Holding the country (%(reason)s): no VPN server of the held country answers in this line. Its traffic waits without internet - the Kill Switch holds it, never outside the VPN, never through another country - and the servers of that country are tried again calmly. Leaving to other countries only if «after N minutes allow leaving per the list» is on.',
-        'Держим страну (%(reason)s): ни один VPN-сервер этой страны в линии не отвечает. Трафик линии ждёт без интернета — Kill Switch держит его, мимо VPN и через другую страну он не идёт, — а серверы страны пробуются снова, спокойно. Уход в другие страны — только если включено «через N минут разрешить уход по списку».'),
-    'hold-left':('Held country (%(reason)s): after the set minutes of waiting the line left to other countries in the order of its list, per the owner setting. It comes back when a server of the held country answers.',
-        'Держим страну (%(reason)s): после заданных минут ожидания линия ушла в другие страны по порядку своего списка — по настройке владельца. Вернётся, когда ответит сервер своей страны.'),
-    'hold-back':('Back in the held country (%(reason)s): a server of the held country carries the line again.',
-        'Снова в своей стране (%(reason)s): линию опять везёт сервер своей страны.'),
-    'needs-owner':('The automatic return of VPN to GL did not run: no copy of the GL settings reads. The module keeps the Kill Switch and goes on steering the tunnels; for the emergency return press «Give control back to GL» on the page.',
-        'Автоматический возврат VPN в GL не выполнен: ни одна копия настроек GL не читается. Модуль держит Kill Switch и продолжает вести туннели; для аварийного возврата нажмите «Вернуть управление GL» на странице.'),
-    'gl-hold':("VPN is handed back to GL (reason: %(reason)s), but the module keeps its network block until GL's own VPN is confirmed (setting «Hold the block until GL's VPN»): until then the network has no internet, nothing goes out directly. If GL's VPN does not come up, check the GL VPN page or press «Remove the block» on the page.",
-        'VPN возвращён GL (причина: %(reason)s), но блокировка сети модуля остаётся до подтверждения собственного VPN GL (настройка «Держать блокировку до VPN GL»): до тех пор у сети нет интернета, напрямую ничего не идёт. Если VPN GL не поднимается — проверьте страницу VPN в GL или нажмите «Снять блокировку» на странице.'),
-    'all-dead':('What is happening:\n• If the other protocol answers, the pair moves to it by itself.\n• If nobody answers, there is no internet: the Kill Switch holds the network (nothing goes around the VPN) and the module keeps trying the servers by itself.\nThis message is late: Telegram works only through the VPN and waited until a server answered again.',
-        'Что происходит:\n• Если отвечает другой протокол — пара сама перейдёт на него.\n• Если не отвечает никто — интернета нет: Kill Switch держит сеть (мимо VPN ничего не идёт), а модуль сам продолжает перебор серверов.\nСообщение пришло с задержкой: Telegram работает только через VPN и дождался, пока сервер снова ответит.'),
-    'all-dead-end':('A VPN server answers again: the tunnel carries the traffic, the network has internet through the VPN again.',
-        'VPN-сервер снова отвечает: туннель везёт трафик, у сети снова есть интернет через VPN.'),
-    'return-failed':('The automatic return of VPN to GL did not finish (reason: %(reason)s): GL did not confirm its VPN route in time, the module took the tunnels back and keeps the Kill Switch. After three failed returns in a row the automatic returns pause for 30 minutes. To hand VPN to GL now press «Give control back to GL» on the page.',
-        'Автоматический возврат VPN в GL не завершился (причина: %(reason)s): GL не подтвердил маршрут своего VPN вовремя, модуль снова ведёт туннели и держит Kill Switch. После трёх неудачных возвратов подряд автоматические возвраты приостанавливаются на 30 минут. Чтобы отдать VPN GL сейчас — «Вернуть управление GL» на странице.'),
-    'crash-loop':('The «Own VPN» daemon kept crashing right after its start and the system stopped restarting it: the watchdog hands VPN back to GL. If that return does not finish, the watchdog starts the daemon again (at most 3 times per hour) so the tunnels under the Kill Switch are not left without control. Please pass the journal to the developer.',
-        'Демон «Свой VPN» падал сразу после запуска, и система перестала его перезапускать: сторож возвращает VPN в GL. Если возврат не завершится, сторож снова запускает демон (не чаще 3 раз в час), чтобы туннели под Kill Switch не остались без управления. Передайте журнал разработчику.'),
-    'rearm':('The return to GL did not finish and the «Own VPN» daemon was not running: the watchdog started the module service again (start %(reason)s of at most 3 per hour). The Kill Switch stayed in place all the time.',
-        'Возврат в GL не завершился, а демон «Свой VPN» не работал: сторож снова запустил службу модуля (запуск %(reason)s, не больше 3 в час). Kill Switch всё это время оставался на месте.'),
-    'flash':('The walk memory on the router flash is %(reason)s. The work goes on from RAM, nothing is lost now; after a reboot the walk may start anew. If this repeats, check the free space and the flash of the router.',
-        'Память перебора на флеше роутера %(reason)s. Работа продолжается из RAM, сейчас ничего не потеряно; после перезагрузки перебор может начаться заново. Если повторяется — проверьте свободное место и флеш роутера.'),
-    'gl-retaken-fail':('GL took back a part of its VPN machinery (%(reason)s) and the module could not switch it off again; it retries every minute. If you switched VPN on in the GL pages yourself, press «Give control back to GL».',
-        'GL вернул себе часть своей VPN-механики (%(reason)s), и модуль не смог снова её выключить; повторяет раз в минуту. Если вы сами включили VPN на страницах GL — нажмите «Вернуть управление GL».'),
-    'safety-stop':('A safety rule stopped an action (%(reason)s): the network stays protected, nothing goes around the VPN. Details are on the page «Stops».',
-        'Правило безопасности остановило действие (%(reason)s): сеть остаётся защищённой, мимо VPN ничего не идёт. Подробности — на странице «Остановки».'),
-    'gl-hold-end':('The network block of the module is removed (%(reason)s). The return of control to GL is complete.',
-        'Блокировка сети модуля снята (%(reason)s). Возврат управления GL завершён.'),
-    'enable-failed':("Enabling «Own VPN» was cancelled: no WireGuard server of the pair answered, and the pair's OpenVPN (when the pair has one) did not connect within the enable window either (what was tried is in the journal, code VPN-OWN-366). VPN stays with GL or is given back to it; nothing went out directly. Press «Enable» again later or check the servers.",  # a12-98 (stand -97: the enable gave up silently); a12-102: + the OpenVPN try
-        'Включение «Свой VPN» отменено: ни один сервер WireGuard пары не ответил, а OpenVPN пары (если он есть) тоже не подключился за время включения (что пробовалось - в журнале, код VPN-OWN-366). VPN остаётся у GL или возвращён ему; напрямую ничего не выходило. Нажмите «Включить» позже или проверьте серверы.'),
-    'gl-hold-raise':("The return to GL is waiting: the module's network block stays (no direct internet) until GL's own VPN answers. The module raises GL's VPN again by itself every 2 minutes; there is no time limit. If GL's VPN does not come up, check the GL VPN page or press «Remove the block» on the page.",  # a12-98 G-02 (VPN-OWN-370)
-        'Возврат в GL ждёт: блокировка сети модуля остаётся (напрямую в интернет сеть не выходит), пока не ответит собственный VPN GL. Модуль сам снова поднимает VPN GL каждые 2 минуты, ограничения по времени нет. Если VPN GL не поднимается — проверьте страницу VPN в GL или нажмите «Снять блокировку» на странице.'),
-    'boot':('The internet through «Own VPN» is back after the router boot (the first probe through the carrier of the pair answered).',  # a12-108 tg (VPN-OWN-491)
-        'Интернет через «Свой VPN» после загрузки роутера восстановлен (первая проверка через канал-носитель пары прошла).'),
-    'power-cut':('A power loss (or a reboot) cut a transition of «Own VPN» (the transition journal on the router flash kept its start); after the power came back the module %(reason)s. The record stays in the transition journal on the page, marked «cut by a power loss».',  # a12-103 flash (VPN-OWN-380)
-        'Отключение питания (или перезагрузка) прервало переход «Свой VPN» (журнал переходов на флеше роутера сохранил его начало); после включения модуль %(reason)s. Запись осталась в журнале переходов на странице с отметкой «прервано отключением питания».'),
-    'flash-ro':('The router flash became read-only (%(reason)s): the filesystem of the router is damaged. «Own VPN» keeps running from memory and nothing goes direct past the VPN: with the mode on the Kill Switch and the tunnels stay and the servers are still walked; after a power cut during an enable or a return the network waits without internet until the VPN of GL answers, then the module lifts its block in memory if it took nothing of GL (else the block stays until the flash is repaired). Settings cannot be saved, the return of control to GL and the enable are refused until the flash is repaired (code VPN-OWN-389). Repair: reflash the same firmware keeping the settings (no factory reset); the steps are in the error database (VPN-OWN-388).',  # a12-107 (VPN-OWN-388)
-        'Флеш роутера стал доступен только для чтения (%(reason)s): файловая система роутера повреждена. «Свой VPN» продолжает работать из памяти, напрямую мимо VPN ничего не идёт: при включённом режиме Kill Switch и туннели остаются и перебор серверов идёт; после обрыва питания во время включения или возврата сеть ждёт без интернета, пока не ответит VPN GL, затем модуль снимает свою блокировку в памяти, если ничего не забрал у GL (иначе блокировка остаётся до ремонта флеша). Сохранить настройки нельзя, возврат управления GL и включение отклоняются, пока флеш не исправлен (код VPN-OWN-389). Ремонт: перезаписать ту же прошивку с сохранением настроек (без сброса к заводским); шаги - в базе ошибок (VPN-OWN-388).'),
-    'usb-absent':('The «Logs on a USB stick» of «Own VPN» are switched on, but no USB stick has worked for more than 6 hours (VPN-OWN-409 (005-015-409): the chosen stick is missing, full or failing). The logs are written to the router only, VPN works as usual. Plug a stick in or replace it, or switch «Logs on a USB stick» off; the reason is in the line «Logs» of the settings. This reminder comes at most once a day.',
-        '«Журналы на USB-флешку» модуля «Свой VPN» включены, но ни одна флешка не работает уже больше 6 часов (VPN-OWN-409 (005-015-409): выбранной флешки нет, она заполнена или сбоит). Журналы пишутся только в роутер, VPN работает как обычно. Вставьте или замените флешку либо выключите «Журналы на USB-флешку»; причина видна в строке «Журналы» в настройках. Напоминание приходит не чаще раза в сутки.'),
-    'usb-lost':('The USB stick with the «Own VPN» logs stopped working (%(reason)s). The logs go to the router at once, VPN works as usual. The module checks the stick again by itself (after 15 s, 60 s, then every 5 minutes, and at once when it is plugged in again) and tells when it works again. Check the stick, the USB port and the power.',  # a12-109 (VPN-OWN-397 / VPN-OWN-494)
-        'USB-флешка с журналами «Свой VPN» перестала работать (%(reason)s). Журналы сразу пишутся в роутер, VPN работает как обычно. Модуль сам проверяет флешку снова (через 15 с, 60 с, затем каждые 5 минут и сразу после повторной вставки) и сообщит, когда она снова заработает. Проверьте флешку, USB-порт и питание.'),
-    "flash-wear":("The router flash wear reached %(reason)s of its estimated endurance: the most worn block of the flash (the UBI erase counters) against the erase cycles set on the page (30 000 by default, an estimate); UBI spreads the wear over all blocks. The router works as before. Keep the logs on a USB stick (fewer writes to the router) and plan a spare router when it reaches 90 %.",
-        "Износ флеш-памяти роутера достиг %(reason)s от оценочного ресурса: самый изношенный блок флеш-памяти (счётчики стираний UBI) против числа циклов стирания из настроек (по умолчанию 30 000, оценка); UBI распределяет износ по всем блокам. Роутер работает как раньше. Держите журналы на USB-флешке (меньше записей в роутер) и подготовьте запасной роутер, когда износ дойдёт до 90 %."),  # a12-111 wear
-    "provider":("The network moved to the reserve VPN provider (%(reason)s). The kill switch was never lifted: nothing went around the VPN. The main provider is tested all the time; the network goes back to it by itself once its server answers steadily (2 minutes by default).",
-        "Сеть перешла на резервного VPN-провайдера (%(reason)s). Kill Switch не снимался ни на миг: мимо VPN ничего не шло. Основной провайдер проверяется постоянно; сеть вернётся на него сама, когда его сервер стабильно ответит (по умолчанию 2 минуты)."),  # a12-111 item 31
-    "provider-bridge":("There was no internet for 3 minutes while every server of the main VPN provider was still being tried: the network goes through the kept-up reserve provider for now (the reserve as a bridge). The walk of the main provider goes on behind it; a live server found - the network goes back at once.",
-        "Интернета не было 3 минуты, а перебор серверов основного VPN-провайдера ещё шёл: сеть пока идёт через поднятый резервный провайдер (резерв как мост). Перебор основного продолжается за ним; нашёлся живой сервер - сеть сразу вернётся."),  # a12-111 item 31
-    "provider-return":("The network is back on the main VPN provider (%(reason)s). The reserve provider stays up without your traffic, ready again.",
-        "Сеть вернулась на основного VPN-провайдера (%(reason)s). Резервный провайдер остаётся поднятым без вашего трафика и снова готов."),  # a12-111 item 31
-    "provider-flap":("The main VPN provider failed again right after the return: the network is on the reserve provider again at once. The next way back waits twice as long for steady answers.",
-        "Основной VPN-провайдер снова упал сразу после возврата: сеть сразу снова на резервном провайдере. Следующий возврат ждёт устойчивых ответов вдвое дольше."),  # a12-111 item 31
-    "provider-dead":("Neither the main nor the reserve VPN provider answers: the network waits without internet - never directly, the kill switch holds it. Both are tested all the time; the first one to answer takes the network at once.",
-        "Не отвечает ни основной, ни резервный VPN-провайдер: сеть ждёт без интернета - никогда напрямую, её держит Kill Switch. Оба проверяются постоянно; первый ответивший сразу возьмёт сеть."),  # a12-111 item 31
-    "ovpn-sessions":('«Own VPN»: an OpenVPN account needs more simultaneous sessions than allowed (%(reason)s): the pair carries first, the other lines wait without internet (the kill switch). Raise the account\'s «Simultaneous OpenVPN sessions» on the page «Servers and lines» if the provider plan allows it, or move the line to WireGuard.',
-        '«Свой VPN»: аккаунту OpenVPN нужно больше одновременных сессий, чем разрешено (%(reason)s): сначала несёт пара, остальные линии ждут без интернета (Kill Switch). Увеличьте у аккаунта «Одновременных сессий OpenVPN» на странице «Серверы и линии», если тариф поставщика позволяет, или переведите линию на WireGuard.'),  # a12-111 onesession (VPN-OWN-587)
-    "provider-limit":("The reserve VPN provider refused the connection: the account's connection limit is reached (it is connected elsewhere, for example from a phone). The reserve's logins pause. Do not use this account on other devices: the reserve needs its one connection.",
-        "Резервный VPN-провайдер отказал в подключении: достигнут предел подключений аккаунта (он подключён где-то ещё, например с телефона). Входы резерва на паузе. Не используйте этот аккаунт на других устройствах: резерву нужно его единственное подключение."),  # a12-111 item 31
-    "provider-off":("You switched the reserve VPN provider off while it carried the network: it was released at once. The network is on the main provider, or waits for it without internet (the kill switch).",
-        "Вы выключили резервного VPN-провайдера, пока он нёс сеть: он отпущен сразу. Сеть на основном провайдере или ждёт его без интернета (Kill Switch)."),  # a12-111 item 31
-    "dns-restart":("DNS watchdog: the router DNS server (dnsmasq) did not answer for about 1.5 minutes while the VPN worked - the module restarted it. Sites should open again in a few seconds. Nothing to do.",
-        "DNS-сторож: DNS-сервер роутера (dnsmasq) не отвечал около 1,5 минуты, хотя VPN работал, - модуль перезапустил его. Сайты должны снова открываться через несколько секунд. Делать ничего не нужно."),  # a12-111 rc4 DNS watchdog (VPN-OWN-694)
-    "dns-no-help":("DNS watchdog: the restart of the router DNS did not help - it still does not answer. It is not restarted again until it answers once. If sites do not open, reboot the router.",
-        "DNS-сторож: перезапуск DNS роутера не помог - он по-прежнему не отвечает. Больше он не перезапускается, пока не ответит хотя бы раз. Если сайты не открываются, перезагрузите роутер."),  # a12-111 rc4 DNS watchdog (VPN-OWN-695)
-    "dns-paused":("DNS watchdog paused: the router DNS still does not answer after 3 restarts in an hour; no more restarts this hour. Reboot the router; if it repeats, switch «DNS watchdog» off in the settings and write to support.",
-        "DNS-сторож на паузе: DNS роутера не отвечает и после 3 перезапусков за час; в этот час перезапусков больше не будет. Перезагрузите роутер; если повторяется - выключите «DNS-сторож» в настройках и напишите в поддержку."),  # a12-111 rc4 DNS watchdog (VPN-OWN-696)
-    "autopool":("Provider auto-pool: the module refreshed its NordVPN servers of the cities and protocols you use (%(reason)s: added / removed - dead or retired by NordVPN). They are walked after your servers; GL is not changed. Nothing to do.",
-        "Автопул провайдера: модуль обновил свои серверы NordVPN для городов и протоколов, которыми вы пользуетесь (%(reason)s: добавлено / убрано - мёртвые или выведенные NordVPN). Они идут в перебор после ваших серверов; GL не меняется. Делать ничего не нужно."),  # a12-111 nordpool (VPN-OWN-684)
-    "provider-hold":("The reserve VPN provider is not used: «hold the country» is on (%(reason)s) and the reserve has no server there. The network waits for a server of that country.",
-        "Резервный VPN-провайдер не используется: включено «Держать страну» (%(reason)s), а у резерва там нет сервера. Сеть ждёт сервер этой страны."),  # a12-111 item 31
-    "flash-bad":("The router flash has more bad blocks: UBI took replacement blocks from its reserve. The router works as before; if it repeats, the flash is getting old - keep the logs on a USB stick and plan a spare router.",
-        "На флеш-памяти роутера стало больше плохих блоков: UBI взял замену из резерва. Роутер работает как раньше; если это повторяется, флеш-память стареет — держите журналы на USB-флешке и подготовьте запасной роутер."),  # a12-111 wear
-    'usb-back':('The USB stick with the «Own VPN» logs works again: the write test passed, the logs go to it again.',  # a12-109 (VPN-OWN-492)
-        'USB-флешка с журналами «Свой VPN» снова работает: проверка записи прошла, журналы снова пишутся на неё.'),
-    'usb-unknown':('An unknown USB stick is plugged into the router: «Own VPN» does not write its logs to it until you choose on the page «Settings» («Use this stick» or «Do not use»). The logs go to the router meanwhile, VPN works as usual.',  # 30.11 a12-110 (VPN-OWN-413)
-        'В роутер вставлена неизвестная USB-флешка: «Свой VPN» не пишет на неё журналы, пока вы не выберете на странице «Настройки» («Использовать эту флешку» или «Не использовать»). Журналы пока пишутся в роутер, VPN работает как обычно.'),
-    'quality':('The «Own VPN» tunnel %(reason)s is alive, but its quality is bad: the losses or the latency are above the threshold. With the setting «Change the server on bad quality» on, the module walks to another server by the golden rule (never outside the VPN); otherwise it only reports. The details are in the journal.',
-        'Туннель «Свой VPN» %(reason)s жив, но качество плохое: потери или задержка выше порога. При включённой настройке «Менять сервер при плохом качестве» модуль переходит на другой сервер по золотому правилу (никогда мимо VPN); иначе только сообщает. Подробности — в журнале.'),  # a12-110
-    'slow':('The «Own VPN» tunnel %(reason)s answers the ping, but almost no traffic passes (the speed check through the tunnel, twice in a row). This counts as a server failure: the module moves this tunnel to its next server by the golden rule when one is left to try (never outside the VPN). The details are in the journal.',
-        'Туннель «Свой VPN» %(reason)s отвечает на пинг, но трафик почти не идёт (проверка скорости через туннель, дважды подряд). Это засчитано как отказ сервера: модуль переводит туннель на следующий сервер по золотому правилу, если есть ещё не проверенный (никогда мимо VPN). Подробности — в журнале.'),  # a12-110; critic -110 M-3: no promise beyond the golden rule
-    'slow-held':('The «Own VPN» tunnel %(reason)s answers the ping, but almost no traffic passes (the speed check through the tunnel, twice in a row). The server was NOT changed: the hourly limit of server changes by quality / speed signals is spent (setting «Quality and speed failure signals per hour», VPN-OWN-525). The tunnel keeps carrying; the next check decides again.',
-        'Туннель «Свой VPN» %(reason)s отвечает на пинг, но трафик почти не идёт (проверка скорости через туннель, дважды подряд). Сервер НЕ менялся: часовой лимит смен сервера по сигналам качества и скорости исчерпан (настройка «Сигналов отказа по качеству и скорости в час», VPN-OWN-525). Туннель продолжает работать; следующая проверка решит заново.'),  # critic -110 M-3: the signal was held (signal=held)
-    'alert-sum':('The Telegram limit folded %(reason)s «Own VPN» notices of the last hour (setting «Telegram notices per hour»; the safety notices are never held). The journal keeps every event. Codes and counts:',
-        'Лимит Telegram свернул %(reason)s уведомлений «Свой VPN» за последний час (настройка «Уведомлений Telegram в час»; уведомления безопасности не задерживаются). Журнал хранит каждое событие. Коды и число повторов:'),  # a12-110: + quality, slow, alert-sum  # a12-107 usb (matrix M-001, VPN-OWN-409)
-    "usb-ask":("A new or another USB stick is plugged into the router: %(stick)s. «Own VPN» does not write to it until you decide. Use it? REPLY to THIS message (Reply) with your stick PIN (4 digits) to use it, or «no» to refuse it. Only a reply to this message counts, within one hour; every message with a PIN is deleted from the chat. You can also decide on the page «Settings › USB stick».",
-        "В роутер вставлена новая или другая USB-флешка: %(stick)s. «Свой VPN» не пишет на неё, пока вы не решите. Использовать её? ОТВЕТЬТЕ на ЭТО сообщение (Ответить) PIN-кодом флешки (4 цифры) - использовать, или «нет» - не использовать. Принимается только ответ на это сообщение, в течение часа; каждое сообщение с PIN-кодом удаляется из чата. Решить можно и на странице «Настройки › Флешка»."),  # a12-111 stick
+    'fw-changed':('The router firmware was updated and fits this version of HomenS.AI. If «Own VPN» was on before the update, turn it on again on the page when you want.',
+        'Прошивка роутера обновлена и подходит для этой версии HomenS.AI. Если «Свой VPN» был включён до обновления, включите его снова на странице, когда захотите.'),  # a12-108 fw
+    'fw-incompatible':('«Own VPN» cannot work with this router firmware (%(reason)s). VPN is run by GL now, nothing goes outside the VPN because of the module.\nWhat to do: install a HomenS.AI version for this firmware, or go back to the previous GL firmware keeping the settings, then press «Check again» on the page.',
+        '«Свой VPN» не может работать с этой прошивкой роутера (%(reason)s). VPN сейчас ведёт GL, из-за модуля ничего мимо VPN не идёт.\nЧто сделать: установите версию HomenS.AI для этой прошивки или верните прежнюю прошивку GL с сохранением настроек, затем нажмите «Проверить снова» на странице.'),  # a12-108 fw
+    'fw-upgrade':('The router firmware was updated. Before that: %(reason)s. An update removes the HomenS.AI program but keeps its settings; it is installed again now.',
+        'Прошивка роутера обновлена. Перед этим: %(reason)s. Обновление удаляет программу HomenS.AI, но её настройки остаются; сейчас она снова установлена.'),  # a12-108 fw
+    'enabled':('The home network now goes through the module tunnels, the GL VPN is off. You can hand control back with «Give control back to GL» on the page.',
+        'Домашняя сеть теперь идёт через туннели модуля, VPN в GL выключен. Вернуть всё обратно можно кнопкой «Вернуть управление GL» на странице.'),
+    'gl-returned':('Control of VPN is back with GL, as you asked. The GL VPN works with its own settings again.',
+        'Управление VPN возвращено GL по вашей команде. VPN в GL снова работает со своими настройками.'),
+    'auto-return':('The module handed VPN back to GL by itself after a failure (reason: %(reason)s). GL runs VPN now. You can turn «Own VPN» on again on the page.',
+        'Модуль сам вернул VPN в GL после сбоя (причина: %(reason)s). Сейчас VPN ведёт GL. Включить «Свой VPN» снова можно на странице.'),
+    'account-suspect':('No server answers, not even the last working one. Most likely the reason is the VPN account, the key or the internet of the router, not the servers.\nWhat to do: check the subscription and the number of connected devices at the VPN provider.',  # a12-100: softened (a stand test blocks every server on purpose)
+        'Не отвечает ни один сервер, даже последний рабочий. Скорее всего, дело в аккаунте VPN, ключе или интернете роутера, а не в серверах.\nЧто сделать: проверьте подписку и число подключённых устройств у VPN-провайдера.'),
+    'hold-wait':('No server answers here: %(reason)s. The setting «Hold the country» is on, so the line waits without internet: it goes neither to another country nor outside the VPN. The module keeps checking the servers of this country.\nTo let the line leave for other countries, turn on «after N minutes allow leaving per the list».',
+        'Здесь не отвечает ни один сервер: %(reason)s. Включена настройка «Держать страну», поэтому линия ждёт без интернета: ни в другую страну, ни мимо VPN она не идёт. Модуль продолжает проверять серверы этой страны.\nЧтобы разрешить линии уходить в другие страны, включите «через N минут разрешить уход по списку».'),
+    'hold-left':('The line had no working server in its own country for too long (%(reason)s) and moved to another one, as your setting allows. It comes back when a server of its own country answers.',
+        'У линии слишком долго не было рабочего сервера в своей стране (%(reason)s), и она перешла в другую, как разрешено вашей настройкой. Она вернётся, когда ответит сервер своей страны.'),
+    'hold-back':('The line works through a server of its own country again (%(reason)s).',
+        'Линия снова работает через сервер своей страны (%(reason)s).'),
+    'needs-owner':('The module could not give VPN back to GL: the saved copies of the GL settings cannot be read. «Own VPN» goes on working, nothing leaves outside the VPN.\nWhat to do: press «Give control back to GL» on the page.',
+        'Модуль не смог вернуть VPN в GL: сохранённые копии настроек GL не читаются. «Свой VPN» продолжает работать, мимо VPN ничего не выходит.\nЧто сделать: нажмите «Вернуть управление GL» на странице.'),
+    'gl-hold':('VPN is handed back to GL (reason: %(reason)s), but the GL VPN has not answered yet. Until it does, the home network has no internet, so that nothing goes outside the VPN.\nIf it lasts, check the VPN page of GL or press «Remove the block» on the page.',
+        'VPN возвращён GL (причина: %(reason)s), но VPN в GL ещё не ответил. До его ответа домашняя сеть без интернета, чтобы ничего не пошло мимо VPN.\nЕсли это долго, проверьте страницу VPN в GL или нажмите «Снять блокировку» на странице.'),
+    'all-dead':('What is happening:\n• If the other protocol answers, the network moves to it by itself.\n• If nobody answers, there is no internet for now, but nothing goes outside the VPN either. The module keeps looking for a working server.\nThis message is late: Telegram works only through the VPN and waited until a server answered again.',
+        'Что происходит:\n• Если ответит другой протокол, сеть перейдёт на него сама.\n• Если не отвечает никто, интернета пока нет, но и мимо VPN ничего не идёт. Модуль продолжает искать рабочий сервер.\nСообщение пришло с задержкой: Telegram работает только через VPN и дождался, пока сервер снова ответит.'),
+    'all-dead-end':('A VPN server answers again, the home network has internet.',
+        'VPN-сервер снова отвечает, в домашней сети есть интернет.'),
+    'return-failed':('The module could not give VPN back to GL (reason: %(reason)s): the GL VPN did not come up in time. «Own VPN» goes on working, nothing leaves outside the VPN. After three failures in a row the module waits 30 minutes.\nTo hand VPN over now, press «Give control back to GL» on the page.',
+        'Модуль не смог вернуть VPN в GL (причина: %(reason)s): VPN в GL не поднялся вовремя. «Свой VPN» продолжает работать, мимо VPN ничего не выходит. После трёх неудач подряд модуль ждёт 30 минут.\nЧтобы отдать VPN сейчас, нажмите «Вернуть управление GL» на странице.'),
+    'crash-loop':('The «Own VPN» program stopped right after its start several times. The router gives VPN back to GL; if that does not work out, it starts the program again. Nothing goes outside the VPN.\nPlease send the log to the developer.',
+        'Программа «Свой VPN» несколько раз остановилась сразу после запуска. Роутер возвращает VPN в GL; если не получится, он запустит программу снова. Мимо VPN ничего не идёт.\nПередайте журнал разработчику.'),
+    'rearm':('VPN could not be given back to GL and the «Own VPN» program was not running, so the router started it again (start %(reason)s of at most 3 per hour). Nothing went outside the VPN.',
+        'VPN не удалось вернуть в GL, а программа «Свой VPN» не работала, поэтому роутер запустил её снова (запуск %(reason)s, не больше 3 в час). Мимо VPN ничего не шло.'),
+    'flash':('The memory of the checked servers in the router is %(reason)s. VPN works as usual; after a reboot the search for a server may start anew.\nIf it repeats, check the free space on the router.',
+        'Память о проверенных серверах в роутере %(reason)s. VPN работает как обычно; после перезагрузки поиск сервера может начаться заново.\nЕсли повторяется, проверьте свободное место на роутере.'),
+    'gl-retaken-fail':('GL turned a part of its VPN on again (%(reason)s), and the module could not turn it off. It tries every minute.\nIf you turned VPN on in the GL pages yourself, press «Give control back to GL».',
+        'GL снова включил часть своего VPN (%(reason)s), а модуль не смог её выключить. Он пробует каждую минуту.\nЕсли вы сами включили VPN на страницах GL, нажмите «Вернуть управление GL».'),
+    'safety-stop':('The module stopped one of its own actions to be safe (%(reason)s). The network stays protected, nothing goes outside the VPN. Details are on the page «Stops».',
+        'Модуль остановил одно своё действие ради безопасности (%(reason)s). Сеть остаётся под защитой, мимо VPN ничего не идёт. Подробности на странице «Остановки».'),
+    'gl-hold-end':('The internet is open again (%(reason)s). VPN is fully back with GL.',
+        'Интернет снова открыт (%(reason)s). VPN полностью возвращён GL.'),
+    'enable-failed':('No server answered, neither WireGuard nor OpenVPN (if you have it). VPN stays with GL, nothing went outside the VPN.\nWhat to do: press «Enable» again later or check the servers and the VPN account.',  # a12-98 (stand -97: the enable gave up silently); a12-102: + the OpenVPN try
+        'Не ответил ни один сервер, ни WireGuard, ни OpenVPN (если он есть). VPN остаётся в GL, мимо VPN ничего не выходило.\nЧто сделать: нажмите «Включить» позже или проверьте серверы и аккаунт VPN.'),
+    'gl-hold-raise':('The home network has no internet until the GL VPN answers. The module starts it again every 2 minutes.\nIf it lasts, check the VPN page of GL or press «Remove the block» on the page.',  # a12-98 G-02 (VPN-OWN-370)
+        'Домашняя сеть без интернета, пока не ответит VPN в GL. Модуль снова запускает его каждые 2 минуты.\nЕсли это долго, проверьте страницу VPN в GL или нажмите «Снять блокировку» на странице.'),
+    'boot':('The router has started and the internet through «Own VPN» works again.',  # a12-108 tg (VPN-OWN-491)
+        'Роутер загрузился, интернет через «Свой VPN» снова работает.'),
+    'power-cut':('A power loss or a reboot cut a VPN switch. After the start the module %(reason)s. If this happens often, check the power of the router.',  # a12-103 flash (VPN-OWN-380)
+        'Отключение питания или перезагрузка прервали переключение VPN. После загрузки модуль %(reason)s. Если так бывает часто, проверьте питание роутера.'),
+    'flash-ro':('The router memory is damaged and can only be read (%(reason)s). Nothing goes outside the VPN. But settings are not saved, and «Own VPN» can be neither turned on nor turned off.\nWhat to do: install the same router firmware again keeping the settings (no factory reset). The steps are in the error database, code VPN-OWN-388.',  # a12-107 (VPN-OWN-388)
+        'Память роутера повреждена и доступна только для чтения (%(reason)s). Мимо VPN ничего не идёт. Но настройки не сохраняются, а «Свой VPN» нельзя ни включить, ни выключить.\nЧто сделать: установите ту же прошивку роутера заново с сохранением настроек (сброс к заводским не нужен). Шаги есть в базе ошибок, код VPN-OWN-388.'),
+    'usb-absent':('Writing logs to a USB stick is on, but no stick has worked for more than 6 hours: it is missing, full or faulty. The logs go only to the router, VPN works as usual.\nWhat to do: plug in or replace the stick, or turn off «Logs on a USB stick». This reminder comes at most once a day.',
+        'Запись журналов на USB-флешку включена, но ни одна флешка не работает больше 6 часов: её нет, она заполнена или неисправна. Журналы пишутся только в роутер, VPN работает как обычно.\nЧто сделать: вставьте или замените флешку либо выключите «Журналы на USB-флешку». Напоминание приходит не чаще раза в сутки.'),
+    'usb-lost':('The USB stick with the logs stopped working (%(reason)s). The logs go to the router, VPN works as usual. The module checks the stick by itself and tells you when it works again.\nWhat to do: check the stick, the USB port and the power supply of the router.',  # a12-109 (VPN-OWN-397 / VPN-OWN-494)
+        'USB-флешка с журналами перестала работать (%(reason)s). Журналы пишутся в роутер, VPN работает как обычно. Модуль сам проверяет флешку и сообщит, когда она заработает.\nЧто сделать: проверьте флешку, USB-порт и блок питания роутера.'),
+    "flash-wear":('The router memory is worn to %(reason)s; this is an estimate. The router works as before.\nWhat to do: keep the logs on a USB stick and prepare a spare router in time.',
+        'Память роутера изношена до %(reason)s, это оценка. Роутер работает как раньше.\nЧто сделать: держите журналы на USB-флешке и заранее подготовьте запасной роутер.'),  # a12-111 wear
+    "provider":('The network moved to the reserve VPN provider (%(reason)s). Nothing went outside the VPN. When the main provider works steadily again (usually 2 minutes), the network goes back by itself.',
+        'Сеть перешла на резервного VPN-провайдера (%(reason)s). Мимо VPN ничего не шло. Когда основной провайдер снова заработает устойчиво (обычно 2 минуты), сеть вернётся сама.'),  # a12-111 item 31
+    "provider-bridge":('The main VPN provider does not answer, so the network goes through the reserve one for a while (the bridge). The module looks for a working server of the main provider and then moves the network back by itself.',
+        'Основной VPN-провайдер не отвечает, поэтому сеть временно идёт через резервного (мост). Модуль ищет рабочий сервер основного и затем сам вернёт сеть.'),  # a12-111 item 31
+    "provider-return":('The network is back on the main VPN provider (%(reason)s). The reserve one is ready again.',
+        'Сеть вернулась на основного VPN-провайдера (%(reason)s). Резервный снова наготове.'),  # a12-111 item 31
+    "provider-flap":('The main VPN provider failed again right after the return, the network is on the reserve one again. The next return comes later, when the main one has worked twice as long.',
+        'Основной VPN-провайдер снова пропал сразу после возврата, сеть опять на резервном. Следующий возврат будет позже, когда основной проработает вдвое дольше.'),  # a12-111 item 31
+    "provider-dead":('Neither the main nor the reserve VPN provider answers. There is no internet for now, but nothing goes outside the VPN. The network moves to the first one that answers.\nIf it lasts, check the router internet and the VPN subscriptions.',
+        'Не отвечает ни основной, ни резервный VPN-провайдер. Интернета пока нет, но мимо VPN ничего не идёт. Сеть перейдёт на первого, кто ответит.\nЕсли это долго, проверьте интернет роутера и подписки VPN.'),  # a12-111 item 31
+    "ovpn-sessions":('An OpenVPN account needs more connections at once than allowed. The main VPN comes first, the other lines wait without internet.\nWhat to do: raise «Simultaneous OpenVPN sessions» of the account on the page «Servers and lines» if your plan allows it, or move a line to WireGuard.',
+        'Аккаунту OpenVPN нужно больше одновременных подключений, чем разрешено. Сначала работает основной VPN, остальные линии ждут без интернета.\nЧто сделать: увеличьте у аккаунта «Одновременных сессий OpenVPN» на странице «Серверы и линии», если тариф это позволяет, или переведите линию на WireGuard.'),  # a12-111 onesession (VPN-OWN-587)
+    "provider-limit":('The reserve VPN provider refuses: the account is connected on too many devices, for example on a phone. The module tries later.\nWhat to do: do not use this account on other devices.',
+        'Резервный VPN-провайдер не пускает: аккаунт подключён на слишком многих устройствах, например на телефоне. Модуль попробует позже.\nЧто сделать: не используйте этот аккаунт на других устройствах.'),  # a12-111 item 31
+    "provider-off":('You turned the reserve VPN provider off while the network went through it. The network is on the main provider now; if that one does not answer, there is no internet until it does.',
+        'Вы выключили резервного VPN-провайдера, когда сеть шла через него. Теперь сеть на основном; если он не отвечает, интернета не будет до его ответа.'),  # a12-111 item 31
+    "dns-restart":('The router DNS did not answer for about 1.5 minutes while the VPN worked, so sites could not open. The module restarted it. Nothing to do.',
+        'DNS роутера не отвечал около 1,5 минуты, хотя VPN работал, поэтому сайты могли не открываться. Модуль перезапустил его. Ничего делать не нужно.'),  # a12-111 rc4 DNS watchdog (VPN-OWN-694)
+    "dns-no-help":('The router DNS still does not answer after the restart, sites may not open.\nWhat to do: reboot the router.',
+        'DNS роутера не отвечает и после перезапуска, сайты могут не открываться.\nЧто сделать: перезагрузите роутер.'),  # a12-111 rc4 DNS watchdog (VPN-OWN-695)
+    "dns-paused":('The router DNS does not answer even after 3 restarts in an hour, sites may not open. There are no more restarts this hour.\nWhat to do: reboot the router. If it repeats, turn off «DNS watchdog» in the settings and write to support.',
+        'DNS роутера не отвечает и после 3 перезапусков за час, сайты могут не открываться. В этот час перезапусков больше не будет.\nЧто сделать: перезагрузите роутер. Если повторяется, выключите «DNS-сторож» в настройках и напишите в поддержку.'),  # a12-111 rc4 DNS watchdog (VPN-OWN-696)
+    "autopool":('The module refreshed its extra NordVPN servers for the cities you use. They are used after your own servers. Nothing to do.',
+        'Модуль обновил дополнительные серверы NordVPN для городов, которыми вы пользуетесь. Они используются после ваших серверов. Ничего делать не нужно.'),  # a12-111 nordpool (VPN-OWN-684)
+    "provider-hold":('The setting «Hold the country» is on, and the reserve VPN provider has no server in the chosen country. The network waits for a server of this country.',
+        'Включена настройка «Держать страну», а у резервного VPN-провайдера нет сервера в этой стране. Сеть ждёт сервер этой страны.'),  # a12-111 item 31
+    "flash-bad":('The router memory has more bad blocks, spare ones are used instead. The router works as before. If it repeats, keep the logs on a USB stick and prepare a spare router.',
+        'В памяти роутера стало больше испорченных участков, вместо них работают запасные. Роутер работает как раньше. Если повторяется, держите журналы на USB-флешке и подготовьте запасной роутер.'),  # a12-111 wear
+    'usb-back':('The USB stick works again, the logs are written to it.',  # a12-109 (VPN-OWN-492)
+        'USB-флешка снова работает, журналы пишутся на неё.'),
+    'usb-unknown':('An unknown USB stick was plugged into the router. Nothing is written to it until you choose «Use this stick» or «Do not use» on the page «Settings». The logs go to the router, VPN works as usual.',  # 30.11 a12-110 (VPN-OWN-413)
+        'В роутер вставлена незнакомая USB-флешка. На неё ничего не пишется, пока вы не выберете на странице «Настройки» «Использовать эту флешку» или «Не использовать». Журналы пишутся в роутер, VPN работает как обычно.'),
+    'quality':('The tunnel %(reason)s works, but the connection is poor: many losses or a long delay. The module changes the server only if «Change the server on bad quality» is on in the settings.',
+        'Туннель %(reason)s работает, но связь плохая: много потерь или большая задержка. Модуль сменит сервер, только если в настройках включено «Менять сервер при плохом качестве».'),  # a12-110
+    'slow':('The tunnel %(reason)s answers, but almost no data passes through it. The module moves it to the next server if there is one.',
+        'Туннель %(reason)s отвечает, но данные через него почти не идут. Модуль переводит его на следующий сервер, если он есть.'),  # a12-110; critic -110 M-3: no promise beyond the golden rule
+    'slow-held':('The tunnel %(reason)s answers, but almost no data passes through it. The server was not changed: there were enough such changes in the last hour. The next check decides again.',
+        'Туннель %(reason)s отвечает, но данные через него почти не идут. Сервер не сменён: за последний час таких смен уже было достаточно. Следующая проверка решит заново.'),  # critic -110 M-3: the signal was held (signal=held)
+    'alert-sum':('In the last hour %(reason)s notifications were gathered here so as not to flood you with messages. The log holds every event. Codes and how often they came:',
+        'За последний час %(reason)s уведомлений собраны здесь, чтобы не засыпать вас сообщениями. В журнале есть каждое событие. Коды и сколько раз они были:'),  # a12-110: + quality, slow, alert-sum  # a12-107 usb (matrix M-001, VPN-OWN-409)
+    "usb-ask":('A new or another USB stick was plugged into the router: %(stick)s. Nothing is written to it until you decide.\nUse it? REPLY to THIS message (Reply): the PIN of the stick (4 digits) means yes, «no» means no. The answer is taken for an hour, a message with a PIN is deleted from the chat. You can also decide on the page «Settings › USB stick».',
+        'В роутер вставлена новая или другая USB-флешка: %(stick)s. На неё ничего не пишется, пока вы не решите.\nИспользовать её? ОТВЕТЬТЕ на ЭТО сообщение (Ответить): PIN-код флешки (4 цифры) означает «да», слово «нет» означает «нет». Ответ принимается в течение часа, сообщение с PIN-кодом удаляется из чата. Решить можно и на странице «Настройки › Флешка».'),  # a12-111 stick
     "usb-answer":("Your answer about the USB stick: %(reason)s.",
         "Ваш ответ о USB-флешке: %(reason)s."),  # a12-111 stick
     "pin-reset":("The one-time code to reset the stick PIN: %(code)s. Type it on the page «Settings › USB stick» together with the new PIN within 15 minutes; it works once. If you did not ask for it, ignore this message: the PIN stays as it is.",
@@ -831,20 +831,20 @@ OWNVPN_TEXT={
         "PIN-код флешки на роутере %(reason)s. Если это были не вы - задайте новый PIN-код на странице «Настройки › Флешка» и проверьте, у кого есть доступ к странице роутера."),  # a12-111 stick
     "pin-locked":("Too many wrong stick PINs (%(reason)s): the stick actions are paused for 15 minutes, every next pause twice as long, up to 6 hours. VPN works as usual. If it was not you, check who has access to the router page.",
         "Слишком много неверных PIN-кодов флешки (%(reason)s): действия с флешкой на паузе 15 минут, каждая следующая пауза вдвое дольше, до 6 часов. VPN работает как обычно. Если это были не вы - проверьте, у кого есть доступ к странице роутера."),  # a12-111 stick
-    "usb-swapped":("The USB stick in use was replaced while the router worked: «Own VPN» stopped writing to it at once; the logs go to the router, VPN and the network are not touched. The new stick waits for your decision.",
-        "USB-флешку заменили во время работы роутера: «Свой VPN» сразу перестал на неё писать; журналы пишутся в роутер, VPN и сеть не затронуты. Новая флешка ждёт вашего решения."),  # a12-111 stick
-    "trust-mode":("The stick trust mode is now %(reason)s.",
-        "Режим доверия к флешкам теперь: %(reason)s."),  # a12-111 stick
-    "tg-foreign":("Someone wrote to your bot from another chat: the message was not taken as a command (the module listens only to your own chat).",
-        "Вашему боту написали из чужого чата: сообщение не принято как команда (модуль слушает только ваш чат)."),  # a12-111 stick
-    "usb-trust-auto":("A USB stick with the trust mark of this router was plugged in again and is used (trust mode A).",
-        "Снова вставлена USB-флешка с меткой доверия этого роутера - она используется (режим доверия A)."),  # a12-111 stick
-    'update':('A new version of HomenS.AI Auto VPN is available: %(version)s (channel: %(reason)s). Nothing is installed by itself: on the page the news line shows «Update to …» - a window with the changes, the SHA-256, the signature state and the link; installing needs your own confirmation.',  # a12-110 news (VPN-OWN-497; version = the item's ver)
-        'Доступна новая версия HomenS.AI Auto VPN: %(version)s (канал: %(reason)s). Сама ничего не устанавливается: на странице в строке новостей кнопка «Обновить до …» открывает окно с изменениями, SHA-256, состоянием подписи и ссылкой; установка только после вашего подтверждения.')}  # a12-107 usb (matrix M-001, VPN-OWN-409)
+    "usb-swapped":('The USB stick was swapped while the router was running. Nothing is written to the new one until you decide; the logs go to the router, VPN is not affected.',
+        'USB-флешку заменили во время работы роутера. На новую ничего не пишется, пока вы не решите; журналы пишутся в роутер, VPN не затронут.'),  # a12-111 stick
+    "trust-mode":('How the router treats USB sticks now: %(reason)s.',
+        'Как роутер теперь принимает флешки: %(reason)s.'),  # a12-111 stick
+    "tg-foreign":('Somebody else wrote to your bot. The message was not carried out: only your own chat can give commands.',
+        'Вашему боту написал кто-то чужой. Сообщение не выполнено: команды принимаются только из вашего чата.'),  # a12-111 stick
+    "usb-trust-auto":('A USB stick that this router already knows was plugged in again, it is used.',
+        'Снова вставлена USB-флешка, которую этот роутер уже знает, она используется.'),  # a12-111 stick
+    'update':('A new version of HomenS.AI Auto VPN is available: %(version)s (channel: %(reason)s). Nothing is installed by itself. Press «Update to …» in the news line of the page to see the changes and confirm.',  # a12-110 news (VPN-OWN-497; version = the item's ver)
+        'Доступна новая версия HomenS.AI Auto VPN: %(version)s (канал: %(reason)s). Сама она не установится. Нажмите на странице в строке новостей «Обновить до …», чтобы посмотреть изменения и подтвердить.')}  # a12-107 usb (matrix M-001, VPN-OWN-409)
 # a12-111 rc2 (owner 01.12.2026 «ТОЛЬКО когда исчезает интернет»): the internet-loss notice of the module. The real text is built by
 # tg_own.netloss_lines (ownvpn_netloss_text); this short text is only the fallback when that cannot be built. Lua twin: the same entry.
-OWNVPN_TEXT['net-loss']=('The internet was lost and came back. The details of this loss could not be read now; the journal on the page and on the stick holds them (VPN-OWN-669, VPN-OWN-670).',
-                         'Интернет пропадал и вернулся. Подробности этой пропажи сейчас не прочитать; они есть в журнале на странице и на флешке (VPN-OWN-669, VPN-OWN-670).')
+OWNVPN_TEXT['net-loss']=('The internet was lost and came back. The details of this loss could not be read now; they are in the log on the page and on the stick.',
+                         'Интернет пропадал и вернулся. Подробности сейчас не прочитать, они есть в журнале на странице и на флешке.')
 # a12-111 rc2: the setting homensai_vpn.main.telegram_what: 'all' (no option: every notice as before + the net-loss ones) | 'loss' (only the
 # net-loss notices; the periodic reports and every other notice stay silent - they are in the journal / on the page / on the stick, and their
 # ledgers advance so they are never sent later in a burst). The kinds below are ALWAYS sent in 'loss' mode: the answers to what the owner did
@@ -920,67 +920,67 @@ def tg_sends(config,cls):
 OWNVPN_WHY={'fw-upgrade':('the router firmware upgrade','обновление прошивки роутера'),
             'owner':("the owner's command «Give control back to GL»",'команда владельца «Вернуть управление GL»'),
             'setting-off':('the «Own VPN» setting was turned off','настройка «Свой VPN» выключена'),
-            'watchdog':('the watchdog found the module daemon silent or gone','сторож нашёл демон модуля молчащим или пропавшим'),
-            'watchdog-crashloop':('the module daemon kept crashing right after its start','демон модуля падал сразу после запуска'),
-            'watchdog-enabling':('the watchdog found an interrupted enable','сторож нашёл прерванное включение'),
-            'watchdog-restoring':('the watchdog found an interrupted return','сторож нашёл прерванный возврат'),
-            'watchdog-unknown':('the watchdog found an unreadable mode','сторож нашёл нечитаемый режим'),
-            'boot-enabling':('a reboot interrupted the enable','перезагрузка прервала включение'),
-            'boot-restoring':('a reboot interrupted the return','перезагрузка прервала возврат'),
-            'boot-unknown':('the mode could not be read after a reboot','после перезагрузки режим не читается'),
-            'all-dead-setting':('all servers were silent and the setting hands VPN to GL then','все серверы молчали, а настройка велит тогда отдать VPN GL'),
-            'boot-gate':('the board, firmware or readiness check failed at the boot','при загрузке не пройдена проверка платы, прошивки или готовности'),
-            'tick-gate':('the board, firmware or readiness check failed','не пройдена проверка платы, прошивки или готовности'),
-            'boot-no-model':('the module tunnel settings could not be read at the boot','при загрузке не читаются настройки туннелей модуля'),
-            'tick-no-model':('the module tunnel settings could not be read','не читаются настройки туннелей модуля'),
-            'enable-daemon-dead':('the module daemon did not start at the enable','демон модуля не запустился при включении'),
-            'enable-gl-off-failed':('the GL VPN could not be switched off at the enable','VPN GL не удалось выключить при включении')}
+            'watchdog':('«Own VPN» stopped answering','«Свой VPN» перестал отвечать'),
+            'watchdog-crashloop':('the program stopped right after its start several times','программа несколько раз остановилась сразу после запуска'),
+            'watchdog-enabling':('turning «Own VPN» on was interrupted','включение «Своего VPN» прервалось'),
+            'watchdog-restoring':('the return to GL was interrupted','возврат к GL прервался'),
+            'watchdog-unknown':('the state of «Own VPN» could not be read','не удалось прочитать состояние «Своего VPN»'),
+            'boot-enabling':('a reboot interrupted turning «Own VPN» on','перезагрузка прервала включение «Своего VPN»'),
+            'boot-restoring':('a reboot interrupted the return to GL','перезагрузка прервала возврат к GL'),
+            'boot-unknown':('the state of «Own VPN» could not be read after a reboot','после перезагрузки не удалось прочитать состояние «Своего VPN»'),
+            'all-dead-setting':('no server answered, and your setting hands VPN to GL then','не отвечал ни один сервер, а ваша настройка велит тогда отдать VPN в GL'),
+            'boot-gate':('at the start the router did not pass the check for «Own VPN»','при загрузке роутер не прошёл проверку для «Своего VPN»'),
+            'tick-gate':('the router did not pass the check for «Own VPN»','роутер не прошёл проверку для «Своего VPN»'),
+            'boot-no-model':('the tunnel settings could not be read at the start','при загрузке не удалось прочитать настройки туннелей'),
+            'tick-no-model':('the tunnel settings could not be read','не удалось прочитать настройки туннелей'),
+            'enable-daemon-dead':('the program did not start when «Own VPN» was turned on','программа не запустилась при включении «Своего VPN»'),
+            'enable-gl-off-failed':('the GL VPN could not be turned off','не удалось выключить VPN в GL')}
 OWNVPN_WHY_ELSE=('a failure of the module','сбой модуля')
-OWNVPN_WORDS={"provider:walk":("every live server of both protocols of the main provider was tried","у основного испробованы все живые серверы обоих протоколов"),"provider:test":("both providers were dead and the reserve answered first","оба провайдера не отвечали, резерв ответил первым"),"provider:from-bridge":("the bridge became a full move: the main provider is tried through","мост стал полным переходом: основной перебран весь"),"provider:owner":("your choice","ваш выбор"),"provider:flap":("the main provider failed right after the return","основной упал сразу после возврата"),"provider-return:steady":("its server answered steadily","его сервер стабильно отвечал"),"provider-return:bridge":("a live server of it was found behind the bridge","за мостом нашёлся его живой сервер"),"provider-return:reserve-dead":("the reserve stopped answering and the main one already answered","резерв перестал отвечать, а основной уже отвечал"),"provider-return:dark":("the main one answered first","основной ответил первым"),"provider-return:owner":("your choice","ваш выбор"),"provider-return:hold":("«hold the country» was switched on","включено «Держать страну»"),'fw-incompatible:board':('the router board is not in the list','платы роутера нет в списке'),
+OWNVPN_WORDS={"provider:walk":('no server of the main provider answered','у основного не ответил ни один сервер'),"provider:test":('both providers did not answer, the reserve one was the first to answer','не отвечали оба провайдера, резервный ответил первым'),"provider:from-bridge":('the main provider did not answer even after a full check','основной не ответил и после полной проверки'),"provider:owner":("your choice","ваш выбор"),"provider:flap":('the main provider failed right after the return','основной пропал сразу после возврата'),"provider-return:steady":("its server answered steadily","его сервер стабильно отвечал"),"provider-return:bridge":('a working server of it was found','нашёлся его рабочий сервер'),"provider-return:reserve-dead":("the reserve stopped answering and the main one already answered","резерв перестал отвечать, а основной уже отвечал"),"provider-return:dark":("the main one answered first","основной ответил первым"),"provider-return:owner":("your choice","ваш выбор"),"provider-return:hold":("«hold the country» was switched on","включено «Держать страну»"),'fw-incompatible:board':('the router board is not in the list','платы роутера нет в списке'),
               'fw-incompatible:firmware':('this GL firmware version is not in the list','этой версии прошивки GL нет в списке'),
-              'fw-incompatible:vpn-client':('the GL VPN client script differs from the verified one','скрипт VPN-клиента GL отличается от проверенного'),
-              'fw-incompatible:tools':('wg, nft or the WireGuard protocol is missing','нет wg, nft или протокола WireGuard'),
+              'fw-incompatible:vpn-client':('GL changed its VPN script in this firmware','в этой прошивке GL изменил свой сценарий VPN'),
+              'fw-incompatible:tools':('the firmware lacks parts needed for VPN','в прошивке нет нужных частей для VPN'),
               'fw-incompatible:unread':('a firmware fact could not be read','не удалось прочитать данные прошивки'),
-              'fw-upgrade:module':('«Own VPN» gave VPN control back to GL; the new firmware booted with the GL VPN','«Свой VPN» вернул управление VPN GL; новая прошивка загрузилась с VPN GL'),
-              'fw-upgrade:hold':('«Own VPN» gave VPN control back to GL and kept its block until the GL VPN answered','«Свой VPN» вернул управление VPN GL и держал блокировку до ответа VPN GL'),
-              'fw-upgrade:shell':('the GL VPN settings were written back from the kept copy; the new firmware booted with the GL VPN','настройки VPN GL записаны обратно из сохранённой копии; новая прошивка загрузилась с VPN GL'),
+              'fw-upgrade:module':('«Own VPN» gave control back to GL','«Свой VPN» вернул управление GL'),
+              'fw-upgrade:hold':('«Own VPN» gave control back to GL, the internet was closed until the GL VPN answered','«Свой VPN» вернул управление GL, интернет был закрыт до ответа VPN в GL'),
+              'fw-upgrade:shell':('the VPN settings of GL were restored from the saved copy','настройки VPN в GL восстановлены из сохранённой копии'),
               'fw-upgrade:off':('«Own VPN» was off, GL ran VPN as before','«Свой VPN» был выключен, VPN вёл GL как раньше'),
-              'fw-upgrade:failed-timeout':('the return to GL did not finish in time; at the first boot the kept service gave the GL VPN settings back from the kept copy or kept the network without internet','возврат в GL не уложился во время; при первой загрузке сохранённая служба вернула настройки VPN GL из копии или держала сеть без интернета'),
-              'fw-upgrade:failed-failed':('the return to GL failed; at the first boot the kept service gave the GL VPN settings back from the kept copy or kept the network without internet','возврат в GL не удался; при первой загрузке сохранённая служба вернула настройки VPN GL из копии или держала сеть без интернета'),
-              'flash:damaged':('damaged (it cannot be read)','повреждена (не читается)'),
-              'flash:write-failed':('not written (the flash refused the write)','не записана (флеш не принял запись)'),
-              'gl-hold-end:confirmed':("GL's own VPN answered",'VPN GL ответил'),
-              'gl-hold-end:released':('removed by the owner without a confirmed GL VPN','снята владельцем без подтверждённого VPN GL'),
+              'fw-upgrade:failed-timeout':('control could not be given back to GL in time; at the start the GL settings came back from the copy, or the internet stayed closed','управление не успели вернуть GL; при загрузке настройки GL вернулись из копии или интернет остался закрыт'),
+              'fw-upgrade:failed-failed':('control could not be given back to GL; at the start the GL settings came back from the copy, or the internet stayed closed','управление не удалось вернуть GL; при загрузке настройки GL вернулись из копии или интернет остался закрыт'),
+              'flash:damaged':('damaged','повреждена'),
+              'flash:write-failed':('not saved','не сохранилась'),
+              'gl-hold-end:confirmed':('the GL VPN answered','VPN в GL ответил'),
+              'gl-hold-end:released':('you removed the block without waiting for the GL VPN','вы сняли блокировку, не дождавшись VPN в GL'),
               'gl-retaken-fail:hotplug':('the GL VPN switching script','скрипт переключения VPN GL'),
               'gl-retaken-fail:links':('the GL VPN client autostart','автозапуск VPN-клиента GL'),
               'gl-retaken-fail:auto':('the autostart of a GL client','автозапуск клиента GL'),
               'gl-retaken-fail:clients':('a GL client that came up','поднятый клиент GL'),
               'gl-retaken-fail:rules':('the GL VPN rules','правила VPN GL'),
               'gl-retaken-fail:rtp':('the GL routing rules','правила маршрутизации GL'),
-              'gl-retaken-fail:marker':('the GL boot marker','метка запуска GL'),
+              'gl-retaken-fail:marker':('the GL VPN start mark','отметка запуска VPN в GL'),
               'gl-retaken-fail:hooks':('the GL VPN firewall hooks','перехваты VPN GL в сетевом экране'),
               'gl-retaken-fail:fwrule':('a GL VPN firewall rule','правило сетевого экрана VPN GL'),
               'gl-retaken-fail:cron':('a GL scheduled job','задание GL по расписанию'),
               'gl-retaken-fail:services':('a GL VPN service','служба VPN GL'),
               'gl-retaken-fail:leftovers':('DNS leftovers of a GL client','остатки DNS клиента GL'),
               'safety-stop:no-leak':('no traffic around the VPN','нет трафика мимо VPN'),
-              'safety-stop:restore-rollback':('the rollback of a return to GL that GL did not confirm','откат возврата в GL, который GL не подтвердил'),
-              'safety-stop:gate-confirm':('the board, firmware and readiness check','проверка платы, прошивки и готовности'),
-              'power-cut:return-gl':('finished the return of control to GL (an interrupted enable or return goes back to GL)','довёл возврат управления GL (прерванное включение или возврат откатываются к GL)'),
-              'power-cut:continue':('brought «Own VPN» up again from the state kept on flash and goes on from where it stopped','снова поднял «Свой VPN» из состояния на флеше и продолжает с того места, где остановился'),
-              'power-cut:none':('found the mode off: GL works as before','нашёл режим выключенным: GL работает как раньше'),
-              'power-cut:unknown':('could not read the mode and keeps its network block','не смог прочитать режим и держит блокировку сети'),
-              'power-cut:later':('found it later, not at the boot','нашёл его позже, не при загрузке'),  # a12-103 flash: + power-cut
-              'flash-ro:mount':('the mount table shows /overlay read-only','таблица монтирования показывает /overlay только для чтения'),
-              'flash-ro:marker':('another process of the module found it','обнаружил другой процесс модуля'),
-              'flash-ro:write':('a write was refused with error 30','запись отклонена с ошибкой 30'),
-              'flash-ro:rename':('a rename was refused with error 30','переименование отклонено с ошибкой 30'),
-              'flash-ro:remove':('a removal was refused with error 30','удаление отклонено с ошибкой 30'),
-              'flash-ro:tick':('the daemon met error 30 while working','демон получил ошибку 30 в работе'),
-              'flash-ro:boot':('the daemon met error 30 at its start','демон получил ошибку 30 при запуске'),  # a12-107
+              'safety-stop:restore-rollback':('GL did not confirm the return, so it was undone','GL не подтвердил возврат, поэтому он отменён'),
+              'safety-stop:gate-confirm':('the check of the router and its firmware','проверка роутера и прошивки'),
+              'power-cut:return-gl':('gave control of VPN back to GL','вернул управление VPN в GL'),
+              'power-cut:continue':('started «Own VPN» again and goes on from the same place','снова запустил «Свой VPN» и продолжает с того же места'),
+              'power-cut:none':('found «Own VPN» off, GL works as before','нашёл «Свой VPN» выключенным, GL работает как раньше'),
+              'power-cut:unknown':('could not read the state and keeps the internet closed','не смог прочитать состояние и держит интернет закрытым'),
+              'power-cut:later':('noticed this only later','заметил это не сразу'),  # a12-103 flash: + power-cut
+              'flash-ro:mount':('found by a check','обнаружено проверкой'),
+              'flash-ro:marker':('found by another part of the module','обнаружено другой частью модуля'),
+              'flash-ro:write':('a file could not be written','не удалось записать файл'),
+              'flash-ro:rename':('a file could not be replaced','не удалось заменить файл'),
+              'flash-ro:remove':('a file could not be deleted','не удалось удалить файл'),
+              'flash-ro:tick':('found while working','обнаружено во время работы'),
+              'flash-ro:boot':('found at the start','обнаружено при запуске'),  # a12-107
               'usb-lost:gone':('the stick left the system: pulled out, a loose contact or not enough power','флешка пропала из системы: вынута, отошёл контакт или не хватило питания'),
-              'usb-lost:offline':('the kernel took the stick offline','ядро отключило флешку'),
-              'usb-lost:io':('the test write or read of the watchdog failed','проверочная запись или чтение сторожа не прошли'),
+              'usb-lost:offline':('the router disconnected the stick','роутер отключил флешку'),
+              'usb-lost:io':('a test write or read failed','проверочная запись или чтение не удались'),
               'usb-lost:look':('the stick refused the write test','флешка не прошла проверку записи'),
               'usb-lost:write':('a write of the logs failed','запись журналов не прошла'),
               'update:stable':('stable','стабильный'),'update:alpha':('alpha, the test versions','альфа, тестовые версии'),  # a12-110 news  # a12-109

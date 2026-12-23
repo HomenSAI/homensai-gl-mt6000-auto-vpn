@@ -36,7 +36,7 @@ const view=(x)=>Object.assign({set:'dst_net7',source:'gl',rev:'gl:1',items:['a.e
     // open: only reads; the lane's text is escaped
     const w=ov.open({ovLane:'dst_net7'});await flush();
     assert.deepStrictEqual(J(calls),[['ownvpn_state',['part'],['lane:dst_net7']]]);
-    assert(mb.title.includes(t('Адреса для полосы','Addresses of the lane')));
+    assert(mb.title.includes(t('Адреса для линии','Addresses of the lane')));
     assert(mb.html.includes('&lt;b&gt;x&lt;/b&gt;')&&!mb.html.includes('<b>x</b>'),'escaped');
     assert(mb.html.includes('data-la-source="gl"')&&mb.html.includes(t('Сохранить','Save')));
     // a bad line: Save is blocked, nothing is sent

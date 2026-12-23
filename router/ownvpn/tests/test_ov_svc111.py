@@ -298,7 +298,7 @@ class Wiring(unittest.TestCase):
             self.assertEqual((r['key'], r['class'], r['number']), (k, cls, '005-015-' + c[-3:]))
             self.assertTrue(r['ru'] and r['en'])
             self.assertIn('{"%s","%s","%s",' % (c, k, cls), lu)
-        self.assertIn('120', ov_codes.CODES['VPN-OWN-699']['ru'])
+        self.assertIn('VPN ведёт GL', ov_codes.CODES['VPN-OWN-699']['ru'])
         self.assertIn('Подтвердить', ov_codes.CODES['VPN-OWN-699']['ru'])
 
     def test_postinst_syncs_glui(self):

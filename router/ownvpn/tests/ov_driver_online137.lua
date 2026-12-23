@@ -107,7 +107,7 @@ elseif raw.op=='app' then
     local kp={}
     for tid,x in pairs(st.kp) do kp[tid]={pub=x[1],rx=x[2],idn=x[3]} end
     local probes=a:judge_tick(st.probes,items,{tunnels={}},kp,st.now,st.wan_down==true,carriers,{})
-    local res=a:online_tick(probes,items,kp,st.now,st.wan_down==true,carriers,st.ovdevs or {},st.model)
+    local res=a:online_tick(probes,items,kp,st.now,st.wan_down==true,carriers,st.ovdevs or {},st.model,st.st)
     local pr={}
     for tid,p in pairs(res) do pr[tid]={p.ok==true,nn(p.ready),nn(p.judged)} end
     local jobs={}

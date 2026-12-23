@@ -97,7 +97,7 @@ local function members(st)
 end
 local function auth_wait(st,tid,state)
   local row=d(members(st)[tid])
-  if state=='dead' and row.code=='VPN-OWN-126' and num(row.auth_wait_s) and row.auth_wait_s>0 then return row.auth_wait_s end
+  if state=='dead' and num(row.auth_wait_s) and row.auth_wait_s>0 then return row.auth_wait_s end
   return NULL
 end
 local function need_of(st)
@@ -186,17 +186,24 @@ local function prov_title(inp,tid)
   return PROV_TITLE[name] or name
 end
 
+local function tstats(st,tid)  -- a13-149 (Codex r6 #14, see py)
+  local ctl=d(st.ctl)
+  local x=d(d(ctl.stats)[tid])
+  if next(x)~=nil then return x end
+  return d(d(d(d(ctl.prov).rst).stats)[tid])
+end
+
 local function ok_since(st,tid)
   local t=tunnels(st)[tid]
   if t~=nil and num(t.ok_since) then return t.ok_since end
-  local x=d(d(d(st.ctl).stats)[tid])
+  local x=tstats(st,tid)
   if num(x.ok_since) then return x.ok_since end
   return nil
 end
 
 local function tunnel_fact(st,tid)
   local t=tunnels(st)[tid]
-  local x=d(d(d(st.ctl).stats)[tid])
+  local x=tstats(st,tid)
   local ms
   if t~=nil and num(t.rtt) then ms=t.rtt elseif num(x.rtt) then ms=x.rtt end
   local loss
@@ -341,6 +348,7 @@ local function servers_of(inp,pair)
       if act[1] and state=='alive' then since=wall_of(inp,ok_since(st,act[1])) end
       rows[#rows+1]={id=sid,name=s_(s.name) or s_(s.host) or sid,host=nn(s_(s.host)),proto='wg',
         provider=nn(str(tid) and prov_title(inp,tid) or nil),country=nn(s_(s.country)),tunnel=nn(str(tid) and tid or nil),
+        tunnels=(type(s.tunnels)=='table' and #s.tunnels>0) and s.tunnels or NULL,
         role=(act[1] and roles[act[1]]) or 'spare',state=state,why=nn(why),since=nn(since),
         facts={icmp=nn(icmp(inp,s.host)),tunnel=nn(act[1] and tunnel_fact(st,act[1]) or nil),probe=NULL,sites=sites_fact(inp,sid,nil)}}
     end
@@ -387,11 +395,20 @@ local function ovpn_hosts(servers)
   local total,answer,silent,unchecked=0,0,0,0
   local names={}
   local at=nil
+  local best={}  -- a13-149: every host once (see py)
+  local function key(r) if type(r.host)=='string' and r.host~='' then return r.host end return r.name end
   for _,r in ipairs(servers) do
     if r.proto=='ovpn' and r.state~='off' then
-      total=total+1
+      local k=key(r)
+      local o=best[k]
+      if o==nil or (o.state~='alive' and (r.state=='alive' or (o.state=='dead' and r.state~='dead'))) then best[k]=r end
       local pr=r.facts.probe
       if type(pr)=='table' and num(pr.at) and (at==nil or pr.at>at) then at=pr.at end
+    end
+  end
+  for _,r in ipairs(servers) do
+    if r.proto=='ovpn' and r.state~='off' and best[key(r)]==r then
+      total=total+1
       if r.state=='alive' then answer=answer+1
       elseif r.state=='dead' then
         silent=silent+1
@@ -446,7 +463,11 @@ local function route(inp,tid,servers,lanes_in)
     if r.tunnel==tid and ((sid~=nil and r.id==sid) or (host~=nil and r.host==host)) then row=r;break end
   end
   local mine={}
-  for _,r in ipairs(servers) do if r.tunnel==tid then mine[#mine+1]=r end end
+  for _,r in ipairs(servers) do  -- Codex r6 #13: a server of the pair and of a line (see py)
+    local has=r.tunnel==tid
+    for _,x in ipairs(l(r.tunnels)) do if x==tid then has=true end end
+    if has then mine[#mine+1]=r end
+  end
   local cnt={n=#mine,alive=0,unchecked=0,dead=0}
   for _,r in ipairs(mine) do if cnt[r.state]~=nil and r.state~='n' then cnt[r.state]=cnt[r.state]+1 end end
   local lane=nil
@@ -671,12 +692,25 @@ local function stats24(inp)
       out.switch_kinds[#out.switch_kinds+1]=row
     end
   end
+  local nl=d(st.netloss)  -- a13-149: the ONE count of the losses (see py)
+  if num(nl.day) and num(nl.longest_ds) then
+    out.gaps.n=math.floor(nl.day);out.gaps.longest_s=math.floor(nl.longest_ds/10+0.5)
+    out.gaps.short=num(nl.short) and math.floor(nl.short) or 0;out.gaps.min_s=num(nl.min_s) and math.floor(nl.min_s) or 10
+    out.gaps.lanes=num(nl.lanes) and math.floor(nl.lanes) or 0
+  end
+  out.switch_since=num(d(st.transitions).since) and math.floor(st.transitions.since) or NULL
   local day=d(d(st.transitions).day)
   if num(day.n) then
     local n=math.floor(day.n)
     local avg=NULL
     if n>0 and num(day.sum_ds) then avg=math.floor(day.sum_ds/n+0.5)/10 end
-    out.transitions={n=n,avg_s=avg,max_s=num(day.max_ds) and math.floor(day.max_ds+0.5)/10 or NULL,gap_s=num(day.gap_ds) and math.floor(day.gap_ds+0.5)/10 or 0,complete=day.partial~=true}
+    out.transitions={n=n,avg_s=avg,max_s=num(day.max_ds) and math.floor(day.max_ds+0.5)/10 or NULL,gap_s=num(day.gap_ds) and math.floor(day.gap_ds+0.5)/10 or 0,complete=day.partial~=true,
+      lanes=num(day.lanes) and math.floor(day.lanes) or 0,kinds={}}
+    for _,r in ipairs(l(day.kinds)) do
+      if type(r)=='table' and type(r.kind)=='string' and num(r.n) and r.n>0 then
+        out.transitions.kinds[#out.transitions.kinds+1]={kind=r.kind,n=math.floor(r.n),avg_s=math.floor((r.avg_ds or 0)+0.5)/10,max_s=math.floor((r.max_ds or 0)+0.5)/10}
+      end
+    end
   end
   local tr=d(st.traffic)
   local bins=l(tr.bins)

@@ -56,9 +56,9 @@ test('net-loss text: code line first, header, steps, final channel, both languag
   local t=e.sent[1]
   eq(string.match(t,'^[^\n]*'),'OWN-NET-BACK','the code line (the bare key without the error table) first')
   has(t,'🌐 Интернет пропадал — №')
-  has(t,'Причина: не отвечал ни один сервер канала')
+  has(t,'Причина: не отвечал ни один сервер')
   has(t,'+00:04 смена сервера')
-  has(t,'Итог: канал работает через OVPN es45 ES (OpenVPN)')
+  has(t,'Итог: снова работает через OVPN es45 ES (OpenVPN)')
   has(t,'Короткие провалы с прошлого сообщения: 4')
   eq(st.ownvpn_told,string.format('%d:%d',NOW-99,1))
   local b=env({{'net-loss','OWN-NET-BACK','16'}},nil)

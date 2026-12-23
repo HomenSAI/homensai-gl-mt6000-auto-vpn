@@ -300,18 +300,19 @@ var EV24={rows:null,t:0,loading:false,err:null};
 function ev24Load(){if(EV24.loading)return;EV24.loading=true;
   rpcCall('ownvpn_state',['part','period','limit'])('journal','1d',1000).then(function(r){EV24.loading=false;EV24.t=Date.now();
     if(!r||r.done!==true){EV24.err=(r&&r.why==='clock')?t('Часы роутера ещё не синхронизированы','The router clock is not synchronised yet'):t('Журнал недоступен','The journal is not available');EV24.rows=EV24.rows||[];}
-    else{EV24.err=null;EV24.rows=(Array.isArray(r.rows)?r.rows:[]).filter(function(x){return Array.isArray(x)&&typeof x[0]==='number'&&typeof x[1]==='string';}).map(function(x){return infoEvRow([x[0],x[1],x[2]||'',x[3]||1],true);});}
+    else{EV24.err=null;EV24.rows=(Array.isArray(r.rows)?r.rows:[]).filter(function(x){return Array.isArray(x)&&typeof x[0]==='number'&&typeof x[1]==='string';}).map(function(x){return infoEvRow([x[0],x[1],x[2]||'',x[3]||1],true);});infoBlipFix(EV24.rows);
+      EV24.from=EV24.rows.length>=1000?EV24.rows.reduce(function(a,e){return typeof e.time==='number'&&(a==null||e.time<a)?e.time:a;},null):null;}
     if(typeof paintLive==='function')paintLive();},function(){EV24.loading=false;EV24.t=Date.now();EV24.err=t('Нет ответа роутера','No answer from the router');EV24.rows=EV24.rows||[];});}
 function shEvents(id){var s=S0(),f=(id==='d'?HV.filters.d:HV.filters.a)||'all',n=id==='d'?40:8;
   var pick=function(e){return f==='all'||(f==='switch'&&e.sw)||(f==='problem'&&e.problem)||(f==='mine'&&e.mine);};
   if(f!=='all'&&s.src==='own'){if(!EV24.rows||Date.now()-EV24.t>60000)ev24Load();
-    var day=(EV24.rows||[]).filter(pick).slice(0,200),note='<div class="tiny mute" data-ev24>'+t('За последние 24 часа','The last 24 hours')+(EV24.err?' · '+esc(EV24.err):'')+'</div>';
+    var day=(EV24.rows||[]).filter(pick).slice(0,200),note='<div class="tiny mute" data-ev24>'+(EV24.from!=null?t('Последние 1000 записей, с ','The last 1000 lines, since ')+esc(fmtTime(EV24.from)):t('За последние 24 часа','The last 24 hours'))+(EV24.err?' · '+esc(EV24.err):'')+'</div>';
     if(!EV24.rows)return '<p class="small mute" data-ev24-wait>'+t('Загружаю журнал за 24 часа…','Loading the journal of the last 24 hours…')+'</p>';
     /* Nano a125 X1: the journal is not available (the clock is not synchronised after a power cut, no answer): the last lines of the status as before,
        the reason said - never an empty «no such events» */
     if(EV24.err){var fb=(s.events||[]).filter(pick).slice(0,n);
       return '<div class="tiny mute" data-ev24-fallback>'+esc(EV24.err)+' · '+t('показаны последние события','the last events are shown')+'</div>'+(fb.length?'<ul class="shev">'+evGroup(fb).map(function(e){return evLi(e,false);}).join('')+'</ul>':'<p class="small mute" data-noevents>'+(s.nodata?'—':t('Событий нет','No events'))+'</p>');}
-    return note+(day.length?'<ul class="shev">'+evGroup(day).map(function(e){return evLi(e,true);}).join('')+'</ul>':'<p class="small mute" data-noevents>'+t('За 24 часа таких событий нет','No such events in the last 24 hours')+'</p>');}
+    return note+(day.length?'<ul class="shev">'+evGroup(day).map(function(e){return evLi(e,true);}).join('')+'</ul>':'<p class="small mute" data-noevents>'+(EV24.from!=null?t('В этих записях таких событий нет. Весь день — в разделе «Журнал».','No such events in these lines. The whole day is in «Journal».'):t('За 24 часа таких событий нет','No such events in the last 24 hours'))+'</p>');}
   var list=(s.events||[]).filter(pick).slice(0,n);
   return list.length?'<ul class="shev">'+evGroup(list).map(function(e){return evLi(e,false);}).join('')+'</ul>':
     '<p class="small mute" data-noevents>'+(s.nodata?'—':t('Событий нет','No events'))+'</p>';}
@@ -319,16 +320,16 @@ function shEventsCard(id){return '<section class="card shevc"><div class="row sb
 function shDay(){var d=S0().day;return '<div class="lbl">'+t('За 24 часа','Last 24 hours')+'</div><div class="shday">'+(d?d.tiles.map(function(x,i){return '<div><div class="'+(i===0?'big':'mid')+'">'+esc(x[0])+'</div><div class="small mute">'+esc(x[1])+'</div></div>';}).join(''):'')+'</div>'+(d&&d.note?'<div class="tiny mute">'+esc(d.note)+'</div>':'');}
 /* a12-119 (owner 03.12): «Сбросить» - clears the statistics of the transitions and starts the recording anew (the router archives the old summary) */
 function shTransReset(){
-  modal({title:esc(t('Сбросить статистику переходов?','Reset the transition statistics?')),
-    body:'<p>'+t('Таблица «Переходы» очистится, запись пойдёт заново. Старая сводка сохранится в архив во флеш-памяти роутера. Журнал событий и долгая история на флешке не затрагиваются.','The table «Transitions» is cleared and the recording starts anew. The old summary is archived in the router flash. The event journal and the long history on the stick are not touched.')+'</p>',
+  modal({title:esc(t('Сбросить статистику переключений?','Reset the switch statistics?')),
+    body:'<p>'+t('Таблица «Переключения» очистится, запись пойдёт заново. Старая сводка сохранится в архив во флеш-памяти роутера. Журнал событий и долгая история на флешке не затрагиваются.','The table «Switches» is cleared and the recording starts anew. The old summary is archived in the router flash. The event journal and the long history on the stick are not touched.')+'</p>',
     buttons:[{t:t('Отмена','Cancel'),cls:'ghost'},{t:t('Сбросить','Reset'),cls:'pri',fn:function(){
       rpcCall('ownvpn',['action'])('trans_reset').then(function(r){toast(r&&r.done?t('Сброс принят: таблица обнулится через несколько секунд','The reset is accepted: the table is cleared in a few seconds'):t('Не удалось: ','Failed: ')+codeText(r&&r.code||''));
         if(typeof ovRefresh==='function'){setTimeout(ovRefresh,4000);setTimeout(ovRefresh,12000);}},function(){toast(t('Нет ответа роутера','No answer from the router'));});}}]});
 }
 function shTrans(){var tr=S0().trans||{rows:[]};
-  return '<div class="row sb"><div class="lbl">'+t('Переходы','Transitions')+'</div>'+(S0().src==='own'?'<button type="button" class="btn sm" data-act="transreset">'+t('Сбросить','Reset')+'</button>':'')+'</div>'+(tr.rows.length?'<table class="shtab shcards"><thead><tr><th>'+t('Вид','Kind')+'</th><th>'+t('Число','Count')+'</th><th>'+t('Среднее','Average')+'</th><th>'+t('Худшее','Worst')+'</th><th>'+t('Последний','Last')+'</th></tr></thead><tbody>'+
-    tr.rows.map(function(r){return '<tr data-kind="'+esc(r.kind)+'"><td data-l="'+t('Вид','Kind')+'">'+esc(r.label)+'</td><td data-l="'+t('Число','Count')+'">'+esc(String(r.n))+'</td><td data-l="'+t('Среднее','Average')+'">'+esc(r.avg)+'</td><td data-l="'+t('Худшее','Worst')+'">'+esc(r.max)+'</td><td data-l="'+t('Последний','Last')+'">'+esc(r.last||'—')+(r.lastdesc?'<div class="tiny mute" data-lastdesc>'+esc(r.lastdesc)+'</div>':'')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="small mute">'+(S0().src==='none'?'—':tr.day?(typeof tr.day.n==='number'?t('За 24 часа: ','In 24 h: ')+(tr.day.complete===false?'≥ ':'')+esc(String(tr.day.n)):t('Нет данных о переходах.','No transition data.')):t('Переходов ещё не было.','No transitions yet.'))+'</p>')+
-    (tr.code?'<div class="tiny mute">'+t('По видам с последнего сброса · ','By kind since the last reset · ')+codeFull(tr.code)+'</div>':'');}
+  return '<div class="row sb"><div class="lbl">'+t('Переключения','Switches')+'</div>'+(S0().src==='own'?'<button type="button" class="btn sm" data-act="transreset">'+t('Сбросить','Reset')+'</button>':'')+'</div>'+(tr.rows.length?'<table class="shtab shcards"><thead><tr><th>'+t('Вид','Kind')+'</th><th>'+t('Число','Count')+'</th><th>'+t('Среднее','Average')+'</th><th>'+t('Худшее','Worst')+'</th><th>'+t('Последний','Last')+'</th></tr></thead><tbody>'+
+    tr.rows.map(function(r){return '<tr data-kind="'+esc(r.kind)+'"><td data-l="'+t('Вид','Kind')+'">'+esc(r.label)+'</td><td data-l="'+t('Число','Count')+'">'+esc(String(r.n))+'</td><td data-l="'+t('Среднее','Average')+'">'+esc(r.avg)+'</td><td data-l="'+t('Худшее','Worst')+'">'+esc(r.max)+'</td><td data-l="'+t('Последний','Last')+'">'+esc(r.last||'—')+(r.lastdesc?'<div class="tiny mute" data-lastdesc>'+esc(r.lastdesc)+'</div>':'')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="small mute">'+(S0().src==='none'?'—':tr.day?(typeof tr.day.n==='number'?t('За 24 часа: ','In 24 h: ')+(tr.day.complete===false?'≥ ':'')+esc(String(tr.day.n)):t('Нет данных о переключениях.','No switch data.')):t('Переключений ещё не было.','No switches yet.'))+'</p>')+
+    (tr.code?'<div class="tiny mute">'+(tr.since?t('Всего с последнего сброса ','Totals since the last reset ')+esc(new Date(tr.since*1000).toLocaleDateString(locale==='en'?'en-GB':'ru-RU'))+' · ':t('Всего с последнего сброса · ','Totals since the last reset · '))+codeFull(tr.code)+'</div>':'');}
 function shLines(){var l=S0().lines||[];
   return '<div class="lbl">'+t('Линии','Lines')+'</div>'+(l.length?'<table class="shtab shcards" data-lines-tab><thead><tr><th>'+t('Линия','Line')+'</th><th>'+t('Страна','Country')+'</th><th>'+t('Держать','Hold')+'</th><th>'+t('Сейчас','Now')+'</th></tr></thead><tbody>'+
     l.map(function(x){var d=x.dev?[x.dev.set,x.dev.channel,x.dev.tunnel].filter(Boolean):[];return '<tr data-line="'+esc(x.id)+'"><td data-l="'+t('Линия','Line')+'">'+esc(x.name)+(d.length?'<details class="evdev small"><summary>'+t('★ для разработчиков','★ for developers')+'</summary><span class="mono tiny mute" data-dev-raw>'+esc(d.join(' · '))+'</span></details>':'')+'</td><td data-l="'+t('Страна','Country')+'">'+esc(x.country||'—')+'</td><td data-l="'+t('Держать','Hold')+'"><span class="chip'+(x.hold.key==='on'?' ok':x.hold.key==='wait'?' warn':'')+'" data-hold="'+esc(x.hold.key)+'">'+esc(x.hold.text)+'</span></td><td data-l="'+t('Сейчас','Now')+'">'+esc(x.now)+'</td></tr>';}).join('')+'</tbody></table>':'<p class="small mute">'+(S0().src==='none'?'—':t('Линий нет.','No lines.'))+'</p>');}
@@ -544,6 +545,8 @@ function setCtl(row){
    hooked part) - never during switching, unknown or with GL leading */
 function setGuardChip(id){
   var s=(typeof ovSt==='function'&&ovSt())||{},m=s.mode,g=s.guard&&typeof s.guard==='object'?s.guard:null,a=' id="'+id+'"';
+  /* a13-149 (Codex 149 #5): an old state confirms nothing - the same words as the other stale readings, never the green chip */
+  if(m&&typeof ovStale==='function'&&ovStale())return '<span class="chip"'+a+' data-fixed="stale">'+t('нет свежих данных: защита сейчас не подтверждена','no fresh data: the protection is not confirmed now')+(typeof infoAsOf==='function'?esc(infoAsOf(ovState())):'')+'</span>';
   if(m==='on'&&g&&g.ok===true)return '<span class="chip ok"'+a+' data-fixed="on">'+t('всегда · подтверждено межсетевым экраном','always · confirmed by the firewall')+'</span>';
   if(m==='on'&&g)return '<span class="chip warn"'+a+' data-fixed="missing">'+t('не подтверждено: таблица защиты модуля не найдена','not confirmed: the module guard table is not found')+'</span>';
   if(m==='enabling'||m==='restoring')return '<span class="chip"'+a+' data-fixed="switching">'+(s.hold?t('переключается: сеть держит блокировка возврата','switching: the return block holds the network'):t('переключается: защита сейчас не подтверждена','switching: the protection is not confirmed now'))+'</span>';
@@ -555,9 +558,11 @@ function setCodes(h){return String(h).replace(/VPN-OWN-\d{3}/g,function(k){retur
 function setHelpId(row){return 'sh-'+row.id;}
 /* E82-01: the state line of a data row (saved / saving / not saved + Save/Undo / the error code); a row is never re-created while the owner
    types - setRepaintRow repaints only this box and the control's flags, so the keyboard focus and the caret stay in the field */
+/* a13-149 (Codex 149 #6): a failed save keeps the edit - the error stands beside «Save» / «Undo» (a value out of range has none: it cannot be saved) */
 function setStateHTML(row,x){
-  return x.err?'<span class="tiny bad" data-setstate="err">'+codeFull(x.err)+'</span>':x.saving?'<span class="tiny mute" data-setstate="saving">'+t('сохраняется…','saving…')+'</span>':
-    x.dirty?'<span class="tiny warn" data-setstate="dirty">'+t('не сохранено','not saved')+' <button type="button" class="btn sm pri" data-act="setsave" data-id="'+row.id+'">'+t('Сохранить','Save')+'</button> <button type="button" class="btn sm ghost" data-act="setundo" data-id="'+row.id+'">'+t('Отменить','Undo')+'</button></span>':
+  var btn=' <button type="button" class="btn sm pri" data-act="setsave" data-id="'+row.id+'">'+t('Сохранить','Save')+'</button> <button type="button" class="btn sm ghost" data-act="setundo" data-id="'+row.id+'">'+t('Отменить','Undo')+'</button>';
+  return x.err?'<span class="tiny bad" data-setstate="err">'+codeFull(x.err)+(x.dirty&&x.err!=='SETUP-RANGE'?btn:'')+'</span>':x.saving?'<span class="tiny mute" data-setstate="saving">'+t('сохраняется…','saving…')+'</span>':
+    x.dirty?'<span class="tiny warn" data-setstate="dirty">'+t('не сохранено','not saved')+btn+'</span>':
     x.saved?'<span class="tiny ok" data-setstate="saved">'+t('сохранено','saved')+(x.later?' — '+t('заработает при следующем включении режима','applies at the next start of the mode'):'')+'</span>'+(x.note?'<br><span class="tiny warn" data-setnote>'+codeFull(x.note)+'</span>':''):'';
 }
 /* E82-16: a label / help that names a time window says the window the module runs with (status settings.<win[0]>), not a fixed «10 мин» */
@@ -658,7 +663,7 @@ function bridgeEstHowHTML(){var e=bestOf();if(!e)return '<p class="small">'+t('�
     '<li>'+t('Опыт NordVPN 30.11 (GL-MT3000, 45 входов OpenVPN): сам вход занимает 0,2–2 с; входы раз в 60, 100 и 180 с — без отказов (6 из 6, 6 из 6, 20 из 20); раз в 30 с — отказ на 6-м входе за 2,5 мин. Поэтому промежуток и темп входов не ускоряются — они и задают время перебора OpenVPN.',
       'NordVPN experiment 30.11 (GL-MT3000, 45 OpenVPN logins): a login itself takes 0.2–2 s; logins every 60, 100 and 180 s - no refusal (6 of 6, 6 of 6, 20 of 20); every 30 s - the 6th login within 2.5 min refused. So the gap and the pace of logins are never made faster - they set the time of an OpenVPN walk.')+'</li>'+
     '<li>'+t('Статистика роутера заменяет замер, когда в ней не меньше ','The router statistics replace a measurement once it holds at least ')+e.min_n+t(' переходов этого вида (берётся p95: 95 % переходов были не дольше).',' transitions of that kind (p95 is taken: 95 % of the transitions were not longer).')+'</li></ul>'+
-    '<p class="small">'+t('Это худший случай одного отказа пары: каждый сервер упавшего протокола пробуется по разу, затем другой протокол. Найдётся живой сервер раньше — интернет вернётся раньше. Если не отвечает ни один сервер, интернета нет, пока какой-нибудь не оживёт (VPN-OWN-055) — это уже не переход. Полосы перебирают свои списки. Роутер пересчитывает оценку при каждом чтении состояния: изменили темп входов или число хостов — числа меняются.',
+    '<p class="small">'+t('Это худший случай одного отказа пары: каждый сервер упавшего протокола пробуется по разу, затем другой протокол. Найдётся живой сервер раньше — интернет вернётся раньше. Если не отвечает ни один сервер, интернета нет, пока какой-нибудь не оживёт (VPN-OWN-055) — это уже не переход. Линии перебирают свои списки. Роутер пересчитывает оценку при каждом чтении состояния: изменили темп входов или число хостов — числа меняются.',
       'This is the worst case of one failure of the pair: every server of the failed protocol is tried once, then the other protocol. A live server found sooner = the internet is back sooner. When no server answers there is no internet until one comes alive (VPN-OWN-055) - that is no transition any more. Lanes walk their own lists. The router computes the estimate again at every status read: a changed login pace or host count changes the numbers.')+'</p></div>';}
 function bridgeEstHow(){modal({title:t('Время без интернета: как считается','Time without internet: how it is computed'),wide:true,body:setCodes(bridgeEstHowHTML())});}
 B.bridgeest=function(){return setCodes(bridgeEstHTML());};
@@ -856,7 +861,8 @@ var OV_LANE_CHAR={get:function(set){var m=/^dst_net(\d{1,9})$/.exec(set||'');if(
     var v=w.join(' ');return rpcCall('setup_response',['metric','lanes_character'])(s.response_metric||'icmp-1.1.1.1',v).then(function(r){if(r&&r.saved===true){s.lanes_character=v;return {done:true};}return {done:false,code:(r&&codeOk(r.code)&&r.code)||'SETUP-SAVE-UNCONFIRMED'};});}};
 function svHooks(){var title=t('Серверы и линии','Servers and lines');
   return {row:errorRow,title:codeTitle,num:codeNum,status:ovSt,laneChar:OV_LANE_CHAR,onView:function(v){HV.sset=v==='rules'?'rules':'servers';setHash();render();},
-    laneAddr:function(set,done){lazyMod(OVM).then(function(m){if(m.laneOpen)m.laneOpen(set,done);else toast(t('Окна адресов полосы в этой версии страницы нет.','This version of the page has no lane address window.'));},function(){OVM.p=0;failModal(title,'UI-HELP-LOAD-FAILED');});}};}
+    core:function(){return typeof ovStale==='function'&&ovStale()?null:ovState();},
+    laneAddr:function(set,done){lazyMod(OVM).then(function(m){if(m.laneOpen)m.laneOpen(set,done);else toast(t('Окна адресов линии в этой версии страницы нет.','This version of the page has no lane address window.'));},function(){OVM.p=0;failModal(title,'UI-HELP-LOAD-FAILED');});}};}
 function svMount(){var el=HV.root&&$('[data-svhost]',HV.root);if(!el)return;var v=el.getAttribute('data-svhost');
   lazyMod(OSM).then(function(m){OSM.m=m;if(!el.isConnected)return;if(typeof m.mount==='function'){var pr=m.mount(el,HV,svHooks(),v);
       // the loopback preview only (qa/ui-preview fixture-own.js ?svdlg=…): open one window of the page for its screenshot
@@ -937,7 +943,7 @@ function setSave(id){try{setSync(id);}catch(e){}var row=setRow(id),x=SET_STATE[i
   var risk=setRisk(row,x.v);if(risk&&!x.risked){setRiskAsk(row,risk,function(){x.risked=true;setSave(id);});return Promise.resolve(false);}x.risked=false;
   if(row.ctl==='number'&&!setValid(row,Number(x.v))){x.err='SETUP-RANGE';setRepaintRow(row);return Promise.resolve(false);}
   var c=setCall(row,x.v);if(!c)return Promise.resolve(false);
-  x.saving=true;x.later=false;var sent=x.v;setRepaintRow(row);
+  x.saving=true;x.later=false;x.err=null;var sent=x.v;setRepaintRow(row);
   return rpcCall(c[0],c[1]).apply(null,c[2]).then(function(r){x.saving=false;
     var ok=r&&(r.saved===true||r.done===true);
     if(c[0]==='ownvpn'&&r&&r.status&&typeof r.status==='object'&&typeof ovTake==='function')ovTake(r.status);
@@ -969,7 +975,6 @@ var JF_PROBE={'VPN-OWN-664':1,'VPN-OWN-673':1,'VPN-OWN-665':1,'VPN-OWN-290':1,'V
 /* a13-122 (owner 04.12 «часто повторяемые сообщения сворачивать стрелочкой»): the routine lines (probes, host attempts, in-channel server changes, own DNS) are folded:
    the line shows time + title, a click opens the code and the details. Consecutive server changes of ONE tunnel are one line «× N · с A на B (страна)». */
 var EV_FOLD={'VPN-OWN-664':1,'VPN-OWN-673':1,'VPN-OWN-665':1,'VPN-OWN-290':1,'VPN-OWN-109':1,'VPN-OWN-114':1,'VPN-OWN-124':1,'VPN-OWN-071':1,'VPN-OWN-012':1};
-function evSrvName(id){var x=INFO_SRV[id];return x?(x.name||id)+(x.country?' ('+infoCountry(x.country)+')':''):id;}
 function evKV(why,k){var m=String(why||'').match(new RegExp('(?:^| )'+k+'=([^ ]+)'));return m?m[1]:null;}
 function evGroup(rows){var out=[];rows.forEach(function(e){var p=out[out.length-1];
   if(e.code==='VPN-OWN-012'&&p&&p.code==='VPN-OWN-012'&&evKV(e.why,'tunnel')===evKV(p.why,'tunnel')){p.n+=e.n;p.from=evKV(e.why,'server')||p.from;return;}  // newest first: the next row is an OLDER change
@@ -978,14 +983,14 @@ function evGroup(rows){var out=[];rows.forEach(function(e){var p=out[out.length-
   if(e.code&&p&&p.code===e.code&&e.code!=='VPN-OWN-012'){p.n+=(e.n||1);(p.sub=p.sub||[Object.assign({},p,{sub:null,n:p.n0})]).push(e);return;}
   var c=Object.assign({},e);c.n0=c.n||1;if(c.code==='VPN-OWN-012'){c.to=evKV(c.why,'server');c.from=null;}out.push(c);});
   return out;}
-function evLi(e,real){var same=e.code&&e.title===codeTitle(e.code),tm='<span class="mono mute tm">'+(e.time!=null?esc(fmtTime(e.time,real)):'—')+'</span>',
+function evLi(e,real){var ct=e.code?codeTitle(e.code):'',same=e.code&&e.title===ct,more=!same&&ct&&String(e.title||'').indexOf(ct)===0,tm='<span class="mono mute tm">'+(e.time!=null?esc(fmtTime(e.time,real)):'—')+'</span>',
   title=e.title+(e.code==='VPN-OWN-012'&&e.to?' · '+(e.from&&e.from!==e.to?t('с ','from ')+evSrvName(e.from)+' ':'')+t('на ','to ')+evSrvName(e.to):''),
   nn=e.n>1?' <span class="chip" data-jf-n="'+e.n+'">× '+e.n+'</span>':'',
-  body=(same?codeFull(e.code,true):(e.code?codeFull(e.code):''))+(e.why?'<br>'+evDetailHTML(e.why):'');
+  body=(same?codeFull(e.code,true):(e.code?codeFull(e.code):''))+(e.why?'<br>'+evDetailHTML(e.why,e):'');
   if(Array.isArray(e.sub)&&e.sub.length>1)return '<li data-ev="'+esc(e.code)+'" data-evrun="'+e.sub.length+'">'+tm+lampI(e.lamp)+'<span><details class="evrt"><summary><b>'+esc(title)+'</b>'+nn+'</summary>'+
-    (e.code?codeFull(e.code):'')+'<ul class="shev evsub">'+e.sub.map(function(x){return '<li><span class="mono mute tm">'+(x.time!=null?esc(fmtTime(x.time,real)):'—')+'</span><span>'+(x.title&&x.title!==e.title?'<b>'+esc(x.title)+'</b> ':'')+(x.why?evDetailHTML(x.why):'')+'</span></li>';}).join('')+'</ul></details></span></li>';
+    (e.code?codeFull(e.code):'')+'<ul class="shev evsub">'+e.sub.map(function(x){return '<li><span class="mono mute tm">'+(x.time!=null?esc(fmtTime(x.time,real)):'—')+'</span><span>'+(x.title&&x.title!==e.title?'<b>'+esc(x.title)+'</b> ':'')+(x.why?evDetailHTML(x.why,x):'')+'</span></li>';}).join('')+'</ul></details></span></li>';
   if(EV_FOLD[e.code])return '<li data-ev="'+esc(e.code)+'" data-evfold>'+tm+lampI(e.lamp)+'<span><details class="evrt"><summary><b>'+esc(title)+'</b>'+nn+'</summary>'+body+'</details></span></li>';
-  return '<li data-ev="'+esc(e.code||'')+'">'+tm+lampI(e.lamp)+'<span>'+(same?codeFull(e.code,true):'<b>'+esc(title)+'</b>'+(e.code?' '+codeFull(e.code):''))+nn+(e.why?'<br>'+evDetailHTML(e.why):'')+'</span></li>';}
+  return '<li data-ev="'+esc(e.code||'')+'">'+tm+lampI(e.lamp)+'<span>'+(same?codeFull(e.code,true):more?codeFull(e.code,true)+esc(title.slice(ct.length)):'<b>'+esc(title)+'</b>'+(e.code?' '+codeFull(e.code):''))+nn+(e.why?'<br>'+evDetailHTML(e.why,e):'')+'</span></li>';}
 function jfPaint(){var el=HV.root&&HV.root.querySelector?HV.root.querySelector('[data-jfull]'):null;if(el)el.innerHTML=jfInner();}
 function jfLoad(reset){
   /* a13-137 C16: a reset (another period) never waits for the answer of the old one - that answer is dropped by its token;

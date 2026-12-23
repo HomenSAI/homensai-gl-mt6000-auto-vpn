@@ -555,39 +555,50 @@ def model_ok(m):
 
 def store_recover(conf):
     """Nano indep p2 X2: model.json is still the previous one (== model.prev.json) but secrets.json is not secrets.prev.json = a power cut
-    tore the copy between its two writes: the previous secrets go back (the previous pair is whole). Best effort, never raises."""
-    p = lambda n: os.path.join(conf, n)  # noqa: E731
+    tore the copy between its two writes: the previous secrets go back (the previous pair is whole). Best effort, never raises.
+    a13-149 (Codex 149 #2): only a cut store_write tears the PAIR - its mark store.writing says so ('<pid> <boot id>' = the previous pair is
+    whole on flash and secrets.json is being written; with a third word = not yet). save_model alone renames the model over model.prev.json
+    and leaves no mark: a kill (or a poll of another process) between its rename and its write never touches the secrets - the model comes
+    from model.prev.json (model_restore), the pair stays whole. The mark goes last: a cut recovery is done again."""
+    p = lambda n: ov_exec.ro_read_path(os.path.join(conf, n))  # noqa: E731
+    mark = os.path.join(conf, 'store.writing')
     try:  # Fable FR73 #3: a writer of the copy is alive (store.writing = '<pid> <boot id>') - the pair is being written, not torn
         with open(p('store.writing')) as f:
             w = f.read().split()
-        # Nano a73-fable X1: a mark of another boot (a power cut mid-write) or of a dead pid is stale: removed, the recovery goes on
-        if len(w) == 2 and w[0].isdigit() and int(w[0]) > 0 and w[1] == boot_id() and os.path.exists('/proc/%d' % int(w[0])):
+        # Nano a73-fable X1: a mark of another boot (a power cut mid-write) or of a dead pid is stale: the recovery goes on
+        if len(w) >= 2 and w[0].isdigit() and int(w[0]) > 0 and w[1] == boot_id() and os.path.exists('/proc/%d' % int(w[0])):
             return False
-        os.remove(p('store.writing'))
+    except FileNotFoundError:
+        w = None
     except (OSError, ValueError):
-        pass
+        return False  # unreadable: nobody knows whether a writer lives
     try:
-        with open(p('model.prev.json'), 'rb') as f:
-            mp = f.read()
-        try:
-            with open(p('model.json'), 'rb') as f:
-                m = f.read()
-        except FileNotFoundError:
-            m = mp  # owner 01.12 dup: the cut between the rename to model.prev.json and the new model.json = the model never written
-        with open(p('secrets.json'), 'rb') as f:
-            s = f.read()
-        with open(p('secrets.prev.json'), 'rb') as f:
-            sp = f.read()
+        done = _store_back(conf, p, w is not None and len(w) == 2)
+    except FileNotFoundError:
+        done = False  # no previous pair
     except OSError:
-        return False
+        return False  # a13-149: unreadable - the mark stays, the next start looks again
+    if w is not None:
+        ov_exec.remove_durable(mark)
+    return done
+
+
+def _store_back(conf, p, torn):
+    with open(p('model.prev.json'), 'rb') as f:
+        mp = f.read()
+    try:
+        with open(p('model.json'), 'rb') as f:
+            m = f.read()
+    except FileNotFoundError:
+        m = mp  # owner 01.12 dup: the cut between the rename to model.prev.json and the new model.json = the model never written
+    with open(p('secrets.json'), 'rb') as f:
+        s = f.read()
+    with open(p('secrets.prev.json'), 'rb') as f:
+        sp = f.read()
     forget_finish(conf, m, mp)  # security review 111 L-6: an account removal cut after its model was saved is finished now
-    if m != mp or s == sp:
+    if not torn or m != mp or s == sp:
         return False
-    try:
-        os.replace(p('secrets.prev.json'), p('secrets.json'))
-        return True
-    except OSError:
-        return False
+    return ov_exec.replace_durable(os.path.join(conf, 'secrets.prev.json'), os.path.join(conf, 'secrets.json'))
 
 
 LANEDNS_START_WAIT = 5  # s: the lane resolver writes its pid file (slow interpreter start on a loaded box)
@@ -823,6 +834,26 @@ class App:
         «Заменить копию из GL», the confirmation) would land only in the RAM shadow on a read-only flash and vanish at the next reboot while
         the page said «saved» -> VPN-OWN-389 (action=<what>, reason=owner-write), nothing changed; None = the flash is writable. The
         module's own runtime state keeps using the shadow."""
+        if not self.flash_ro():
+            ov_exec.ro_undo_arm()
+        return self.flash_ro_refused(what, 'owner-write')
+
+    def owner_write_lost(self, what, kept):
+        """a13-149 (Codex 149 #4): the same right AFTER the owner's save was written: the flash turned read-only only at that very write - the
+        save landed in the RAM shadow and the page said «saved». It is taken back (nothing changed, as VPN-OWN-389 says) and refused like
+        a save on a flash known to be read-only; None = it is on flash (kept(), read again, for a flash that turned after it)."""
+        if not self.flash_ro():
+            return None
+        ov_exec.ro_undo()
+        if kept():
+            return None
+        try:  # a copy whose new secrets reached the flash before its model did not: the pair as store_recover would put it back
+            with open(ov_exec.ro_read_path(self.p('store.writing'))) as f:
+                torn = len(f.read().split()) == 2
+            _store_back(self.conf, lambda n: ov_exec.ro_read_path(os.path.join(self.conf, n)), torn)
+        except (OSError, ValueError):
+            pass
+        self.secrets_reload()
         return self.flash_ro_refused(what, 'owner-write')
 
     RO_RELEASE_EVERY = 10  # s between two checks of GL's VPN while the flash is read-only (= HOLD_EVERY)
@@ -1062,7 +1093,10 @@ class App:
         self._trans_sm = ov_trans.summary_new()
         # a13-125 (owner 05.12 «за 24 часа не должно сбрасываться, информация за 24 часа обобщённая»): the reset clears the table of kinds; the list of
         # the recent transitions stays, so the tiles «За 24 часа» keep counting the last day
-        self._trans_sm['recent'] = list(old.get('recent') or []) if isinstance(old, dict) else []
+        sm0 = ov_trans.summary_clean(old)
+        self._trans_sm['recent'], self._trans_sm['d'] = sm0['recent'], sm0['d']  # a13-149 (Codex r6 #6): the rows of the day stay too
+        if sm0.get('dp') is not None:
+            self._trans_sm['dp'] = sm0['dp']
         w = self.ctx.wall()
         if self.clock_synced() and isinstance(w, (int, float)) and not isinstance(w, bool):
             self._trans_sm['since'] = int(w)  # a13-125: the flash journal's older power-cut lines are not shown after the reset
@@ -1109,7 +1143,7 @@ class App:
         if self._trans_sm is None:
             self._trans_sm = self.trans_read()
         w = self.ctx.wall()
-        w = int(w) if isinstance(w, (int, float)) and not isinstance(w, bool) and w > 0 else None
+        w = int(w) if isinstance(w, (int, float)) and not isinstance(w, bool) and w > 0 and self.clock_synced() else None  # Codex r6 #19
         for rec in recs:
             self.say(C('OWN-TRANSITION'), ov_trans.fields(rec))
             ov_trans.add(self._trans_sm, rec, w)
@@ -3795,89 +3829,6 @@ class App:
         except (OSError, ValueError, TypeError):
             return None
 
-    # a12-111 wear (owner 30.11 ~18:00): the FLASH WEAR INDICATOR (ov_wear): the UBI erase counters read at most once per hour (read only;
-    # debugfs when present for the mean, else the sysfs maximum), the RAM cache <ram>/flash-wear.json (the page's status flash_wear), the
-    # thresholds and the bad-PEB growth said once (<conf>/flash-wear-said.json), the daily record into the next keyframe of the state
-    # journal. Lua twin: App:wear_*.
-    WEAR_DEBUG = ov_wear.DEBUG
-    WEAR_SYS = ov_wear.SYS
-
-    def wear_read(self):
-        """-> ov_wear.view of the counters now (read only, never raises for a missing file: src None = no UBI, e.g. an eMMC router)."""
-        detail = None
-        try:
-            with open(self.WEAR_DEBUG, 'r') as f:
-                detail = ov_wear.parse_detail(f.read(1 << 20))
-        except (OSError, UnicodeDecodeError):
-            detail = None
-        sysv = {}
-        for k in ov_wear.SYS_KEYS:
-            try:
-                with open(os.path.join(self.WEAR_SYS, k), 'r') as f:
-                    v = ov_wear.num(f.read(64))
-            except (OSError, UnicodeDecodeError):
-                v = None
-            if v is not None:
-                sysv[k] = v
-        return ov_wear.view(detail, sysv, self.settings.get('flash_rated_cycles'), int(self.ctx.clock()))
-
-    def wear_date(self):
-        """The UTC date of the daily record (only with a synchronised clock)."""
-        if not self.clock_synced():
-            return None
-        w = self.ctx.wall()
-        return time.strftime('%Y-%m-%d', time.gmtime(int(w))) if _numv(w) and w > 0 else None
-
-    def wear_tick(self, now=None):
-        """The daemon, every loop: at most once per EVERY s the counters -> the RAM cache (+ the daily record for the keyframe), the codes
-        536 / 537 (a threshold, once) and 538 (more bad PEBs). Never raises."""
-        try:
-            now = self.ctx.clock() if now is None else now
-            t = getattr(self, '_wear_t', None)
-            if t is not None and 0 <= now - t < ov_wear.EVERY:
-                return False
-            self._wear_t = now
-            x = ov_exec.read_json(self.r(ov_wear.FILE))
-            days = x.get('days') if isinstance(x, dict) and isinstance(x.get('days'), list) else []
-            v = self.wear_read()
-            if v.get('src') is not None:
-                days, rec = ov_wear.day_add(days, self.wear_date(), v.get('max_ec'), v.get('mean_ec'))
-                if rec is not None:
-                    self._wear_rec = rec
-            v['days'] = days
-            ov_exec.write_json(self.r(ov_wear.FILE), v, sync=False)
-            raw = ov_exec.read_json(self.p(ov_wear.SAID))
-            notes, said = ov_wear.notes(raw, v)
-            if v.get('src') is not None and (not isinstance(raw, dict) or said != ov_wear.clean_said(raw)) and not self.flash_ro():
-                ov_exec.write_json(self.p(ov_wear.SAID), said, sync=True)  # rare: the first reading, a threshold, a bad-PEB growth
-            for key, fields in notes:
-                self.say(C(key), fields)
-            return True
-        except (OSError, ValueError, TypeError) as e:
-            self.usb_internal('wear', e)
-            return False
-
-    def wear_view(self):
-        """The status flash_wear (the RAM cache; older than EVERY s or another rated value = read again, read only, no code said)."""
-        try:
-            x = ov_exec.read_json(self.r(ov_wear.FILE))
-            now = self.ctx.clock()
-            r = ov_wear.rated(self.settings.get('flash_rated_cycles'))
-            if not isinstance(x, dict) or not _numv(x.get('ts')) or not 0 <= now - x['ts'] < ov_wear.EVERY or x.get('rated') != r:
-                days = x.get('days') if isinstance(x, dict) and isinstance(x.get('days'), list) else []
-                x = self.wear_read()
-                x['days'] = days
-                if not getattr(self, '_state_ro', False):  # a13-137: the state built by a read (mode off) writes nothing
-                    try:
-                        ov_exec.write_json(self.r(ov_wear.FILE), x, sync=False)
-                    except OSError:
-                        pass
-            out = {k: x.get(k) for k in ov_wear.VIEW if x.get(k) is not None}
-            out.update(ov_wear.day_delta(x.get('days')))
-            return out
-        except (OSError, ValueError, TypeError):
-            return None
-
     # ---- the daemon side (RAM only) ----
     def usb_writer_alive(self):
         try:
@@ -4470,7 +4421,8 @@ class App:
     def nl_syslog(self, why, eid):
         """A syslog excerpt (VPN-OWN-674 + `syslog <id> <line>` journal lines; tags filtered, secrets masked, at most 30 lines)."""
         rc, out, _ = self.ctx.run(list(self.NL_LOGREAD), timeout=5, max_out=256 * 1024)
-        lines = ov_netlog.syslog_pick(out if rc == 0 and isinstance(out, str) else '')
+        win = ov_netlog.syslog_win(self.nl_load(), eid, self.ctx.clock(), self.ctx.wall())  # a13-149: only the lines of that loss
+        lines = ov_netlog.syslog_pick(out if rc == 0 and isinstance(out, str) else '', win)
         tag = '-' if eid is None else str(eid)
         self.say(C('OWN-SYSLOG'), [['why', why], ['id', eid], ['n', len(lines)], ['rc', rc]])
         for line in lines:
@@ -5415,8 +5367,9 @@ class App:
         m = ov_exec.read_json(self.p('model.json'))
         # Nano a72-1 X1: a model.json without its lists (damaged by hand) is no model: never a KeyError in the controller
         if model_ok(m):
-            return m
-        return self.model_restore(m)
+            return ov_model.any_country(m)
+        m = self.model_restore(m)
+        return m if m is None else ov_model.any_country(m)
 
     def model_restore(self, cur):
         """Owner 01.12 ~21:20 («никогда не стартовать с пустым списком, если есть целая копия»): model.json missing / empty / damaged ->
@@ -5494,7 +5447,7 @@ class App:
         # answers; ov_provctl reads {channel: member})
         for c in (model or {}).get('channels', []):
             r = c.get('reserve') if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else {}
-            if raw.get(c['id']) in (r.get('members') or []):
+            if raw.get(c['id']) in (r.get('members') or []) and self.settings.get('provider_failover') != 0:  # off = the command is over too
                 out[c['id']] = raw[c['id']]
         keep = dict(out, **{c['id']: walked for c in pairs})
         if keep != raw and (raw or keep):
@@ -5838,6 +5791,9 @@ class App:
             except OSError:
                 pass
             return no('write', r)
+        lost = self.owner_write_lost('lane-list', lambda: (self.lane_view(name) or {}).get('items') == r['items'])
+        if lost:
+            return lost, 'flash-ro', None
         return self.say(C('OWN-STORE-SAVED'), f), None, r
 
     def cmd_lane_gl(self, name, rev):
@@ -6109,16 +6065,34 @@ class App:
             and len(c.get('links') or []) == len(w['links'])
         if mtu or any(c.get(x) != w.get(x) for x in ('local', 'dns', 'conntrack', 'lanes', 'carry', 'direct')):  # a12-107: + carry
             return True
+        now = self.ctx.clock()
+        due = self._own_plan_t is None or not 0 <= now - self._own_plan_t < self.OWN_PLAN_EVERY
+        # a13-149 (Codex r5 #4): the resting reserve was given its best measured server (prov_attach: attach_reserve with the loss table) only in
+        # memory - the kernel kept the old peer, its answers were taken for the new server's: one diff plan installs what is measured
+        rdev = self.reserve_devs(model)
+        on = lambda st: {p.get('dev'): p.get('server') for p in st.get('peers') or [] if isinstance(p, dict) and p.get('dev') in rdev}  # noqa: E731
+        a, b = on(c), on(w)
+        if due and any(a[d] != b[d] for d in a if d in b):
+            self._own_plan_t = now
+            return True
         # a12-81: the owner's edit changed which tunnels are in the state (a lane on / off, a member without servers): one diff plan,
         # tried at most every OWN_PLAN_EVERY s (never a re-plan every tick of a half-booted state)
         if ov_import.own_of(model).get('edits') is not True or not c.get('links') \
                 or sorted(l.get('dev') for l in c['links']) == sorted(l['dev'] for l in w['links']):
             return False
-        now = self.ctx.clock()
-        if self._own_plan_t is not None and 0 <= now - self._own_plan_t < self.OWN_PLAN_EVERY:
+        if not due:
             return False
         self._own_plan_t = now
         return True
+
+    @staticmethod
+    def reserve_devs(model):
+        """a13-149: the WireGuard devices of the reserve provider's members that carry nothing now"""
+        out = []
+        for c in model.get('channels') or []:
+            r = c.get('reserve') if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else {}
+            out += [t['dev'] for t in model.get('tunnels') or [] if t['id'] in (r.get('members') or []) and t['id'] != c.get('active')]
+        return out
 
     OWN_PLAN_EVERY = 10
     _own_plan_t = None
@@ -6899,6 +6873,13 @@ class App:
                         held[h] = v + d
         for t in (getattr(self, '_ov', None) or {}).values():
             move(t.st)
+            # a13-148 (Codex 148 r4 #3): the executor's silent-login evidence of the CURRENT episode moves with its walk_ep (ov_persist WALK) -
+            # else the next tick's moved episode no longer equals sil[0] and ovpn_silent drops the outage's evidence after a WAN freeze
+            ep, sil = getattr(t, 'ep', None), getattr(t, 'sil', None)
+            if isinstance(ep, (int, float)) and not isinstance(ep, bool):
+                if isinstance(sil, list) and len(sil) == 2 and sil[0] == ep:
+                    sil[0] = ep + d
+                t.ep = ep + d
         cache = getattr(self, '_ovhosts', None)
         if cache is None:
             x = ov_exec.read_json(self.r(self.OVHOSTS_FILE))
@@ -7095,6 +7076,18 @@ class App:
             if isinstance(a, list) and len(a) > 1 and a[0] == self._ov[tid].ep and isinstance(a[1], int) and a[1] > 0:
                 tried[tid] = a[1]
         return busy, tried
+
+    def ovpn_silent(self):
+        """a13-148 (Codex 147 r1 #1 / #4): {member: [episode, n]} - the distinct hosts whose login failed by the network (silent / down /
+        probe: never a success, an auth / start / command failure) in the executor's CURRENT episode (Tunnel.ep = ov_ctl walk_ep).
+        ov_provctl._silent counts them only when that episode is the walk_ep of the tick (never the previous episode's attempts).
+        Lua twin: App:ovpn_silent."""
+        out = {}
+        for tid in sorted(self._ov):
+            v = getattr(self._ov[tid], 'sil', None)
+            if isinstance(v, list) and len(v) == 2 and v[0] == self._ov[tid].ep and v[0] is not None and isinstance(v[1], dict) and v[1]:
+                out[tid] = [v[0], len(v[1])]
+        return out
 
     CLOSED_FILE = 'ovpn-closed.json'
 
@@ -8307,6 +8300,10 @@ class App:
         lists = ov_import.own_lists(model, texts.get('lane_lists'), self.conf)
         ov_import.lane_ids(model, texts.get('route_policy'))  # -81
         self.store_write(model, secrets, lists, how)
+        if how in ('import', 'refresh', 'replace'):
+            lost = self.owner_write_lost('import-' + how, lambda: ov_import.own_rev(self.model() or {}) == ov_import.own_rev(model))
+            if lost:
+                return lost
         f = [['how', how], ['servers', len(model['servers'])], ['tunnels', len(model['tunnels']) + len(model.get('openvpn') or [])],
              ['lists', len(lists)]]
         if d is not None:
@@ -8362,22 +8359,27 @@ class App:
         self._forget_state = None
         for path, text in sorted(lists.items()):
             self._write_text(path, text)
+        who = '%d %s' % (os.getpid(), boot_id() or '-')
         try:  # Fable FR73 #3: the writer's mark - store_recover of another process never takes a copy being written for a torn one
             with open(self.p('store.writing'), 'w') as f:
-                f.write('%d %s' % (os.getpid(), boot_id() or '-'))
+                f.write(who + ' prev')  # a13-149: the previous pair is not whole yet - a cut now has torn nothing
         except OSError:
             pass
         if forget:
             ov_exec.write_json(self.p(FORGET_FILE), {'v': 1, 'keys': forget}, sync=True)
         # Nano indep p2 X2: the previous pair first (model.prev.json + secrets.prev.json): a power cut after the new secrets and before the
         # new model is put back whole at the next start (store_recover) - never an old model with new keys
-        for name in ('model.json', 'secrets.json'):
+        # a13-149 (Codex 149 #2): only when both are on flash does the durable mark say «torn from here on»; a previous pair that cannot be
+        # read or written stops the write here (an OSError like a failed write below) - nothing of the copy has changed yet
+        whole = True
+        for name in ('secrets.json', 'model.json'):
             try:
                 with open(ov_exec.ro_read_path(self.p(name)), 'rb') as f:
                     data = f.read()
-                ov_exec.write_bytes(self.p(name.replace('.json', '.prev.json')), data, True, 0o600)  # a12-103 flash: the one helper
-            except OSError:
-                pass
+            except FileNotFoundError:  # a first copy; or a model cut by save_model: model.prev.json IS the current one
+                whole = whole and name == 'model.json' and model_ok(ov_exec.read_json(self.p(self.MODEL_PREV)))
+                continue
+            ov_exec.write_bytes(self.p(name.replace('.json', '.prev.json')), data, True, 0o600)  # a12-103 flash: the one helper
         # a12-81: every written copy has the own block, the stable OpenVPN host ids and a higher revision (the page's edit.base)
         prev = self.model()
         rev = max(ov_import.own_rev(prev), ov_import.own_rev(model)) + 1
@@ -8386,6 +8388,8 @@ class App:
         model.clear()
         model.update(up)
         model['store'] = {'schema': ov_import.STORE_SCHEMA, 'how': how, 't': int(time.time())}
+        if whole:
+            ov_exec.write_bytes(self.p('store.writing'), who.encode('ascii'), True)
         ov_exec.write_json(self.p('secrets.json'), secrets, sync=True)
         self.save_model(model)
         if forget:  # L-6: the model is saved - the removed keys leave the previous copy, then the journal
@@ -8395,10 +8399,7 @@ class App:
                     ov_exec.remove_durable(self.p(FORGET_FILE))
                 except OSError:
                     pass
-        try:
-            os.remove(self.p('store.writing'))  # Fable FR73 #3: the pair is whole again
-        except OSError:
-            pass
+        ov_exec.remove_durable(self.p('store.writing'))  # Fable FR73 #3: the pair is whole again (a13-149: durably - it never comes back)
         self.ctx.secrets = secrets
         keep = set(lists) | {c['targets'].get('list') for c in model.get('channels') or []
                              if c.get('role') == 'lane' and isinstance(c.get('targets'), dict)}
@@ -8442,6 +8443,9 @@ class App:
         code = None
         if added or lists:
             self.store_write(m, sec2, lists, how)
+            lost = self.owner_write_lost('import-' + how, lambda: ov_import.own_rev(self.model() or {}) == ov_import.own_rev(m)) if how in ('import', 'refresh', 'replace') else None
+            if lost:
+                return lost
             f = [['how', how], ['servers', len(m['servers'])], ['added', len(srv)], ['lists', len(lists)]]
             if new:
                 f.append(['lanes', ','.join(c['targets']['set'] for c in new)])
@@ -9407,13 +9411,21 @@ class App:
         model = self.model()
         if model is None:
             return self.restore('boot-no-model')
-        model, moved = ov_prov.boot_model(model)  # critic -111 C1 / M1 (G20): the boot starts on the main provider, the lanes on their own
-        if moved:
-            self.save_model(model)
+        # a13-148 (CI py39 KillSwitchOffLane): the routing kill switch FIRST, before any kernel read (as in 147) - the LAN is closed even if
+        # the read fails; its tables are the channels' own (effective model), the same before and after boot_model moves a carrier
+        routed = self.killswitch_routes(model)  # nft-independent: LAN -> blackhole until our route
+        live0 = self.kernel(model)['observed']
+        if live0 is None:  # a13-148 (Codex 148 r1 #6): an unreadable state is no cold boot - read once more (bounded) before deciding
+            live0 = self.kernel(model)['observed']
+        if not (live0 is not None and live0['links'] and live0.get('nft_present')):
+            # a13-148 (Codex 147 r1 #3): only a COLD boot starts on the main provider - a daemon restart in the same boot (procd respawn,
+            # our tunnels and kill switch are live) keeps the committed carrier, a working reserve included (ov_provctl reconciles prov)
+            model, moved = ov_prov.boot_model(model)  # critic -111 C1 / M1 (G20): the boot starts on the main provider, the lanes on their own
+            if moved:
+                self.save_model(model)
         self.boot_notes(model)
         full = self.want(model)
-        routed = self.killswitch_routes(model)  # nft-independent: LAN -> blackhole until our route
-        live = self.kernel(model)['observed']
+        live = live0  # a13-148 (Codex 148 r1 #6): ONE observation decides the boot (the model kept <=> the live tunnels kept)
         if live is not None and live['links'] and live.get('nft_present'):
             # Ф2 kernel-lab finding: a daemon restart in the SAME boot (procd respawn, an owner restart) found our live
             # tunnels and planned them down to the kill-switch-only state = a full LAN outage + new interfaces. Our
@@ -9700,22 +9712,31 @@ class App:
                                                               'usb_logs', 'usb_state', 'usb_warn_new', 'news', 'news_channel', 'gl_ui', 'nord_keys',  # a12-111 nordkeys: + nord_keys; a12-111 glui: + gl_ui; a12-111 glog / wear: + 'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles'
                                                               'glog', 'glog_flash', 'glog_flash_mb', 'glog_usb_mb', 'glog_flash_hours', 'glog_flash_hours_nostick', 'glog_usb_days', 'flash_rated_cycles') + ANALOG_KEYS + ('tput_url', 'test') + TEST_KEYS + PROV_KEYS + LOSS_KEYS + ONLINE_KEYS  # a13-137: + ONLINE_KEYS; a12-112 loss: + LOSS_KEYS; a12-107: + usb_logs; a12-108: + usb_state; a12-110: + usb_warn_new, news, news_channel, the analog keys, tput_url
     RELOAD_FLAG = 'settings.changed'
+    _reload_due = False  # a13-149 (Codex 149 #3): a mark was taken but settings.json could not be read yet (the daemon's memory)
 
     def settings_reload(self):
         """The daemon (mode on): the mark of a saved page setting -> settings.json is read again and ONLY the RELOAD_KEYS are taken (a
         missing or wrong value = the default, like at the start); the running OpenVPN members get the new login values; the product's own
         values win again at once (product_apply). The mark goes first, then the file is read (a save in between marks again). An unreadable
-        file changes nothing (the start values stay); a file unreadable at the start keeps its strictest variant. -> the changed keys."""
+        file changes nothing (the start values stay); a file unreadable at the start keeps its strictest variant. a13-149 (Codex 149 #3): a
+        taken mark whose file could not be read stays due - read again on every tick until it is taken over (a restarted daemon reads the
+        whole file at its start). -> the changed keys."""
         f = self.r(self.RELOAD_FLAG)
-        if not os.path.exists(f):
+        if os.path.exists(f):
+            try:
+                os.remove(f)
+            except OSError:
+                return []
+            self._reload_due = True
+        if not self._reload_due:
             return []
-        try:
-            os.remove(f)
-        except OSError:
+        if self.settings_bad:
+            self._reload_due = False
             return []
         s = ov_exec.read_json(self.p('settings.json'))
-        if self.settings_bad or not isinstance(s, dict):
+        if not isinstance(s, dict):
             return []
+        self._reload_due = False
         before = {k: self.settings[k] for k in self.RELOAD_KEYS}
         for k in self.RELOAD_KEYS:
             self.settings[k] = s[k] if k in s and _same_type(k, SETTINGS[k], s[k]) else SETTINGS[k]
@@ -9999,7 +10020,7 @@ class App:
                 raw['rank'] = rk
         cfg = self.ctl_cfg()
         raw = self.walk_freeze(self.walk_reage(raw, now, cfg), now)  # a12-96: NTP after a restore; no aging while the WAN is down
-        st = ov_ctl.prune(raw, now, cfg)
+        st = ov_provctl.prune_tier(raw, now, cfg)  # a13-150 (Codex r1 A3): the reserve's own memory ends too (F9 looks at it)
         st['_note'] = raw.get('_note')
         full, model = self.prov_attach(full, model, st)  # a12-111 item 31 (stage D): the reserve tier of the pair
         # a12-82 (owner 26.11 «Держать страну»): the ONE filter of the candidates of every channel that holds its country - the controller
@@ -10009,7 +10030,9 @@ class App:
         k, repaired = guard if guard is not None else self.tick_guard(full)  # Ф3: after a repair the lane sets are refilled (force)
         if not repaired and k['observed'] is not None and self.settings_changed(full):
             # Ф2: a user setting changed (LAN-side devices, DNS redirect, conntrack, Ф3 lane resolver): one diff plan
-            self.converge(full, self.want(full), 'settings', async_devs=self.own_async(full))
+            res = self.converge(full, self.want(full), 'settings', async_devs=self.own_async(full))
+            if res is not None and res.get('phase') == 'COMMITTED':
+                self.reserve_best_kept(full)
             k = self.kernel(full)
         self.direct_note()
         self.nets_note()  # a12-107
@@ -10047,14 +10070,16 @@ class App:
                 order.append(tid)
                 if t['dev'] in devs:
                     items.append((tid, t['dev'], ov_ctl.probe_timeout(st, tid), targets))
-        for c in pair_channels:  # a12-111: the reserve's kept WireGuard tunnel is probed every tick
+        for c in pair_channels:  # a12-111: the reserve's kept-up members are probed every tick
             for tid in ov_model.reserve_up(c):
                 if tid not in pair_carriers:
                     pair_reserves.add(tid)
                 t = ov_model._by_id(model['tunnels'], tid)
-                if t is None or tid in order:
+                if tid in order or (t is None and not ov_mode.is_ovpn(model, tid)):
                     continue
                 order.append(tid)
+                if t is None:
+                    continue  # a13-150 F5: its OpenVPN member is probed by the executor - without a probe it could never carry the LAN
                 if t['dev'] in devs:
                     items.append((tid, t['dev'], ov_ctl.probe_timeout(st, tid), self.settings['probe_targets']))
         got = self.probe_many(items)
@@ -10085,11 +10110,14 @@ class App:
             self.say(C('OWN-CLOCK-UNSYNCED'), [['flag', self.r('clock-synced')]])
         notes['unsynced'] = not synced
         probes = {}
+        rgen = ov_provctl.gen_of(st)
         for tid in order:
             p = dict(got.get(tid) or {'ok': False, 'rtt': None})
             if p.pop('skip', False):  # Nano 7181cdc9 X1: judged by its running executor job only
                 continue
-            p['gen'] = st['gen']  # №18: the generation the probe was taken in
+            # №18: the generation the probe was taken in. a13-150 F4: the reserve tier counts its own (an answer to its asynchronous step was
+            # «older» than the step for ever: the step failed and its live server was blocked)
+            p['gen'] = rgen if ov_provctl.tier_of(model, tid) == 'reserve' else st['gen']
             probes[tid] = p
         probes = ov_health.adjust(probes, info, window)
         if not self.__dict__.get('_jboot'):  # all-variants 2 (dsflash F4): a new process - the controller's old waits start anew with its own
@@ -10183,6 +10211,7 @@ class App:
                 facts['ovpn_cap'] = cap
             facts['ovpn_untried'] = self.ovpn_untried(now)  # a12-110: the walk of the episode is over (later rounds of the test)
             facts['ovpn_busy'], facts['ovpn_tried'] = self.ovpn_flight()  # Fable P6 (G11.3 / 561)
+            facts['ovpn_silent'] = self.ovpn_silent()  # a13-148 (Codex 147 r1 #1 / #4): the silent bridge's OpenVPN evidence
             facts['ovpn_try'] = self.ovpn_try(now)  # a12-111 probeguard: which probed host a real login may take now (ov_ctl.ovp_live)
             facts['ovpn_retry'] = self.ovpn_retry()  # a12-111 lanespare: the calm retry of a dead spare (ov_ctl._spare_wait)
         # a12-89: members on a server the owner took away - never the target of a move back (ov_ctl._gone); `gone` from above
@@ -10193,7 +10222,7 @@ class App:
             else self.wan_up()
         self.nl_observe(model, probes, st, wan, now, synced)  # a12-111 stick week: the internet-loss recorder only reads (never raises)
         if any(isinstance(c.get('reserve'), dict) for c in model['channels'] if c['role'] == 'pair'):  # a12-111: the reserve tier's facts
-            facts['reserve'] = {x: facts[x] for x in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_busy', 'ovpn_tried')
+            facts['reserve'] = {x: facts[x] for x in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_busy', 'ovpn_tried', 'ovpn_silent', 'ovpn_host')
                                 if x in facts}
         self._ovprobe_seen = facts.get('ovprobe')  # a12-111 onesession: the probe without a login judges a spare without a session next tick
         st = ov_lossd.facts(self, model, st, now)  # a12-112 loss: the fresh WAN loss / rtt of the servers for the walk's order (never raises)
@@ -10251,8 +10280,13 @@ class App:
         if act.get('tier') == 'reserve' and act['do'] in ('server', 'restart') and (act.get('down') or act.get('up')):
             # a12-111 (d): one connection - the reserve's other tunnel goes down FIRST (break before make, 568 said by the controller); its
             # OpenVPN process starts at the next tick (ovpn_probe: the kept-up member, the pace of ITS account), never beside the WireGuard
+            full = self.reserve_upped(full, st)  # Codex r6 #3: the action below plans from the same kept-up set, never the one before the swap
+            self._prov_ok = False
             st = self.prov_move(full, dict(act, do='keep', quiet=True), st, now, cfg)
-            if ov_mode.is_ovpn(model, act['tunnel']) and act['tunnel'] not in self._ov:
+            if not self._prov_ok and not ov_mode.is_ovpn(model, act['tunnel']):
+                st = ov_provctl.after_tier(st, act, None, now, cfg)  # the swap did not commit: the server was never asked - no verdict
+                act = dict(act, do='held')
+            elif ov_mode.is_ovpn(model, act['tunnel']) and act['tunnel'] not in self._ov:
                 st = ov_provctl.after_tier(st, act, None, now, cfg)
                 act = dict(act, do='held')
         if self.refuse_skip(model, act):
@@ -10283,6 +10317,8 @@ class App:
             ok = bool(res and res['phase'] == 'COMMITTED')
             if ok:
                 self.save_model(m2)
+                if act.get('owner') is True:  # a13-150 (Codex r2 A1): the choice changes with the move - the older hold of the reserve sent the LAN back
+                    self.set_manual(m2, act['channel'], act['tunnel'])
             st = ov_provctl.after_tier(st, act, ok if res is not None else None, now, cfg)  # A81-07: no plan (kernel unread) = no verdict
             self.say(code, ov_ctl.switch_fields(act, res['phase'] if res else None))  # a12-82 L12: + bridge=start|back
             if ok and res.get('conntrack'):
@@ -10310,7 +10346,7 @@ class App:
             # real «all dead» (the reserve died too) right after it is said at once
             st['_note'] = 'carried:' + str(code)
         elif code != C('OWN-PLAN-NOOP'):
-            self.note_once(st, code, [['all_dead', act['all_dead']], ['retry_at', act.get('retry_at')],
+            self.note_once(st, code, [['all_dead', act.get('all_dead')], ['retry_at', act.get('retry_at')],
                                       ['tunnel', act.get('tunnel')]] + ([['rule', act['rule']]] if act.get('rule') else []))
         if code == C('OWN-PLAN-NOOP') or act['do'] != 'none':
             st['_note'] = None
@@ -10756,11 +10792,13 @@ class App:
             pass
         return C('OWN-PLAN-NOOP')
 
-    def say_hourly(self, hf, key, code, fields, now):
-        """A code said at most once an hour (its last time in health.json 'once')."""
+    SHARED_KEY_EVERY = 86400  # a13-146: VPN-OWN-715 at most once a day (one NordLynx key per account is common - a note, not an alarm)
+
+    def say_hourly(self, hf, key, code, fields, now, period=None):
+        """A code said at most once an hour (its last time in health.json 'once'); a13-146: `period` s instead of the hour"""
         once = hf.get('once') if isinstance(hf.get('once'), dict) else {}
         t = once.get(key)
-        if isinstance(t, (int, float)) and not isinstance(t, bool) and 0 <= now - t < self.ONCE_HOUR:
+        if isinstance(t, (int, float)) and not isinstance(t, bool) and 0 <= now - t < (period or self.ONCE_HOUR):
             return None
         once[key] = now
         hf['once'] = once
@@ -10780,6 +10818,21 @@ class App:
         wg = {t['id']: t for t in model.get('tunnels', [])}
         carriers = sorted({c['active'] for c in model.get('channels', []) if isinstance(c.get('active'), str)
                            and c['active'] in wg and not ov_mode.is_ovpn(model, c['active'])})
+        ids = {}
+        try:  # a13-148 (Codex 147 r1 #6): the LOCAL public key of each identity (`wg pubkey`, cached) - one NordVPN key imported twice
+            idp = self.idpub(model)  # gets two identities (another address / MTU): only the key itself shows the shared account login
+        except Exception:  # noqa: BLE001 - a note never breaks the tick
+            idp = None
+        idp = idp if isinstance(idp, dict) else {}
+        for tid in carriers:
+            idn = wg[tid].get('identity')
+            if isinstance(idn, str) and idn:
+                pk = idp.get(idn)
+                ids.setdefault(pk if isinstance(pk, str) and pk else 'id:' + idn, []).append(tid)
+        for k in sorted(ids):
+            if len(ids[k]) > 1:  # a13-146 (owner 20.12): two carriers on one WireGuard key - said once a day (only the tunnels, never a key)
+                self.say_hourly(hf, 'shared-key', C('OWN-SHARED-KEY'), [['tunnels', ','.join(sorted(ids[k]))]], now, self.SHARED_KEY_EVERY)
+                break
         signals = []
         q = ov_health.quality_keep(hf.get('q'), sorted(probes))
         for tid in sorted(probes):
@@ -10869,7 +10922,7 @@ class App:
     def judge_tick(self, probes, items, info, kpeers, now, wan_down, carriers, pair_reserves=()):
         """For every WireGuard tunnel whose ping did not answer: ov_judge.judge(evidence) -> the probe as the controller sees it.
         alive/active (a site answered) = an answer like a ping; alive/traffic (data arrives) on a CARRIER = passive, no cap (nocap); dead
-        (six network failures, known RX below the traffic threshold) = a failed probe; unknown while the sites are (to be) checked = wait_sites, at most
+        (six network failures, known RX below the traffic threshold; or nothing received at all, a13-150 M1) = a failed probe; unknown while the sites are (to be) checked = wait_sites, at most
         ov_judge.WAIT_MAX s per episode (the daemon's own clock - every reader of wait_sites gets a bounded mark). The six-site check runs in
         the BACKGROUND (judge_start / judge_collect), with a dedicated slot for a pair standby. Each result belongs to the tunnel's
         device + peer key (not the global generation) and counts WEB_FRESH s from its start, renewed while a tunnel lives by its sites."""
@@ -10886,6 +10939,8 @@ class App:
             if h is None or h['id'] != idn or not isinstance(rx, (int, float)) or (h['pts'] and rx < h['pts'][-1][1]):
                 h = {'id': idn, 'pts': []}  # a new peer / server / connection, a counter reset: the window starts anew
             if isinstance(rx, (int, float)):
+                if not h['pts'] or h['pts'][-1][1] != rx:
+                    h['still'] = now  # a13-150 M1: the counter has this value since (seen)
                 h['pts'] = [x for x in h['pts'] if now - x[0] <= 12] + [(now, rx)]
             rxh[tid] = h
         if wan_down:  # trio R5/R6 (Codex, Nano): a result measured across a WAN outage proves nothing afterwards - the running check too
@@ -10915,7 +10970,7 @@ class App:
             if tid not in wg and tid in carriers and isinstance(p, dict) and p.get('ok') is True and p.get('passive'):
                 out[tid] = dict(p, nocap=True, judged='traffic')
         due_now = []
-        for tid, dev, _tmo, _targets in items:
+        for tid, dev, _tmo, targets in items:
             p = out.get(tid)
             key = keys[tid]
             if isinstance(p, dict) and p.get('ok') is True and not p.get('passive'):
@@ -10934,12 +10989,16 @@ class App:
             fresh = r if r is not None and r['key'] == key and 0 <= now - r['t'] < ov_judge.WEB_FRESH else None
             ev = {'ping': False, 'rx10': rx10, 'hs_age': ((info or {}).get('tunnels', {}).get(tid) or {}).get('hs_age'),
                   'txnorx': bool(p.get('txnorx')), 'sites': fresh['sites'] if fresh else None, 'wan': False if wan_down else None}
+            if fresh is not None and (rxh.get(tid) or {}).get('still') is not None:  # a13-150 M1
+                ev.update(quiet=now - rxh[tid]['still'], age=now - fresh['t'])
             j = ov_judge.judge(ev)
-            if fresh is not None and j['why'] == 'sites' and not fresh.get('said'):
+            if fresh is not None and j['why'] in ('sites', 'address') and not fresh.get('said'):
                 w = fresh['sites']
                 fields = [['tunnel', tid], ['answered', w['ok']], ['asked', w['asked']], ['net', w['net']], ['rx_ten', rx10]]
                 if w.get('cache_hits'):
                     fields.append(['cache_hits', w['cache_hits']])
+                if j['why'] == 'address':
+                    fields.append(['addresses', w['addr_net']])
                 fresh['said'] = self.probe_note(
                     C('OWN-WEB-CONFIRM-ALIVE') if j['verdict'] == 'alive' else C('OWN-WEB-CONFIRM-DEAD'),
                     fields)
@@ -10958,7 +11017,7 @@ class App:
                 need_x = False
             if (j['need_sites'] and not slow) or renew or need_x or (j['kind'] == 'traffic' and tid in carriers and
                                                       (seen is None or now - seen[1] >= ov_judge.TRAFFIC_EVERY)):
-                due_now.append((not (j['need_sites'] or renew or need_x), seen[1] if seen else -1, tid not in carriers, tid, dev, key))
+                due_now.append((not (j['need_sites'] or renew or need_x), seen[1] if seen else -1, tid not in carriers, tid, dev, key, targets))
             if j['verdict'] == 'alive' or j['verdict'] == 'dead' or j['why'] == 'wan':
                 jw.pop(tid, None)  # the episode of waiting ends with a verdict (or no WAN)
             if j['verdict'] == 'alive' and j['kind'] == 'active':
@@ -10992,9 +11051,9 @@ class App:
             # Keep each job's slot until collection, even if the pair switches while it runs.
             # In each slot, check urgent evidence first, then the tunnel checked longest ago.
             busy = {job.get('slot', 'main') for job in jobs.values()}
-            for _n, _t, _c, tid, dev, key in sorted(due_now, key=lambda x: (x[0], x[1], x[2], x[3])):
+            for _n, _t, _c, tid, dev, key, targets in sorted(due_now, key=lambda x: (x[0], x[1], x[2], x[3])):
                 slot = 'reserve' if tid in pair_reserves else 'main'
-                if slot not in busy and tid not in jobs and self.judge_start(tid, dev, key, now, slot):
+                if slot not in busy and tid not in jobs and self.judge_start(tid, dev, key, now, slot, targets):
                     busy.add(slot)
                     last[tid] = [key, now]
                     q = out.get(tid)
@@ -11025,10 +11084,10 @@ class App:
             return None
         return kp.get('idn') if kp.get('idn') is not None else kp.get('pub')
 
-    def judge_start(self, tid, dev, key, now, slot='main'):
+    def judge_start(self, tid, dev, key, now, slot='main', targets=None):
         """the six-site check of one tunnel in the background: <ram>/judge.<tid> when done (sh -s: the script on stdin)"""
-        cached = ov_judge.dns_cached(self.__dict__.get('_jdns', {}).get(tid), key, now)
-        script = ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached)
+        cached = ov_judge.dns_known(self.__dict__.get('_jlast_ip'), self.__dict__.get('_jdns', {}).get(tid), key, now)
+        script = ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached, addrs=targets)
         path = self.judge_spawn(tid, script)
         if path is None:
             return False
@@ -11077,14 +11136,7 @@ class App:
             sites = None if late else ov_judge.web_parse(text)
             if sites is not None:
                 self._jres[tid] = {'key': job['key'], 't': job['start'], 'sites': sites, 'used': False}
-                cache = self.__dict__.setdefault('_jdns', {})
-                entry = cache.get(tid)
-                ov_judge.dns_forget(text, entry, job['key'])
-                learned = ov_judge.dns_learn(text, job['start'])
-                if learned:
-                    if not entry or entry['key'] != job['key']:
-                        entry = cache[tid] = {'key': job['key'], 'hosts': {}}
-                    entry['hosts'].update(learned)
+                self.online_dns_learn(tid, job['key'], text, job['start'])
         gone = []
         for p in self.__dict__.get('_jlate') or []:  # the late output of a dropped attempt: removed when it shows up (at most 20 kept)
             try:
@@ -11127,11 +11179,30 @@ class App:
         cache = self.__dict__.setdefault('_jdns', {})
         entry = cache.get(tid)
         ov_judge.dns_forget(text, entry, key)
+        last = self.__dict__.setdefault('_jlast_ip', {})  # a13-150 F16: of any tunnel, RAM only
+        for line in text.splitlines():
+            if line.startswith('N '):
+                last.pop(line[2:], None)
         learned = ov_judge.dns_learn(text, start)
         if learned:
             if not entry or entry['key'] != key:
                 entry = cache[tid] = {'key': key, 'hosts': {}}
             entry['hosts'].update(learned)
+            last.update(learned)
+
+    def pin_case(self, model, st, probes, tid, now):
+        """a13-150 F16: the one case where a check of the reserve counts by the ping's own two addresses (HTTPS, valid certificates) instead of
+        the sites: the LAN is dark (its carrier is confirmed dead and silent now), `tid` is a member of the reserve provider and fewer sites
+        than the quorum have an address that is still valid (the daemon started with the main provider dead, or the outage outlived the
+        addresses - Codex 150 r1 A1: one old address kept the reserve unconfirmed for the whole outage). The DNS that answers ends it
+        (ov_judge.addr_proven); once the LAN goes through the reserve the names resolve and the sites judge as always."""
+        c = next((x for x in (model or {}).get('channels') or [] if x.get('role') == 'pair'), None) or {}
+        mem = (c.get('reserve') or {}).get('members') or [] if isinstance(c.get('reserve'), dict) else []
+        s = st if isinstance(st, dict) else {}
+        s = s if c.get('active') not in mem else (s.get('prov') or {}).get('rst') or {}
+        p = (probes or {}).get(c.get('active'))
+        return ov_judge.dns_fresh(self.__dict__.get('_jlast_ip'), now) < ov_judge.SITE_QUORUM and tid in mem and not (isinstance(p, dict) and p.get('ok') is True) \
+            and int((s.get('fails') or {}).get(c.get('active')) or 0) >= self.settings['fails_needed']
 
     def online_tick(self, probes, items, kpeers, now, wan_down, carriers, ovdevs, model, st=None):
         """Every tick, after the judge: (1) the finished checks of the map and the judge's own fresh six-site results go into the map;
@@ -11196,7 +11267,7 @@ class App:
             if sites is not None:
                 self.online_dns_learn(tid, [cur[0], cur[1]], text, job['start'])
             ov_online.note(m, tid, tid, cur[2], cur[1], 'light' if job['only'] is not None else 'full', sites,
-                           self.judge_rx10(tid, now), job['start'])
+                           self.judge_rx10(tid, now), job['start'], job.get('pin') is True and ov_judge.addr_proven(text))
         for tid, r in (self.__dict__.get('_jres') or {}).items():  # the judge's own six-site results (the ping silent) count too
             cur = tun.get(tid)
             if cur is not None and not r.get('omap') and r.get('key') == [cur[0], cur[1]]:
@@ -11230,10 +11301,12 @@ class App:
                     break
                 dev, idn, sid = tun[tid]
                 only = ov_online.light_site(m, tid) if kind == 'light' else None
-                cached = ov_judge.dns_cached((self.__dict__.get('_jdns') or {}).get(tid), [dev, idn], now)
-                path = self.judge_spawn(tid, ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached, only=only))
+                cached = ov_judge.dns_known(self.__dict__.get('_jlast_ip'), (self.__dict__.get('_jdns') or {}).get(tid), [dev, idn], now)
+                pin = only is None and self.pin_case(model, st, probes, tid, now)
+                path = self.judge_spawn(tid, ov_judge.web_script(dev, self.settings.get('dns_port'), cached=cached, only=only,
+                                                                 addrs=self.settings['probe_targets'] if pin else None))
                 if path is not None:
-                    jobs[tid] = {'idn': idn, 'start': now, 'path': path, 'only': only}
+                    jobs[tid] = {'idn': idn, 'start': now, 'path': path, 'only': only, 'pin': pin}
                     ov_online.started(m, tid, tid, sid, idn, now, 'carrier' if tid in (carriers or ()) else 'reserve')
         view = ov_online.view(m, now, c)
         # a13-137 R11: the settings the map shows (fresh_s, strict, cadences) are part of the signature - a changed limit is written at once
@@ -11284,7 +11357,23 @@ class App:
         self._prov_primary = ov_prov.primary_name(full)  # a12-111 (c): the main provider of the per-provider login lists
         pv = st.get('prov') if isinstance(st.get('prov'), dict) else {}
         # a13-119: the reserve waits on its best MEASURED server (never while the reserve carries: then the walk of the tier decides)
-        rank = st.get('loss') if pv.get('on') != 'reserve' and isinstance(st.get('loss'), dict) else None
+        # a13-149 (Codex r6 #4): nor while it is walked (an outage of the main provider, a failure or an attempt of its own) - the choice by the
+        # background ping undid the walk's step
+        rs = pv.get('rst') if isinstance(pv.get('rst'), dict) else {}
+        calm = pv.get('on') != 'reserve' and pv.get('dark') is None and not rs.get('pending') \
+            and not any((rs.get('fails') or {}).get(t.get('id')) for t in full.get('tunnels') or [])
+        rank = st.get('loss') if calm and isinstance(st.get('loss'), dict) else None
+        if rank is not None:  # a13-150 (review 2, R2-5): nor while the owner's choice of a member of the reserve waits - its server was replaced
+            man = ov_exec.read_json(self.p('manual.json'))
+            pair = next((c for c in full.get('channels') or [] if c.get('role') == 'pair'), {})
+            w = man.get(pair.get('id')) if isinstance(man, dict) else None
+            rank = None if w is not None and w not in (pair.get('members') or []) else rank
+        if rank is not None:
+            # a13-150 F9: never a server the reserve's own walk just found dead (a good ping is no handshake, L-10): each time the walk had
+            # left it the measurement put it back - the reserve flapped every 10 s and was usable half of the time
+            bad = {x for t in full.get('tunnels') or [] for x in ((rs.get('failed_at') or {}).get(t.get('id')) or {})} | set(rs.get('blocked') or {})
+            bad -= {t.get('active') for t in full.get('tunnels') or []}  # (the one it stands on stays measured: a better one may replace it)
+            rank = {k: v for k, v in rank.items() if k not in bad}
         f2 = ov_prov.attach_reserve(full, self.settings.get('reserve_keep'), self.settings.get('reserve_plan'), rank)
         for c in f2['channels']:
             r = c.get('reserve') if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else None
@@ -11298,17 +11387,55 @@ class App:
             r['keep'] = [x for x in r['keep'] if x in r['members']] or [r['members'][0]]
             up = [x for x in (pv.get('up') or []) if x in r['members']]
             r['up'] = up or list(r['keep'])
-        return f2, ov_model.hold_view(ov_model.effective(f2), ov_ctl.hold_out(st), self.ovpn_countries())
+        m2 = ov_model.hold_view(ov_model.effective(f2), ov_ctl.hold_out(st), self.ovpn_countries())
+        return f2, self.reserve_held(m2, ov_ctl.hold_out(st))
+
+    @staticmethod
+    def reserve_held(m, out):
+        """a13-149 (Codex r6 #1): the reserve's OpenVPN member tries only its hosts of the held country (when it has one there)"""
+        for c in m.get('channels') or []:
+            h = ov_model.hold_of(c) if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else None
+            if h is None or (out or {}).get(c['id']):
+                continue
+            m = dict(m, openvpn=[dict(e, countries=[h['country']]) if isinstance(e, dict) and e.get('id') in c['reserve']['members']
+                                 and any(isinstance(x, dict) and x.get('country') == h['country'] for x in e.get('servers') or []) else e
+                                 for e in m.get('openvpn') or []])
+        return m
+
+    _prov_ok = False
+
+    @staticmethod
+    def reserve_upped(m, st):
+        """the model with the reserve's kept-up members of the provider state (prov.up)"""
+        pv = st.get('prov') if isinstance(st.get('prov'), dict) else {}
+        return dict(m, channels=[dict(c, reserve=dict(c['reserve'], up=list(pv.get('up') or c['reserve'].get('keep') or [])))
+                                 if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else c for c in m['channels']])
+
+    def reserve_best_kept(self, full):
+        """a13-149 (Codex r6 #4): the resting reserve's best measured server is installed now: the saved copy names it too (the page and the
+        readiness map read the copy)"""
+        rdev = self.reserve_devs(full)
+        want = {t['id']: t for t in full.get('tunnels') or [] if t.get('dev') in rdev}
+        m = self.model()
+        diff = [t for t in (m or {}).get('tunnels') or [] if t.get('id') in want and want[t['id']].get('active') != t.get('active')
+                and want[t['id']].get('active') in (t.get('servers') or [])]
+        for t in diff:
+            t['active'], t['identity'] = want[t['id']]['active'], want[t['id']].get('identity')
+        if diff:
+            self.save_model(m)
 
     def prov_move(self, full, act, st, now, cfg):
         """a12-111 item 31: the provider move (do 'tier': one route replace in the pair table, the blackhole stays - VPN-OWN-560 / 562 /
         563 / 564 / 570) or the reserve's kept tunnel (do 'keep'). The reserve members to take down / bring up come with the act."""
-        pv = st.get('prov') if isinstance(st.get('prov'), dict) else {}
         m2 = full
         if act['do'] == 'tier':
             m2, _c = ov_model.switch_tier(full, act['channel'], act['tunnel'])
-        m2 = dict(m2, channels=[dict(c, reserve=dict(c['reserve'], up=list(pv.get('up') or c['reserve'].get('keep') or [])))
-                                if c.get('role') == 'pair' and isinstance(c.get('reserve'), dict) else c for c in m2['channels']])
+        m2 = self.reserve_upped(m2, st)
+        for x in act.get('down') or [] if act['do'] == 'keep' else []:
+            t = self._ov.get(x)  # a13-149 (Codex r6 #2 / r7 #2): a dead OpenVPN member may still hold its session - its process ends BEFORE the
+            if t is not None and (t.dev is not None or t.job is not None):  # WireGuard peer of the account is installed (it ended a tick later)
+                self._ovdown(t, now)
+                self._ovjob.pop(x, None)
         # a13-119 (owner 03.12; MT6000 22.11 test: the first Proton server had 40 % loss, its handshake did not grow within 10 s and the move
         # was rolled back, VPN-OWN-024/085): the move to ANOTHER PROVIDER is made once the main provider is exhausted - the LAN has no
         # internet meanwhile - so it waits for the reserve's handshake RESERVE_HS_WAIT s, never less than the setting
@@ -11318,15 +11445,27 @@ class App:
         # own peers - a kept reserve tunnel needed a NEW handshake within the wait (none comes on a quiet tunnel) and the move was rolled back. The
         # device of that member is ready for the wait.
         radd = [t['dev'] for t in m2.get('tunnels', []) if t['id'] == act.get('tunnel')] if act['do'] == 'tier' and act.get('tier') == 'reserve' else None
-        res = self.converge(m2, self.want(m2), 'switch', async_devs=ov_model.others_async(m2, act.get('tunnel')), hs=hs, ready_add=radd)
+        # a13-150 F10: a forced way home (the owner switched the failover off / holds a country; a lane leaves a dead reserve) is executed at once:
+        # its target does not answer, so waiting for its handshake rolled the move back for ever and threw away every step of the main walk
+        adevs = ov_model.others_async(m2, act.get('tunnel')) + ([t['dev'] for t in m2.get('tunnels', []) if t['id'] == act.get('tunnel')]
+                                                                if act.get('forced') is True else [])
+        res = self.converge(m2, self.want(m2), 'switch', async_devs=adevs, hs=hs, ready_add=radd)
         ok = bool(res and res['phase'] == 'COMMITTED')
+        self._prov_ok = ok
         if ok and act['do'] == 'tier':
             self.save_model(m2)
+            if act.get('tier') == 'reserve' and isinstance(st.get('prov'), dict):
+                st['prov'].pop('try_to', None)  # a13-150 (Codex r4 B1): committed - a click before the next tick is the owner's return
+            if act.get('tier') == 'primary' and act.get('why') != 'hold' and act.get('lane') is not True:
+                # a13-150 (review 2, R2-3): the module took the LAN home (the chosen reserve died): the choice is over, like the one of a pair
+                # member - it was executed again after every recovery of the reserve, with a dark LAN at each of its deaths
+                # (Codex r3 A1) a choice of ANOTHER member that still waits stays
+                self.reserve_wait_drop(m2, act['channel'], next((c['active'] for c in full['channels'] if c.get('id') == act['channel']), None))
         frm =next((c['active'] for c in full['channels'] if c.get('id') == act.get('channel')), None)
         if act.get('quiet'):
             return st
         self.say(act['code'], [[k, act[k]] for k in ('channel', 'tunnel', 'tier', 'why', 'from_provider', 'to_provider', 'tried',
-                                                      'seconds', 'seconds_on_reserve', 'stable_s', 'after') if act.get(k) is not None]
+                                                      'seconds', 'seconds_on_reserve', 'stable_s', 'after', 'silent') if act.get(k) is not None]  # a13-146 (Codex r1 L1): + silent
                  + [['from', act.get('from') or frm], ['to', act.get('tunnel')], ['phase', res['phase'] if res else None]])  # 203: from / to
         return st
 
@@ -11897,6 +12036,19 @@ class App:
 
     _nrel_t = None  # a12-110: the last look at the held Telegram notices (notice_release)
 
+    OOM_ADJ = -500  # a13-150: the kernel takes others first when memory is short; a daemon grown past half of the memory is a candidate again
+    OOM_FILE = '/proc/self/oom_score_adj'
+
+    @classmethod
+    def oom_protect(cls, path=None):
+        """-> written? (no right to lower it = as before)"""
+        try:
+            with open(path or cls.OOM_FILE, 'w') as f:
+                f.write(str(cls.OOM_ADJ))
+            return True
+        except OSError:
+            return False
+
     def cmd_daemon(self):
         self._daemon = True
         self._trans = ov_trans.new()  # a12-82: a new daemon = no open transition (one begun before is dropped, never mis-timed)
@@ -11904,6 +12056,7 @@ class App:
         # the files under a daemon left running (enabling / restoring) never mixes a new ov_ovrun / ov_ovpn into the old ov_main
         import ov_ovrun  # noqa: F401
         self.ctx.lines_max = 0  # Codex 22.11 M6: the daemon logs through the event logger only, nothing kept in memory
+        self.oom_protect()
         self.heartbeat()  # first thing: the watchdog never sees a live daemon without a heartbeat (F1-X2)
         try:
             if self.mode() != 'off':  # a12-98 G-07: a daemon procd starts after the mode went off exits at once - no crash evidence
@@ -12181,7 +12334,6 @@ class App:
             return self.say(C('OWN-GATE-BUSY'), [['lock', 'ownvpn']])
         try:
             # Re-read after acquiring the transaction lock: neither a stale ID nor an active blocked peer may be requested.
-            self.owner_walk_end()  # a13-131 (Nano walk X1): every new owner command ends an older walk (it starts its own when needed)
             if self.mode() != 'on':
                 return self.say(C('OWN-OFF'), [['action', 'server_now'], ['tunnel', tid]])
             model = self.model() or {}
@@ -12190,6 +12342,7 @@ class App:
             if t is not None:
                 if sid not in (t.get('servers') or []):
                     return self.say(C('OWN-UNKNOWN-ID'), [['tunnel', tid], ['server', sid]])
+                self.owner_walk_end()  # a13-131 (Nano walk X1): a new owner command ends an older walk (it starts its own when needed)
                 raw = ov_exec.read_json(self.r('ctl.json'))
                 if ov_ctl.blocked_for(raw, sid, self.ctx.clock()) > 0:
                     code = C('OWN-SERVER-EXHAUSTED')  # a13-131: a paused server is skipped - the walk takes the next one
@@ -12227,6 +12380,7 @@ class App:
                 if isinstance(old, dict) and isinstance(old.get('t'), (int, float)) and 0 <= now - old['t'] <= self.OWNER_PICK_TTL:
                     self._sn['server'] = 'REFUSED'
                     return self.say(C('OWN-GATE-BUSY'), [['tunnel', tid], ['server', sid], ['why', 'owner-pick-pending']])
+                self.owner_walk_end()  # a13-131; a13-150 (Codex r5 R3): only an accepted one - a refused second click took the first one's move of the LAN
                 ov_exec.write_json(self.r(self.OWNER_PICK), {'tunnel': tid, 'server': sid, 't': now,
                                                              'want': {'host': host.get('host'), 'port': host.get('port'),
                                                                       'proto': host.get('proto')}}, sync=False)
@@ -12316,7 +12470,17 @@ class App:
             ov_exec.write_json(self.r(self.OWNER_WALK), {'tunnel': tid, 'channel': cid, 'tried': [], 't': now}, sync=False)
         else:
             ov_exec.write_json(self.r(self.OWNER_WALK), {'tunnel': tid, 'channel': cid, 'tried': [], 't': now, 'wait': True}, sync=False)
+        self.reserve_wait_drop(model, cid)
         self.probe_note(C('OWN-OWNER-WALK'), [['tunnel', tid], ['channel', cid], ['phase', 'START'], ['why', 'no-fresh-yes']])
+
+    def reserve_wait_drop(self, model, cid, only=None):
+        """a13-150 F19 (Codex r1 A4): a newer accepted command takes back the one onto a member of the reserve that still waits (the LAN is not on
+        it): it moved the LAN there before the newer one was done. A member that carries keeps its hold until the move"""
+        raw = ov_exec.read_json(self.p('manual.json'))
+        c = next((x for x in (model or {}).get('channels') or [] if x.get('id') == cid), None)
+        x = raw.get(cid) if isinstance(raw, dict) else None
+        if c is not None and x is not None and x not in (c.get('members') or []) and c.get('active') != x and only in (None, x):
+            ov_exec.write_json(self.p('manual.json'), {k: v for k, v in raw.items() if k != cid}, sync=True)
 
     OWNER_WALK = 'owner-walk.json'  # a13-131: the owner's «Переключиться сюда» walk (RAM): {tunnel, tried, t, cur, at}
     OWNER_WALK_TTL = 900  # s: the walk gives up after this (each step is one server change: ~10-15 s)
@@ -12331,6 +12495,7 @@ class App:
         if t is None or pair is None or pair.get('active') == tid or len(t.get('servers') or []) < 2:
             return False
         ov_exec.write_json(self.r(self.OWNER_WALK), {'tunnel': tid, 'channel': pair['id'], 'tried': [sid], 't': self.ctx.clock()}, sync=False)
+        self.reserve_wait_drop(model, pair['id'])
         self.probe_note(C('OWN-OWNER-WALK'), [['tunnel', tid], ['failed', sid], ['phase', 'START']])
         return True
 
@@ -12505,11 +12670,21 @@ class App:
             fr = ov_prov.attach_reserve(model, self.settings.get('reserve_keep'), self.settings.get('reserve_plan'))
             pc = next((c for c in fr['channels'] if c.get('id') == cid and c.get('role') == 'pair'), None)
             if pc is not None and tid in ((pc.get('reserve') or {}).get('members') or []):
+                if self.settings.get('provider_failover') == 0:  # a13-150 (Codex r2 A2): refused, not kept - it came true when the owner turned it on
+                    return self.say(C('OWN-PROVIDER-FAILOVER-OFF'), [['channel', cid], ['to', tid], ['owner', True], ['phase', 'REFUSED']])
                 self.set_manual(fr, cid, tid)  # the tick moves the LAN when that member answers (VPN-OWN-560 why=owner), else 565 why=manual
+                self.owner_walk_end()  # a13-150 F19: a newer command ends an older one that still waits
                 return self.say(C('OWN-PROVIDER-FAILOVER'), [['channel', cid], ['to', tid], ['owner', True], ['phase', 'REQUESTED']])
         m2, code = ov_model.switch_member(model, cid, tid)
         if code == C('OWN-CHANNEL-SWITCH') and not any(c['id'] == cid and tid in c['members'] for c in ov_model.effective(model)['channels']):
             code = C('OWN-NOT-MEMBER')  # a12-81: every server of that member is switched off
+        if code == C('OWN-PLAN-NOOP'):
+            # a13-150 F19: «switch here» on the member that carries the LAN takes back a command that still waits (a member of the reserve that does
+            # not answer yet, a walk) - it moved the LAN away later, against the owner's last word
+            raw = ov_exec.read_json(self.p('manual.json'))
+            if isinstance(raw, dict) and raw.get(cid) not in (None, tid):
+                self.set_manual(model, cid, tid)
+            self.owner_walk_end()
         if code != C('OWN-CHANNEL-SWITCH'):
             return self.say(code, [['channel', cid], ['to', tid]])
         # Nano a94ea634/66701483 X1: the same refusal as the tick (VPN-OWN-131). An owner command runs in its own process:
@@ -13329,6 +13504,9 @@ class App:
             s = dict(raw or {})
             s.update({'full_control': True, 'full_control_consent': ov_mode.WARNING_VERSION})
             ov_exec.write_json(self.p('settings.json'), s, sync=True)
+            lost = self.owner_write_lost('confirm', lambda: ov_exec.read_json(self.p('settings.json')) == s)
+            if lost:
+                return lost
             self.settings.update({'full_control': True, 'full_control_consent': ov_mode.WARNING_VERSION})
             self._off_drop()  # a94 B2: a new confirmation of the owner ends a pending background off (the consent stays)
             return self.say(C('OWN-MODE-CONFIRMED'), [['warning_version', ov_mode.WARNING_VERSION],
@@ -13620,6 +13798,9 @@ class App:
                 self.store_write(m, r['secrets'], lists, 'edit', r.get('forget'))  # security review 111 L-6: + the removed keys
             except OSError:
                 return no('write', rev)
+            lost = self.owner_write_lost('edit', lambda: ov_import.own_rev(self.model() or {}) == ov_import.own_rev(m))
+            if lost:
+                return {'done': False, 'code': lost, 'why': 'flash-ro', 'rev': ov_import.own_rev(self.model() or {}), 'errors': []}
             prev = self.edit_after(r)
             for x in r['results']:
                 op = ops[x['i']].get('op')
@@ -13874,6 +14055,9 @@ class App:
         else:
             s[name] = new
         ov_exec.write_json(self.p('settings.json'), s, sync=True)
+        lost = self.owner_write_lost('setting', lambda: ov_exec.read_json(self.p('settings.json')) == s)
+        if lost:
+            return lost
         # E82-03: the running daemon re-reads the page's keys (settings_reload); a lane's other protocol waits for the next start
         # Nano n83edge X2: 'now' only for a key the daemon re-reads (RELOAD_KEYS; an OpenVPN login value lives in 'ovpn'; a stop in 'stops')
         live = kind in ('stop', 'net') or (kind == 'set' and (name in self.RELOAD_KEYS or name in ov_ovpn.PAGE))  # a12-107: + net
@@ -14236,11 +14420,21 @@ class App:
     RPC_MARK = 'rpc-lua.json'  # a12-73: {action, t} the Lua RPC writes before a mutating action (the Python fallback reads it)
     RPC_DIR = '/var/run/homensai-vpn'  # security review 111 L-4: where rpcd's plugin keeps its request files (rpc-in.*)
     RPC_SWEEP_EVERY = 60  # s between two sweeps of the daemon
+    _cmd_sweep_t = None
 
     def rpc_sweep(self, where):
         """Security review 111 L-4: the stale request files rpcd left in RAM (a PIN, a password or a key may be inside) are removed at the
         daemon's start, after every write call (method ownvpn) and every RPC_SWEEP_EVERY s of the daemon -> VPN-OWN-635 when any went.
-        Never raises."""
+        Never raises. a13-149 (C1): the daemon also removes, at its start and once an hour, the command files of killed processes."""
+        t = self.ctx.clock()
+        if where != 'rpc' and (self._cmd_sweep_t is None or not 0 <= t - self._cmd_sweep_t < ov_exec.CMD_LEFT_AGE):
+            self._cmd_sweep_t = t
+            try:
+                left = ov_exec.cmd_sweep(self.ram)
+                if left:
+                    self._event('cmd-files-removed %d' % left)
+            except Exception:  # noqa: BLE001
+                pass
         try:
             n = ov_exec.rpc_in_sweep(self.RPC_DIR)
         except Exception:  # noqa: BLE001 - a sweep never stops a call or the daemon
@@ -15005,7 +15199,8 @@ class App:
         # a12-82 (the page's one information module, read only): the display name of a server (the owner's label, else the GL name)
         srv = [{'id': s['id'], 'name': s.get('label') or s.get('name'), 'host': s.get('host'), 'country': s.get('country'), 'usable': s.get('usable') is not False, 'enabled': ov_ovprof.on(s),  # a13-144 E: the owner's switch (the page showed «не проверен»)
                
-                'tunnel': next((t['id'] for t in model.get('tunnels', []) if s['id'] in (t.get('servers') or [])), None)}
+                'tunnel': next((t['id'] for t in model.get('tunnels', []) if s['id'] in (t.get('servers') or [])), None),
+                'tunnels': [t['id'] for t in model.get('tunnels', []) if s['id'] in (t.get('servers') or [])]}
                for s in model.get('servers', []) if isinstance(s, dict) and isinstance(s.get('id'), str)]
         evs = self.events_tail(40)
         st = {'code': C('OWN-PLAN-NOOP'), 'mode': self.mode(), 'fw': self.fw_backend(), 'dns_ct': self._ct,  # a12-86: VPN-OWN-300 when False
@@ -15095,7 +15290,7 @@ class App:
               # -73 indep: the module's own copy of the GL data (what it runs from) and the last «Обновить из GL» / comparison
               'store': self.store_status(model),
               'edit_rev': ov_import.own_rev(model),  # a12-82: the transition statistics (count, average, worst, last per kind)
-              'transitions': ov_tlog.merge(ov_trans.rows(self.trans_read(), int(self.ctx.wall())), self.tlog_read(), self.ctx.boot_id(), self.trans_read().get('since'))}  # E82-08: + the 24 h summary  # a12-81: the page «Servers and lines» reads its data again when it changed
+              'transitions': ov_tlog.merge(ov_trans.rows(self.trans_read(), int(self.ctx.wall()), self.pair_id(model)), self.tlog_read(), self.ctx.boot_id(), self.trans_read().get('since'))}  # E82-08: + the 24 h summary  # a12-81: the page «Servers and lines» reads its data again when it changed
         ov_shadowd.status(self, st)  # a12-111 shadow
         ov_ovprobed.status(self, st, model)  # a12-111 ovprobe: the lamp «отвечает / молчит» per OpenVPN host + the settings rows
         ov_tline.status(self, st)  # a12-112 stats: st['timeline'] (the 24-hour histogram of «Статистика»)
@@ -15105,7 +15300,7 @@ class App:
             st['settings']['dns_watch'] = 0 if self.settings.get('dns_watch') == 0 else 1
         try:  # integ -111: st['netloss'] {day, week, last} of the internet-loss recorder (absent = no file: «нет данных»)
             nl = ov_netlog.status_view(ov_exec.read_json(self.r(ov_netlog.FILE)), ov_exec.read_json(self.p(ov_netlog.HIST_FILE)),
-                                       self.ctx.wall())
+                                       self.ctx.wall(), self.pair_id(model), self.settings.get('net_min_s'))
         except (OSError, ValueError, TypeError, KeyError):
             nl = None
         if nl is not None:
@@ -15114,6 +15309,11 @@ class App:
 
     # a13-137 «ЕДИНОЕ ЯДРО ДАННЫХ» (owner 12.12): the daemon builds the ONE state (ov_state) once per state tick and writes it to RAM whole
     # (atomic rename); the rpc ownvpn_state gives the file back with its age (ov_state.serve) and writes nothing.
+    @staticmethod
+    def pair_id(model):
+        """the id of the pair's channel (the household's internet: the statistics of the page count it alone) | None"""
+        return next((c.get('id') for c in (model or {}).get('channels') or [] if isinstance(c, dict) and c.get('role') == 'pair'), None)
+
     STATE_FILE = 'core-state.json'  # NOT state.json: that is the APPLIED plan (routing)
     STATE_KERNEL_AGE = 10
 
@@ -15192,7 +15392,9 @@ class App:
                 if row.get('server') and proof.get(row.get('tunnel')) == row['server']:
                     row['sites_confirmed'] = True
             for tid, row in (st.get('ovpn') or {}).items():
-                if isinstance(row, dict) and row.get('code') == 'VPN-OWN-126' and getattr(self, '_ovacct', None):
+                # a13-149 (MT6000 22.12 13:17: the login refused in the middle of a session, the page said VPN-OWN-120 «ended with an error» for the
+                # ten minutes of the pause): the account's pause is the reason of every member that is down now
+                if isinstance(row, dict) and row.get('verdict') != 'alive' and row.get('connecting') is not True and getattr(self, '_ovacct', None):
                     until = (self._ovacct.get(self._ovacct_key(tid)) or {}).get('until')
                     if _numv(until) and until > now:
                         row['auth_wait_s'] = int(until - now) + 1

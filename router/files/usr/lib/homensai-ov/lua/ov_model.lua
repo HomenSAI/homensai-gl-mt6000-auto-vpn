@@ -125,6 +125,7 @@ function M.leave_order(model,c)
   return out
 end
 local function srv_ok(s) return s~=nil and s.usable==true and P.on(s) and I.ipv4(s.host)~=nil end
+M._srv_ok=srv_ok
 local function index_of(l,v) for i,x in ipairs(l) do if x==v then return i end end;return nil end
 -- a12-82 (Nano n82hold X1): the hold that filters each member, as a list {{mid,cid,spec},...} in model order (see py _hold_governs):
 -- a member the pair uses follows the pair's hold (none when the pair does not hold); lane-only members = the intersection of their holds
@@ -359,6 +360,14 @@ end
 
 -- a12-72e FIX (stage V 24.11): every candidate of ONE tunnel in select_server's order; facts.after = the list starts after that
 -- server and wraps (server_order 'list') - see py/ov_model.ranked
+-- a13-149: an empty list of countries = no list = any country (see py any_country)
+function M.any_country(model)
+  for _,t in ipairs(type(model.tunnels)=='table' and model.tunnels or {}) do
+    if type(t)=='table' and type(t.countries)=='table' and next(t.countries)==nil then t.countries=nil end
+  end
+  return model
+end
+
 function M.ranked(model,tunnel_id,facts)
   facts=type(facts)=='table' and facts or {}
   local t=by_id(model.tunnels,tunnel_id)

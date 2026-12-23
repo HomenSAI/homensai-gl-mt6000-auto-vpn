@@ -9,6 +9,8 @@ local M={}
 M.KINDS={'server-change','protocol-change','bridge-start','bridge-back','bridge-end','return-primary','walk-exhausted','recovered',
   'provider-failover','provider-bridge','provider-return','provider-return-dark'}  -- a12-111 item 31 (see py)
 M.KEEP=50
+M.DAY_KEEP=600  -- a13-149 (see py)
+M.DAY=86400
 M.SHOW=10
 M.FLASH_EVERY=600
 M.SCHEMA=1
@@ -302,7 +304,7 @@ function M.feed(s,now,t,code,fields)
 end
 
 -- the summary ---------------------------------------------------------------------------------------------------------------
-function M.summary_new() return {v=M.SCHEMA,kinds={},recent={}} end
+function M.summary_new() return {v=M.SCHEMA,kinds={},recent={},d={}} end
 
 local function id(v)
   if type(v)~='string' or v=='' then return nil end
@@ -328,6 +330,19 @@ local function islist(x)
   return c==#x
 end
 
+-- a13-149: does the record count in «без интернета» (see py gap_of); its short row {wall, kind, ds, counts, channel}
+local NO_GAP={['bridge-back']=true,['return-primary']=true,['provider-return']=true}  -- a12-111
+local function drow(r)
+  local g=(r.b~=1 or r.k=='bridge-start' or r.k=='provider-bridge') and not NO_GAP[r.k]  -- a12-111: + provider-bridge; a12-110 golden3 X5
+  return {r.w,r.k,r.ds,g and 1 or 0,r.ch or ''}
+end
+
+function M._day_rows(sm)  -- (see py)
+  sm.d={}
+  for _,r in ipairs(sm.recent) do if r.w~=nil then sm.d[#sm.d+1]=drow(r) end end
+  if #sm.recent>=M.KEEP then sm.dp=#sm.d>0 and sm.d[1][1] or INT_MAX end
+end
+
 function M.summary_clean(x)
   local sm=M.summary_new()
   if type(x)~='table' or x.v~=M.SCHEMA then return sm end
@@ -344,6 +359,18 @@ function M.summary_clean(x)
   for _,z in ipairs(islist(x.recent) and x.recent or {}) do local r=rec(z);if r~=nil then all[#all+1]=r end end
   for i=math.max(1,#all-M.KEEP+1),#all do sm.recent[#sm.recent+1]=all[i] end
   if n(x.since)~=nil then sm.since=x.since end  -- a13-125 (see py)
+  if type(x.d)=='table' then  -- an empty day is a day (Codex r6 #6)
+    local ok={}
+    for _,r in ipairs(x.d) do
+      if type(r)=='table' and #r==5 and n(r[1])~=nil and KINDSET[r[2]] and n(r[3])~=nil and (r[4]==0 or r[4]==1) and type(r[5])=='string' then
+        ok[#ok+1]={r[1],r[2],r[3],r[4],r[5]}
+      end
+    end
+    for i=math.max(1,#ok-M.DAY_KEEP+1),#ok do sm.d[#sm.d+1]=ok[i] end
+    if n(x.dp)~=nil then sm.dp=x.dp end
+  else  -- a summary written before a13-149 (see py)
+    M._day_rows(sm)
+  end
   return sm
 end
 
@@ -366,6 +393,17 @@ function M.add(sm,r,wall)
   all[#all+1]=x
   sm.recent={}
   for i=math.max(1,#all-M.KEEP+1),#all do sm.recent[#sm.recent+1]=all[i] end
+  if w~=nil and sm.dp==INT_MAX then sm.dp=w end  -- a13-149 (Codex r6 #19, see py)
+  if w~=nil then
+    local dd={}
+    for _,z in ipairs(sm.d or {}) do if z[1]>w-M.DAY then dd[#dd+1]=z end end
+    dd[#dd+1]=drow(x)
+    if #dd>M.DAY_KEEP then
+      while #dd>M.DAY_KEEP do table.remove(dd,1) end
+      sm.dp=dd[1][1]
+    end
+    sm.d=dd
+  end
   return sm
 end
 
@@ -382,36 +420,49 @@ function M.flash_due(last,now,dirty)
   return dirty==true and (last==nil or now-last>=M.FLASH_EVERY or now<last)
 end
 
--- E82-08: «За 24 часа» from every kept record (see py day)
-M.DAY=86400
-local NO_GAP={['bridge-back']=true,['return-primary']=true,['provider-return']=true}  -- a12-111
-function M.day(sm,now)
-  local n,sum,gap,mx=0,0,0,0
-  for _,r in ipairs(sm.recent) do
-    if r.w~=nil and now>=r.w and now-r.w<M.DAY then
-      n=n+1;sum=sum+r.ds
-      if r.ds>mx then mx=r.ds end  -- a13-137: the longest of the day (the core state's transitions.max_s; see py)
-      if (r.b~=1 or r.k=='bridge-start' or r.k=='provider-bridge') and not NO_GAP[r.k] then gap=gap+r.ds end  -- a12-111: + provider-bridge  -- a12-110 golden3 X5: the bridge-start's dark time (see py gap_of)
+-- E82-08: «За 24 часа» of the pair, from every transition of the day (a13-149, see py day)
+local STAY={['walk-exhausted']=true,recovered=true}  -- a13-149 (Codex r6 #7, see py)
+function M.day(sm,now,pair)
+  local n,sum,gap,mx,lanes=0,0,0,0,0
+  local by={}
+  if sm.d==nil then local c={};for k,v in pairs(sm) do c[k]=v end;M._day_rows(c);sm=c end
+  for _,r in ipairs(sm.d) do
+    if now>=r[1] and now-r[1]<M.DAY then
+      if pair==nil or r[5]=='' or r[5]==pair then
+        if not STAY[r[2]] then
+          n=n+1;sum=sum+r[3]
+          if r[3]>mx then mx=r[3] end
+        end  -- a13-137: the longest of the day (the core state's transitions.max_s; see py)
+        if r[4]==1 then gap=gap+r[3] end
+        local k=by[r[2]] or {0,0,0}
+        k[1]=k[1]+1;k[2]=k[2]+r[3];k[3]=math.max(k[3],r[3])
+        by[r[2]]=k
+      elseif not STAY[r[2]] then lanes=lanes+1 end
     end
   end
-  local old=sm.recent[1]
+  local kinds={}
+  for _,k in ipairs(M.KINDS) do
+    local x=by[k]
+    if x then kinds[#kinds+1]={kind=k,n=x[1],avg_ds=math.floor((2*x[2]+x[1])/(2*x[1])),max_ds=x[3]} end
+  end
   return {n=n,sum_ds=math.min(sum,INT_MAX),gap_ds=math.min(gap,INT_MAX),max_ds=math.min(mx,INT_MAX),
-    partial=#sm.recent>=M.KEEP and not (old.w~=nil and now-old.w>=M.DAY)}
+    partial=sm.dp~=nil and now-sm.dp<M.DAY,lanes=lanes,kinds=kinds}
 end
 
-function M.rows(sm,now)
+function M.rows(sm,now,pair)
   local out,total={},0
   for _,k in ipairs(M.KINDS) do
     local e=sm.kinds[k]
     if e then
       total=total+e.n
-      out[#out+1]={kind=k,n=e.n,avg_ds=math.floor(e.sum/e.n),max_ds=e.max,last_ds=e.last,last_wall=e.lw}
+      out[#out+1]={kind=k,n=e.n,avg_ds=math.floor((2*e.sum+e.n)/(2*e.n)),max_ds=e.max,last_ds=e.last,last_wall=e.lw}
     end
   end
   local r={}
   for i=#sm.recent,math.max(1,#sm.recent-M.SHOW+1),-1 do r[#r+1]=sm.recent[i] end
   local res={kinds=out,recent=r,total=total}
-  if type(now)=='number' then res.day=M.day(sm,now) end
+  if type(now)=='number' then res.day=M.day(sm,now,pair) end
+  if sm.since~=nil then res.since=sm.since end  -- a13-149 (see py)
   return res
 end
 

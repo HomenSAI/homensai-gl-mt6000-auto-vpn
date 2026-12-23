@@ -38,7 +38,7 @@ elseif case.op=='pure' then
   for _,c in ipairs(case.items) do
     local a=c.a or {}
     if c.f=='klog_kind' then local x=NL.klog_kind(nn(a[1]));r[#r+1]=x==nil and json.null or x
-    elseif c.f=='status_view' then local x=NL.status_view(deep(a[1]),deep(a[2]),nn(a[3]));r[#r+1]=x==nil and json.null or x  -- integ -111
+    elseif c.f=='status_view' then local x=NL.status_view(deep(a[1]),deep(a[2]),nn(a[3]),nn(a[4]),nn(a[5]));r[#r+1]=x==nil and json.null or x  -- integ -111
     elseif c.f=='klog_line' then r[#r+1]=NL.klog_line(nn(a[1]))
     elseif c.f=='syslog_pick' then r[#r+1]=NL.syslog_pick(nn(a[1]))
     elseif c.f=='cause' then local cl,cd=NL.cause(deep(a[1]));r[#r+1]={cl,cd==nil and json.null or cd}
@@ -64,6 +64,8 @@ elseif case.op=='pure' then
       local s=NL.new();local o={}
       for _,t in ipairs(a[1]) do local v=NL.offload_view(nn(t[1]),nn(t[2]),nn(t[3]));local x=NL.offload_change(s,v);o[#o+1]={v,x==nil and json.null or x} end
       r[#r+1]=o
+    elseif c.f=='syslog_win' then r[#r+1]=NL.syslog_win(NL.clean(deep(a[1])),nn(a[2]),a[3],nn(a[4])) or json.null
+    elseif c.f=='syslog_in' then r[#r+1]=NL.syslog_pick(a[1],nn(a[2]))
     elseif c.f=='dns_name' then r[#r+1]=NL.dns_name(a[1],a[2])
     elseif c.f=='fields' then
       local ep=deep(a[1])

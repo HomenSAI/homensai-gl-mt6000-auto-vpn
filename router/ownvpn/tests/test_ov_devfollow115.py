@@ -48,7 +48,8 @@ if not ok or type(App)~='table' or type(App.dev_moves)~='function' then
 end
 '''
         # the Lua module may not export App when loaded as a library; the twin is checked by its own source shape instead
-        src = open(os.path.join(LUA, 'ov_main.lua'), encoding='utf-8').read()
+        with open(os.path.join(LUA, 'ov_main.lua'), encoding='utf-8') as f:
+            src = f.read()
         self.assertIn('function App.dev_moves(committed,wanted)', src)
         self.assertIn("self:ovpn_dev_follow(full)", src)  # Nano a116 X1: the full copy
         self.assertIn("C('OWN-OVPN-DEV-FOLLOW')", src)

@@ -116,6 +116,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -203,6 +209,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -414,6 +427,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -501,6 +520,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -601,6 +627,14 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s6": 32
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -714,6 +748,15 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s5": 47,
+        "s6": 32
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -841,6 +884,15 @@
       "gen": 5,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s5": 47,
+        "s6": 32
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -970,6 +1022,15 @@
       "gen": 5,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s5": 47,
+        "s6": 32
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1252,6 +1313,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1454,6 +1521,15 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       },
+       "t2": {
+        "s7": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1543,6 +1619,16 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17
+       },
+       "t2": {
+        "s7": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1748,6 +1834,14 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       },
+       "t2": {
+        "s7": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1917,6 +2011,11 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -1991,6 +2090,11 @@
        "t1": 2
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -2065,6 +2169,11 @@
        "t1": 2
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -2139,6 +2248,11 @@
        "t1": 2
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -2213,6 +2327,11 @@
        "t1": 2
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -2287,6 +2406,11 @@
        "t1": 2
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {
@@ -2370,6 +2494,11 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2439,6 +2568,11 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -3531,6 +3665,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -3619,6 +3759,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -3710,6 +3856,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},

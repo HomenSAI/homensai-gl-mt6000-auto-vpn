@@ -470,8 +470,17 @@ function M.freeze(raw,d,rec)  -- Nano n96persist X1: the pending re-age leaves o
     if type(raw.prov.rst)=='table' then M.freeze(raw.prov.rst,d) end
   end
   if type(raw.failed_at)=='table' then
-    for _,x in pairs(raw.failed_at) do
-      if type(x)=='table' then for sid,v in pairs(x) do if num(v) then x[sid]=v+d end end end
+    local mu=type(raw.mute)=='table' and raw.mute or {}
+    for tid,x in pairs(raw.failed_at) do
+      if type(x)=='table' then
+        local row=type(mu[tid])=='table' and mu[tid] or {}
+        for sid,v in pairs(x) do
+          if num(v) then
+            if row[sid]==v then row[sid]=v+d end  -- a13-148 (Codex 148 r3 #4): its silence mark moves with it (see py)
+            x[sid]=v+d
+          end
+        end
+      end
     end
   end
   if type(raw.walk_ep)=='table' then

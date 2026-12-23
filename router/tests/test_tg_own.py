@@ -38,13 +38,13 @@ class Notice(unittest.TestCase):
 
     def test_compact_layout_a(self):
         out = NOTICE['cut-exact']['compact:ru']
-        self.assertEqual(out[:4], ['⚡ Питание пропадало · Свой VPN', '09:54:30 → 09:55:00 включено', '✅ Пара · WG de1538 DE',
+        self.assertEqual(out[:4], ['⚡ Питание пропадало · Свой VPN', '09:54:30 → 09:55:00 включено', '✅ Основной VPN · WG de1538 DE',
                                    '09:56:52 · за 1 м 52 с'])
-        self.assertIn('✅ Полоса netflix · OVPN es45 ES', out)
+        self.assertIn('✅ Линия netflix · OVPN es45 ES', out)
         self.assertIn('🌐 Без интернета: до 2 м 22 с', out)
         i = out.index('⚠ Ошибки')
         self.assertEqual(out[i + 1], 'VPN-OWN-002 (005-015-002)', 'perm first')
-        self.assertTrue(out[i + 4].startswith('Проба трафика') and out[i + 4].endswith(' — 2×'))
+        self.assertTrue(out[i + 4].startswith('Туннель несколько раз подряд не ответил') and out[i + 4].endswith(' — 2×'))
         self.assertIn('VPN-OWN-380 (005-015-380)', out)
         self.assertNotIn('VPN-OWN-052 (005-015-052)', out, 'an info code is no error')
 
@@ -52,8 +52,8 @@ class Notice(unittest.TestCase):
         out = NOTICE['cut-exact']['lamps:ru']
         self.assertEqual(out[0], '🟢 GL-MT3000 · Свой VPN · интернет есть')
         self.assertEqual(out[2], '━━━━━ Каналы ━━━━━')
-        self.assertEqual(out[3:6], ['🟢 Пара (WireGuard)', 'de1538 · Германия', 'поднялся 09:56:52 · за 1 мин 52 с'])
-        self.assertIn('🟡 Полоса c2 (WireGuard)', out, 'loss 25 % = degraded')
+        self.assertEqual(out[3:6], ['🟢 Основной VPN (WireGuard)', 'de1538 · Германия', 'поднялся 09:56:52 · за 1 мин 52 с'])
+        self.assertIn('🟡 Линия c2 (WireGuard)', out, 'loss 25 % = degraded')
         self.assertIn('🔴 VPN-OWN-002 (005-015-002)', out)
         self.assertIn('🟡 VPN-OWN-380 (005-015-380)', out)
         self.assertEqual(out[-2], 'Без интернета до 2 мин 22 с · питание 09:55:00')
@@ -64,7 +64,7 @@ class Notice(unittest.TestCase):
         out = NOTICE['cut-exact']['timeline:ru']
         self.assertEqual(out[:3], ['⚡ GL-MT3000 · Свой VPN · хронология', '09:54:30 последний признак жизни', '09:55:00 питание вернулось'])
         self.assertIn('09:56:10 туннели «Свой VPN» подняты', out)
-        i = out.index('09:56:52 ✅ пара WG de1538 DE')
+        i = out.index('09:56:52 ✅ основной VPN WG de1538 DE')
         self.assertEqual(out[i + 1:i + 3], ['за 1 м 52 с', '09:56:52 🌐 интернет через VPN'])
         self.assertIn('09:59:31 ✅ netflix OVPN es45 ES · за 4 м 31 с', out)
         self.assertEqual(out[-2], 'Итог: без интернета до 2 м 22 с')
@@ -97,46 +97,46 @@ class Notice(unittest.TestCase):
 class Report(unittest.TestCase):
     def test_channels_first_then_codes_then_the_rest(self):
         out = REPORT['own-boot-in']['compact:ru']
-        self.assertEqual(out[0], '✅ Пара · WG de1538 DE')
+        self.assertEqual(out[0], '✅ Основной VPN · WG de1538 DE')
         self.assertEqual(out[1], '09:56:52 · включение питания, за 1 м 52 с · 41 мс · потери 0 %')
-        self.assertEqual(out[2], '⚠ Полоса c2 · WG ro12 RO')
-        self.assertEqual(out[4], '❌ Полоса netflix · OVPN es45 ES')
+        self.assertEqual(out[2], '⚠ Линия c2 · WG ro12 RO')
+        self.assertEqual(out[4], '❌ Линия netflix · OVPN es45 ES')
         self.assertTrue(out[6].startswith('⚠ Ошибки за период'))
-        up = [x for x in out if x.startswith('🌐 Интернет (пара): ')][0]
+        up = [x for x in out if x.startswith('🌐 Интернет (основной VPN): ')][0]
         self.assertIn('отключений: 3', up)
         self.assertIn('самое долгое 2 м 22 с', up)
         self.assertIn('09:55:00 включение питания: без интернета до 2 м 22 с', out)
-        self.assertIn('09:10:00 пара: смена протокола de1538 → es45 (WG → OVPN), 1 м 20 с', out)
-        self.assertIn('09:54:20 c2: прерван отключением питания (переход канала)', out)
+        self.assertIn('09:10:00 основной VPN: смена протокола de1538 → es45 (WG → OVPN), 1 м 20 с', out)
+        self.assertIn('09:54:20 c2: прерван отключением питания (переход)', out)
 
     def test_transitions_and_uptime_of_the_period(self):
         out = REPORT['own-60']['compact:en']
         self.assertEqual(out[1], '09:20:00 · server change in 12.4 s · 41 ms · loss 0 %')
-        self.assertIn('🌐 Internet (pair): 97.4 % · outages: 2 · 1 m 32 s in total · the longest 1 m 20 s · not counted (no time): 1', out)
+        self.assertIn('🌐 Internet (main VPN): 97.4 % · outages: 2 · 1 m 32 s in total · the longest 1 m 20 s · not counted (no time): 1', out)
         self.assertNotIn('bridge on, 3.1 s', ' '.join(x for x in out if x.startswith('🌐')), 'a bridge is no outage')
-        self.assertIn('🌐 Internet (pair): 100 % · outages: 0', REPORT['own-quiet']['compact:en'])
+        self.assertIn('🌐 Internet (main VPN): 100 % · outages: 0', REPORT['own-quiet']['compact:en'])
         self.assertIn('🔀 No transitions', REPORT['own-quiet']['compact:en'])
 
     def test_lamps_and_timeline_reports(self):
         b = REPORT['own-60']['lamps:ru']
-        self.assertEqual(b[:4], ['━━━━━ Каналы ━━━━━', '🟢 Пара (WireGuard)', 'de1538 · Германия',
+        self.assertEqual(b[:4], ['━━━━━ Каналы ━━━━━', '🟢 Основной VPN (WireGuard)', 'de1538 · Германия',
                                  'с 09:20:00 · смена сервера за 12,4 с · 41 мс · потери 0 %'])
         self.assertIn('━━━━━ Итог ━━━━━', b)
         d = REPORT['own-boot-in']['timeline:ru']
-        self.assertTrue(d[-1].startswith('📶 Сейчас: пара 41 мс · 0 %'))
-        self.assertTrue(d[-2].startswith('Итог: интернет (пара) 93,5 %'))
+        self.assertTrue(d[-1].startswith('📶 Сейчас: основной VPN 41 мс · 0 %'))
+        self.assertTrue(d[-2].startswith('Итог: интернет (основной VPN) 93,5 %'))
 
     def test_no_data_lines(self):
-        self.assertEqual(REPORT['own-stale']['compact:en'][0][:60], '❔ no data — the module daemon does not publish its state (th')
+        self.assertEqual(REPORT['own-stale']['compact:en'][0][:60], '❔ no data — the module does not answer (its last data came 1')
         self.assertEqual(REPORT['own-nocore']['compact:ru'][0], '❔ нет данных — модуль не публиковал состояние в этой загрузке')
 
     def test_one_core_state(self):
         """a13-137 F13 (review N-3): Telegram reads the verdicts of the page's core state (core-state.json) only: a fresh core.json without it
         is no current state, and a carrier the page shows as «checking» is never green, whatever its ping"""
         self.assertEqual(REPORT['own-core-without-state']['compact:ru'][0], '❔ нет данных — модуль не публиковал состояние в этой загрузке')
-        self.assertEqual(REPORT['own-60']['compact:ru'][0], '✅ Пара · WG de1538 DE')
-        self.assertEqual(REPORT['own-state-checking']['compact:ru'][0], '⚠ Пара · WG de1538 DE')
-        self.assertEqual(REPORT['own-state-checking']['lamps:ru'][1], '🟡 Пара (WireGuard)')
+        self.assertEqual(REPORT['own-60']['compact:ru'][0], '✅ Основной VPN · WG de1538 DE')
+        self.assertEqual(REPORT['own-state-checking']['compact:ru'][0], '⚠ Основной VPN · WG de1538 DE')
+        self.assertEqual(REPORT['own-state-checking']['lamps:ru'][1], '🟡 Основной VPN (WireGuard)')
         self.assertIn('41 мс · потери 0 %', REPORT['own-60']['compact:ru'][1])  # the probe facts of the core state (41.2 ms rounded)
 
 
@@ -227,7 +227,7 @@ class NoticeEndToEnd(unittest.TestCase):
         state, sent = self.run_notice(item)
         self.assertEqual(len(sent), 1)
         text = sent[0]
-        self.assertTrue(text.startswith('⚡ Питание пропадало · Свой VPN\n09:54:30 → 09:55:00 включено\n✅ Пара · WG de1538 DE\n'
+        self.assertTrue(text.startswith('⚡ Питание пропадало · Свой VPN\n09:54:30 → 09:55:00 включено\n✅ Основной VPN · WG de1538 DE\n'
                                         '09:56:52 · за 1 м 52 с'), text)
         self.assertIn('🌐 Без интернета: до 2 м 22 с', text)
         self.assertTrue(text.endswith('• Линий: 3\n• Скорость: ещё не измерялась'), 'the mode line last (+ the speed, owner 02.12 13:58)')
@@ -297,7 +297,7 @@ class PeriodReport(unittest.TestCase):
         text = sent[0]
         self.assertNotIn('Reserve channel', text)
         self.assertNotIn('PROFILE-INACTIVE', text)
-        self.assertIn('━━━━━ Каналы ━━━━━\n🟢 Пара (WireGuard)\nde1538 · Германия', text)
+        self.assertIn('━━━━━ Каналы ━━━━━\n🟢 Основной VPN (WireGuard)\nde1538 · Германия', text)
 
 
 if __name__ == '__main__':

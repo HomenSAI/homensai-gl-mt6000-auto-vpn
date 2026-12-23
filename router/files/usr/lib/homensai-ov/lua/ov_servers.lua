@@ -1113,6 +1113,20 @@ local function prov_hosts(m,a)
   for _,h in ipairs(I.ov_hosts(e)) do if h.del~=true then k=k+1 end end
   return k
 end
+local function prov_ovpn(m,accs)  -- a13-149: the different OpenVPN hosts of a provider (see py)
+  local seen,k={},0
+  for _,a in ipairs(accs) do
+    if a.kind=='ovpn' then
+      local _,ref=acc_split(a.id)
+      local e=entry(m,ref)
+      for _,h in ipairs(e~=nil and I.ov_hosts(e) or {}) do
+        local x=tostring(h.host)
+        if h.del~=true and not seen[x] then seen[x]=true;k=k+1 end
+      end
+    end
+  end
+  return k
+end
 function M.server_now_phase(model,code,tid,stage)  -- review A02 / round 2 (see py)
   local m=type(model)=='table' and model or {}
   local ovpn=false
@@ -1168,8 +1182,9 @@ function M.providers_view(model,facts)
       local kind=acc_split(a)
       local n=prov_hosts(m,a)
       accs[#accs+1]={id=a,kind=kind,servers=n}
-      if kind=='wg' then nwg=nwg+n else nov=nov+n end
+      if kind=='wg' then nwg=nwg+n end
     end
+    nov=prov_ovpn(m,accs)
     local key='OWN-PROVIDER-SAME-ACCOUNT'
     if p.role~='primary' then local _m;_m,key=PV.set_reserve(m,p.name) end
     local ok=key=='OWN-PROVIDER-PROFILE'

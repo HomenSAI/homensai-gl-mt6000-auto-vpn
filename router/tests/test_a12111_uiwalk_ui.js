@@ -65,12 +65,12 @@ const src=f=>fs.readFileSync(path.join(ROOT,'router/ui',f),'utf8');
   assert(src('ownvpn.js').includes('Пауза сервера после отказа — VPN-OWN-127 (005-015-127)'),'the window column: the code with its number');
   const ov=src('ovservers.js');
   assert(ov.includes("(p==='wg'?' '+acBtn(a):'');}).join(p==='wg'?'<br>':'; ')"),'one WireGuard account a line, its button next to it');
-  assert((ov.match(/class="lbl lnf"/g)||[]).length===3,'«Новая полоса…»: the name, the sites and the place each on its line');
+  assert((ov.match(/class="lbl lnf"/g)||[]).length===3,'«Новая линия…»: the name, the sites and the place each on its line');
   const css=src('ovservers.css')+src('shell.css');
   assert(css.includes('.hvx .svp .legend2>span{display:inline-block;max-width:100%}')&&!css.includes('.hvx .svp .legend2 span{display:inline-flex'),'only the legend items are blocks');
   assert(css.includes('[data-stick-passport] .kv{grid-template-columns:minmax(0,1fr)')&&css.includes('.shtab.shcards[data-shadow-tab] td:first-child{display:block}'),'the phone layout of the passport and the method cell');
   // the built page carries the same CSS (generated ui<N>.css)
   const built=fs.readFileSync(CSS,'utf8');assert(built.includes('legend2>span')&&built.includes('data-stick-histtab'),'the generated stylesheet is rebuilt');
   assert(/keep:true,fn:function\(bg\)\{\s*var p1=/.test(src('shell.js'))||src('shell.js').includes("{t:t('Создать ключ','Create the key'),keep:true,fn:function(bg){"),'the recovery phrase window stays open on a wrong phrase');
-  console.log('PASS: a12-111 UI walk - PIN windows stay on a wrong value, «Флешка» on a phone, codes with numbers, accounts a line, the legend, «Новая полоса»');
+  console.log('PASS: a12-111 UI walk - PIN windows stay on a wrong value, «Флешка» on a phone, codes with numbers, accounts a line, the legend, «Новая линия»');
 })().catch(e=>{console.error(e);process.exit(1);});

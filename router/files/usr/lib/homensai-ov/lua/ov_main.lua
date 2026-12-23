@@ -380,21 +380,34 @@ function App.forget_finish(conf,m,mp)
   if state~='failed' then pcall(E.remove_durable,path) end
   return state
 end
+function App.store_back(conf,torn)  -- -> true | false | nil (unreadable), see py _store_back
+  local m,merr=E.read_file(conf..'/model.json')
+  local mp,perr=E.read_file(conf..'/model.prev.json')
+  if merr~=nil or perr~=nil then return nil end  -- a13-149 (Codex 149 #1): unreadable is not «never written» (see py: OSError)
+  if m==nil then m=mp end  -- owner 01.12 dup: the cut between the rename and the new model.json (see py)
+  local s,serr=E.read_file(conf..'/secrets.json')
+  local sp,sperr=E.read_file(conf..'/secrets.prev.json')
+  if serr~=nil or sperr~=nil then return nil end
+  if m~=nil and mp~=nil then App.forget_finish(conf,m,mp) end  -- security review 111 L-6 (see py)
+  if not torn or m==nil or mp==nil or s==nil or sp==nil or m~=mp or s==sp then return false end
+  return E.replace_durable(conf..'/secrets.prev.json',conf..'/secrets.json')==true
+end
 -- Nano indep p2 X2: a copy torn between secrets.json and model.json -> the previous secrets back (see py store_recover)
 function App.store_recover(conf)
   -- Fable FR73 #3 + Nano a73-fable X1: a live writer of THIS boot = not torn; a stale mark is removed (see py)
-  local wt=E.read_file(conf..'/store.writing')
+  -- a13-149 (Codex 149 #2): only the stale mark of a store_write that had the previous pair whole says «torn» (see py)
+  local wt,werr=E.read_file(conf..'/store.writing')
+  if werr~=nil then return false end
+  local torn=false
   if wt~=nil then
-    local w,b=wt:match('^(%d+) (%S+)')
+    local w,b=wt:match('^%s*(%d+)%s+(%S+)')
     if w and tonumber(w)>0 and b==App.boot_id() and E.read_file('/proc/'..w..'/stat')~=nil then return false end
-    os.remove(conf..'/store.writing')
+    torn=wt:match('^%s*%S+%s+%S+%s*$')~=nil
   end
-  local m,mp=E.read_file(conf..'/model.json'),E.read_file(conf..'/model.prev.json')
-  if m==nil then m=mp end  -- owner 01.12 dup: the cut between the rename and the new model.json (see py)
-  local s,sp=E.read_file(conf..'/secrets.json'),E.read_file(conf..'/secrets.prev.json')
-  if m~=nil and mp~=nil then App.forget_finish(conf,m,mp) end  -- security review 111 L-6 (see py)
-  if m==nil or mp==nil or s==nil or sp==nil or m~=mp or s==sp then return false end
-  return os.rename(conf..'/secrets.prev.json',conf..'/secrets.json')==true
+  local done=App.store_back(conf,torn)
+  if done==nil then return false end
+  if wt~=nil then E.remove_durable(conf..'/store.writing') end  -- the mark goes last
+  return done
 end
 
 local function new_app(conf,ram,out)
@@ -514,6 +527,16 @@ function App:flash_ro_refused(action,reason,more)  -- VPN-OWN-389, once per acti
   return self:say(code,fields)
 end
 function App:owner_write_refused(what)  -- a12-107 (Nano integ107 X1): an owner's save that must persist -> VPN-OWN-389 or nil (see py)
+  if not self:flash_ro() then E.ro_undo_arm() end
+  return self:flash_ro_refused(what,'owner-write')
+end
+function App:owner_write_lost(what,kept)  -- a13-149 (Codex 149 #4): the flash turned read-only at the owner's very write (see py)
+  if not self:flash_ro() then return nil end
+  E.ro_undo()
+  if kept() then return nil end
+  local wt=E.read_file(self:p('store.writing'))
+  if wt~=nil then App.store_back(self.conf,wt:match('^%s*%S+%s+%S+%s*$')~=nil) end  -- the pair back whole (see py)
+  self:secrets_reload()
   return self:flash_ro_refused(what,'owner-write')
 end
 App.RO_RELEASE_EVERY=10
@@ -3300,7 +3323,8 @@ function App:nl_offload()  -- see py nl_offload
 end
 function App:nl_syslog(why,eid)
   local rc,out=self.ctx:run({App.NL_LOGREAD[1],App.NL_LOGREAD[2],App.NL_LOGREAD[3]},nil,256*1024,5)
-  local lines=NL.syslog_pick(rc==0 and type(out)=='string' and out or '')
+  local win=NL.syslog_win(self:nl_load(),eid,self.ctx:clock(),self.ctx:wall())  -- a13-149: only the lines of that loss (see py)
+  local lines=NL.syslog_pick(rc==0 and type(out)=='string' and out or '',win)
   local tag=eid==nil and '-' or tostring(eid)
   self:say(C('OWN-SYSLOG'),{{'why',why},{'id',eid},{'n',#lines},{'rc',rc}})
   for _,line in ipairs(lines) do self:event('syslog '..tag..' '..line) end
@@ -3547,7 +3571,7 @@ function App:trans_reset_take()
   local okw=pcall(E.write_json,d..'/transitions-'..stamp..'.json',old,true)
   if okw then arch='flash' end
   self.trans_sm=Tr.summary_new()
-  if type(old)=='table' and type(old.recent)=='table' then for _,x in ipairs(old.recent) do self.trans_sm.recent[#self.trans_sm.recent+1]=x end end  -- a13-125: the 24 h tiles keep the last day (see py)
+  do local sm0=Tr.summary_clean(old);self.trans_sm.recent,self.trans_sm.d,self.trans_sm.dp=sm0.recent,sm0.d,sm0.dp end  -- a13-125: the 24 h tiles; a13-149 (Codex r6 #6, see py)
   if self:clock_synced() and type(w)=='number' then self.trans_sm.since=math.floor(w) end  -- a13-125 (see py)
   self.trans_dirty=true
   E.write_json(self:r(App.TRANS_FILE),self.trans_sm,false)
@@ -3579,7 +3603,7 @@ function App:trans_done(recs)
   if #recs==0 then return end
   if self.trans_sm==nil then self.trans_sm=self:trans_read() end
   local w=self.ctx:wall()
-  if type(w)~='number' or w<=0 then w=nil else w=math.floor(w) end
+  if type(w)~='number' or w<=0 or not self:clock_synced() then w=nil else w=math.floor(w) end  -- Codex r6 #19
   for _,r in ipairs(recs) do
     self:say(C('OWN-TRANSITION'),Tr.fields(r))
     Tr.add(self.trans_sm,r,w)
@@ -3985,8 +4009,9 @@ App.MODEL_PREV='model.prev.json'  -- owner 01.12 «только с дублем�
 function App:model()
   local m=E.read_json(self:p('model.json'))
   -- Nano a72-1 X1: a model.json without its lists (damaged by hand) is no model (see py ov_main.model)
-  if model_ok(m) then return m end
-  return self:model_restore(m)
+  if model_ok(m) then return Mo.any_country(m) end
+  m=self:model_restore(m)
+  return m~=nil and Mo.any_country(m) or nil
 end
 function App:model_stick()  -- see py model_stick
   local x=E.read_json(self:r(UB.USB_MIRROR))
@@ -4033,7 +4058,7 @@ function App:manual_holds(model,walked)
   local out,keep,same={},{},true
   for _,c in ipairs((model or {}).channels or {}) do
     if c.role=='pair' and raw[c.id]==c.active and c.active~=c.primary then out[c.id]=c.active;keep[c.id]=c.active end
-    if c.role=='pair' and type(c.reserve)=='table' then  -- critic -111 H2 (S12): a hold of a reserve member (see py)
+    if c.role=='pair' and type(c.reserve)=='table' and self.settings.provider_failover~=0 then  -- critic -111 H2 (S12): a hold of a reserve member (see py)
       for _,m in ipairs(c.reserve.members or {}) do if raw[c.id]==m then out[c.id]=m;keep[c.id]=m end end
     end
     -- Fable a1279 M7: the owner's choice is kept while a bridge walks it (walked = ctl.json bridge.from, see py)
@@ -4360,7 +4385,13 @@ function App:walk_freeze_hosts(raw,d)  -- a12-96 (review O1-01): the host record
       for h,v in pairs(st.held) do if type(v)=='number' then st.held[h]=v+d end end
     end
   end
-  for _,t in pairs(self.ov or {}) do move(t.st) end
+  for _,t in pairs(self.ov or {}) do
+    move(t.st)
+    if type(t.ep)=='number' then  -- a13-148 (Codex 148 r4 #3): the silent-login evidence of the current episode moves with walk_ep (see py)
+      if type(t.sil)=='table' and t.sil[1]==t.ep then t.sil[1]=t.ep+d end
+      t.ep=t.ep+d
+    end
+  end
   local cache=self.ovhosts
   if cache==nil then
     local x=E.read_json(self:r(App.OVHOSTS_FILE))
@@ -4411,6 +4442,12 @@ App.RPC_MARK='rpc-lua.json'  -- a12-73: {action, t} before a mutating RPC action
 App.RPC_DIR='/var/run/homensai-vpn'  -- security review 111 L-4 (see py rpc_sweep)
 App.RPC_SWEEP_EVERY=60
 function App:rpc_sweep(where)
+  local t=self.ctx:clock()
+  if where~='rpc' and (self.cmd_sweep_t==nil or t<self.cmd_sweep_t or t-self.cmd_sweep_t>=E.CMD_LEFT_AGE) then  -- a13-149 (C1, see py)
+    self.cmd_sweep_t=t
+    local okc,left=pcall(E.cmd_sweep,self.ram)
+    if okc and left>0 then pcall(self.event,self,'cmd-files-removed '..string.format('%d',left)) end
+  end
   local ok,n=pcall(E.rpc_in_sweep,App.RPC_DIR)
   if ok and type(n)=='number' and n>0 then
     local oks,code=pcall(function() return self:say(C('OWN-RPC-STALE-REMOVED'),{{'n',n},{'where',where}}) end)
@@ -4547,6 +4584,18 @@ function App:ovpn_flight()  -- Fable P6 (see py ovpn_flight)
     if type(t.att)=='table' and t.att[1]==t.ep and type(t.att[2])=='number' and t.att[2]>0 then tried[tid]=t.att[2] end
   end
   return busy,tried
+end
+function App:ovpn_silent()  -- a13-148 (Codex 147 r1 #1 / #4): {member: {episode, n}} of the current episode (see py ovpn_silent)
+  local out={}
+  for tid,t in pairs(self.ov) do
+    local v=t.sil
+    if type(v)=='table' and v[1]~=nil and v[1]==t.ep and type(v[2])=='table' then
+      local n=0
+      for _ in pairs(v[2]) do n=n+1 end
+      if n>0 then out[tid]={v[1],n} end
+    end
+  end
+  return out
 end
 -- a12-111 sessgap (owner 01.12): the exit of the last OpenVPN process of each provider account, RAM only (see py _ovclosed_get)
 App.CLOSED_FILE='ovpn-closed.json'
@@ -5532,6 +5581,11 @@ function App:cmd_lane_put(name,rev,text)
     os.remove(path..'.pending')
     return no('write',r)
   end
+  local lost=self:owner_write_lost('lane-list',function()
+    local x=self:lane_view(name)
+    return x~=nil and table.concat(x.items,'\n')==table.concat(r.items,'\n')
+  end)
+  if lost then return lost,'flash-ro',nil end
   return self:say(C('OWN-STORE-SAVED'),f),nil,r
 end
 
@@ -5895,6 +5949,18 @@ function App:settings_changed(model)
   end
   if not (deep_eq(c['local'] or {},w['local'] or {}) and c.dns==w.dns and (c.conntrack==true)==(w.conntrack==true)
     and deep_eq(c.lanes or {},w.lanes or {}) and deep_eq(c.direct or {},w.direct or {}) and deep_eq(c.carry or {},w.carry or {})) then return true end  -- a12-107: + carry
+  -- a13-149 (Codex r5 #4): the resting reserve's best measured server is installed, not only taken in memory (see py)
+  local now=self.ctx:clock()
+  local due=self.own_plan_t==nil or not (now-self.own_plan_t>=0 and now-self.own_plan_t<App.OWN_PLAN_EVERY)
+  local rdev={}
+  for _,d in ipairs(App.reserve_devs(model)) do rdev[d]=true end
+  local has={}
+  for _,p in ipairs(type(c.peers)=='table' and c.peers or {}) do if type(p)=='table' and p.dev~=nil and rdev[p.dev] then has[p.dev]=p.server or '' end end
+  if due then
+    for _,p in ipairs(w.peers or {}) do
+      if has[p.dev]~=nil and has[p.dev]~=p.server then self.own_plan_t=now;return true end
+    end
+  end
   -- a12-81: the owner's edit changed which tunnels are in the state (see py settings_changed)
   if I.own_of(model).edits~=true or #cl==0 then return false end
   local a,b={},{}
@@ -5902,12 +5968,21 @@ function App:settings_changed(model)
   for i,l in ipairs(w.links) do b[i]=l.dev end
   table.sort(a);table.sort(b)
   if table.concat(a,' ')==table.concat(b,' ') then return false end
-  local now=self.ctx:clock()
-  if self.own_plan_t~=nil and now-self.own_plan_t>=0 and now-self.own_plan_t<App.OWN_PLAN_EVERY then return false end
+  if not due then return false end
   self.own_plan_t=now
   return true
 end
 App.OWN_PLAN_EVERY=10
+function App.reserve_devs(model)  -- a13-149 (see py)
+  local out={}
+  for _,c in ipairs(model.channels or {}) do
+    local r=c.role=='pair' and type(c.reserve)=='table' and c.reserve or {}
+    for _,t in ipairs(model.tunnels or {}) do
+      if contains(r.members or {},t.id) and t.id~=c.active then out[#out+1]=t.dev end
+    end
+  end
+  return out
+end
 function App:own_async(model)
   if I.own_of(model).edits~=true then return Mo.lane_devs(model) end  -- a12-86: lane tunnels never block a settings plan (see py)
   local out={}
@@ -6488,10 +6563,11 @@ function App:cmd_tput_fetch(dev)  -- critic -110 H-1: the name through the tunne
   pcall(E.write_bytes,self:r(App.TPUT_FILE),line..'\n',false)
   return C('OWN-PLAN-NOOP')
 end
-function App:say_hourly(hf,key,code,fields,now)
+App.SHARED_KEY_EVERY=86400  -- a13-146 (see py)
+function App:say_hourly(hf,key,code,fields,now,period)  -- a13-146: + period (see py)
   local once=type(hf.once)=='table' and hf.once or {}
   local t=once[key]
-  if type(t)=='number' and now-t>=0 and now-t<App.ONCE_HOUR then return nil end
+  if type(t)=='number' and now-t>=0 and now-t<(period or App.ONCE_HOUR) then return nil end
   once[key]=now
   hf.once=once
   return self:say(code,fields)
@@ -6509,6 +6585,28 @@ function App:analog_step(model,probes,st,now,hf)
     if type(a)=='string' and wg[a]~=nil and not Mode.is_ovpn(model,a) and not cset[a] then cset[a]=true;carriers[#carriers+1]=a end
   end
   table.sort(carriers)
+  do  -- a13-146 (owner 20.12): two carriers on one WireGuard key - said once a day; a13-148: by the LOCAL public key (see py)
+    local okp,idp=pcall(self.idpub,self,model)
+    if not okp or type(idp)~='table' then idp={} end
+    local ids,order={},{}
+    for _,tid in ipairs(carriers) do
+      local idn=wg[tid].identity
+      if type(idn)=='string' and idn~='' then
+        local k=idp[idn]
+        if type(k)~='string' or k=='' then k='id:'..idn end
+        if ids[k]==nil then ids[k]={};order[#order+1]=k end
+        local l=ids[k];l[#l+1]=tid
+      end
+    end
+    table.sort(order)
+    for _,k in ipairs(order) do
+      if #ids[k]>1 then
+        table.sort(ids[k])
+        self:say_hourly(hf,'shared-key',C('OWN-SHARED-KEY'),{{'tunnels',table.concat(ids[k],',')}},now,App.SHARED_KEY_EVERY)
+        break
+      end
+    end
+  end
   local tids={}
   for tid in pairs(probes) do tids[#tids+1]=tid end
   table.sort(tids)
@@ -6640,6 +6738,7 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
     if type(rx)=='number' then
       local keep={}
       for _,x in ipairs(h.pts) do if now-x[1]<=12 then keep[#keep+1]=x end end
+      if #h.pts==0 or h.pts[#h.pts][2]~=rx then h.still=now end  -- a13-150 M1 (see py)
       keep[#keep+1]={now,rx}
       h.pts=keep
     end
@@ -6690,11 +6789,14 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
       local ti=type(info)=='table' and type(info.tunnels)=='table' and info.tunnels[tid] or {}
       local wan=nil
       if wan_down then wan=false end  -- trio 07.12 (Codex F03): «wan_down and false or nil» was always nil
-      local j=Judge.judge({ping=false,rx10=rx10,hs_age=ti.hs_age,txnorx=p.txnorx==true,sites=fresh and fresh.sites or nil,wan=wan})
-      if fresh~=nil and j.why=='sites' and not fresh.said then
+      local still=fresh and (self.jrx[tid] or {}).still or nil  -- a13-150 M1 (see py)
+      local j=Judge.judge({ping=false,rx10=rx10,hs_age=ti.hs_age,txnorx=p.txnorx==true,sites=fresh and fresh.sites or nil,wan=wan,
+        quiet=still and now-still or nil,age=still and now-fresh.t or nil})
+      if fresh~=nil and (j.why=='sites' or j.why=='address') and not fresh.said then
         local w=fresh.sites
         local fields={{'tunnel',tid},{'answered',w.ok},{'asked',w.asked},{'net',w.net},{'rx_ten',rx10}}
         if w.cache_hits then fields[#fields+1]={'cache_hits',w.cache_hits} end
+        if j.why=='address' then fields[#fields+1]={'addresses',w.addr_net} end
         fresh.said=self:probe_note(j.verdict=='alive' and C('OWN-WEB-CONFIRM-ALIVE') or C('OWN-WEB-CONFIRM-DEAD'),
           fields)
       end
@@ -6707,7 +6809,7 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
       local slow=(need_x or (w0~=nil and now-w0[2]>=Judge.WAIT_MAX)) and seen~=nil and now-seen[2]>=0 and now-seen[2]<Judge.WAIT_MAX
       if slow then need_x=false end
       if (j.need_sites and not slow) or renew or need_x or (j.kind=='traffic' and carriers[tid] and (seen==nil or now-seen[2]>=Judge.TRAFFIC_EVERY)) then
-        due[#due+1]={(j.need_sites or renew or need_x) and 0 or 1,seen and seen[2] or -1,carriers[tid] and 0 or 1,tid,dev,key}
+        due[#due+1]={(j.need_sites or renew or need_x) and 0 or 1,seen and seen[2] or -1,carriers[tid] and 0 or 1,tid,dev,key,it[4]}
       end
       if j.verdict=='alive' or j.verdict=='dead' or j.why=='wan' then self.jwait[tid]=nil end
       if j.verdict=='alive' and j.kind=='active' then
@@ -6738,7 +6840,7 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
     for _,d in ipairs(due) do
       local tid=d[4]
       local slot=pair_reserves and pair_reserves[tid] and 'reserve' or 'main'
-      if not busy[slot] and self.jjob[tid]==nil and self:judge_start(tid,d[5],d[6],now,slot) then
+      if not busy[slot] and self.jjob[tid]==nil and self:judge_start(tid,d[5],d[6],now,slot,d[7]) then
         busy[slot]=true
         self.jlast[d[4]]={d[6],now}
         local q=out[d[4]]
@@ -6771,9 +6873,9 @@ function App.judge_key_of(kp)  -- (see py judge_key_of)
   return kp.pub
 end
 
-function App:judge_start(tid,dev,key,now,slot)
-  local cached=Judge.dns_cached((self.jdns or {})[tid],key,now)
-  local script=Judge.web_script(dev,self.settings.dns_port,nil,cached)
+function App:judge_start(tid,dev,key,now,slot,targets)
+  local cached=Judge.dns_known(self.jlast_ip,(self.jdns or {})[tid],key,now)
+  local script=Judge.web_script(dev,self.settings.dns_port,nil,cached,nil,targets)
   local path=self:judge_spawn(tid,script)
   if path==nil then return false end
   self.jjob[tid]={key=key,start=now,path=path,slot=slot or 'main'}
@@ -6811,14 +6913,7 @@ function App:judge_collect(now)
       if not late then sites=Judge.web_parse(text) end
       if sites~=nil then
         self.jres[tid]={key=job.key,t=job.start,sites=sites,used=false}
-        self.jdns=self.jdns or {}
-        local entry=self.jdns[tid]
-        Judge.dns_forget(text,entry,job.key)
-        local learned=Judge.dns_learn(text,job.start)
-        if next(learned) then
-          if entry==nil or entry.key~=job.key then entry={key=job.key,hosts={}};self.jdns[tid]=entry end
-          for host,x in pairs(learned) do entry.hosts[host]=x end
-        end
+        self:online_dns_learn(tid,job.key,text,job.start)
       end
     end
   end
@@ -6852,11 +6947,24 @@ function App:online_dns_learn(tid,key,text,start)  -- a13-142 F1 (see py online_
   self.jdns=self.jdns or {}
   local entry=self.jdns[tid]
   Judge.dns_forget(text,entry,key)
+  self.jlast_ip=self.jlast_ip or {}  -- a13-150 F16: of any tunnel (see py)
+  for line in string.gmatch(text,'[^\n]+') do if string.sub(line,1,2)=='N ' then self.jlast_ip[string.sub(line,3)]=nil end end
   local learned=Judge.dns_learn(text,start)
   if next(learned) then
     if entry==nil or entry.key~=key then entry={key=key,hosts={}};self.jdns[tid]=entry end
-    for host,x in pairs(learned) do entry.hosts[host]=x end
+    for host,x in pairs(learned) do entry.hosts[host]=x;self.jlast_ip[host]=x end
   end
+end
+
+function App:pin_case(model,st,probes,tid,now)  -- a13-150 F16 (see py)
+  local c={}
+  for _,x in ipairs(type(model)=='table' and model.channels or {}) do if x.role=='pair' then c=x;break end end
+  local mem=type(c.reserve)=='table' and c.reserve.members or {}
+  local s=type(st)=='table' and st or {}
+  if contains(mem,c.active) then s=type(s.prov)=='table' and type(s.prov.rst)=='table' and s.prov.rst or {} end
+  local p=(probes or {})[c.active]
+  local n=type(s.fails)=='table' and tonumber(s.fails[c.active]) or 0
+  return Judge.dns_fresh(self.jlast_ip,now)<Judge.SITE_QUORUM and contains(mem,tid) and not (type(p)=='table' and p.ok==true) and n>=self.settings.fails_needed
 end
 
 function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,st)  -- (see py online_tick)
@@ -6916,7 +7024,8 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
       if not (late or cur==nil or cur[2]~=job.idn) then
         local sites=Judge.web_parse(text,job.only)
         if sites~=nil then self:online_dns_learn(tid,tostring(cur[1])..'#'..tostring(cur[2]),text,job.start) end  -- a13-142 F1 (see py)
-        OL.note(m,tid,tid,cur[3],cur[2],job.only~=nil and 'light' or 'full',sites,self:judge_rx10(tid,now),job.start)
+        OL.note(m,tid,tid,cur[3],cur[2],job.only~=nil and 'light' or 'full',sites,self:judge_rx10(tid,now),job.start,
+          job.pin==true and Judge.addr_proven(text))
       end
     end
   end
@@ -6968,10 +7077,11 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
       local x=tun[tid]
       local only=nil
       if kind=='light' then only=OL.light_site(m,tid) end
-      local cached=Judge.dns_cached((self.jdns or {})[tid],tostring(x[1])..'#'..tostring(x[2]),now)
-      local path=self:judge_spawn(tid,Judge.web_script(x[1],self.settings.dns_port,nil,cached,only))
+      local cached=Judge.dns_known(self.jlast_ip,(self.jdns or {})[tid],tostring(x[1])..'#'..tostring(x[2]),now)
+      local pin=only==nil and self:pin_case(model,st,probes,tid,now)
+      local path=self:judge_spawn(tid,Judge.web_script(x[1],self.settings.dns_port,nil,cached,only,pin and self.settings.probe_targets or nil))
       if path~=nil then
-        jobs[tid]={idn=x[2],start=now,path=path,only=only}
+        jobs[tid]={idn=x[2],start=now,path=path,only=only,pin=pin}
         n=n+1
         OL.started(m,tid,tid,x[3],x[2],now,carriers[tid] and 'carrier' or 'reserve')
       end
@@ -7043,7 +7153,25 @@ function App:prov_attach(full,model,st)
   self.prov_primary=PV.primary_name(full)  -- a12-111 (c): the main provider of the per-provider login lists
   local pv=type(st.prov)=='table' and st.prov or {}
   -- a13-119: the reserve waits on its best MEASURED server (never while the reserve carries; see py)
-  local rank=(pv.on~='reserve' and type(st.loss)=='table') and st.loss or nil
+  local rs=type(pv.rst)=='table' and pv.rst or {}  -- a13-149 (Codex r6 #4): nor while it is walked (see py)
+  local calm=pv.on~='reserve' and pv.dark==nil and next(type(rs.pending)=='table' and rs.pending or {})==nil
+  for _,t in ipairs(full.tunnels or {}) do local n=type(rs.fails)=='table' and rs.fails[t.id] or 0;if type(n)=='number' and n>0 then calm=false end end
+  local rank=(calm and type(st.loss)=='table') and st.loss or nil
+  if rank~=nil then  -- a13-150 (review 2, R2-5, see py)
+    local man=E.read_json(self:p('manual.json'))
+    for _,c in ipairs(full.channels or {}) do
+      local w=c.role=='pair' and type(man)=='table' and man[c.id] or nil
+      if w~=nil and not contains(c.members or {},w) then rank=nil end
+    end
+  end
+  if rank~=nil then  -- a13-150 F9: never a server the reserve's own walk just found dead (see py)
+    local bad,r2={},{}
+    for _,t in ipairs(full.tunnels or {}) do for x in pairs(type(rs.failed_at)=='table' and rs.failed_at[t.id] or {}) do bad[x]=true end end
+    for x in pairs(type(rs.blocked)=='table' and rs.blocked or {}) do bad[x]=true end
+    for _,t in ipairs(full.tunnels or {}) do if t.active then bad[t.active]=nil end end
+    for x,v in pairs(rank) do if not bad[x] then r2[x]=v end end
+    rank=r2
+  end
   local f2=PV.attach_reserve(full,self.settings.reserve_keep,self.settings.reserve_plan,rank)
   for _,c in ipairs(f2.channels) do
     local r=(c.role=='pair' and type(c.reserve)=='table') and c.reserve or nil
@@ -7065,31 +7193,75 @@ function App:prov_attach(full,model,st)
       end
     end
   end
-  return f2,Mo.hold_view(Mo.effective(f2),Ctl.hold_out(st),self:ovpn_countries())
+  return f2,App.reserve_held(Mo.hold_view(Mo.effective(f2),Ctl.hold_out(st),self:ovpn_countries()),Ctl.hold_out(st))
 end
 
 -- a12-111 item 31: the provider move (do 'tier': one route replace) or the reserve's kept tunnel (do 'keep') (see py prov_move)
-function App:prov_move(full,act,st,now,cfg)
+function App.reserve_upped(m,st)  -- the reserve's kept-up members of the provider state (see py)
   local pv=type(st.prov)=='table' and st.prov or {}
-  local m2=full
-  if act['do']=='tier' then m2=Mo.switch_tier(full,act.channel,act.tunnel) end
   local chans={}
-  for _,c in ipairs(m2.channels) do
+  for _,c in ipairs(m.channels) do
     if c.role=='pair' and type(c.reserve)=='table' then
-      local c2={}
+      local c2,r2,up={},{},{}
       for k,v in pairs(c) do c2[k]=v end
-      local r2={}
       for k,v in pairs(c.reserve) do r2[k]=v end
-      local up={}
       for _,x in ipairs(type(pv.up)=='table' and #pv.up>0 and pv.up or c.reserve.keep or {}) do up[#up+1]=x end
       r2.up=up
       c2.reserve=r2
       chans[#chans+1]=c2
     else chans[#chans+1]=c end
   end
-  local m3={}
-  for k,v in pairs(m2) do m3[k]=v end
-  m3.channels=chans
+  local out={}
+  for k,v in pairs(m) do out[k]=v end
+  out.channels=chans
+  return out
+end
+function App:reserve_best_kept(full)  -- a13-149 (Codex r6 #4, see py)
+  local rdev,want={},{}
+  for _,d in ipairs(App.reserve_devs(full)) do rdev[d]=true end
+  for _,t in ipairs(full.tunnels or {}) do if rdev[t.dev] then want[t.id]=t end end
+  local m=self:model()
+  local diff=false
+  for _,t in ipairs(m and m.tunnels or {}) do
+    local w=want[t.id]
+    if w~=nil and w.active~=t.active and contains(t.servers or {},w.active) then t.active=w.active;t.identity=w.identity;diff=true end
+  end
+  if diff then self:save_model(m) end
+end
+function App.reserve_held(m,out)  -- a13-149 (Codex r6 #1, see py)
+  for _,c in ipairs(m.channels or {}) do
+    local h=c.role=='pair' and type(c.reserve)=='table' and Mo.hold_of(c) or nil
+    if h~=nil and not (out or {})[c.id] then
+      local ents={}
+      for i,e in ipairs(m.openvpn or {}) do
+        local home=false
+        if type(e)=='table' and contains(c.reserve.members or {},e.id) then
+          for _,x in ipairs(e.servers or {}) do if type(x)=='table' and x.country==h.country then home=true end end
+        end
+        if home then
+          local e2={}
+          for k,v in pairs(e) do e2[k]=v end
+          e2.countries={h.country}
+          e=e2
+        end
+        ents[i]=e
+      end
+      local m2={}
+      for k,v in pairs(m) do m2[k]=v end
+      m2.openvpn=ents
+      m=m2
+    end
+  end
+  return m
+end
+function App:prov_move(full,act,st,now,cfg)
+  local m2=full
+  if act['do']=='tier' then m2=Mo.switch_tier(full,act.channel,act.tunnel) end
+  local m3=App.reserve_upped(m2,st)
+  for _,x in ipairs(act['do']=='keep' and type(act.down)=='table' and act.down or {}) do  -- a13-149 (Codex r6 #2 / r7 #2, see py)
+    local t=self.ov[x]
+    if t~=nil and (t.dev~=nil or t.job~=nil) then self:ovdown(t,now);self.ovjob[x]=nil end
+  end
   local hs=nil
   if act['do']=='tier' and act.tier=='reserve' then hs=math.max(self.settings.handshake_wait,RESERVE_HS_WAIT) end  -- a13-119 (see py prov_move)
   -- a13-122: the device of the reserve member is ready for the wait (see py prov_move)
@@ -7097,12 +7269,19 @@ function App:prov_move(full,act,st,now,cfg)
   if act['do']=='tier' and act.tier=='reserve' then
     radd={};for _,t in ipairs(m3.tunnels or {}) do if t.id==act.tunnel then radd[#radd+1]=t.dev end end
   end
-  local res=self:converge(m3,self:want(m3),'switch',nil,Mo.others_async(m3,act.tunnel),hs,radd)
+  local adevs=Mo.others_async(m3,act.tunnel)
+  if act.forced==true then for _,t in ipairs(m3.tunnels or {}) do if t.id==act.tunnel then adevs[#adevs+1]=t.dev end end end  -- a13-150 F10 (see py)
+  local res=self:converge(m3,self:want(m3),'switch',nil,adevs,hs,radd)
   local ok=res~=nil and res.phase=='COMMITTED'
+  self.prov_ok=ok
   if ok and act['do']=='tier' then self:save_model(m3) end
+  if ok and act['do']=='tier' and act.tier=='reserve' and type(st.prov)=='table' then st.prov.try_to=nil end  -- a13-150 (Codex r4 B1, see py)
+  if ok and act['do']=='tier' and act.tier=='primary' and act.why~='hold' and act.lane~=true then
+    self:reserve_wait_drop(m3,act.channel,(by_id(full.channels or {},act.channel) or {}).active)  -- a13-150 (review 2, R2-3; Codex r3 A1, see py)
+  end
   if act.quiet then return st end
   local fields={}
-  for _,k in ipairs({'channel','tunnel','tier','why','from_provider','to_provider','tried','seconds','seconds_on_reserve','stable_s','after'}) do
+  for _,k in ipairs({'channel','tunnel','tier','why','from_provider','to_provider','tried','seconds','seconds_on_reserve','stable_s','after','silent'}) do  -- a13-146 (Codex r1 L1): + silent
     if act[k]~=nil then fields[#fields+1]={k,act[k]} end
   end
   local frm=act.from
@@ -7424,6 +7603,10 @@ function App:cmd_import(how)
   local lists=I.own_lists(model,texts.lane_lists,self.conf)
   I.lane_ids(model,texts.route_policy)  -- -81
   self:store_write(model,secrets,lists,how)
+  if how=='import' or how=='refresh' or how=='replace' then
+    local lost=self:owner_write_lost('import-'..how,function() return I.own_rev(self:model() or {})==I.own_rev(model) end)
+    if lost then return lost end
+  end
   local n=0;for _ in pairs(lists) do n=n+1 end
   local f={{'how',how},{'servers',#model.servers},{'tunnels',#model.tunnels+#(model.openvpn or {})},{'lists',n}}
   if d~=nil then f[#f+1]={'added',d.new};f[#f+1]={'gone',d.gone} end
@@ -7483,13 +7666,16 @@ function App:store_write(model,secrets,lists,how,forget)  -- security review 111
   for p in pairs(lists) do paths[#paths+1]=p end
   table.sort(paths)
   for _,p in ipairs(paths) do self:write_text(p,lists[p]) end
-  do local f=io.open(self:p('store.writing'),'w');if f then f:write(tostring(E.pid())..' '..(App.boot_id()~='' and App.boot_id() or '-'));f:close() end end  -- Fable FR73 #3 (see py)
+  local who=tostring(E.pid())..' '..(App.boot_id()~='' and App.boot_id() or '-')
+  do local f=io.open(self:p('store.writing'),'w');if f then f:write(who..' prev');f:close() end end  -- Fable FR73 #3; a13-149: «prev» = nothing torn yet (see py)
   if #fk>0 then E.write_json(self:p(App.FORGET_FILE),{v=1,keys=fk},true) end  -- L-6: the journal BEFORE the previous pair
-  for _,name in ipairs({'model','secrets'}) do  -- Nano indep p2 X2: the previous pair first (see py store_write)
-    local data=E.read_file(self:p(name..'.json'))
+  local whole=true  -- a13-149 (Codex 149 #2): a previous pair that cannot be read or written stops the write here (see py)
+  for _,name in ipairs({'secrets','model'}) do  -- Nano indep p2 X2: the previous pair first (see py store_write)
+    local data,derr=E.read_file(self:p(name..'.json'))
+    if derr~=nil then error(derr,0) end
     if data~=nil then
-      pcall(E.write_bytes,self:p(name..'.prev.json'),data,true,'600')  -- a12-103 flash: the one durable helper (see py)
-    end
+      E.write_bytes(self:p(name..'.prev.json'),data,true,'600')  -- a12-103 flash: the one durable helper (see py)
+    else whole=whole and name=='model' and model_ok(E.read_json(self:p(App.MODEL_PREV))) end
   end
   -- a12-81: the own block, the stable OpenVPN host ids, a higher revision (see py store_write)
   local prev=self:model()
@@ -7499,6 +7685,7 @@ function App:store_write(model,secrets,lists,how,forget)  -- security review 111
   for k in pairs(model) do model[k]=nil end
   for k,v in pairs(up) do model[k]=v end
   model.store={schema=I.STORE_SCHEMA,how=how,t=os.time()}
+  if whole then E.write_bytes(self:p('store.writing'),who,true,'600') end
   E.write_json(self:p('secrets.json'),secrets,true)
   os.execute('chmod 600 '..qsh(self:p('secrets.json')))
   self:save_model(model)
@@ -7506,7 +7693,7 @@ function App:store_write(model,secrets,lists,how,forget)  -- security review 111
     self.forget_state=App.forget_strip(self.conf,fk)
     if self.forget_state~='failed' then pcall(E.remove_durable,self:p(App.FORGET_FILE)) end
   end
-  os.remove(self:p('store.writing'))  -- Fable FR73 #3: the pair is whole again
+  E.remove_durable(self:p('store.writing'))  -- Fable FR73 #3: the pair is whole again; a13-149: durably (see py)
   self.ctx.secrets=secrets
   local keep={}
   for p in pairs(lists) do keep[p]=true end
@@ -7569,6 +7756,10 @@ function App:store_merge(old,fresh,fsec,texts,how)
   local code
   if #added>0 or nl>0 then
     self:store_write(m,sec2,lists,how)
+    if how=='import' or how=='refresh' or how=='replace' then
+      local lost=self:owner_write_lost('import-'..how,function() return I.own_rev(self:model() or {})==I.own_rev(m) end)
+      if lost then return lost end
+    end
     local f={{'how',how},{'servers',#m.servers},{'added',srv},{'lists',nl}}
     if #new>0 then
       local names={}
@@ -8000,9 +8191,11 @@ App.BACKUP_KEEP=3
 function App:copy_backup()
   local d=self.conf..'/'..App.BACKUP_DIR
   os.execute('mkdir -p '..qsh(d)..' && chmod 700 '..qsh(d))
-  local model=E.read_file(self:p('model.json'))
+  local model,merr=E.read_file(self:p('model.json'))
+  if merr~=nil then error('backup read failed',0) end  -- a13-149 (Codex 149 #1): unreadable is not «no copy» (see py: OSError)
   if model==nil then return nil end
-  local secret=E.read_file(self:p('secrets.json'))
+  local secret,serr=E.read_file(self:p('secrets.json'))
+  if serr~=nil then error('backup read failed',0) end
   local function list()
     local got={}
     for _,n in ipairs(E.ro_listdir(d)) do  -- a12-107 (critic M-3): the RAM shadow too
@@ -8789,13 +8982,17 @@ function App:cmd_boot()
   end
   local model=self:model()
   if model==nil then return self:restore('boot-no-model') end
-  local moved
-  model,moved=PV.boot_model(model)  -- critic -111 C1 / M1 (see py)
-  if moved then self:save_model(model) end
+  local routed=self:killswitch_routes(model)  -- a13-148 (CI py39 KillSwitchOffLane): the kill switch FIRST, before any kernel read (see py)
+  local live0=self:kernel(model).observed
+  if live0==nil then live0=self:kernel(model).observed end  -- a13-148 (Codex 148 r1 #6): read once more (see py)
+  if not (live0~=nil and #live0.links>0 and live0.nft_present) then  -- a13-148 (Codex 147 r1 #3): only a COLD boot (see py)
+    local moved
+    model,moved=PV.boot_model(model)  -- critic -111 C1 / M1 (see py)
+    if moved then self:save_model(model) end
+  end
   self:boot_notes(model)
   local full=self:want(model)
-  local routed=self:killswitch_routes(model)
-  local live=self:kernel(model).observed
+  local live=live0  -- a13-148 (Codex 148 r1 #6): ONE observation decides the boot (see py)
   local r0
   if live~=nil and #live.links>0 and live.nft_present then
     r0={phase='COMMITTED',kept=true}  -- a daemon restart in the same boot keeps the live tunnels (see py/ov_main.cmd_boot)
@@ -9039,11 +9236,16 @@ App.RELOAD_FLAG='settings.changed'
 function App:settings_reload()
   local f=self:r(App.RELOAD_FLAG)
   local h=io.open(f,'rb')
-  if not h then return {} end
-  h:close()
-  if not os.remove(f) then return {} end  -- the mark goes first, then the file is read (see py)
+  if h then
+    h:close()
+    if not os.remove(f) then return {} end  -- the mark goes first, then the file is read (see py)
+    self.reload_due=true  -- a13-149 (Codex 149 #3): due until settings.json was read (see py)
+  end
+  if not self.reload_due then return {} end
+  if self.settings_bad then self.reload_due=false;return {} end
   local s=E.read_json(self:p('settings.json'))
-  if self.settings_bad or type(s)~='table' then return {} end
+  if type(s)~='table' then return {} end
+  self.reload_due=false
   local before={}
   for _,k in ipairs(App.RELOAD_KEYS) do before[k]=self.settings[k] end
   for _,k in ipairs(App.RELOAD_KEYS) do
@@ -9412,7 +9614,7 @@ function App:cmd_tick()
   end
   local cfg=self:ctl_cfg()
   raw=self:walk_freeze(self:walk_reage(raw,now,cfg),now)  -- a12-96: NTP after a restore; no aging while the WAN is down (see py)
-  local st=Ctl.prune(raw,now,cfg)
+  local st=PC.prune_tier(raw,now,cfg)  -- a13-150 (Codex r1 A3, see py)
   st._note=raw._note
   full,model=self:prov_attach(full,model,st)  -- a12-111 item 31 (stage D): the reserve tier of the pair (see py)
   -- a12-82 (owner 26.11 «Держать страну»): the ONE filter of the candidates of every held channel (see py); the kernel plan keeps `full`
@@ -9422,7 +9624,8 @@ function App:cmd_tick()
   if k==nil then k,repaired=self:tick_guard(full) end
   if not repaired and k.observed~=nil and self:settings_changed(full) then
     -- Ф2/Ф3: a user setting changed (see py/ov_main.cmd_tick / settings_changed)
-    self:converge(full,self:want(full),'settings',nil,self:own_async(full))
+    local cr=self:converge(full,self:want(full),'settings',nil,self:own_async(full))
+    if cr~=nil and cr.phase=='COMMITTED' then self:reserve_best_kept(full) end  -- a13-149 (see py)
     k=self:kernel(full)
   end
   self:direct_note()
@@ -9464,14 +9667,14 @@ function App:cmd_tick()
       end
     end
   end
-  for _,c in ipairs(model.channels) do  -- a12-111: the reserve's kept WireGuard tunnel is probed every tick (see py)
+  for _,c in ipairs(model.channels) do  -- a12-111: the reserve's kept-up members are probed every tick (see py)
     if c.role=='pair' then
       for _,tid in ipairs(Mo.reserve_up(c)) do
         if not pair_carriers[tid] then pair_reserves[tid]=true end
         local t=by_id(model.tunnels,tid)
-        if t~=nil and not contains(order,tid) then
-          order[#order+1]=tid
-          if contains(devs,t.dev) then items[#items+1]={tid,t.dev,Ctl.probe_timeout(st,tid),self.settings.probe_targets} end
+        if not contains(order,tid) and (t~=nil or Mode.is_ovpn(model,tid)) then
+          order[#order+1]=tid  -- a13-150 F5: the reserve's OpenVPN member too, probed by the executor (see py)
+          if t~=nil and contains(devs,t.dev) then items[#items+1]={tid,t.dev,Ctl.probe_timeout(st,tid),self.settings.probe_targets} end
         end
       end
     end
@@ -9512,7 +9715,7 @@ function App:cmd_tick()
       local p={}  -- trio 07.12 (Codex R2 #1): every field of the probe as in py (passive / held of OpenVPN were lost)
       for k2,v in pairs(g) do if k2~='skip' then p[k2]=v end end
       if p.ok==nil then p.ok=false end
-      p.gen=st.gen
+      p.gen=PC.tier_of(model,tid)=='reserve' and PC.gen_of(st) or st.gen  -- a13-150 F4: each tier counts its own (see py)
       probes[tid]=p  -- №18: the generation the probe was taken in
     end
   end
@@ -9599,6 +9802,7 @@ function App:cmd_tick()
     facts.ovpn_cap=self:ovpn_cap_facts()  -- a12-110 golden3 decision 8: only with its setting on (nil = no cap, see py)
     facts.ovpn_untried=self:ovpn_untried(now)  -- a12-110 / a12-112: the walk of the episode is over (see py; was missing in this twin)
     facts.ovpn_busy,facts.ovpn_tried=self:ovpn_flight()  -- Fable P6 (see py)
+    facts.ovpn_silent=self:ovpn_silent()  -- a13-148 (see py)
     facts.ovpn_try=self:ovpn_try(now)  -- a12-111 probeguard: which probed host a real login may take now (see py)
     facts.ovpn_retry=self:ovpn_retry()  -- a12-111 lanespare: the calm retry of a dead spare (see py)
   end
@@ -9615,7 +9819,7 @@ function App:cmd_tick()
   for _,c in ipairs(model.channels) do  -- a12-111: the reserve tier's facts (see py)
     if c.role=='pair' and type(c.reserve)=='table' then
       local fr={}
-      for _,x in ipairs({'ovpn_next','ovpn_wait','ovpn_fresh','ovpn_untried','ovpn_busy','ovpn_tried'}) do fr[x]=facts[x] end
+      for _,x in ipairs({'ovpn_next','ovpn_wait','ovpn_fresh','ovpn_untried','ovpn_busy','ovpn_tried','ovpn_silent','ovpn_host'}) do fr[x]=facts[x] end
       facts.reserve=fr
     end
   end
@@ -9680,8 +9884,16 @@ function App:cmd_tick()
     local a2={}
     for k,v in pairs(act) do a2[k]=v end
     a2['do']='keep';a2.quiet=true
+    full=App.reserve_upped(full,st)  -- Codex r6 #3 (see py)
+    self.prov_ok=false
     st=self:prov_move(full,a2,st,now,cfg)
-    if Mode.is_ovpn(model,act.tunnel) and self.ov[act.tunnel]==nil then
+    if not self.prov_ok and not Mode.is_ovpn(model,act.tunnel) then
+      st=PC.after_tier(st,act,nil,now,cfg)
+      local a3={}
+      for k,v in pairs(act) do a3[k]=v end
+      a3['do']='held'
+      act=a3
+    elseif Mode.is_ovpn(model,act.tunnel) and self.ov[act.tunnel]==nil then
       st=PC.after_tier(st,act,nil,now,cfg)
       local a3={}
       for k,v in pairs(act) do a3[k]=v end
@@ -9719,6 +9931,7 @@ function App:cmd_tick()
     local res=self:converge(m2,self:want(m2),'switch',nil,Mo.others_async(m2,act.tunnel))
     local ok=res~=nil and res.phase=='COMMITTED'
     if ok then self:save_model(m2) end
+    if ok and act.owner==true then self:set_manual(m2,act.channel,act.tunnel) end  -- a13-150 (Codex r2 A1, see py)
     local verdict=ok;if res==nil then verdict=nil end  -- A81-07: no plan (kernel unread) = no verdict
     st=PC.after_tier(st,act,verdict,now,cfg)
     self:say(code,Ctl.switch_fields(act,res and res.phase or nil))  -- a12-82 L12: + bridge=start|back (see py)
@@ -10532,6 +10745,17 @@ function App:reboot_now()
   return self.ctx:run({'sh','-c',App.REBOOT_CMD})==0
 end
 
+-- a13-150 (MT3000 20.-21.12: the kernel ended processes 11 times for want of memory, once this daemon while every WireGuard was dead): the kernel takes
+-- others first. -500 and not less: a daemon that grew past half of the memory is a candidate again. Its children inherit it (OpenVPN, the DNS)
+App.OOM_ADJ=-500
+App.OOM_FILE='/proc/self/oom_score_adj'
+function App.oom_protect(path)  -- -> written? (no right to lower it = as before)
+  local f=io.open(path or App.OOM_FILE,'w')
+  if not f then return false end
+  local w=f:write(tostring(App.OOM_ADJ))
+  local c=f:close()
+  return w~=nil and c==true
+end
 function App:cmd_daemon()
   self.daemon=true
   self.trans=Tr.new()  -- a12-82: a new daemon = no open transition (see py)
@@ -10539,6 +10763,7 @@ function App:cmd_daemon()
   -- replaces the files under a daemon left running (enabling / restoring) never mixes a new ov_ovrun / ov_ovpn into the old ov_main
   pcall(require,'ov_ovrun')
   self.ctx.lines_max=0  -- Codex 22.11 M6: the daemon logs through the event logger only, nothing kept in memory
+  App.oom_protect()
   self:heartbeat()  -- first thing (F1-X2)
   if self:mode()~='off' then pcall(App.daemon_note,self) end  -- a12-97 R2 / a12-98 G-07: stamped unless the mode is off (see py)
   self:daemon_settle()  -- a12-105 (Nano X2): an enable / a return running in another process - wait for it (see py)
@@ -10770,11 +10995,11 @@ function App:server_now(tid,sid)
     local code
     -- Re-read under lock; reject stale ids and active blocks (see Python).
     if self:mode()~='on' then return self:say(C('OWN-OFF'),{{'action','server_now'},{'tunnel',tid}}) end
-    self:owner_walk_end()  -- a13-131: a new owner command ends an older walk (see py)
     local current=self:model() or {}
     t=by_id(current.tunnels or {},tid);e=by_id(current.openvpn or {},tid)
     if t~=nil then
       if not contains(t.servers or {},sid) then return self:say(C('OWN-UNKNOWN-ID'),{{'tunnel',tid},{'server',sid}}) end
+      self:owner_walk_end()  -- a13-131: a new owner command ends an older walk (see py)
       if Ctl.blocked_for(E.read_json(self:r('ctl.json')),sid,self.ctx:clock())>0 then code=C('OWN-SERVER-EXHAUSTED')  -- a13-131 (see py)
       elseif t.active~=sid then code=self:cmd_server(tid,sid) else code=C('OWN-SERVER-SAME') end
       if code~=C('OWN-JOURNAL-COMMITTED') and code~=C('OWN-SERVER-SAME') then
@@ -10794,6 +11019,7 @@ function App:server_now(tid,sid)
       end
       local old=E.read_json(self:r(App.OWNER_PICK));local now=self.ctx:clock()
       if type(old)=='table' and type(old.t)=='number' and now-old.t>=0 and now-old.t<=App.OWNER_PICK_TTL then self._sn.server='REFUSED';return self:say(C('OWN-GATE-BUSY'),{{'tunnel',tid},{'server',sid},{'why','owner-pick-pending'}}) end
+      self:owner_walk_end()  -- a13-131; a13-150 (Codex r5 R3): only an accepted one (see py)
       E.write_json(self:r(App.OWNER_PICK),{tunnel=tid,server=sid,t=now,want={host=host.host,port=host.port,proto=host.proto}},false)
       self:say(C('OWN-SERVER-CHANGE'),{{'tunnel',tid},{'server',sid},{'owner',true},{'phase','REQUESTED'}})
       self._sn.server='REQUESTED'
@@ -10844,6 +11070,7 @@ function App:owner_walk_start(model,tid,sid)  -- (see py: only a non-carrying me
   for _,c in ipairs(Mo.effective(model or {}).channels or {}) do if c.role=='pair' and contains(c.members or {},tid) then pair=c;break end end
   if t==nil or pair==nil or pair.active==tid or #(t.servers or {})<2 then return false end
   E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=pair.id,tried={sid},t=self.ctx:clock()},false)
+  self:reserve_wait_drop(model,pair.id)
   self:probe_note(C('OWN-OWNER-WALK'),{{'tunnel',tid},{'failed',sid},{'phase','START'}})
   return true
 end
@@ -10881,7 +11108,18 @@ function App:owner_switch_request(model,cid,tid)  -- a13-137 F5: the walk / its 
   else
     E.write_json(self:r(App.OWNER_WALK),{tunnel=tid,channel=cid,tried={},t=now,wait=true},false)
   end
+  self:reserve_wait_drop(model,cid)
   self:probe_note(C('OWN-OWNER-WALK'),{{'tunnel',tid},{'channel',cid},{'phase','START'},{'why','no-fresh-yes'}})
+end
+
+function App:reserve_wait_drop(model,cid,only)  -- a13-150 F19 (Codex r1 A4, see py)
+  local raw=E.read_json(self:p('manual.json'))
+  local c=by_id((model or {}).channels or {},cid)
+  local x=type(raw)=='table' and raw[cid] or nil
+  if c~=nil and x~=nil and not contains(c.members or {},x) and c.active~=x and (only==nil or only==x) then
+    raw[cid]=nil
+    E.write_json(self:p('manual.json'),raw,true)
+  end
 end
 
 function App:owner_walk_allowed(model,t,st,now)  -- (see py owner_walk_allowed)
@@ -11019,7 +11257,11 @@ function App:cmd_switch(cid,tid)
     local fr=PV.attach_reserve(model,self.settings.reserve_keep,self.settings.reserve_plan)
     for _,c in ipairs(fr.channels) do
       if c.id==cid and c.role=='pair' and type(c.reserve)=='table' and contains(c.reserve.members or {},tid) then
+        if self.settings.provider_failover==0 then  -- a13-150 (Codex r2 A2, see py)
+          return self:say(C('OWN-PROVIDER-FAILOVER-OFF'),{{'channel',cid},{'to',tid},{'owner',true},{'phase','REFUSED'}})
+        end
         self:set_manual(fr,cid,tid)
+        self:owner_walk_end()  -- a13-150 F19 (see py)
         return self:say(C('OWN-PROVIDER-FAILOVER'),{{'channel',cid},{'to',tid},{'owner',true},{'phase','REQUESTED'}})
       end
     end
@@ -11029,6 +11271,11 @@ function App:cmd_switch(cid,tid)
     local live=false
     for _,c in ipairs(Mo.effective(model).channels) do if c.id==cid and contains(c.members,tid) then live=true end end
     if not live then code=C('OWN-NOT-MEMBER') end
+  end
+  if code==C('OWN-PLAN-NOOP') then  -- a13-150 F19: the carrier itself takes back a command that still waits (see py)
+    local raw=E.read_json(self:p('manual.json'))
+    if type(raw)=='table' and raw[cid]~=nil and raw[cid]~=tid then self:set_manual(model,cid,tid) end
+    self:owner_walk_end()
   end
   if code~=C('OWN-CHANNEL-SWITCH') then return self:say(code,{{'channel',cid},{'to',tid}}) end
   -- Nano a94ea634/66701483 X1: the same refusal as the tick (131); the checks come from the daemon's view ovpn.json
@@ -12188,6 +12435,8 @@ function App:cmd_mode(sub,version)
     local s=raw or {}
     s.full_control=true;s.full_control_consent=Mode.WARNING_VERSION
     E.write_json(path,s,true)
+    local lost=self:owner_write_lost('confirm',function() return deep_eq(E.read_json(path),s) end)
+    if lost then return lost end
     self.settings.full_control=true;self.settings.full_control_consent=Mode.WARNING_VERSION
     self:off_drop()  -- a94 B2: a new confirmation of the owner ends a pending background off (the consent stays)
     local f={{'warning_version',Mode.WARNING_VERSION},{'service',self:service_set(true)}}
@@ -12421,6 +12670,8 @@ function App:cmd_setting(action,version)
   if type(s.net_mode)=='table' and next(s.net_mode)==nil then s.net_mode=nil end  -- critic 107 LOW: never an empty table that a json
   -- library could write as [] (the py twin would ignore it); absent = the default {} in both twins
   E.write_json(self:p('settings.json'),s,true)
+  local lost=self:owner_write_lost('setting',function() return deep_eq(E.read_json(self:p('settings.json')),s) end)
+  if lost then return lost end
   -- E82-03: the running daemon re-reads the page's keys (settings_reload); a lane's other protocol waits for the next start (see py)
   -- Nano n83edge X2: 'now' only for a key the daemon re-reads (see py)
   local live=kind=='stop' or kind=='net' or (kind=='set' and (in_list(App.RELOAD_KEYS,name) or require('ov_ovpn').PAGE[name]~=nil))  -- a12-107: + net
@@ -12678,6 +12929,8 @@ function App:cmd_edit(req)
     local lists={}  -- a12-111: the site list of a lane the owner created (see py)
     for st,text in pairs(type(r.lists)=='table' and r.lists or {}) do lists[self:lane_own_path(st)]=text end
     if not pcall(self.store_write,self,m,r.secrets,lists,'edit',r.forget) then return no('write',rev) end  -- security review 111 L-6: + the removed keys
+    local lost=self:owner_write_lost('edit',function() return I.own_rev(self:model() or {})==I.own_rev(m) end)
+    if lost then return {done=false,code=lost,why='flash-ro',rev=I.own_rev(self:model() or {}),errors={}} end
     local prev=self:edit_after(r)
     local SAID={add=true,remove=true,enable=true,order=true,mode=true,pin=true,lane=true,lane_remove=true,account_remove=true,lane_create=true,provider=true,provider_reserve=true,sessions=true}  -- a12-111: + provider (ovpn import); + provider_reserve (item 31)
     for _,x in ipairs(r.results) do
@@ -13181,8 +13434,9 @@ function App:status_table()
   for _,s in ipairs(model.servers or {}) do
     if type(s)=='table' and type(s.id)=='string' then
       local tun=nil
-      for _,t in ipairs(model.tunnels or {}) do for _,x in ipairs(t.servers or {}) do if x==s.id and tun==nil then tun=t.id end end end
-      srv[#srv+1]={id=s.id,name=s.label or s.name or json.null,host=s.host or json.null,country=s.country or json.null,usable=s.usable~=false,enabled=PF.on(s),tunnel=tun or json.null}  -- a13-144 E (see py)
+      local tuns={}
+      for _,t in ipairs(model.tunnels or {}) do if contains(t.servers or {},s.id) then tuns[#tuns+1]=t.id;tun=tun or t.id end end
+      srv[#srv+1]={id=s.id,name=s.label or s.name or json.null,host=s.host or json.null,country=s.country or json.null,usable=s.usable~=false,enabled=PF.on(s),tunnel=tun or json.null,tunnels=tuns}  -- a13-144 E (see py)
     end
   end
   local st={code=C('OWN-PLAN-NOOP'),flash_ro=self:flash_ro_view() or json.null,mode=self:mode(),fw=self:fw_backend(),dns_ct=(self.fwct==nil) and json.null or self.fwct,channels=chans,tunnels=tunnels,wan=cs.wan,bridge=cs.bridge,blocked=cs.blocked,
@@ -13276,7 +13530,7 @@ function App:status_table()
   local sl=E.read_json(self:r('stops.json'))
   st.stops.last=type(sl)=='table' and sl or {}
   st.edit_rev=I.own_rev(model)  -- a12-81 (see py)
-  st.transitions=TL.merge(Tr.rows(self:trans_read(),math.floor(self.ctx:wall())),self:tlog_read(),self.ctx:boot_id(),self:trans_read().since)  -- a12-103 flash: + the journal  -- E82-08: + the 24 h summary  -- a12-82: the transition statistics (see py)
+  st.transitions=TL.merge(Tr.rows(self:trans_read(),math.floor(self.ctx:wall()),App.pair_id(model)),self:tlog_read(),self.ctx:boot_id(),self:trans_read().since)  -- a12-103 flash: + the journal  -- E82-08: + the 24 h summary  -- a12-82: the transition statistics (see py)
   st.store=self:store_status(model)  -- -73 indep: the module's own copy and the last «Обновить из GL» / comparison
   SHD.status(self,st)  -- a12-111 shadow (see py)
   OPD.status(self,st,model)  -- a12-111 ovprobe (see py)
@@ -13284,13 +13538,17 @@ function App:status_table()
   TRF.status(self,st)  -- a12-117 stats: st.traffic (see py)
   AP.status(self,st,model)  -- a12-111 nordpool (see py)
   if type(st.settings)=='table' then st.settings.dns_watch=self.settings.dns_watch==0 and 0 or 1 end  -- a12-111 rc4 (see py)
-  local okn,nl=pcall(function() return NL.status_view(E.read_json(self:r(NL.FILE)),E.read_json(self:p(NL.HIST_FILE)),self.ctx:wall()) end)
+  local okn,nl=pcall(function() return NL.status_view(E.read_json(self:r(NL.FILE)),E.read_json(self:p(NL.HIST_FILE)),self.ctx:wall(),App.pair_id(model),self.settings.net_min_s) end)
   if okn and nl~=nil then st.netloss=nl end  -- integ -111: the internet-loss recorder (see py)
   return st
 end
 
 -- a13-137 «ЕДИНОЕ ЯДРО ДАННЫХ» (owner 12.12): the daemon builds the ONE state (ov_state) once per state tick and writes it to RAM whole
 -- (atomic rename); the rpc ownvpn_state gives the file back with its age (ST.serve) and writes nothing. See py state_inputs / state_publish.
+function App.pair_id(model)  -- (see py)
+  for _,c in ipairs(type(model)=='table' and model.channels or {}) do if type(c)=='table' and c.role=='pair' then return c.id end end
+  return nil
+end
 App.STATE_FILE='core-state.json'  -- NOT state.json: that is the APPLIED plan (routing)
 App.STATE_KERNEL_AGE=10
 function App:state_inputs(st,model,source)
@@ -13358,7 +13616,7 @@ function App:state_build(source)
       if row.server and proof[row.tunnel]==row.server then row.sites_confirmed=true end
     end
     for tid,row in pairs(st.ovpn or {}) do
-      if type(row)=='table' and row.code=='VPN-OWN-126' and self.ovacct then
+      if type(row)=='table' and row.verdict~='alive' and row.connecting~=true and self.ovacct then  -- a13-149 (see py)
         local until_t=(self.ovacct[self:ovacct_key(tid)] or {})['until']
         if type(until_t)=='number' and until_t>inp.now then row.auth_wait_s=math.floor(until_t-inp.now)+1 end
       end

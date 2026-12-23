@@ -755,6 +755,7 @@ class Tunnel:
         self.said, self.dead_at, self.blamed, self.again = None, None, None, None
         self.ep = None  # a12-83 R82-06: the start of this member's current failure episode (ov_ctl walk_ep, set by the daemon)
         self.att = None  # a12-84: [episode, n] - the number of the host attempts of this member in its current failure episode (VPN-OWN-290)
+        self.sil = None  # a13-148: [episode, {host: True}] - the hosts whose login failed by the network in that episode (ovpn_silent)
         self.ok_at, self.ext = None, {}  # a12-98 O-1: the last alive verdict of the carrier; {host: time of its last external-death retry}
         self.stale = None  # a12-98: the launch drift of an ADOPTED process (ov_ovpn.argv_drift) until the daemon restarted it once
         # a12-108 (stand -106 restart82: ovo3 adopted, 15 s later VPN-OWN-244 why=dead without a reason): adopted = [dev, when] of the
@@ -1044,6 +1045,11 @@ class Tunnel:
             f['why'] = 'auth' if res.get('auth') else 'start' if job.get('start_err') else 'cmd' if res.get('cmd_failed') else \
                 'probe' if res.get('code') == C('OWN-OVPN-PROBE-FAIL') else 'silent' if res.get('unreached') else 'down'
         self.log(C('OWN-OVPN-HOST-TRY'), {k: v for k, v in f.items() if v is not None})  # an absent value is absent on both twins
+        if not f['ok'] and f.get('why') in ('silent', 'down', 'probe') and isinstance(job.get('host'), str) and \
+                res.get('code') != C('OWN-OVPN-UNRUNNABLE'):  # a13-148 (Codex 147 r1 #4 / 148 r1 #5): never a local launch refusal
+            if self.sil is None or self.sil[0] != self.ep:
+                self.sil = [self.ep, {}]
+            self.sil[1][job['host']] = True
         if res.get('session_limit') is True:  # a12-111 (c): Proton refused - the account is connected elsewhere (one connection)
             self.log(C('OWN-PROVIDER-SESSION-LIMIT'), {'tunnel': self.entry.get('id'), 'server': s.get('id'), 'provider': self.entry.get('provider')})
 

@@ -1,6 +1,6 @@
 -- HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
 -- a12-117 stats: the Lua side of test_ov_traffic117.py. One JSON case on stdin -> one JSON result on stdout.
---   seq    ov_traffic.tick over steps ({m=mono, w=wall|null, rx, tx} | {restart=true}) -> {saved, view} (view at case.wall)
+--   seq    ov_traffic.tick over steps ({m=mono, w=wall|null, devs={name={rx,tx}}} | {restart=true}) -> {saved, view} (view at case.wall)
 --   clean  ov_traffic.clean of each input -> saved
 -- usage: lua5.1 ov_driver_traffic117.lua <dir of the module's lua files>
 local dir=arg[1]
@@ -21,7 +21,7 @@ if case.op=='seq' then
   local tr=T.new()
   for _,st in ipairs(case.steps) do
     if st.restart then tr=T.clean(strip(json.decode(json.encode(T.saved(tr)))))
-    else T.tick(tr,st.m,st.w,st.rx,st.tx) end
+    else T.tick(tr,st.m,st.w,st.devs) end
   end
   print(json.encode({saved=T.saved(tr),view=T.view(tr,case.wall)}))
 elseif case.op=='clean' then

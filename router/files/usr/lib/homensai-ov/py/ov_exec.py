@@ -236,7 +236,42 @@ def _ro_gone(sh):
     return os.path.exists(sh + RO_GONE)
 
 
+RO_UNDO = []  # a13-149 (Codex 149 #4): [(shadow, its bytes | None, its «gone» mark)] before each shadow write since ro_undo_arm()
+
+
+def ro_undo_arm():
+    """a13-149: an owner's save begins (ov_main.owner_write_refused) - what it puts into the RAM shadow can be taken back (ro_undo). Armed only
+    while the flash still looks writable: the module's own runtime writes are never collected."""
+    RO_UNDO[:] = [None]
+
+
+def _ro_note(sh):
+    if not RO_UNDO or any(x is not None and x[0] == sh for x in RO_UNDO):
+        return
+    try:
+        with open(sh, 'rb') as f:
+            old = f.read()
+    except OSError:
+        old = None
+    RO_UNDO.append((sh, old, _ro_gone(sh)))
+
+
+def ro_undo():
+    """The shadow as it was at ro_undo_arm(): the files read as on flash again."""
+    todo, RO_UNDO[:] = [x for x in RO_UNDO if x is not None], []
+    for sh, old, gone in reversed(todo):
+        for p, data in ((sh, old), (sh + RO_GONE, b'' if gone else None)):
+            try:
+                if data is None:
+                    os.remove(p)
+                else:
+                    _write_bytes(p, data, False)
+            except OSError:
+                pass
+
+
 def _ro_write(sh, data, mode):
+    _ro_note(sh)
     _write_bytes(sh, data, False, mode)
     try:
         os.remove(sh + RO_GONE)
@@ -245,6 +280,7 @@ def _ro_write(sh, data, mode):
 
 
 def _ro_mark_gone(sh):
+    _ro_note(sh)
     try:
         os.remove(sh)
     except OSError:
@@ -335,6 +371,8 @@ def _ro_replace(src, dst):
     ss, ds = ro_path(src), ro_path(dst)
     if ss is None or ds is None or _ro_gone(ss):
         return False
+    _ro_note(ds)
+    _ro_note(ss)
     if os.path.exists(ss):
         os.makedirs(os.path.dirname(ds), mode=0o700, exist_ok=True)
         os.replace(ss, ds)
@@ -506,6 +544,36 @@ def rpc_in_sweep(d, now=None, age=RPC_IN_AGE):
         return 0
     for name in names:
         if not name.startswith('rpc-in.') or len(name) > 64:
+            continue
+        path = os.path.join(d, name)
+        try:
+            st = os.lstat(path)
+            if not stat.S_ISREG(st.st_mode) or now - st.st_mtime < age:
+                continue
+            os.remove(path)
+            n += 1
+        except OSError:
+            continue
+    return n
+
+
+CMD_LEFT_AGE = 3600  # s: longer than any deadline of Ctx.run (the longest is 600 s; the watcher kills the command even without its parent)
+_CMD_LEFT = re.compile(r'\.cmd-([0-9]{1,10})-[0-9-]{1,40}\.(?:in|out|err|to)\Z')
+
+
+def cmd_sweep(d, now=None, age=CMD_LEFT_AGE):
+    """a13-149 (self-audit 22.12 C1: 32 files of 5 days in the RAM dir): the files of one command (.cmd-<pid>-<time>-<n>.in / .out / .err / .to,
+    Ctx.run of the Lua twin) stay when the process was killed before it removed them. Removed: only when that process is gone AND the
+    file was not written for `age` s. Only the top level of d, only regular files, never through a link. -> how many were removed."""
+    now = time.time() if now is None else now
+    n = 0
+    try:
+        names = sorted(os.listdir(d))
+    except OSError:
+        return 0
+    for name in names:
+        m = _CMD_LEFT.match(name)
+        if m is None or os.path.exists('/proc/%s' % m.group(1)):
             continue
         path = os.path.join(d, name)
         try:

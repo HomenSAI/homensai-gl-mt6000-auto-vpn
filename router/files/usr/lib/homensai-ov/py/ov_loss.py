@@ -165,13 +165,21 @@ def parse(out, batch):
     return {h: [tx[h], rtt[h] if h in rtt and tx[h] < 100 else -1] for h in batch if h in tx}
 
 
-def merge(doc, got, now):
-    """The result file with one batch's answers added (measured at `now`)."""
+def pair_s(every_, total):
+    """a13-149 (audit A7): how old the previous measurement may be to make «two bad rounds in a row» with a new one - the freshness of a
+    measurement, for every round a long list needs (MAX_TARGETS endpoints per round)"""
+    n = total if _num(total) and total > 0 else 0
+    return stale_s(every_) * max(1, int(math.ceil(n / float(MAX_TARGETS))))
+
+
+def merge(doc, got, now, pair=STALE_S):
+    """The result file with one batch's answers added (measured at `now`). a13-149 (audit A7): a previous measurement older than `pair` s
+    (pair_s; the probe was off / no WAN meanwhile) is no previous round."""
     d = dict(doc) if isinstance(doc, dict) else {}
     hosts = dict(d['hosts']) if isinstance(d.get('hosts'), dict) else {}
     for h in sorted(got):
         o = hosts.get(h)  # a12-113: the previous measurement's loss rides along (-1 = none / no data)
-        pv = o[0] if isinstance(o, list) and len(o) >= 3 and _num(o[0]) and _num(o[1]) and not nodata(o) else -1
+        pv = o[0] if isinstance(o, list) and len(o) >= 3 and all(_num(v) for v in o[:3]) and not nodata(o) and 0 <= now - o[2] <= pair else -1
         hosts[h] = [got[h][0], got[h][1], now, pv]
     d['hosts'] = hosts
     return d

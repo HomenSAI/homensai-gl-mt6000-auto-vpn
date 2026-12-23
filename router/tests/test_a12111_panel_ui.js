@@ -58,7 +58,7 @@ function page(lang,base,ms){const P=load({lang});const s=JSON.parse(JSON.stringi
     assert(/data-ploss="nd"/.test(P.T.B['sh.ploss']()),lang+' no netloss yet = no data');
     const Q=page(lang,F,s=>{s.netloss={day:2,week:5,last:{w0:1764600000,ds:413,cause:'server',code:'VPN-OWN-054'}};});
     const lo=strip(Q.T.B['sh.ploss']());
-    assert(/data-ploss="last"/.test(Q.T.B['sh.ploss']())&&lo.includes(W('41 с','41 s'))&&lo.includes(W('сервер','the server'))&&/VPN-OWN-054 \(005-015-054\) — /.test(lo)&&lo.includes(W('за сутки: 2','today: 2')),lang+' the last loss: '+lo);
+    assert(/data-ploss="last"/.test(Q.T.B['sh.ploss']())&&lo.includes(W('41 с','41 s'))&&lo.includes(W('VPN-сервер перестал отвечать','the VPN server stopped answering'))&&/VPN-OWN-054 \(005-015-054\) — /.test(lo)&&lo.includes(W('за 24 часа: 2','in 24 hours: 2')),lang+' the last loss: '+lo);
     assert(/data-ploss="none"/.test(page(lang,F,s=>{s.netloss={day:0,week:0};}).T.B['sh.ploss']()),lang+' recorded, none yet');
     // no module answer: no invented channel
     const N=load({lang,ownUnread:true});N.T.HV.page='panel';N.T.snap();

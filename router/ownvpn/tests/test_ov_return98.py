@@ -416,8 +416,8 @@ class Sources(unittest.TestCase):
     def test_codes_are_new_and_described(self):
         for k, n in (('OWN-GL-HOLD-RAISE', '370'), ('OWN-NET-WAIT', '371'), ('OWN-GL-RECORDS-STALE', '372')):
             self.assertEqual(C(k), 'VPN-OWN-' + n)
-        self.assertIn('without a time limit', ov_codes.CODES['VPN-OWN-262']['en'])
-        self.assertIn('when=hold-end', ov_codes.CODES['VPN-OWN-158']['en'])
+        self.assertIn('The internet is closed until the GL VPN answers', ov_codes.CODES['VPN-OWN-262']['en'])  # no time limit (a13-149 texts)
+        self.assertIn('Check the VPN page of GL', ov_codes.CODES['VPN-OWN-158']['en'])
 
     def test_the_init_never_releases_by_time(self):
         t = (PKG / 'service' / 'homensai-ov.init').read_text(encoding='utf-8')

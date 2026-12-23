@@ -89,6 +89,31 @@ local function numlist(v)
   return o
 end
 
+M.SPARE_WAIT=30  -- a13-149 (Codex r5 #3 / #8, see py)
+function M.standing(model,tid,hosts)  -- the server / OpenVPN host a member stands on, '' = not known (see py)
+  for _,t in ipairs(model.tunnels or {}) do if t.id==tid then return type(t.active)=='string' and t.active or '' end end
+  local x=type(hosts)=='table' and hosts[tid] or nil
+  return type(x)=='string' and x or ''
+end
+function M._spare_unconfirmed(model,s,probes,c,tid,now,need,hosts)  -- an unconfirmed spare of a dead carrier: waited for, then not answering (see py)
+  s.unc=s.unc or {}
+  local u=s.unc
+  local car=c and c.active or nil
+  local mem=false
+  for _,x in ipairs(c and c.members or {}) do if x==tid then mem=true end end
+  if not mem or tid==car then return false end
+  local p=probes[tid]
+  local pc=car~=nil and probes[car] or nil
+  local alive=false
+  if type(pc)=='table' then alive=pc.ok==true else alive=pc==true end
+  alive=alive and M._fresh_answer(probes,car)
+  if type(p)~='table' or p.held or alive or (u[tid]==nil and (s.fails[car] or 0)<need) then u[tid]=nil;return false end
+  if p.ok==true and M._fresh_answer(probes,tid) then u[tid]=nil;return false end
+  local sid=M.standing(model,tid,hosts)
+  if u[tid]==nil or u[tid][1]~=sid or u[tid][2]>now then u[tid]={sid,now} end
+  return now-u[tid][2]>=M.SPARE_WAIT
+end
+
 function M._judge_wait(s,tid,now,gen)  -- a13-130 judge (see py _judge_wait; trio 07.12: a new generation = a new wait)
   s.wsite=s.wsite or {}
   s.wsgen=s.wsgen or {}
@@ -234,6 +259,18 @@ local function st_of(st)
   local tk={}  -- a12-112 F3: {sid: taken on a check's answer at} (see py)
   for k,v in pairs(type(st.ttake)=='table' and st.ttake or {}) do if type(k)=='string' and num(v) then tk[k]=v end end
   if next(tk)~=nil then out.ttake=tk end
+  local rc={}  -- a13-148: {tid: its last recovery attempt (recover_live)} (see py)
+  for k,v in pairs(type(st.rcv)=='table' and st.rcv or {}) do if type(k)=='string' and num(v) then rc[k]=v end end
+  if next(rc)~=nil then out.rcv=rc end
+  local mu={}  -- a13-148 (Codex 147 r1 #4): mute {tid: {sid: t}} - no handshake (see py)
+  for k,v in pairs(type(st.mute)=='table' and st.mute or {}) do
+    if type(k)=='string' and type(v)=='table' then
+      local x={}
+      for a,b in pairs(v) do if type(a)=='string' and num(b) then x[a]=b end end
+      if next(x)~=nil then mu[k]=x end
+    end
+  end
+  if next(mu)~=nil then out.mute=mu end
   local pz={}  -- walkfix R2: {tid: first failed active probe in a row} (see py)
   for k,v in pairs(type(st.pas)=='table' and st.pas or {}) do if type(k)=='string' and num(v) then pz[k]=v end end
   if next(pz)~=nil then out.pas=pz end
@@ -299,6 +336,11 @@ local function st_of(st)
     end
   end
   if next(hd)~=nil then out.hold=hd end
+  local un={}  -- a13-149: {spare tid: {server, unconfirmed since}} (see py)
+  for k,v in pairs(type(st.unc)=='table' and st.unc or {}) do
+    if type(k)=='string' and type(v)=='table' and #v==2 and type(v[1])=='string' and num(v[2]) then un[k]={v[1],v[2]} end
+  end
+  if next(un)~=nil then out.unc=un end
   if type(st.prov)=='table' then out.prov=st.prov end  -- a12-111 item 31: the provider level's own state, carried untouched (see py)
   return out
 end
@@ -462,6 +504,23 @@ local function mark_failed(s,tid,sid,now)
     s.failed_at=s.failed_at or {}
     s.failed_at[tid]=s.failed_at[tid] or {}
     s.failed_at[tid][sid]=now
+  end
+end
+M.MUTE_KEEP=3600  -- a13-148 (see py)
+M.RECOVER_EVERY=60  -- a13-148 (see py)
+-- a13-148 (Codex 147 r1 #4): server sid gave NO handshake on tunnel tid now (see py _mark_mute)
+local function mark_mute(s,tid,sid,now)
+  if type(tid)=='string' and type(sid)=='string' and sid~='' then
+    s.mute=s.mute or {}
+    s.mute[tid]=s.mute[tid] or {}
+    s.mute[tid][sid]=now
+    for _,k in ipairs(keys(s.mute)) do  -- Codex 148 r1 #4: every row is pruned (see py)
+      local row=type(s.mute[k])=='table' and s.mute[k] or {}
+      local old={}
+      for x,t in pairs(row) do if not num(t) or now-t>M.MUTE_KEEP then old[#old+1]=x end end
+      for _,x in ipairs(old) do row[x]=nil end
+      if next(row)~=nil then s.mute[k]=row else s.mute[k]=nil end
+    end
   end
 end
 local function answer_void(s,tid,sid,now)  -- a12-112 F3: taken on a check's answer, that real attempt failed, its block runs (see py)
@@ -985,6 +1044,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
         end
       end
     end
+    if wan~=false and M._spare_unconfirmed(model,s,probes,c,tid,now,cfg.fails_needed,facts.ovpn_host) then ok=false end  -- a13-149 (see py)
     local fk=type(probes[tid])=='table' and probes[tid].force or nil
     if fk~=nil and M.FORCE_KEYS[fk] and ok then forced[tid]=fk end  -- a12-110 golden3 H-2: a signal on a WORKING tunnel (see py)
     parsed[tid]={ok=ok,rtt=rtt,hs=hs,txnorx=txnorx,gen=gen}
@@ -999,6 +1059,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     s.stats[tid]=x
   end
   if s.pas~=nil and next(s.pas)==nil then s.pas=nil end
+  if wan==false or (s.unc~=nil and next(s.unc)==nil) then s.unc=nil end
   local resolved={}
   if wan==false then
     s.pas=nil  -- walkfix R2 (see py)
@@ -1046,9 +1107,13 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     local cold_try=(p[1]=='server' or p[1]=='restart') and cold_at(s,p[3],cfg) and is_wg(model,tid)  -- a12-102 (see py)
     local wait=cold_try and math.max(cfg.pending_wait,cfg.wan_cold_wait) or cfg.pending_wait
     local ok
-    local jw=type(probes[tid])=='table' and probes[tid].wait_sites and M._judge_wait(s,tid,now,M._judge_ident(model,tid))
-      and now-p[3]<cfg.pending_wait+J.WAIT_MAX  -- trio R6/R7: one bounded deferral per attempt (see py)
-    if oks>=need_ok then ok=true elseif oks==0 and now-p[3]>=wait and not jw then ok=false end
+    if oks>=need_ok then ok=true
+    elseif oks==0 and now-p[3]>=wait then
+      -- trio R6/R7: one bounded deferral per attempt, pending_wait + WAIT_MAX from its start (see py). a13-150 F15: asked only here, as in py -
+      -- asked every tick it started the wait with the attempt and the attempt was judged 10 s early
+      if not (type(probes[tid])=='table' and probes[tid].wait_sites and M._judge_wait(s,tid,now,M._judge_ident(model,tid))
+        and now-p[3]<cfg.pending_wait+J.WAIT_MAX) then ok=false end
+    end
     if ok==nil then
       p[4]=oks
     else
@@ -1057,6 +1122,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
       done_now[#done_now+1]=tid
       local aa=async_action(p[1],tid,p[2],oks,p[6])
       if cold_try then aa.cold=true end
+      if not ok and pr~=nil and num(pr.hs) and pr.hs<M.HS_FRESH then aa.hs_fresh=true end  -- a13-148 (Codex 148 r1 #3, see py)
       s=M.after(s,aa,ok,now,cfg,model)  -- timeout = dead
       resolved[#resolved+1]={tunnel=tid,['do']=p[1],server=p[2],ok=ok}
     end
@@ -1083,7 +1149,11 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     end
     if before<need and s.fails[tid]>=need then
       local dt=by_id(model.tunnels,tid)
-      if dt~=nil and not (cold_now and is_wg(model,tid)) then mark_failed(s,tid,dt.active,now) end  -- a12-72e FIX; a12-102: never cold (see py)
+      if dt~=nil and not (cold_now and is_wg(model,tid)) then
+        mark_failed(s,tid,dt.active,now)  -- a12-72e FIX; a12-102: never cold (see py)
+        local h0=parsed[tid].hs
+        if h0==nil or h0>=M.HS_FRESH then mark_mute(s,tid,dt.active,now) end  -- a13-148 (Codex 148 r2 #3, see py)
+      end
       local hs=parsed[tid].hs
       local code
       if parsed[tid].txnorx then code=C('OWN-TX-NO-RX')
@@ -1280,6 +1350,25 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     end
     return a
   end
+  local function recover_live(tid)  -- a13-148 (Codex 147 r1 #5): a BLOCKED server of dead WireGuard member tid answered again (see py)
+    local t=by_id(model.tunnels or {},tid)
+    local ok=(s.warm or {}).ok or {}
+    if t==nil or (t.kind or 'wg')~='wg' or s.pending[tid]~=nil or next(ok)==nil then return nil end
+    local r=(s.rcv or {})[tid]
+    if num(r) and now-r>=0 and now-r<M.RECOVER_EVERY then return nil end
+    local fa=(s.failed_at or {})[tid] or {}
+    local tv=s.tvoid or {}
+    for _,x in ipairs(Mo.ranked(model,tid,{now=now,blocked={},avoid_hosts=M.walk_avoid(model,tid)})) do
+      local o,b=ok[x],s.blocked[x]
+      if x~=t.active and num(o) and now-o>=0 and now-o<cfg.walk_fresh and num(b) and b>now then
+        local st_=s.strikes[x]
+        local last=num(fa[x]) and fa[x] or 0
+        if type(st_)=='table' and num(st_[2]) and st_[2]>last then last=st_[2] end
+        if o>last and warm_state(s,x,now,cfg)=='live' and not (tv[x]~=nil and tv[x][2]>now) then return x end
+      end
+    end
+    return nil
+  end
   local function budget(tid)  -- Ф3: per tunnel; a12-73: the rule budget_optional (see py)
     local wait=M.budget_of(s,tid,now,cfg,cfg.budget_optional)
     if wait~=nil and (S.decide('budget_optional',{wait=wait,ev=s.ev,extra={tunnel=tid}},cfg)) then return nil end
@@ -1448,7 +1537,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     if br~=nil then
       local inside=false
       for _,m in ipairs(others) do if m==br.from then inside=true end end
-      if not inside then s.bridge=nil;br=nil end
+      if not inside or owner_held then s.bridge=nil;br=nil end  -- a13-150 (Codex r4 A1, see py)
     end
     if br~=nil then
       local bf=br.from
@@ -1492,6 +1581,20 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     end
     for _,m in ipairs(others) do
       if dead(m) then
+        local rx=nil
+        if not ovpn_known(m) then rx=recover_live(m) end  -- a13-148 (Codex 147 r1 #5): a blocked server answered again (see py)
+        if rx~=nil then
+          local a=M.gate(s,{['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=m,server=rx,recover=true},now,cfg,facts,false,later,model)
+          if a~=nil then
+            local wait=budget(m)
+            if wait~=nil then act.code=C('OWN-BUDGET');act.tunnel=m;act.retry_at=wait;act.rule='budget_optional';return act,s end
+            launch(a)
+            s.rcv=s.rcv or {};s.rcv[m]=now
+            s.ttake=s.ttake or {};s.ttake[rx]=now  -- its failure voids the answers (see py)
+            act.optional=true
+            return act,s
+          end
+        end
         local a=repair(m)
         if a then
           local wait=budget(m)
@@ -2037,6 +2140,12 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
       s.silent[sid]=nil;s.cool[sid]=nil
       if not action.lane then s.run={} end  -- a12-110 golden3 X4: a lane's success never clears the pair's run (see py)
       s.good[tid]=sid
+      local mu=s.mute and s.mute[tid] or nil
+      if mu and mu[sid]~=nil then  -- a13-148 (Codex 148 r1 #4): it answered - its old silence never counts again (see py)
+        mu[sid]=nil
+        if next(mu)==nil then s.mute[tid]=nil end
+        if next(s.mute)==nil then s.mute=nil end
+      end
       local fa=s.failed_at and s.failed_at[tid] or nil
       if fa and fa[sid]~=nil then  -- a12-72e FIX: it answered - no longer a failed one for the walk
         s.again=s.again or {};s.again[tid]=sid  -- F79-1: a failed one answers again (see py)
@@ -2075,6 +2184,9 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
       return s
     end
     if diag==C('OWN-HS-COOKIE') then cool(s,sid,now,cfg);if not action.lane then s.run={} end;return s end  -- golden3 X4 (see py)
+    if (diag==C('OWN-HS-SILENT') or diag==C('OWN-HS-OTHER')) and not action.hs_fresh then
+      mark_mute(s,tid,sid,now)  -- a13-148 (Codex 148 r2 #1): the counters prove no answer (see py)
+    end
     if num(silent) then
       local prev=s.silent[sid]
       local total=((prev and now-prev[2]<cfg.silent_forget) and prev[1] or 0)+silent
@@ -2085,6 +2197,9 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
         return s
       end
       s.silent[sid]=nil
+    end
+    if diag==nil and not action.hs_fresh then
+      mark_mute(s,tid,sid,now)  -- a13-148 (Codex 147 r1 #4 / 148 r1 #3): no counters - only after the slow verdict (see py)
     end
     local prev=s.strikes[sid]
     local n=1
@@ -2651,6 +2766,40 @@ function M.warm_note(st,sid,ok,now,cfg)
 end
 
 -- the next spare server to probe in the background -> {tunnel=,server=} | nil (see py warm_pick)
+M.RECOVER_PROBE_EVERY=60  -- a13-148 (see py)
+local function recover_pick(model,s,now,cfg,w)  -- a13-148 (Codex 148 r1 #1): a blocked server of a dead WireGuard member behind a carrier (see py _recover_pick)
+  local need=cfg.fails_needed
+  local best,bk=nil,nil  -- Codex 148 r2 #2: the least recently checked eligible server (see py)
+  local function less(k1,k2)
+    for i=1,4 do if k1[i]~=k2[i] then return k1[i]<k2[i] end end
+    return false
+  end
+  for _,c in ipairs(model.channels or {}) do
+    local a=c.active
+    if c.role=='pair' and type(a)=='string' and (tonumber(s.fails[a]) or 0)<need then
+      for mi,m in ipairs(c.members or {}) do
+        local t=by_id(model.tunnels or {},m)
+        if m~=a and t~=nil and (t.kind or 'wg')=='wg' and (tonumber(s.fails[m]) or 0)>=need then
+          for ri,x in ipairs(Mo.ranked(model,m,{now=now,blocked={},avoid_hosts=M.walk_avoid(model,m)})) do
+            local b=s.blocked[x]
+            if x~=t.active and num(b) and b>now then
+              local last
+              for _,v in ipairs({(w.ok or {})[x] or false,(w.fail or {})[x] or false,(w.try or {})[x] or false}) do
+                if num(v) and (last==nil or v>last) then last=v end
+              end
+              if last==nil or now-last>=M.RECOVER_PROBE_EVERY or now<last then
+                local fresh=(last==nil or now<last)
+                local k={fresh and 0 or 1,fresh and 0 or last,ri,mi}
+                if bk==nil or less(k,bk) then bk=k;best={tunnel=m,server=x,recover=true} end
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+  return best
+end
 function M.warm_pick(model,st,now,cfg,facts)
   cfg=cfg_of(cfg)
   local s=st_of(st)
@@ -2659,10 +2808,12 @@ function M.warm_pick(model,st,now,cfg,facts)
   local w=s.warm or {}
   if num(w.last) and now-w.last>=0 and now-w.last<M.WARM_GAP then return nil end
   if s.wan~='up' or next(s.pending)~=nil or s.check~=nil or s.nopen then return nil end
-  for _,v in pairs(s.fails) do if (tonumber(v) or 0)>0 then return nil end end
-  for _,t in ipairs(s.att) do if now-t<60 then return nil end end
   local sessions=f.sessions
   if not num(sessions) or cfg.account_sessions-cfg.sessions_others-sessions<2 then return nil end
+  local rec=recover_pick(model,s,now,cfg,w)  -- a13-148 (Codex 148 r1 #1, see py)
+  if rec~=nil then return rec end
+  for _,v in pairs(s.fails) do if (tonumber(v) or 0)>0 then return nil end end
+  for _,t in ipairs(s.att) do if now-t<60 then return nil end end
   local _,every=wcfg(cfg)
   local skip=skip_of(s,now,cfg)
   local seen={}
@@ -2736,17 +2887,47 @@ end
 local function hold_exhausted(model,s,c,mem,now,cfg,f)
   local nx=type(f.ovpn_next)=='table' and f.ovpn_next or {}
   local wt=type(f.ovpn_wait)=='table' and f.ovpn_wait or {}
+  local un=type(f.ovpn_untried)=='table' and f.ovpn_untried or {}
   for _,m in ipairs(mem) do
     if s.pending[m]~=nil then return false end
     local x=s.stats[m] or {}
     if m~=c.active and not held_out(c,m) and math.floor(s.fails[m] or 0)==0 and x.ok_since~=nil then return false end
     if by_id(model.tunnels,m)~=nil then  -- Nano n82hold X3: the SAME candidates as the walk (see py)
       if M.walk_pick(model,s,m,now,cfg,M.walk_skip(s,m,now,true),M.walk_avoid(model,m),true,true)~=nil then return false end
-    elseif nx[m]==true or type(wt[m])=='table' then
-      return false
+    elseif un[m]~=false and (nx[m]==true or (type(wt[m])=='table' and #wt[m]==2 and M.PACE_RULES[M.OVPN_WAIT_RULE[wt[m][1]] or '']==true)) then
+      return false  -- a13-150 F13 (see py)
     end
   end
   return true
+end
+local function hold_done(model,s,rs,c,mem,now,cfg,f,cc,out)  -- a13-150 F2 (see py _hold_done)
+  if rs==nil then return hold_exhausted(model,s,c,mem,now,cfg,f) end
+  if not hold_exhausted(model,s,c,c.members or {},now,cfg,f) then return false end
+  local rmem=c.reserve.members
+  if out then return hold_exhausted(model,rs,c,rmem,now,cfg,f) end
+  local cur=type(f.ovpn_country)=='table' and f.ovpn_country or {}
+  local wg,home,tun,away,list={},{},{},{},{}
+  for i,t in ipairs(model.tunnels or {}) do
+    if contains(rmem,t.id) then
+      wg[t.id]=(by_id(model.servers,t.active) or {}).country or ''
+      local t2={}
+      for k,v in pairs(t) do t2[k]=v end
+      t2.countries={cc};t=t2
+    end
+    tun[i]=t
+  end
+  for _,e in ipairs(model.openvpn or {}) do
+    if type(e)=='table' and type(e.countries)=='table' and #e.countries==1 and e.countries[1]==cc then home[e.id]=true end
+  end
+  for _,m in ipairs(rmem) do
+    if (wg[m] or cur[m])~=cc then away[#away+1]=m end
+    if wg[m] or home[m] then list[#list+1]=m end
+  end
+  local m2,c2={},{}
+  for k,v in pairs(model) do m2[k]=v end
+  for k,v in pairs(c) do c2[k]=v end
+  m2.tunnels=tun;c2.hold_out=away
+  return hold_exhausted(m2,rs,c2,list,now,cfg,f)
 end
 function M.hold_track(model,st,now,wan,cfg,lanes_cfg,facts)
   cfg=cfg_of(cfg)
@@ -2782,10 +2963,18 @@ function M.hold_track(model,st,now,wan,cfg,lanes_cfg,facts)
           for k,v in pairs(extra or {}) do e[k]=v end
           s.ev[#s.ev+1]=e
         end
-        if math.floor(s.fails[carrier] or 0)>=need then
-          r.away=nil;r.hw=nil
+        -- a13-150 F1 / F2 / F11: the carrier judged by its own tier; neither dead nor proven alive = nothing changes (see py)
+        local onres=not lane and type(c.reserve)=='table' and contains(c.reserve.members,carrier)
+        local rs=onres and st_of(type(s.prov)=='table' and s.prov.rst or nil) or nil
+        local t0=rs or s
+        local proven=num((t0.stats[carrier] or {}).ok_since) and (t0.pas or {})[carrier]==nil and t0.pending[carrier]==nil
+        local open=false
+        for _,k in ipairs({'since','pz','wd','out','away','k','hw'}) do if num(r[k]) then open=true end end
+        local down=math.floor(t0.fails[carrier] or 0)>=need
+        if down or (not proven and num((t0.walk_ep or {})[carrier])) then
+          if down then r.away=nil;r.hw=nil end
           if not num(r.since) then
-            if hold_exhausted(model,s,c,hold_mem(c,carrier,lane,x),now,cfg,f) then
+            if hold_done(model,s,rs,c,hold_mem(c,carrier,lane,x),now,cfg,f,h.country,num(r.out)) then
               r.since=now;r.pz=0
               ev('OWN-HOLD-WAIT',h.leave and {minutes=h.after} or nil)
             end
@@ -2796,11 +2985,11 @@ function M.hold_track(model,st,now,wan,cfg,lanes_cfg,facts)
           elseif num(r.since) and not num(r.out) and now-r.since-(r.pz or 0)>=h.after*60 then
             r.out=now;r.k=1
             ev('OWN-HOLD-LEFT',{minutes=h.after,to=lo[1] or 'any'})
-          elseif num(r.out) and r.out<now and (r.k or 1)<#lo and hold_exhausted(model,s,c,hold_mem(c,carrier,lane,x),now,cfg,f) then
+          elseif num(r.out) and r.out<now and (r.k or 1)<#lo and hold_done(model,s,rs,c,hold_mem(c,carrier,lane,x),now,cfg,f,h.country,true) then
             r.k=math.floor(r.k or 1)+1  -- the countries let so far are exhausted too: the next one of the list (see py)
             ev('OWN-HOLD-LEFT',{minutes=h.after,to=lo[r.k]})
           end
-        else
+        elseif proven or not open then
           local t=by_id(model.tunnels,carrier)
           local cc
           if t~=nil then local sv=by_id(model.servers,t.active);cc=sv and sv.country or nil else cc=cur[carrier] end
@@ -2812,7 +3001,7 @@ function M.hold_track(model,st,now,wan,cfg,lanes_cfg,facts)
             if not num(r.away) then r.away=now end
             local ra  -- Nano n82hold X2: a lane without its own return_after keeps none (never the pair's value; = py)
             if lane then ra=x.return_after else ra=cfg.return_after end
-            local due=num(r.out) and num(ra) and ra>0 and now-r.away>=ra
+            local due=num(r.out) and num(ra) and ra>0 and now-r.away>=ra and not onres
             if due and h.leave and not hold_home(model,s,c,hold_mem(c,carrier,lane,x),carrier,h.country,now,cfg,cur) then
               -- a12-83 R82-01: nobody at home is confirmed alive - the leave stays, VPN-OWN-260 once (see py)
               if not num(r.hw) then r.hw=now;ev('OWN-HOLD-HOME-DEAD',{seconds=math.floor(now-r.away)}) end

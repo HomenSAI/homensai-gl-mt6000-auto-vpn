@@ -285,9 +285,9 @@ class Sources(unittest.TestCase):
         self.assertIn('st, due = ov_plan.gl_raise_step(ov_exec.read_json(path), devs, miss, now)', py)
         self.assertIn('local st,due=P.gl_raise_step(E.read_json(path),devs,miss,now)', lua)
         self.assertEqual(ov_main.App.HOLD_RAISE_EVERY, 120)
-        for k in ('ru', 'en'):
-            self.assertIn('nat', ov_codes.CODES['VPN-OWN-370'][k])
-            self.assertIn('probe', ov_codes.CODES['VPN-OWN-370'][k])
+        for k, words in (('ru', ('модуль снова его запускает', 'Интернет закрыт до его ответа')), ('en', ('the module starts it again', 'The internet is closed until it answers'))):  # a13-149 texts
+            for w in words:
+                self.assertIn(w, ov_codes.CODES['VPN-OWN-370'][k])
 
 
 if __name__ == '__main__':

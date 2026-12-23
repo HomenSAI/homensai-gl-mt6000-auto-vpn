@@ -84,6 +84,7 @@ if case.op=='notice' or case.op=='analog' then
   local app=A.new(case.conf,case.ram,function() end)
   app.root=case.root or ''
   for k,v in pairs(case.settings or {}) do app.settings[k]=v end
+  if type(case.idpub)=='table' then app._idpub=case.idpub end  -- a13-148: the identities' public keys (no wg pubkey in the test)
   local said={}
   local say=A.App.say
   app.say=function(self,code,fields)

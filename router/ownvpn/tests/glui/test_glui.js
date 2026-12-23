@@ -92,7 +92,7 @@ test('vpndashboard: the power button is caught in the capture phase, GL handler 
   assert.strictEqual(b.nextSibling, p.d.querySelector('.vpn-dashboard-wrapper'), 'note before GL wrapper');
   assert.ok(/VPN этого роутера работает через HomenS\.AI «Свой VPN»/.test(b.textContent));
   assert.ok(b.textContent.includes('Основной канал: WireGuard, de1605.nordvpn.com (DE)'));
-  assert.ok(b.textContent.includes('Полоса c2: OpenVPN, de1552.nordvpn.com (DE), подключается'));
+  assert.ok(b.textContent.includes('Линия c2: OpenVPN, de1552.nordvpn.com (DE), подключается'));
   assert.strictEqual(b.querySelector('a').getAttribute('href'), '/cgi-bin/luci/admin/services/homensai-vpn');
   const ok = click(p.d.querySelector('.icon-power-switch.power-icon'));
   assert.strictEqual(ok, false, 'default prevented');

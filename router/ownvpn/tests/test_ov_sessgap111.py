@@ -130,7 +130,7 @@ class Gate(unittest.TestCase):
         self.assertIn(('ovpn_session_gap', 'session_gap'), ov_main.STOPS_NOW_OVPN)
         self.assertEqual(ov_main.stops_now({'ovpn': {'session_gap': 30}, 'stops': {}}).get('ovpn_session_gap'), 30)
         self.assertEqual(ov_codes.CODES[SG]['class'], 'temp')
-        self.assertIn('ждём n с после закрытия прошлой сессии, чтобы провайдер её отпустил', ov_codes.CODES[SG]['ru'].lower())
+        self.assertIn('Перед новым входом модуль ждёт, пока провайдер закроет прошлое подключение OpenVPN', ov_codes.CODES[SG]['ru'])
         self.assertFalse(ov_main.ovpn_risky('set:ovpn_session_gap', '0'))  # 0 is the default: no risk question
         self.assertNotIn('closed', O.logins_file([1], 'b', 2, {'last': 1, 'closed': 2}))  # never on flash
 

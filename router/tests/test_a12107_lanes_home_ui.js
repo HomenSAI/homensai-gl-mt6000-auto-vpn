@@ -62,7 +62,7 @@ const WANT=ORDER.map(n=>byName[n]);
       assert(new RegExp('data-act="lhview" data-v="'+v+'" aria-pressed="'+(v==='tiles')+'">'+W(r,e)+'<').test(head),lang+' switch button '+v);
     // the summary bar above
     const sum=strip(card.match(/data-lh-sum>([\s\S]*?)<\/div>/)[1]);
-    assert.strictEqual(sum.trim(),W('8 полос: 5 несут · 1 переключается · 1 блокировка · 1 выключена','8 lanes: 5 carry · 1 switching · 1 blocked · 1 off'),lang+' the summary line');
+    assert.strictEqual(sum.trim(),W('8 линий: 5 несут · 1 переключается · 1 блокировка · 1 выключена','8 lanes: 5 carry · 1 switching · 1 blocked · 1 off'),lang+' the summary line');
     assert((card.match(/<i class="lhs-(ok|sw|dead|off)" data-pct=/g)||[]).length===4,lang+' the share bar has a segment per present state');
     // codes with the numeric code and decoding
     const txt=strip(card);
@@ -105,7 +105,7 @@ const WANT=ORDER.map(n=>byName[n]);
     // ---------- 0 / 1 / 2 lanes ----------
     const z=page(lang,{},s=>{s.lanes=[];});
     const zc=z.T.B['sh.lanes']();
-    assert(/data-lh-none/.test(zc)&&!/data-lh-switch/.test(zc)&&strip(zc).includes(W('Полос нет — весь трафик идёт по основной паре.','No lanes — all traffic goes through the main pair.')),lang+' 0 lanes: one line, no views');
+    assert(/data-lh-none/.test(zc)&&!/data-lh-switch/.test(zc)&&strip(zc).includes(W('Линий нет — весь трафик идёт по основной паре.','No lanes — all traffic goes through the main pair.')),lang+' 0 lanes: one line, no views');
     assert(/data-act="lhgo"/.test(zc),lang+' 0 lanes: the link to «Серверы и линии»');
     const one=page(lang,{},s=>{s.lanes=s.lanes.slice(0,1);}).T.B['sh.lanes']();
     assert(/data-lh-few="1"/.test(one)&&!/data-lh-switch/.test(one),lang+' 1 lane: the short line');

@@ -160,7 +160,7 @@ class PV1Prov(unittest.TestCase):
         self.assertFalse(R('ov_prov.session_limit', 'AUTH_FAILED'))
         self.assertEqual(R('ov_prov.outage_estimate', 10, 10, 120, 6), 10 * 11 + 10 * 120)
         self.assertEqual(R('ov_prov.cfg_of', {'provider_bridge': 0, 'reserve_plan': 99}),
-                         {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 0, 'provider_bridge_after': 180,
+                         {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 0, 'provider_bridge_after': 180, 'provider_bridge_silent': 1,
                           'reserve_plan': 1, 'reserve_keep': 0})
 
 
@@ -281,6 +281,249 @@ class PV3Decide(unittest.TestCase):
         self.assertNotIn('said', st['prov'])
         self.assertIn(C('OWN-WAN-FAIL-WITHDRAWN'), [e['code'] for e in PC.ev_of(st)])
 
+    def reserve_walk(self, pr_of, f, end, m=None, cfg=CFG):
+        """a13-149 (audit A1 / A2): the exhausted main provider, the reserve's acts EXECUTED (the server of t3 changes, the attempt is pending)
+        -> [(t, act)] up to the first move of the LAN"""
+        m0, st, _pr, f0 = self.dead_world()
+        m, f0, acts = m or m0, dict(f0, **f), []
+        for t in range(200, end):
+            tn = ov_model._by_id(m['tunnels'], 't3')
+            a, st = tick(m, st, pr_of(t, tn['active'], a if t > 200 else {}), t, cfg, None, f0)
+            st = R('ov_provctl.clear_ev', st)
+            acts.append((t, a))
+            if a.get('do') == 'tier':
+                break
+            if a.get('tier') == 'reserve' and a.get('do') in ('server', 'restart'):
+                if a['tunnel'] == 't3' and a['do'] == 'server':
+                    tn['active'] = a['server']
+                st = R('ov_provctl.start_pending_tier', st, a, t, cfg)
+        return acts
+
+    def test_audit149_unconfirmed_reserve_is_walked(self):
+        """A1 (KNOWN-LIMITATIONS L-25 g): the reserve's server answers the ping but no site confirms it -> after UNCONF_WAIT s its next server;
+        the LAN never moves onto an unconfirmed one"""
+        f = {'reserve': {'ovpn_next': {'v2': False}}}
+        first = ov_model._by_id(base()['tunnels'], 't3')['active']
+
+        def world(t, srv, _a):
+            pr = probes(t1=False, v1=False, v2=False)
+            pr['t3'] = {'ok': True, 'ready': False if srv == first else 1.0}
+            return pr
+        acts = self.reserve_walk(world, f, 400)
+        steps = [(t, a['server']) for t, a in acts if a.get('tier') == 'reserve' and a.get('do') == 'server']
+        self.assertEqual(len(steps), 1, acts[-1])
+        self.assertNotEqual(steps[0][1], first)
+        self.assertTrue(200 + PC.UNCONF_WAIT <= steps[0][0] <= 200 + PC.UNCONF_WAIT + 5, steps)
+        t, a = acts[-1]
+        self.assertEqual((a['do'], a['tunnel'], a['why']), ('tier', 't3', 'walk'))
+        self.assertLessEqual(t - steps[0][0], 5)
+        # no server is ever confirmed: every one gets its turn, the LAN never moves
+        def never(_t, _srv, _a):
+            pr = probes(t1=False, v1=False, v2=False)
+            pr['t3'] = {'ok': True, 'ready': False}
+            return pr
+        acts = self.reserve_walk(never, f, 330)
+        self.assertEqual({a['server'] for _t, a in acts if a.get('tier') == 'reserve' and a.get('do') == 'server'}, {'p1', 'p2'})
+        self.assertFalse([a for _t, a in acts if a.get('do') == 'tier'])
+
+    def test_149r5_lost_pings_never_renew_the_wait(self):
+        """Codex r5 #2: a reserve that loses one ping every 20 s is still walked after UNCONF_WAIT s"""
+        def world(t, _srv, _a):
+            pr = probes(t1=False, v1=False, v2=False)
+            pr['t3'] = {'ok': t % 20 != 0, 'ready': False}
+            return pr
+        acts = self.reserve_walk(world, {'reserve': {'ovpn_next': {'v2': False}}}, 260)
+        steps = [t for t, a in acts if a.get('tier') == 'reserve' and a.get('do') == 'server']
+        self.assertTrue(steps and steps[0] <= 201 + PC.UNCONF_WAIT + 5, steps)
+
+    def test_149r5_dormant_openvpn_of_the_reserve_gets_its_turn(self):
+        """Codex r5 #1: one connection, the reserve's OpenVPN is not kept up (no executor, no probe): after its WireGuard servers failed it is
+        started once per DORM_AGAIN s, the WireGuard down first"""
+        def world(_t, _srv, _a):
+            pr = probes(t1=False, v1=False, t3=False)
+            pr.pop('v2')
+            return pr
+        acts = self.reserve_walk(world, {'reserve': {}}, 200 + 200)
+        v2 = [(t, a) for t, a in acts if a.get('tunnel') == 'v2']
+        self.assertEqual(len(v2), 1, v2)
+        self.assertLessEqual(v2[0][0], 245)
+        self.assertEqual((v2[0][1]['do'], v2[0][1].get('down')), ('server', ['t3']))
+        # while the kept WireGuard member answers nothing of it is started
+        acts = self.reserve_walk(lambda _t, _s, _a: {'t1': {'ok': False}, 'v1': {'ok': False}, 't3': {'ok': True, 'ready': 1.0}}, {'reserve': {}}, 210)
+        self.assertEqual([(a['do'], a['tunnel']) for _t, a in acts][-1], ('tier', 't3'))
+
+    def test_149r5_unconfirmed_spare_never_blocks_the_reserve(self):
+        """Codex r5 #3 / #8: the main carrier is dead, its OpenVPN spare answers the ping but no site confirms it: after SPARE_WAIT s it counts
+        as not answering and the reserve provider takes the LAN (before: «not exhausted» for ever)"""
+        m, st, _pr, f = self.dead_world()
+        st['fails'], st['walk_ep'] = {'t1': 3}, {'t1': 100}
+        pr = probes(t1=False, t3=True)
+        pr['v1'] = {'ok': True, 'ready': False}
+        m, st, acts = run_until(m, st, 200, 300, pr, facts=f, stop=lambda a, s: a.get('do') == 'tier')
+        t, a = acts[-1]
+        self.assertEqual((a['do'], a.get('tunnel')), ('tier', 't3'))
+        self.assertLessEqual(t, 200 + ov_ctl.SPARE_WAIT + 6)
+        # a confirmed spare takes the LAN at once, as before
+        m, st, _pr, f = self.dead_world()
+        st['fails'], st['walk_ep'] = {'t1': 3}, {'t1': 100}
+        pr['v1'] = {'ok': True, 'ready': 0.5}
+        m, st, acts = run_until(m, st, 200, 205, pr, facts=f, stop=lambda a, s: a.get('do') == 'switch')
+        self.assertEqual((acts[-1][1]['do'], acts[-1][1]['tunnel']), ('switch', 'v1'))
+
+    def test_149r5_the_reserve_walks_inside_the_held_country(self):
+        """Codex r5 #5 / #6: the pair holds «de»; the reserve stands on a foreign server that answers and has one server in «de» -> it goes
+        there; a held OpenVPN host abroad never stops the walk; without a server in the country it waits (573) as before"""
+        m = base()
+        m['channels'][0]['hold'] = {'on': True, 'country': 'de'}
+        ov_model._by_id(m['servers'], 'p2')['country'] = 'de'
+
+        def world(_t, srv, _a):
+            pr = probes(t1=False, v1=False)
+            pr['t3'] = {'ok': True, 'ready': 1.0}
+            pr['v2'] = {'ok': True, 'rtt': None, 'held': True}
+            return pr
+        acts = self.reserve_walk(world, {'reserve': {'ovpn_next': {'v2': False}}}, 260, m=m)
+        steps = [(t, a['server']) for t, a in acts if a.get('tier') == 'reserve' and a.get('do') == 'server' and a.get('tunnel') == 't3']
+        self.assertEqual(steps[0][1], 'p2', acts[:4])
+        self.assertEqual((acts[-1][1]['do'], acts[-1][1]['tunnel']), ('tier', 't3'))
+
+    def test_149r6_openvpn_is_judged_by_its_host(self):
+        """Codex r6 #1 / #5: an OpenVPN reserve member on a host inside the held country may carry whatever its profile says; a new host starts its
+        own wait"""
+        m = base()
+        e = ov_model._by_id(m['openvpn'], 'v2')
+        e['country'] = 'us'
+        e['servers'] = [{'host': '10.9.1.1', 'port': 1194, 'proto': 'udp', 'country': 'us'}, {'host': '10.9.1.2', 'port': 1194, 'proto': 'udp', 'country': 'de'}]
+        m['channels'][0]['hold'] = {'on': True, 'country': 'de'}
+        for host, want in (('10.9.1.1', None), ('10.9.1.2', 'v2')):
+            _m, st, _pr, f = self.dead_world(t3=False)
+            pr = probes(t1=False, v1=False, t3=False)
+            pr['v2'] = {'ok': True, 'ready': 0.5}
+            f = dict(f, ovpn_host={'v2': host}, reserve={'ovpn_next': {'v2': False}})
+            st['prov'] = {'up': ['v2']}
+            a, st = tick(m, st, pr, 200, CFG, None, f)
+            self.assertEqual(a.get('tunnel') if a.get('do') == 'tier' else None, want, host)
+        # Codex r7 #1: it answers from abroad and has a host inside the country (the daemon filters its list: countries) -> its executor rotates
+        m['openvpn'] = [dict(x, countries=['de']) if x['id'] == 'v2' else x for x in m['openvpn']]
+        _m, st, _pr, f = self.dead_world(t3=False)
+        st['prov'] = {'up': ['v2']}
+        pr['v2'] = {'ok': True, 'ready': 0.5}
+        seen = []
+        for t in range(200, 212):
+            a, st = tick(m, st, pr, t, CFG, None, dict(f, ovpn_host={'v2': '10.9.1.1'}, reserve={'ovpn_next': {'v2': True}}))
+            st = R('ov_provctl.clear_ev', st)
+            seen.append((a.get('do'), a.get('tunnel')))
+        self.assertIn(('server', 'v2'), seen)
+        self.assertNotIn(('tier', 'v2'), seen)
+        # Codex r8 #1: two connections, both answer abroad, only the OpenVPN has a host inside -> it still rotates
+        m['channels'][0]['reserve'].update(sessions=2, keep=['t3', 'v2'])
+        _m, st, _pr, f = self.dead_world()
+        st['prov'] = {'up': ['t3', 'v2']}
+        pr['t3'] = {'ok': True, 'ready': 0.5}
+        seen = []
+        for t in range(200, 212):
+            a, st = tick(m, st, pr, t, CFG, None, dict(f, ovpn_host={'v2': '10.9.1.1'}, reserve={'ovpn_next': {'v2': True}}))
+            st = R('ov_provctl.clear_ev', st)
+            seen.append((a.get('do'), a.get('tunnel')))
+        self.assertIn(('server', 'v2'), seen)
+        self.assertFalse([x for x in seen if x[0] == 'tier'], seen)
+        m = base()
+        _m, st, _pr, f = self.dead_world(t3=False)
+        pr = probes(t1=False, v1=False, t3=False)
+        pr['v2'] = {'ok': True, 'ready': False}
+        st['prov'] = {'up': ['v2']}
+        a, st = tick(m, st, pr, 200, CFG, None, dict(f, ovpn_host={'v2': 'h1'}))
+        self.assertEqual(st['prov']['unc'], {'v2': ['h1', 200]})
+        a, st = tick(m, st, pr, 225, CFG, None, dict(f, ovpn_host={'v2': 'h2'}))
+        self.assertEqual(st['prov']['unc'], {'v2': ['h2', 225]})
+
+    def test_149r5_gl_only_after_all_dead_of_this_outage(self):
+        """Codex r5 #7: «all dead» of an earlier outage never hands the LAN to GL in a later one"""
+        cfg = dict(CFG, all_dead='gl', all_dead_gl_after=20)
+        m, st, pr, f = self.dead_world(t3=False)
+        f['reserve'] = {'ovpn_next': {'v2': False}}
+        st['prov'] = {'rst': {'fails': {'t3': 3, 'v2': 3}, 'walk_ep': {'t3': 150, 'v2': 150}, 'failed_at': {'t3': {'p1': 151, 'p2': 161}}}}
+        m, st, _acts = run_until(m, st, 200, 260, pr, cfg=cfg, facts=f, stop=lambda a, s: s['prov'].get('said566') is not None)
+        self.assertIsNotNone(st['prov'].get('said566'))
+        good = {'t1': {'ok': True, 'ready': 0.5}, 'v1': {'ok': False}, 't3': {'ok': False}, 'v2': {'ok': False}}
+        m, st, _acts = run_until(m, st, 260, 270, good, cfg=cfg, facts=f)
+        self.assertIsNone(st['prov'].get('said566'))
+
+    def test_149r5_preferred_reserve_counts_its_own_steady_time(self):
+        """Codex r5 #12: the steady time belongs to the member AND its server"""
+        m = base()
+        m['channels'][0]['reserve']['prefer'] = True
+        pr = {'t1': {'ok': True, 'ready': 0.5}, 'v1': {'ok': False}, 't3': {'ok': True, 'ready': 0.5}, 'v2': {'ok': False}}
+        st = {}
+        for t in range(10, 100):
+            a, st = tick(m, st, pr, t)
+        self.assertEqual(st['prov']['pref_m'], 't3|p1')
+        ov_model._by_id(m['tunnels'], 't3')['active'] = 'p2'
+        a, st = tick(m, st, pr, 100)
+        self.assertEqual((st['prov']['pref_m'], st['prov']['pref_ok']), ('t3|p2', 100))
+
+    def test_149_reserve_with_two_servers_goes_to_the_next(self):
+        """a13-149: the tunnel ov_prov makes for a reserve provider carries no EMPTY list of countries (= no server allowed): its dead server is
+        followed by its next one; a model saved with the empty list (alpha13-111 .. -148) is read as «any country»"""
+        m = base()
+        m['tunnels'] = [t for t in m['tunnels'] if t['id'] != 't3']
+        m['channels'][0].pop('reserve')
+        m = R('ov_prov.attach_reserve', m, 'proton', 1)
+        t3 = next(t for t in m['tunnels'] if set(t['servers']) == {'p1', 'p2'})
+        self.assertNotIn('countries', t3)
+        old = base()
+        for t in old['tunnels']:
+            if t['id'] == 't3':
+                t['countries'] = []
+        got = R('ov_model.any_country', old)
+        self.assertEqual([t.get('countries') for t in got['tunnels']], [['de'], None])
+        acts = self.reserve_walk(lambda _t, _s, _a: probes(t1=False, v1=False, v2=False, t3=False), {'reserve': {'ovpn_next': {'v2': False}}}, 215)
+        self.assertEqual([(t, a['server']) for t, a in acts if a.get('tier') == 'reserve'][0], (202, 'p2'))
+
+    def test_audit149_late_yes_and_wan_loss(self):
+        """A1: a «yes» that comes while waiting is taken at once; the time of a WAN outage never counts"""
+        f = {'reserve': {'ovpn_next': {'v2': False}}}
+
+        def late(t, _srv, _a):
+            pr = probes(t1=False, v1=False, v2=False)
+            pr['t3'] = {'ok': True, 'ready': 0.5 if t >= 220 else False}
+            return pr
+        acts = self.reserve_walk(late, f, 300)
+        self.assertEqual((acts[-1][0], acts[-1][1]['do']), (220, 'tier'))
+        self.assertFalse([a for _t, a in acts if a.get('tier') == 'reserve' and a.get('do') == 'server'])
+        m, st, pr, f0 = self.dead_world()
+        pr['t3'] = {'ok': True, 'ready': False}
+        a, st = tick(m, st, pr, 200, CFG, None, f0)
+        self.assertEqual(st['prov']['unc'], {'t3': [ov_model._by_id(m['tunnels'], 't3')['active'], 200]})
+        a, st = tick(m, st, pr, 210, CFG, False, f0)
+        self.assertNotIn('unc', st['prov'])
+
+    def test_audit149_unconfirmed_respects_the_held_country(self):
+        """A1: «hold the country» still keeps the reserve out for as long as the owner's hold lasts - nothing is walked behind it"""
+        m = base()
+        m['channels'][0]['hold'] = {'on': True, 'country': 'de'}
+        acts = self.reserve_walk(lambda t, _s, _a: probes(t1=False, v1=False, v2=False, t3=True), {'reserve': {'ovpn_next': {'v2': False}}}, 300, m=m)
+        self.assertFalse([a for _t, a in acts if a.get('do') == 'tier' or a.get('tier') == 'reserve'])
+
+    def test_audit149_held_openvpn_gets_its_login(self):
+        """A2: the reserve's OpenVPN host answers without a session (held) and its WireGuard is dead -> the reserve is walked (its WireGuard's
+        servers, then the login of v2), never an endless wait «unconfirmed»"""
+        login = []
+
+        def world(t, _srv, a):
+            if a.get('tunnel') == 'v2' and a.get('do') == 'server':
+                login.append(t)
+            pr = probes(t1=False, v1=False, t3=False)
+            pr['v2'] = {'ok': True, 'rtt': None, 'held': True} if not login else {'ok': False, 'skip': True} if t < login[0] + 6 \
+                else {'ok': True, 'ready': 0.5}
+            return pr
+        acts = self.reserve_walk(world, {}, 260)
+        self.assertEqual(len(login), 1, acts[-1])  # one login, never a second one beside it
+        self.assertLessEqual(login[0], 230)  # after the other server of its WireGuard was tried
+        t, a = acts[-1]
+        self.assertEqual((a['do'], a['tunnel']), ('tier', 'v2'))  # the LAN only once the session answers with a fresh «yes»
+        self.assertGreaterEqual(t, login[0] + 6)
+
     def test_keep_dead_walks_the_reserve_with_break_before_make(self):
         m, st, pr, f = self.dead_world(t3=False)
         st['prov'] = {'rst': {'fails': {'t3': 3, 'v2': 3}, 'walk_ep': {'t3': 150, 'v2': 150}, 'failed_at': {'t3': {'p1': 151, 'p2': 161}}}}
@@ -297,7 +540,7 @@ class PV3Decide(unittest.TestCase):
         self.assertEqual((st['prov']['up'], st['prov']['swap']), (['v2'], True))
 
     def test_bridge_after_180_s(self):
-        cfg = dict(CFG, bridge='on', provider_bridge=1)
+        cfg = dict(CFG, bridge='on', provider_bridge=1, provider_bridge_silent=0)  # a13-146: the timer alone (the silent rule has its own test)
         m = base()
         st = {}
         # the main one dark, its walk not over (ovpn_next True all the time): the reserve carries as a bridge only after 180 s
@@ -310,6 +553,357 @@ class PV3Decide(unittest.TestCase):
         # with the provider bridge off: no move at all
         m2, st2, acts2 = run_until(base(), {}, 10, 400, probes(t1=False, v1=False, t3=True), cfg=dict(cfg, provider_bridge=0), facts=f)
         self.assertFalse(any(x[1].get('do') == 'tier' for x in acts2))
+
+    def test_bridge_at_once_when_silent_146(self):
+        # a13-146 (owner 20.12 «мост сразу при молчании»): 2 servers of the main provider failed within the outage -> the bridge at once
+        cfg = dict(CFG, bridge='on', provider_bridge=1)
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+
+        def walked(t, m, st):  # the executor's side: every 15 s one more server of t1 failed silent (failed_at + a13-148 mute)
+            st.setdefault('failed_at', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            st.setdefault('mute', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            return probes(t1=False, v1=False, t3=True)
+        m, st, acts = run_until(base(), {}, 10, 400, walked, cfg=cfg, facts=f, stop=lambda a, s: a.get('do') == 'tier')
+        t, a = acts[-1]
+        self.assertEqual((a.get('do'), a.get('code'), a.get('why')), ('tier', C('OWN-PROVIDER-BRIDGE'), 'silent'))
+        self.assertLess(a['seconds'], 180)
+        self.assertGreaterEqual(a['silent'], PC.SILENT_N)
+        self.assertEqual(PC.SILENT_N, 1)  # a13-149 (owner 21.12 after matrix 148): ONE silent server of this outage is enough (148: 2)
+
+        # a13-149 (Codex 149 r1 A3): exactly ONE silent server (the carrier's own death without a handshake, nothing injected) bridges at once
+        def one(t, m, st):
+            return probes(t1=False, v1=False, t3=True)
+        _m1, _s1, acts1 = run_until(base(), {}, 10, 400, one, cfg=cfg, facts=f, stop=lambda a, s: a.get('do') == 'tier')
+        self.assertEqual((acts1[-1][1].get('why'), acts1[-1][1].get('silent'), acts1[-1][1].get('seconds')), ('silent', 1, 0))
+        # the setting off: only the timer (>= 180 s), why=bridge, no silent field
+        m2, st2, acts2 = run_until(base(), {}, 10, 400, walked, cfg=dict(cfg, provider_bridge_silent=0), facts=f,
+                                   stop=lambda a, s: a.get('do') == 'tier')
+        a2 = acts2[-1][1]
+        self.assertEqual((a2.get('do'), a2.get('why')), ('tier', 'bridge'))
+        self.assertGreaterEqual(a2['seconds'], 180)
+        self.assertNotIn('silent', a2)
+        # Codex 146 r1 M2: the way back from the bridge arms the flap guard (ret.back) like the steady return
+        def back(t, m, st):
+            return probes(t1=True, v1=False, t3=True)
+        m4, st4, acts4 = run_until(m, R('ov_provctl.clear_ev', st), t + 1, t + 400, back, cfg=cfg, facts=f,
+                                   stop=lambda a, s: a.get('do') == 'tier')
+        self.assertEqual((acts4[-1][1].get('code'), acts4[-1][1].get('why')), (C('OWN-PROVIDER-RETURN'), 'bridge'))
+        self.assertEqual(st4['prov']['ret'].get('back'), acts4[-1][0])
+        self.assertTrue(st4['prov'].get('lit'))  # the outage ended: its failures never count for the next one
+        # the bridge itself off: the silent rule never moves either
+        m3, st3, acts3 = run_until(base(), {}, 10, 400, walked, cfg=dict(cfg, bridge='off'), facts=f)
+        self.assertFalse(any(x[1].get('why') == 'silent' for x in acts3))
+        # a13-148 (Codex 147 r1 #4): failures that are no silence (slow, cookie, a quality signal: failed_at only) never bridge early
+        def slow(t, m, st):  # a13-149: the carrier dies with a FRESH handshake (tx-no-rx) - its own death is no silence either
+            st.setdefault('failed_at', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            return dict(probes(v1=False, t3=True), t1={'ok': False, 'hs_age': 5})
+        m5, st5, acts5 = run_until(base(), {}, 10, 400, slow, cfg=cfg, facts=f, stop=lambda a, s: a.get('do') == 'tier')
+        self.assertEqual(acts5[-1][1].get('why'), 'bridge')
+        self.assertGreaterEqual(acts5[-1][1]['seconds'], 180)
+
+    def hs_only(self, now, end, good=None, wan=None, cfg=None):
+        """The main provider's servers shake hands (the change of server succeeds: ov_ctl.after(ok) starts its misses at 0) but no data
+        passes (the ping still answers for 15 s, no site opens - the matrix had ~36 s per server); from tick `good` on the carrier answers
+        with a fresh site «yes». -> (st, [(t, act)])"""
+        cfg = dict(CFG, bridge='on', provider_bridge=1, **(cfg or {}))
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+        m, st, acts, took = H.model_two(8, 2, 2, 1), {}, [], now - 15
+        for t in range(now, end):
+            w = wan(t) if wan else None
+            ok = good is not None and t >= good
+            pr = {'t1': {'ok': ok or t - took < 15, 'ready': 1.0 if ok else False, 'hs_age': t - took}, 'v1': {'ok': False, 'ready': False},
+                  't3': {'ok': True, 'ready': 2.0}, 'v2': {'ok': False, 'ready': False}}
+            a, st = tick(m, st, pr, t, cfg, w, f)
+            acts.append((t, a))
+            if a.get('do') == 'tier':
+                break
+            st = R('ov_provctl.clear_ev', st)
+            if a.get('do') == 'server' and a.get('tunnel') == 't1':
+                pv = st.get('prov')
+                st = R('ov_ctl.after', st, a, True, t, cfg, R('ov_provctl.primary_view', m, None))
+                st['prov'] = pv
+                self.assertEqual(st['fails']['t1'], 0)
+                m, took = R('ov_model.apply_server', m, 't1', a['server']), t
+        return st, acts
+
+    def test_a_handshake_without_data_never_ends_the_outage_149(self):
+        # self-audit 22.12 A1 (matrix 148 pair_inside_blackhole: 142-149 s, 562 said seconds=30): every server of the main provider answers
+        # the handshake and passes nothing - the outage clock runs on over the server changes, the bridge comes after provider_bridge_after s
+        _st, acts = self.hs_only(10, 400)
+        t, a = acts[-1]
+        self.assertGreater(len([x for _t, x in acts if x.get('do') == 'server']), 5)  # the servers were changed meanwhile
+        self.assertEqual((a.get('do'), a.get('code'), a.get('why')), ('tier', C('OWN-PROVIDER-BRIDGE'), 'bridge'))
+        t0 = 10 + CFG['fails_needed'] - 1  # the first dead verdict
+        self.assertEqual(a['seconds'], t - t0)  # the true length of the outage
+        self.assertGreaterEqual(a['seconds'], 180)
+        self.assertLess(a['seconds'], 180 + 20)  # at the first dead verdict after it (the old code: more than 300 s)
+
+    def test_a_good_server_ends_the_outage_149(self):
+        # an ordinary short change to a server that passes data: no bridge, the clock and the marks of the outage are closed
+        st, acts = self.hs_only(10, 400, good=20)
+        self.assertFalse([x for _t, x in acts if x.get('do') == 'tier'])
+        self.assertNotIn('dark', st['prov'])
+        self.assertEqual(st['prov'].get('lit'), 20)
+
+    def test_the_wan_outage_is_no_provider_outage_149(self):
+        # the WAN goes 5 s after the death and is away for 200 s: its time never counts for the bridge (the clock starts anew)
+        st, acts = self.hs_only(10, 300, wan=lambda t: False if 17 <= t < 217 else True, cfg={'provider_bridge_silent': 0})
+        self.assertFalse([x for _t, x in acts if x.get('do') == 'tier'])
+        self.assertGreaterEqual(st['prov']['dark'], 217)
+
+    def test_a_delayed_flap_survives_a_handshake_149(self):
+        # the return flapped while the reserve waited for its retry (ret.flap): a handshake without data keeps it (564, never 562 later)
+        for ready, kept in ((False, True), (3.0, False)):
+            st = {'fails': {'t1': 0, 'v1': 3}, 'prov': {'on': 'primary', 'dark': 90, 'ret': {'after': 240, 'flap': 95}}}
+            pr = {'t1': {'ok': True, 'passive': True, 'ready': ready} if ready is False else {'ok': True, 'ready': ready},
+                  'v1': {'ok': False, 'ready': False}, 't3': {'ok': True, 'ready': 2.0}, 'v2': {'ok': False, 'ready': False}}
+            _a, st2 = tick(base(), st, pr, 100, dict(CFG, bridge='on', provider_bridge=1), None, {'ovpn_next': {'v1': True}, 'reserve': {}})
+            self.assertEqual((st2['prov'].get('dark'), st2['prov']['ret'].get('flap')), (90, 95) if kept else (None, None))
+
+    def test_failed_move_keeps_the_outage_evidence_148(self):
+        # a13-148 (Codex 147 r1 #2): the silent bridge's move did not commit (the model stays on the main provider): the rollback is no
+        # recovery - lit is not stamped, the silent marks still count and the bridge is tried again on the next ticks
+        cfg = dict(CFG, bridge='on', provider_bridge=1)
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+
+        def walked(t, m, st):
+            st.setdefault('failed_at', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            st.setdefault('mute', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            return probes(t1=False, v1=False, t3=True)
+        m, st, acts = run_until(base(), {}, 10, 400, walked, cfg=cfg, facts=f, stop=lambda a, s: a.get('do') == 'tier')
+        t, a = acts[-1]
+        self.assertEqual(a.get('why'), 'silent')
+        lit0 = st['prov'].get('lit')
+        st = R('ov_provctl.clear_ev', st)
+        a2, st2 = tick(base(), st, walked(t + 1, None, st), t + 1, cfg, None, f)  # the model unchanged = the move rolled back
+        self.assertEqual(st2['prov'].get('lit'), lit0)
+        self.assertNotIn('back', st2['prov'].get('ret') or {})
+        # Codex 148 r1 #2: the outage start of before the move comes back (the bridge timer is not reset) and the next bridge waits
+        # BRIDGE_RETRY s while the main walk goes on - never the same failing move on every tick
+        self.assertEqual(st2['prov'].get('dark'), t - a['seconds'])
+        self.assertEqual(st2['prov'].get('bfail'), {a['tunnel']: t + 1})  # Codex 148 r3 #1: per member
+        self.assertNotEqual(a2.get('do'), 'tier')
+        _m3, _s3, acts3 = run_until(base(), R('ov_provctl.clear_ev', st2), t + 2, t + 120, walked, cfg=cfg, facts=f,
+                                    stop=lambda a, s: a.get('do') == 'tier')
+        t3, a3 = acts3[-1]
+        self.assertEqual((a3.get('do'), a3.get('why')), ('tier', 'silent'))  # tried again after BRIDGE_RETRY (147: never - lit stamped)
+        self.assertGreaterEqual(t3 - (t + 1), PC.BRIDGE_RETRY)
+        self.assertEqual(a3['seconds'], t3 - (t - a['seconds']))  # counted from the original outage start
+        # the move committed: the kept outage start and the retry pace go
+        m4 = R('ov_model.switch_tier', base(), 'c1', a3['tunnel'])[0]
+        _a4, st4 = tick(m4, R('ov_provctl.clear_ev', _s3), walked(t3 + 1, None, _s3), t3 + 1, cfg, None, f)
+        self.assertNotIn('dark0', st4['prov'])
+        self.assertNotIn('bfail', st4['prov'])
+
+    def test_answering_reserve_holds_gl_on_every_path_148(self):
+        # Codex 148 r4 #1 / #2 (python reference; the Lua twin pinned by source): a gl-restore of the main tier (an elapsed G16
+        # deadline, said566 kept) never escapes while (a) a rolled-back reserve that answers waits for its retry - outside G11 too -
+        # or (b) the reserve carries and answers in the bridge / manual mode
+        cfg = dict(CFG, bridge='on', provider_bridge=1)
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+
+        def walked(t, m, st):
+            st.setdefault('failed_at', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            st.setdefault('mute', {}).setdefault('t1', {})['w%d' % (t // 15)] = t
+            return probes(t1=False, v1=False, t3=True)
+
+        def go(model, st, t0, t1, stop):
+            for t in range(t0, t1):
+                a, st = PC.decide_providers(model, st, walked(t, model, st), t, cfg, None, f)
+                if stop(a):
+                    return t, a, st
+            raise AssertionError('no stop')
+        t, a, st = go(base(), {}, 10, 400, lambda a: a.get('do') == 'tier')
+        _a, st2 = PC.decide_providers(base(), PC.clear_ev(st), walked(t + 1, None, st), t + 1, cfg, None, f)  # rolled back
+        self.assertEqual(st2['prov'].get('bfail'), {a['tunnel']: t + 1})
+        real = PC.ov_ctl.decide
+        try:
+            PC.ov_ctl.decide = lambda *x, **k: ({'do': 'gl-restore', 'code': C('OWN-GL-RESTORE'), 'channel': 'c1'}, copy.deepcopy(x[1]))
+            s3 = copy.deepcopy(st2)
+            s3['prov']['said566'] = s3['prov'].get('ep') or 1
+            a3, _s = PC.decide_providers(base(), s3, walked(t + 2, None, s3), t + 2, cfg, None, f)
+            self.assertNotEqual(a3.get('do'), 'gl-restore')
+            # (b) the bridge committed onto the answering reserve
+            m4 = ov_model.switch_tier(base(), 'c1', a['tunnel'])[0]
+            PC.ov_ctl.decide = real
+            _a4, s4 = PC.decide_providers(m4, PC.clear_ev(st), walked(t + 1, None, st), t + 1, cfg, None, f)
+            self.assertEqual((s4['prov'].get('on'), s4['prov'].get('mode')), ('reserve', 'bridge'))
+            PC.ov_ctl.decide = lambda *x, **k: ({'do': 'gl-restore', 'code': C('OWN-GL-RESTORE'), 'channel': 'c1'}, copy.deepcopy(x[1]))
+            for mode in ('bridge', 'manual'):
+                s5 = copy.deepcopy(s4)
+                s5['prov']['said566'] = 1
+                if mode == 'manual':
+                    s5['prov']['manual'] = True
+                a5, _s = PC.decide_providers(m4, s5, walked(t + 2, None, s5), t + 2, cfg, None, f)
+                self.assertNotEqual(a5.get('do'), 'gl-restore', mode)
+        finally:
+            PC.ov_ctl.decide = real
+        lua = (PKG / 'lua' / 'ov_provctl.lua').read_text(encoding='utf-8')
+        self.assertIn("if act['do']=='gl-restore' and dark then  -- a13-148 (Codex 148 r4 #1)", lua)
+        self.assertIn("prov.rdown=nil\n  if act['do']=='gl-restore' then act={['do']='none'", lua)
+
+    def test_spare_silence_before_the_outage_never_bridges_149(self):
+        # Codex 149 r1 A1: a spare member (v1) failed silent while the carrier t1 still answered - no evidence of the outage that
+        # starts later; only the carrier's own death (or a server walked in this outage) may bridge at once
+        s = {'failed_at': {'v1': {'h1': 12}, 't1': {'s1': 15}}, 'mute': {'v1': {'h1': 12}}}  # t1 died (tx-no-rx: no mute) on its verdict 15
+        c = {'members': ['t1', 'v1'], 'active': 't1'}
+        self.assertEqual(R('ov_provctl._silent', s, c, 17), 0)
+        s1 = {'failed_at': {'v1': {'h1': 16}, 't1': {'s1': 15}}, 'mute': {'v1': {'h1': 16}}}
+        self.assertEqual(R('ov_provctl._silent', s1, c, 17), 1)  # walked after the carrier's death, before the dark stamp: counts
+        self.assertEqual(R('ov_provctl._silent', s, dict(c, active='v1'), 17), 1)  # the carrier's own (one tick before the verdict) counts
+        s2 = {'failed_at': {'v1': {'h1': 17}}, 'mute': {'v1': {'h1': 17}}}
+        self.assertEqual(R('ov_provctl._silent', s2, c, 17), 1)  # the spare silent on / after the verdict tick counts
+        f = {'ovpn_silent': {'v1': [12, 2]}}
+        self.assertEqual(R('ov_provctl._silent', {'walk_ep': {'v1': 12}}, c, 17, None, f, ['v1']), 0)  # its episode opened before
+        self.assertEqual(R('ov_provctl._silent', {'walk_ep': {'v1': 12}}, dict(c, active='v1'), 17, None, f, ['v1']), 2)
+
+    def test_a_stale_reserve_miss_never_blocks_the_bridge_149(self):
+        # Codex 149 r1 A2: one old counted miss of the reserve member (its tier state is not ticked while the main walk acts) - its current
+        # fresh active answer is taken by an automatic move; without now (no automatic move) the old rule stays
+        m = base()
+        c = ov_model._by_id(m['channels'], 'c1')
+        r = {'members': ['t3']}
+        fresh = {'t3': {'ok': True, 'ready': 3}}
+        rst = {'fails': {'t3': 1}}
+        self.assertEqual(R('ov_provctl._reserve_live', m, c, r, {}, fresh, rst, {}, 100), 't3')  # automatic: the fresh answer wins
+        self.assertIsNone(R('ov_provctl._reserve_live', m, c, r, {}, fresh, rst, {}))  # no `now`: the old rule (no counted miss)
+        self.assertIsNone(R('ov_provctl._reserve_live', m, c, r, {}, {'t3': {'ok': True, 'ready': False}}, rst, {}, 100))  # no fresh answer
+        self.assertIsNone(R('ov_provctl._reserve_live', m, c, r, {}, fresh, dict(rst, pending={'t3': 1}), {}, 100))  # pending: never
+
+    def test_codex149_r2_reserve_misses_and_lane_pending_149(self):
+        # A1/A2: the move onto a reserve member is taken on its fresh answer - its old counted misses go (python; the Lua twin by source)
+        m = base()
+        c = ov_model._by_id(m['channels'], 'c1')
+        prov = {'rst': {'fails': {'t3': 2, 't5': 1}}}
+        PC._go_reserve(c, prov, 't3', 100, 'bridge', 't1', 'silent', 'OWN-PROVIDER-BRIDGE', {'ev': []})
+        self.assertEqual(prov['rst']['fails'], {'t3': 0, 't5': 1})
+        lua = (PKG / 'lua' / 'ov_provctl.lua').read_text(encoding='utf-8')
+        self.assertIn("prov.rst.fails[tid]~=nil then prov.rst.fails[tid]=0 end", lua)
+        # B1: a pending reserve member never takes a lane (both twins by source)
+        py = (PKG / 'py' / 'ov_provctl.py').read_text(encoding='utf-8')
+        self.assertIn("if m in (rst.get('pending') or {}) or not (_ok_now(probes, rst, m) or _ok_now(probes, s, m))", py)
+        self.assertIn("if (rst.pending or {})[m]==nil and (ok_now(probes,rst,m) or ok_now(probes,s,m))", lua)
+        # B2: malformed OpenVPN evidence counts in neither twin
+        cc = {'members': ['t1', 'v1'], 'active': 'v1'}
+        self.assertEqual(R('ov_provctl._silent', {'walk_ep': {'v1': 12}}, cc, 17, None, {'ovpn_silent': {'v1': [12, 1, 9]}}, ['v1']), 0)
+
+    def test_codex149_r3_golden_audit_149(self):
+        # a13-149 r3 (Opus golden audit B4): an OLDER failure of the carrier never moves the outage's start back - a spare member
+        # silent at 90 while the carrier's server w1 still answered (dead at 100) is no evidence
+        c = {'members': ['t1', 'v1'], 'active': 't1'}
+        s = {'failed_at': {'t1': {'w2': 86, 'w1': 100}, 'v1': {'h1': 90}}, 'mute': {'v1': {'h1': 90}}}
+        self.assertEqual(R('ov_provctl._silent', s, c, 100), 0)
+        # B3 (Codex #10): a held OpenVPN member (no session, no `ready`) is never a tier target nor an answering reserve
+        held = {'t3': {'ok': True, 'held': True}}
+        self.assertFalse(R('ov_provctl._tier_ok', held, {}, 't3'))
+        self.assertFalse(R('ov_provctl._rans', held, {}, 't3'))
+        fresh = {'t3': {'ok': True, 'ready': 3}}
+        self.assertTrue(R('ov_provctl._rans', fresh, {'fails': {'t3': 2}}, 't3'))  # an old miss does not count
+        self.assertFalse(R('ov_provctl._rans', fresh, {'pending': {'t3': 1}}, 't3'))
+        self.assertFalse(R('ov_provctl._rans', {'t3': {'ok': True, 'ready': False}}, {}, 't3'))
+        m = base()
+        cc = ov_model._by_id(m['channels'], 'c1')
+        self.assertIsNone(R('ov_provctl._reserve_live', m, cc, {'members': ['t3']}, {}, held, {}, {}, 100))
+        # A2 (Codex #4): a return flap whose reserve answers one tick later moves as 564, never 560 why=walk before exhaustion
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+        st = {'fails': {'t1': 3, 'v1': 3}, 'walk_ep': {'t1': 1000, 'v1': 1000}, 'failed_at': {'t1': {'w1': 1001}},
+              'prov': {'on': 'primary', 'ret': {'after': 120, 'back': 990}, 'since': 990}}
+        p1 = {'t1': {'ok': False}, 'v1': {'ok': False}, 't3': {'ok': True, 'ready': False}, 'v2': {'ok': False}}
+        a1, s1 = tick(m, st, p1, 1002, None, None, f)
+        self.assertEqual(s1['prov']['ret'].get('flap'), 1002)
+        p2 = dict(p1, t3={'ok': True, 'ready': 4.0})
+        a2, _s2 = tick(m, R('ov_provctl.clear_ev', s1), p2, 1003, None, None, f)
+        self.assertEqual((a2.get('do'), a2.get('code'), a2.get('why')), ('tier', C('OWN-PROVIDER-RETURN-FLAP'), 'flap'))
+        # #11: no silent / timed bridge while the WAN is down or cold, the tick late or in a clock-jump window (python; Lua by source)
+        py = (PKG / 'py' / 'ov_provctl.py').read_text(encoding='utf-8')
+        lua = (PKG / 'lua' / 'ov_provctl.lua').read_text(encoding='utf-8')
+        self.assertIn("all(_dead(s, m, need) for m in c.get('members') or []) and _auto_ok(s, fp, now, ccfg):", py)
+        self.assertIn("num(prov.dark) and auto_ok(s,fp,now,ccfg) then", lua)
+        # A1 (Codex #6): a reserve that answers now holds the GL hand-over (both twins by source; behaviour in the agent's s05b)
+        self.assertIn("act.get('do') == 'gl-restore' and dark and any(_rans(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members'])", py)
+        self.assertIn("for _,m in ipairs(r.members) do if rans(rp,rst,m) and hold_ok(model,s,c,m) then return M._hold_act(act,c),s end end", lua)
+
+    def test_codex149_r4_country_blocked_reserve_never_holds_gl_149(self):
+        # Codex 149 r3 A: a reserve member that answers but the held country forbids never holds the GL hand-over (else the LAN
+        # waits forever); an allowed one does
+        m = base()
+        c = ov_model._by_id(m['channels'], 'c1')
+        t3 = ov_model._by_id(m['tunnels'], 't3')
+        here = (ov_model._by_id(m['servers'], t3['active']) or {}).get('country') or 'us'
+        st = {'fails': {'t1': 3, 'v1': 3}, 'walk_ep': {'t1': 100, 'v1': 100}, 'failed_at': {'t1': {'w1': 101}},
+              'prov': {'on': 'primary', 'dark': 150, 'said566': 100, 'ep': 100, 'said': 100}}
+        pr = {'t1': {'ok': False}, 'v1': {'ok': False}, 't3': {'ok': True, 'ready': 5.0}, 'v2': {'ok': False}}
+        f = {'ovpn_next': {'v1': True}, 'reserve': {}}
+        real = PC.ov_ctl.decide
+        try:
+            PC.ov_ctl.decide = lambda *x, **k: ({'do': 'gl-restore', 'code': C('OWN-GL-RESTORE'), 'channel': 'c1'}, copy.deepcopy(x[1]))
+            for country, want_gl in (('jp' if here != 'jp' else 'br', True), (here, False)):
+                mm = copy.deepcopy(m)
+                ov_model._by_id(mm['channels'], 'c1')['hold'] = {'on': True, 'country': country}
+                st2 = copy.deepcopy(st)
+                st2['prov']['bfail'] = {'t3': 195}  # its move rolled back: not selectable for BRIDGE_RETRY s
+                a, _s = PC.decide_providers(mm, st2, pr, 200, CFG, None, f)
+                self.assertEqual(a.get('do') == 'gl-restore', want_gl, (country, a))
+        finally:
+            PC.ov_ctl.decide = real
+        self.assertTrue(c is not None)
+
+    def test_codex149_r4_flap_wins_over_exhaustion_149(self):
+        # Codex 149 r4 #2: the delayed return flap stays 564 even when the main walk became exhausted before the reserve answered
+        m = base()
+        f = {'ovpn_next': {'v1': False}, 'reserve': {}}
+        st = {'fails': {'t1': 3, 'v1': 3}, 'walk_ep': {'t1': 1000, 'v1': 1000},
+              'failed_at': {'t1': {'w1': 1001, 'w2': 1002, 'w3': 1003}},
+              'prov': {'on': 'primary', 'ret': {'after': 240, 'flap': 1004}, 'since': 990, 'dark': 1001}}
+        self.assertTrue(PC.exhausted(PC.primary_view(m, 't1'), st, f, 1010, CFG)[0])
+        pr = {'t1': {'ok': False}, 'v1': {'ok': False}, 't3': {'ok': True, 'ready': 4.0}, 'v2': {'ok': False}}
+        a, _s = tick(m, st, pr, 1010, None, None, f)
+        self.assertEqual((a.get('do'), a.get('code'), a.get('why')), ('tier', C('OWN-PROVIDER-RETURN-FLAP'), 'flap'))
+
+    def test_562_says_silent_146(self):
+        # Codex 146 r1 L1: the tier act's «silent» reaches the journal line of both twins (the field whitelist of the tier move)
+        py = (PKG / 'py' / 'ov_main.py').read_text(encoding='utf-8')
+        lua = (PKG / 'lua' / 'ov_main.lua').read_text(encoding='utf-8')
+        self.assertIn("'seconds', 'seconds_on_reserve', 'stable_s', 'after', 'silent') if act.get(k) is not None]", py)
+        self.assertIn("'seconds','seconds_on_reserve','stable_s','after','silent'}) do", lua)
+
+    def test_silent_count_146(self):
+        c = {'members': ['t1', 'v1'], 'active': 't1'}  # a13-149: t1 carries (its death may precede the verdict)
+        fa = {'t1': {'w1': 100, 'w2': 120, 'w3': 84}, 'v1': {'h1': 130, 'w1': 131}, 't3': {'r1': 140}}
+        s = {'failed_at': fa, 'mute': copy.deepcopy(fa)}  # a13-148: every failure here was silent (mute)
+        self.assertEqual(R('ov_provctl._silent', s, c, 100), 3)  # w1 w2 h1 (w1 of v1 again: distinct); w3 at 84 < 100-15 out; t3 not a member
+        self.assertEqual(R('ov_provctl._silent', s, c, 99), 4)  # w3 at 84 = 99-15 in
+        self.assertEqual(R('ov_provctl._silent', s, c, 116), 3)  # w2 120, h1 130, w1 131 (v1); t1's w1 at 100 < 101 out
+        self.assertEqual(R('ov_provctl._silent', s, c, 200), 0)
+        self.assertEqual(R('ov_provctl._silent', {}, c, 100), 0)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': {'t1': {'w1': True, 'w2': 'x', '': 120}}}, c, 100), 0)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': 'bad'}, c, 100), 0)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': {'t1': [1, 2]}}, {'members': ['t1'], 'active': 't1'}, 100), 0)
+        # a13-148 (Codex 147 r1 #4): failed_at without a mute mark (slow / cookie / quality / suspect) is no silence; a mute mark of a
+        # server failed_at no longer holds (it answered since) neither
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': fa}, c, 100), 0)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': fa, 'mute': {'t1': {'w1': 100}}}, c, 100), 1)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': {'t1': {'w2': 120}}, 'mute': {'t1': {'w1': 100, 'w2': 120}}}, c, 100), 1)
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': fa, 'mute': 'bad'}, c, 100), 0)
+        # Codex 148 r1 #4: the server answered (mute went with failed_at) or failed later for another reason (a cookie: failed_at 130 is
+        # not the silent failure of 100) - the old silence never comes back
+        self.assertEqual(R('ov_provctl._silent', {'failed_at': {'t1': {'w1': 130}}, 'mute': {'t1': {'w1': 100}}}, c, 100), 0)
+        # Codex 146 r1 M1: w1 failed at 100, the carrier answered again at 104 (lit), w2 failed at 112 = a NEW outage with ONE failure
+        s2 = {'failed_at': {'t1': {'w1': 100, 'w2': 112}}, 'mute': {'t1': {'w1': 100, 'w2': 112}}}
+        self.assertEqual(R('ov_provctl._silent', s2, {'members': ['t1'], 'active': 't1'}, 112), 2)
+        self.assertEqual(R('ov_provctl._silent', s2, {'members': ['t1'], 'active': 't1'}, 112, 104), 1)
+        self.assertEqual(R('ov_provctl._silent', s2, {'members': ['t1'], 'active': 't1'}, 112, 50), 2)  # an older lit never widens the window
+        # Codex 146 r1 H1 + a13-148 (Codex 147 r1 #1 / #4): the OpenVPN hosts whose login failed by the network in the member's CURRENT
+        # episode (ovpn_silent [episode, n] with the episode == walk_ep, opened within this outage) count (one WG server + 2 hosts = 3)
+        s3 = {'failed_at': {'t1': {'w1': 110}}, 'mute': {'t1': {'w1': 110}}, 'walk_ep': {'v1': 111}}
+        f3 = {'ovpn_silent': {'v1': [111, 2]}}
+        self.assertEqual(R('ov_provctl._silent', s3, c, 112, None, f3, ['v1']), 3)
+        self.assertEqual(R('ov_provctl._silent', s3, c, 112, None, f3, []), 1)  # not an OpenVPN member: its count is not taken
+        self.assertEqual(R('ov_provctl._silent', dict(s3, walk_ep={'v1': 90}), c, 112, None, {'ovpn_silent': {'v1': [90, 2]}}, ['v1']), 1)
+        # the tick a NEW episode opens (walk_ep 111) still sees the executor's PREVIOUS episode (90): never counted (Codex 147 r1 #1)
+        self.assertEqual(R('ov_provctl._silent', s3, c, 112, None, {'ovpn_silent': {'v1': [90, 2]}}, ['v1']), 1)
+        self.assertEqual(R('ov_provctl._silent', s3, c, 112, None, {'ovpn_tried': {'v1': 2}}, ['v1']), 1)  # all attempts: not silence
+        self.assertEqual(R('ov_provctl._silent', s3, c, 112, None, {'ovpn_silent': {'v1': [111, True]}}, ['v1']), 1)
 
     def test_owner_off_releases_and_hold_and_manual(self):
         m, st, pr, f = self.dead_world()

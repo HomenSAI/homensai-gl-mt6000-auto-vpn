@@ -127,11 +127,11 @@ class View(Twin):
         m, sec = two()
         v = self.call('ov_servers.providers_view', m, {'mode': 'off'})
         self.assertEqual((v['primary'], v['reserve'], v['state']), ('nordvpn', None, 'none'))
-        self.assertEqual(prov_rows(v), [('nordvpn', 'primary', False, 'primary', 6, 5), ('mullvad', 'none', False, 'no_servers', 0, 0),
+        self.assertEqual(prov_rows(v), [('nordvpn', 'primary', False, 'primary', 6, 3), ('mullvad', 'none', False, 'no_servers', 0, 0),
                                         ('other', 'none', False, 'same_account', 1, 0), ('proton', 'none', True, None, 1, 1)])
         self.assertEqual(v['list'][3]['accounts'], [{'id': 'wg:i3', 'kind': 'wg', 'servers': 1}, {'id': 'ovpn:v3', 'kind': 'ovpn', 'servers': 1}])
         self.assertEqual((v['list'][1]['code'], v['list'][2]['code']), (C('OWN-PROVIDER-NO-RESERVE'), C('OWN-PROVIDER-SAME-ACCOUNT')))
-        self.assertEqual(v['settings'], {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180,
+        self.assertEqual(v['settings'], {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180, 'provider_bridge_silent': 1,
                                          'reserve_plan': 1, 'reserve_keep': 0})
         m2 = ok(self, self.call('ov_servers.edit', m, sec, [{'op': 'provider_reserve', 'provider': 'proton', 'on': True}], {'mode': 'off'}))
         f = {'mode': 'off', 'now': 1000.0}

@@ -37,27 +37,27 @@ HTTPS, мс · последние доступные измерения за ч�
 Приоритет|Priority
 Наблюдать|Monitor
 Режим: наблюдение. Ни профили VPN, ни firewall не изменяются. Проверки процесса роутера ещё не подтверждают путь LAN-клиента. IPv6 здесь не проверяется.|Monitor mode. VPN profiles and firewall remain unchanged. Router probes do not verify a LAN client's path. IPv6 is not tested.
-включён · интервал |enabled · interval\s
- мин · последняя отправка | min · last sent\s
+включён · интервал |enabled · interval\\s
+ мин · последняя отправка | min · last sent\\s
 ожидается|pending
 отключён|disabled
 Подключённые серверы|Connected servers
 Остальные профили не запускаются|Other profiles are not started
 Проверки сейчас|Current probes
- из | of\s
+ из | of\\s
 HTTPS и DNS с роутера · IPv4|Router HTTPS and DNS · IPv4
 Трафик месяца|Monthly traffic
 Нет данных|No data
 Неполный период · с начала наблюдения|Partial period · since monitoring started
 Ошибка|Error
-Каждые |Every\s
+Каждые |Every\\s
  мин| min
 Отключён|Disabled
-Отправлен |Sent\s
+Отправлен |Sent\\s
 Нет подтверждённой отправки|No confirmed delivery
 Подключённые VPN-серверы|Connected VPN servers
  мс · HTTPS| ms · HTTPS
-Измерено |Measured\s
+Измерено |Measured\\s
 нет данных|no data
 Подключённые серверы не обнаружены.|No connected servers detected.
 Задержка серверов во времени|Server latency over time
@@ -83,7 +83,7 @@ VPN-трафик по календарным месяцам · Europe/Berlin|VPN
 Наблюдение|Observation
  интерфейс-часов| interface-hours
  · граница оценена| · estimated month boundary
-Уникальные VPN-интерфейсы считаются один раз. Это объёмы интерфейсов, включая служебный трафик. Пропуски наблюдения: |Unique VPN interfaces are counted once, including protocol overhead. Observation gaps:\s
+Уникальные VPN-интерфейсы считаются один раз. Это объёмы интерфейсов, включая служебный трафик. Пропуски наблюдения: |Unique VPN interfaces are counted once, including protocol overhead. Observation gaps:\\s
 . После потери питания возможна потеря последнего интервала checkpoint.|. A power loss may lose the latest checkpoint interval.
 Монитор служб|Service monitor
 Скачать журнал|Export events

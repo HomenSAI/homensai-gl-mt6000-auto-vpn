@@ -26,6 +26,8 @@ def fake(hs_setting=10):
         seen['ready_add'] = ready_add
         return {'phase': 'COMMITTED', 'code': 'X'}
     f.converge = converge
+    f.reserve_upped, f._ov, f._ovjob = App.reserve_upped, {}, {}  # a13-149: the kept-up set and the processes to end
+    f.reserve_wait_drop = lambda *_a: None  # a13-150: the owner's waiting command (test_ov_fix150)
     f.seen = seen
     return f
 

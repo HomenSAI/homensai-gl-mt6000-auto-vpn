@@ -40,7 +40,7 @@ const F=fixture('own');
     const tr=P.T.B['sh.trans']();
     assert(tr.includes('data-act="transreset"')&&tr.includes(W('Сбросить','Reset')),lang+' the transitions section has the button «Сбросить»');
     {const at=sh.indexOf('data-act="jfull-open"');assert(at>0&&sh.slice(Math.max(0,at-200),at).includes("S0().src==='own'?"),'the link «Открыть полный журнал» is shown in the own mode only');}
-    assert(ev.includes(W('проверено 15: живых 14, не отвечают 1','checked 15: alive 14, dead 1')),lang+' the probe says its result: '+ev.slice(0,300));
+    assert(ev.includes(W('ответили 14 из 15','answered 14 of 15')),lang+' the probe says its result: '+ev.slice(0,300));
     assert(ev.includes(W('добавлено 9, убрано 2 (не отвечали 2), осталось серверов: 40','added 9, removed 2 (dead 2), servers left: 40')),lang+' the auto-pool says added / removed / left');
     assert(ev.includes(W('добавлено 8, убрано 5 (не отвечали 3, пропали 1, лишних 1), осталось серверов: 43','added 8, removed 5 (dead 3, gone 1, unused 1), servers left: 43')),lang+' the removed ones are told by reason');
   }

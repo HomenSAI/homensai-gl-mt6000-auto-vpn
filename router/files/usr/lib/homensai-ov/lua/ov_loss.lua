@@ -135,7 +135,14 @@ function M.parse(out,batch)
   return res
 end
 
-function M.merge(doc,got,now)
+-- a13-149 (audit A7): how old the previous measurement may be to make a pair with a new one (see py pair_s)
+function M.pair_s(every,total)
+  local n=num(total) and total>0 and total or 0
+  return M.stale_s(every)*math.max(1,math.ceil(n/M.MAX_TARGETS))
+end
+
+function M.merge(doc,got,now,pair)  -- pair: see py merge
+  pair=num(pair) and pair or M.STALE_S
   local d={}
   if type(doc)=='table' then for k,v in pairs(doc) do d[k]=v end end
   local hosts={}
@@ -143,7 +150,7 @@ function M.merge(doc,got,now)
   for h,v in pairs(got or {}) do
     local o=hosts[h]
     local pv=-1
-    if type(o)=='table' and #o>=3 and num(o[1]) and num(o[2]) and not M.nodata(o) then pv=o[1] end
+    if type(o)=='table' and #o>=3 and num(o[1]) and num(o[2]) and num(o[3]) and not M.nodata(o) and now-o[3]>=0 and now-o[3]<=pair then pv=o[1] end
     hosts[h]={v[1],v[2],now,pv}
   end
   d.hosts=hosts

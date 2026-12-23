@@ -372,6 +372,16 @@ def select_server(model, tunnel_id, facts=None):
     return out
 
 
+def any_country(model):
+    """a13-149: a WireGuard tunnel without a list of countries takes servers of ANY country. ov_prov wrote an EMPTY list for the tunnel of a
+    reserve provider (alpha13-111 .. -148): «no country allowed» for every reader - the reserve never went from a dead server to its next
+    one. The owner's op cannot set an empty list (ov_servers.op_countries), so an empty one is no list. Changes and returns the model."""
+    for t in model.get('tunnels') or []:
+        if isinstance(t, dict) and 'countries' in t and t['countries'] in (None, [], {}):
+            t.pop('countries')
+    return model
+
+
 def ranked(model, tunnel_id, facts=None):
     """a12-72e FIX (stage V 24.11, the walk stopped early): every candidate server of ONE tunnel in the order select_server takes
     them (its own country only, other hosts first, then other ports of the active host; blocked / avoided / unusable / not an IPv4

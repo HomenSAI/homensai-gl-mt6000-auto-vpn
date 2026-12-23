@@ -595,8 +595,9 @@ class Degraded(Reset):
         import telegram_report as T
         for lang in ('en', 'ru'):
             text = T.ownvpn_text({'kind': 'flash-ro', 'key': 'OWN-FLASH-RO', 'reason': 'mount', 't': 1, 'n': 1}, lang)
-            self.assertIn('VPN-OWN-389', text)
-            self.assertIn('/overlay', text)
+            self.assertIn('VPN-OWN-388', text)  # a13-149 texts: the repair steps by their code, the how in plain words
+            self.assertIn('install the same router firmware again keeping the settings' if lang == 'en' else 'установите ту же прошивку роутера заново с сохранением настроек', text)
+            self.assertIn('found by a check' if lang == 'en' else 'обнаружено проверкой', text)
         self.assertIn('flash-ro', T.OWNVPN_IMPORTANT)
 
 

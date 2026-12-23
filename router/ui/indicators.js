@@ -31,7 +31,7 @@ var ST_ICON={
   nobridge:['мост выключен — строгий режим','the bridge is off - the strict mode','<path d="M2 15h20M3 15q9-11 18 0M7 15v5M17 15v5"/><path d="M3 3l18 18"/>'],
   reserve:['резервный провайдер несёт трафик','the reserve provider carries the traffic','<path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/>'],
   'switch':['идёт переход','a transition is in progress','<path d="M4 8h15M16 5l3 3-3 3M20 16H5M8 13l-3 3 3 3"/>'],
-  lane:['полосы несут трафик','the lanes carry the traffic','<path d="M5 3v18M19 3v18M12 4v3M12 10.5v3M12 17v3"/>'],
+  lane:['линии несут трафик','the lanes carry the traffic','<path d="M5 3v18M19 3v18M12 4v3M12 10.5v3M12 17v3"/>'],
   lock:['защита держит: наружу мимо VPN ничего не выходит','the protection holds: nothing leaves outside the VPN','<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
   wg:['протокол WireGuard','the WireGuard protocol','WG'],
   ovpn:['протокол OpenVPN','the OpenVPN protocol','OVPN']};
@@ -105,14 +105,14 @@ function indItems(){
   I(indMk('later',[t('Поздний круг OpenVPN','OpenVPN later round')],lr==null?'nd':lr>0?'on':'off',lr==null?nd:lr>0?t('не чаще 1 входа за ','at most 1 login per ')+indSec(lr):t('выкл','off'),{go:{row:'ovpn_later'}}));
   /* 7. the repair of a dead spare OpenVPN member of a healthy lane (always on since -111, paced by the rule ovpn_self_retry) */
   var sr=ruleOn('ovpn_self_retry');
-  I(indMk('spare',[t('Ремонт запасного полосы','Lane spare repair')],sr==null?'nd':'on',sr==null?nd:sr?t('вкл · по шагам правила ovpn_self_retry','on · by the steps of the rule ovpn_self_retry'):t('вкл · сразу (правило ovpn_self_retry выкл)','on · at once (the rule ovpn_self_retry off)'),
-    {go:{sset:'stops',sel:'[data-stop="ovpn_self_retry"]'},tip:t('Мёртвый запасной OpenVPN у работающей полосы поднимается снова (VPN-OWN-585 — последние строки процесса в журнале).','A dead spare OpenVPN of a working lane is brought up again (VPN-OWN-585 - the last lines of the process in the journal).')}));
+  I(indMk('spare',[t('Ремонт запасного линии','Lane spare repair')],sr==null?'nd':'on',sr==null?nd:sr?t('вкл · по шагам правила ovpn_self_retry','on · by the steps of the rule ovpn_self_retry'):t('вкл · сразу (правило ovpn_self_retry выкл)','on · at once (the rule ovpn_self_retry off)'),
+    {go:{sset:'stops',sel:'[data-stop="ovpn_self_retry"]'},tip:t('Мёртвый запасной OpenVPN у работающей линии поднимается снова (VPN-OWN-585 — последние строки процесса в журнале).','A dead spare OpenVPN of a working lane is brought up again (VPN-OWN-585 - the last lines of the process in the journal).')}));
   /* 8. the lanes: how many, how many on OpenVPN */
   var ln=snap&&snap.lanes&&Array.isArray(snap.lanes.list)?snap.lanes:null;
   if(ln){var tot=ln.list.length,lo=ln.list.filter(function(l){return l.proto==='OpenVPN';}).length,c=ln.cnt||{};
-    I(indMk('lanes',[t('Полосы','Lanes')],!tot?'off':c.dead?'bad':c.sw?'warn':'on',!tot?t('нет полос','no lanes'):tot+t(' · с OpenVPN ',' · on OpenVPN ')+lo+(c.off?t(' · выкл ',' · off ')+c.off:'')+(c.dead?t(' · блокировка ',' · blocked ')+c.dead:''),
+    I(indMk('lanes',[t('Линии','Lanes')],!tot?'off':c.dead?'bad':c.sw?'warn':'on',!tot?t('нет линий','no lanes'):tot+t(' · с OpenVPN ',' · on OpenVPN ')+lo+(c.off?t(' · выкл ',' · off ')+c.off:'')+(c.dead?t(' · блокировка ',' · blocked ')+c.dead:''),
       {go:{sset:'rules'},code:c.dead?'VPN-OWN-073':null}));}
-  else I(indMk('lanes',[t('Полосы','Lanes')],'nd',nd,{go:{sset:'rules'}}));
+  else I(indMk('lanes',[t('Линии','Lanes')],'nd',nd,{go:{sset:'rules'}}));
   /* 9. the reserve provider (status.providers: ov_servers.providers_view) */
   var pv=indObj(s&&s.providers),pst=pv?pv.state:null,pname=pv&&pv.reserve?((Array.isArray(pv.list)?pv.list:[]).filter(function(x){return x&&x.name===pv.reserve;}).map(function(x){return x.title;})[0]||pv.reserve):null;
   var PST={none:['off','не выбран','not chosen'],empty:['warn','выбран, но запускать нечего','chosen, nothing to run'],off:['off','выкл','off'],ready:['on','готов','ready'],
@@ -128,7 +128,7 @@ function indItems(){
   I(indMk('outage',[t('Защита от простоя','Outage guard')],om==null||bridgeOn==null||og==null?'nd':bridgeOn&&og?'on':'off',
     om==null||bridgeOn==null||og==null?nd:!bridgeOn?t('выкл — мост выключен','off - the bridge is off'):!og?t('выкл (правило выключено)','off (the rule is off)'):t('без интернета не дольше ',' no internet longer than ')+indSec(om),{go:{row:'outage_max'}}));
   /* 11. GL acceleration (flow offload / MediaTek HNAT) - the module gate refuses it (VPN-OWN-049); checked every 30 s while the mode is on */
-  var en=indObj(s&&s.enable),e49=lastEv('VPN-OWN-049'),clk=indNum(s&&s.clock),fresh49=!!e49&&clk!=null&&indNum(e49[0])!=null&&clk-e49[0]>=0&&clk-e49[0]<=120;
+  var en=indObj(s&&s.enable),e49=lastEv('VPN-OWN-049'),clk=typeof ovState==='function'&&ovState()?indNum(ovState().meta.made_at):indNum(s&&s.clock),fresh49=!!e49&&clk!=null&&indNum(e49[0])!=null&&clk-e49[0]>=0&&clk-e49[0]<=120;
   var bad49=mode==='on'?fresh49:(en&&en.code==='VPN-OWN-049')||!!e49;
   I(indMk('offload',[t('Ускорение GL (offload / HNAT)','GL acceleration (offload / HNAT)')],bad49?'bad':mode==='on'?'on':'nd',
     bad49?(mode==='on'?t('вкл — модуль возвращает управление GL','on - the module hands control back to GL'):t('было вкл при последней проверке — «Свой VPN» не включится','on at the last check - «Own VPN» will not start')):
@@ -167,14 +167,14 @@ function indItems(){
   /* 19. the internet losses recorded (status.netloss - the module side of feat/a12-111-stick-week) */
   var nl=indObj(s&&s.netloss),nday=nl?indNum(nl.day):null,nwk=nl?indNum(nl.week):null;
   I(indMk('netloss',[t('Пропажи интернета: запись','Internet losses: recording')],!nl?'nd':nday?'warn':'on',
-    !nl?nd:t('записываются','recorded')+(nday!=null?t(' · за сутки ',' · today ')+nday:'')+(nwk!=null?t(' · за неделю ',' · this week ')+nwk:''),{go:{sset:'stick'},code:nday?'VPN-OWN-670':null}));
+    !nl?nd:t('записываются','recorded')+(nday!=null?t(' · за 24 часа ',' · in 24 hours ')+nday:'')+(nwk!=null?t(' · за 7 дней ',' · in 7 days ')+(nl.week_part===true?t('не меньше ','at least '):'')+nwk:''),{go:{sset:'stick'},code:nday?'VPN-OWN-670':null}));
   /* 20. the provider autopool (integ -111: fix/a12-111-nordpool status.autopool {on, max, last_refresh_ago, ...} + the setting autopool;
      the older shape {per, t} and settings.nord_keys stay the fallbacks) */
   var ap=indObj(s&&s.autopool),apSet=indOn(set.autopool)!=null?indOn(set.autopool):indOn(set.nord_keys),apOn=ap&&indOn(ap.on)!=null?indOn(ap.on):apSet;
   var apPer=ap?(indNum(ap.per)!=null?indNum(ap.per):indNum(ap.max)):null,apAgo=ap?indNum(ap.last_refresh_ago):null,apClk=indNum(s&&s.clock);
   var apT=ap?(indNum(ap.t)!=null?indNum(ap.t):apAgo!=null&&apClk!=null?apClk-apAgo:null):null;
   I(indMk('autopool',[t('Автопул провайдера','Provider autopool')],apOn==null?'nd':apOn?'on':'off',
-    apOn==null?nd:!apOn?t('выкл','off'):t('вкл','on')+(apPer!=null?' · '+apPer+t(' на город/протокол',' per city/protocol'):'')+(apT?t(' · обновлён ',' · updated ')+fmtTime(apT):''),
+    apOn==null?nd:!apOn?t('выкл','off'):t('вкл','on')+(apPer!=null?' · '+apPer+t(' на город/протокол',' per city/protocol'):'')+(apAgo!=null?t(' · обновлён ',' · updated ')+secs(apAgo*10)+t(' назад',' ago'):apT?t(' · обновлён ',' · updated ')+fmtTime(apT):''),
     {go:indRow('autopool')?{row:'autopool'}:indRow('nord_keys')?{row:'nord_keys'}:{sset:'servers'}}));
   /* 21. the error database: read on demand (feat/a12-111-errdb-final) or at the page start */
   var dem=typeof ERRDB_DONE!=='undefined',db=typeof ERRDB!=='undefined'?ERRDB:null,dbn=db&&db.x?Object.keys(db.x).length:0,ld=typeof ERRDB_LOAD!=='undefined'?ERRDB_LOAD:null;
@@ -203,11 +203,11 @@ function indChip(x){
 }
 function indHTML(){
   var items=indItems(),n=indCount(items);
-  var sum=[n.bad?n.bad+' '+t('проблем','problems'):'',n.warn?n.warn+' '+t('внимание','attention'):'',n.on+' '+t('вкл','on'),n.off+' '+t('выкл','off'),n.nd?n.nd+' '+t('нет данных','no data'):''].filter(Boolean).join(' · ');
+  var sum=[n.bad?lhPl(n.bad,'проблема','проблемы','проблем','problem','problems'):'',n.warn?n.warn+' '+t('внимание','attention'):'',n.on+' '+t('вкл','on'),n.off+' '+t('выкл','off'),n.nd?n.nd+' '+t('нет данных','no data'):''].filter(Boolean).join(' · ');
   return '<div class="indhead"><div class="lbl">'+t('Режимы и настройки','Modes and settings')+' '+hq('own-indicators',t('Режимы и настройки','Modes and settings'))+'</div><span class="tiny mute" data-ind-sum>'+esc(sum)+'</span></div>'+
     '<div class="indgrid" role="list" aria-label="'+esc(t('Режимы и настройки','Modes and settings'))+'">'+items.map(function(x){return '<div role="listitem" class="indcell">'+indChip(x)+'</div>';}).join('')+'</div>'+
     '<p class="tiny mute indnote">'+t('Нажмите индикатор — откроется место этой настройки с её пояснением. Зелёный — работает или включено (мост, резерв, переходы и возвраты тоже зелёные, пока интернет есть), жёлтый — интернет есть, но скоро нужно ваше внимание, красный — нет интернета или ошибка, нужна ваша помощь, серый — выключено, пунктир — роутер не сообщил. Значки: ','Press an indicator to open the place of the setting with its explanation. Green - works or on (the bridge, the reserve, transitions and returns are green too while the internet works), amber - the internet works but needs your attention soon, red - no internet or an error that needs your action, grey - off, dashed - the router did not report it. Icons: ')+
-      stIcons(['bridge'])+' '+t('мост','bridge')+', '+stIcons(['nobridge'])+' '+t('мост выключен (строгий режим)','bridge off (strict)')+', '+stIcons(['reserve'])+' '+t('резервный провайдер','reserve provider')+', '+stIcons(['switch'])+' '+t('переход','transition')+', '+stIcons(['lane'])+' '+t('полосы','lanes')+', '+stIcons(['lock'])+' '+t('защита держит','the protection holds')+', '+stIcons(['wg'])+' / '+stIcons(['ovpn'])+' '+t('протокол.','protocol.')+'</p>';
+      stIcons(['bridge'])+' '+t('мост','bridge')+', '+stIcons(['nobridge'])+' '+t('мост выключен (строгий режим)','bridge off (strict)')+', '+stIcons(['reserve'])+' '+t('резервный провайдер','reserve provider')+', '+stIcons(['switch'])+' '+t('переход','transition')+', '+stIcons(['lane'])+' '+t('линии','lanes')+', '+stIcons(['lock'])+' '+t('защита держит','the protection holds')+', '+stIcons(['wg'])+' / '+stIcons(['ovpn'])+' '+t('протокол.','protocol.')+'</p>';
 }
 /* the click: the setting's row (its help opened, the row marked), the code card or the Help topic */
 function indGo(id){
@@ -238,7 +238,7 @@ function indMenuLamp(){var n,s;try{n=indCount(indItems());s=S0();}catch(e){retur
   var bl=b&&ST_RANK[b.lamp]!=null?b.lamp:'n';if(ST_RANK[bl]>ST_RANK[l]||(bl==='g'&&l!=='r'))l=bl;
   /* a13-126 (owner 05.12 «VPN работает — лампочка панели состояния зелёная, не жёлтая»): a working VPN makes the dot green; a settings «attention»
      (amber) stays on the panel itself, only a red problem of the settings keeps the dot red */
-  var why=bl==='r'||bl==='y'?b.title:n.bad?n.bad+' '+t('проблем','problems'):n.warn?n.warn+' '+t('внимание','attention'):t('без проблем','no problems');
+  var why=bl==='r'||bl==='y'?b.title:n.bad?lhPl(n.bad,'проблема','проблемы','проблем','problem','problems'):n.warn?n.warn+' '+t('внимание','attention'):t('без проблем','no problems');
   return '<i class="lamp '+l+' indml" role="img" aria-label="'+esc(why)+'" data-ind-menu="'+l+'"></i>'+(b?stIcons((b.icons||[]).filter(function(k){return k==='bridge'||k==='nobridge'||k==='reserve'||k==='switch'||k==='lock';}),'sm'):'');}
 function pSum(){
   var s=S0(),b=s.band||{},nd=s.src==='none'||(s.nodata&&s.nodata.reason!=='stale'),n=indCount(indItems());
@@ -258,10 +258,10 @@ function pChannels(){
     out.push(pChRow(c.lamp,c.label,x[0]==='primary'?t('Основной канал','Main channel'):t('Резервный канал','Reserve channel'),c.title,c.host,c.code?'<span class="small">'+codeFull(c.code)+'</span>':'','data-pch="pair-'+x[0]+'"',c.icons));});
   var ln=s.lanes&&Array.isArray(s.lanes.list)?s.lanes.list:[];
   ln.forEach(function(l){var st=typeof LH_ST!=='undefined'&&LH_ST[l.st]?LH_ST[l.st]:null;
-    out.push(pChRow(st?st[3]:'n',t('Полоса','Lane')+(st?' · '+t(st[0],st[1]):''),l.name,l.proto,l.server,l.code&&l.st!=='ok'?'<span class="small">'+codeFull(l.code)+'</span>':'','data-pch="lane-'+esc(l.id)+'"',['lane']));});
-  return '<div class="lbl">'+t('Каналы: основной, резервный и полосы','Channels: main, reserve and lanes')+'</div>'+
+    out.push(pChRow(st?st[3]:'n',t('Линия','Lane')+(st?' · '+t(st[0],st[1]):''),l.name,l.proto,l.server,l.code&&l.st!=='ok'?'<span class="small">'+codeFull(l.code)+'</span>':'','data-pch="lane-'+esc(l.id)+'"',['lane']));});
+  return '<div class="lbl">'+t('Каналы: основной, резервный и линии','Channels: main, reserve and lanes')+'</div>'+
     (out.length?'<ul class="pchl">'+out.join('')+'</ul>':'<p class="small mute">'+t('Каналов нет.','No channels.')+'</p>')+
-    (ln.length?'':'<p class="tiny mute">'+(src==='own'?t('Полос нет.','No lanes.'):t('Полосы — у модуля «Свой VPN».','The lanes belong to the «Own VPN» module.'))+'</p>');
+    (ln.length?'':'<p class="tiny mute">'+(src==='own'?t('Линий нет.','No lanes.'):t('Линии — у модуля «Свой VPN».','The lanes belong to the «Own VPN» module.'))+'</p>');
 }
 function pCodes(){
   var s=S0(),ev=(s.events||[]).filter(function(e){return e.problem&&e.code;}).slice(0,8);
@@ -270,9 +270,10 @@ function pCodes(){
       ' · <a href="#err-'+esc(db)+'" class="small" data-pcode-db>'+t('в базе ошибок','in the error database')+'</a></span></li>';}).join('')+'</ul>':
     '<p class="small mute" data-pcodes-none>'+(s.src==='none'||s.nodata?t('нет данных','no data'):t('Проблем в журнале нет.','No problems in the journal.'))+'</p>');
 }
-var PLOSS_CAUSE={wan:['нет интернета у провайдера','no internet from the provider'],server:['сервер','the server'],'all-dead':['все серверы молчали','no server answered'],
-  provider:['провайдер','the provider'],auth:['вход OpenVPN','the OpenVPN login'],gl:['передано GL','handed to GL'],restart:['перезапуск модуля','the module restart'],
-  kernel:['ядро роутера','the router kernel'],dns:['DNS','DNS'],unknown:['причина не известна','the cause is not known']};
+var PLOSS_CAUSE={wan:['нет интернета у провайдера','no internet from the provider'],server:['VPN-сервер перестал отвечать','the VPN server stopped answering'],'all-dead':['не отвечал ни один VPN-сервер','no VPN server answered'],
+  provider:['не отвечали серверы VPN-провайдера','the servers of the VPN provider did not answer'],auth:['провайдер не пустил вход OpenVPN','the provider refused the OpenVPN login'],gl:['управление передано GL','the control went to GL'],restart:['модуль перезапускался','the module was restarting'],
+  kernel:['сбой в ядре роутера','a fault in the router kernel'],dns:['не отвечал DNS','DNS did not answer'],reboot:['роутер перезагружался','the router was rebooting'],power:['роутер был без питания','the router had no power'],
+  user:['переключение по вашей команде','a switch at your command'],unknown:['причина не определена','the cause was not found']};
 function pLoss(){
   var o=(typeof ovSt==='function'&&ovSt())||null,nl=o&&o.netloss&&typeof o.netloss==='object'?o.netloss:null,l=nl&&nl.last&&typeof nl.last==='object'?nl.last:null;
   var head='<div class="lbl">'+t('Последняя пропажа интернета','The last internet loss')+'</div>';
@@ -280,7 +281,7 @@ function pLoss(){
   if(!l)return head+'<p class="small" data-ploss="none">'+t('Пропаж не записано.','No loss recorded.')+'</p>';
   var w=typeof l.w0==='number'&&l.w0>0?fmtTime(l.w0):t('время не известно (часы не синхронизированы)','time not known (the clock was not synced)'),d=typeof l.ds==='number'?secs(l.ds):'—',c=PLOSS_CAUSE[l.cause]||null;
   return head+'<p data-ploss="last"><b>'+esc(w)+'</b> · '+esc(d)+(c?' · '+esc(t(c[0],c[1])):'')+(l.code?'<br><span class="small">'+codeFull(l.code)+'</span>':'')+'</p>'+
-    (typeof nl.day==='number'?'<p class="tiny mute">'+t('за сутки: ','today: ')+nl.day+(typeof nl.week==='number'?t(' · за неделю: ',' · this week: ')+nl.week:'')+'</p>':'');
+    (typeof nl.day==='number'?'<p class="tiny mute">'+t('за 24 часа: ','in 24 hours: ')+nl.day+(typeof nl.week==='number'?t(' · за 7 дней: ',' · in 7 days: ')+(nl.week_part===true?t('не меньше ','at least '):'')+nl.week:'')+'</p>':'');
 }
 function pagePanel(){
   return '<div data-b="sh.nodata"></div>'+screenTitle('Панель состояния','Status panel')+'<h1 tabindex="-1" class="vh">'+t('Панель состояния','Status panel')+'</h1>'+

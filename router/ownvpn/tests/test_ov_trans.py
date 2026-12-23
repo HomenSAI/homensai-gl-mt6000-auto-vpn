@@ -390,6 +390,44 @@ class Summary(Twin):
             lu = run_lua({'op': 'sum', 'clean': [bad], 'add': [], 'due': [], 'wall': WALL})
             self.assertEqual(norm(lu['clean'][0]), norm(json.loads(json.dumps(py))), 'the Lua twin differs')
 
+    def test_149_the_whole_day_of_the_pair(self):
+        """a13-149 (owner 22.12 «всю статистику верно»): 130 transitions of a day are 130 (it was «>= 50»), the lanes apart, per kind; the
+        rows survive a save; more than DAY_KEEP = «at least»; the first day after the update too"""
+        now, sm = 1764600000, ov_trans.summary_new()
+        calls = []
+        for i in range(130):
+            rec = {'kind': 'server-change' if i % 2 else 'provider-return', 'channel': 'c1' if i % 5 else 'c2', 'ds': 10 + i, 'tried': 1, 'bridge': 0, 'wan': 0, 'leave': 0, 'again': 0}
+            calls.append([rec, now - 80000 + i * 600])
+            ov_trans.add(sm, *calls[-1])
+        sm = ov_trans.summary_clean(json.loads(json.dumps(sm)))
+        d = ov_trans.rows(sm, now, 'c1')['day']
+        self.assertEqual((d['n'], d['lanes'], d['partial']), (104, 26, False))
+        # Codex r6 #7: a walk without an answer / the same server that answered again are records, no switches
+        s2 = ov_trans.summary_clean(json.loads(json.dumps(sm)))
+        for k in ov_trans.STAY:
+            ov_trans.add(s2, dict(calls[1][0], kind=k, ds=5000), now - 5)
+        d2 = ov_trans.rows(s2, now, 'c1')['day']
+        self.assertEqual((d2['n'], d2['sum_ds'], d2['max_ds'], len(d2['kinds']), d2['gap_ds']), (d['n'], d['sum_ds'], d['max_ds'], 4, d['gap_ds'] + 10000))
+        self.assertEqual([(k['kind'], k['n']) for k in d['kinds']], [('server-change', 52), ('provider-return', 52)])
+        self.assertEqual(d['gap_ds'], sum(10 + i for i in range(130) if i % 5 and i % 2))  # the ways back never count as «without internet»
+        self.assertEqual(len(sm['recent']), ov_trans.KEEP)
+        old = {k: v for k, v in sm.items() if k not in ('d', 'dp')}
+        self.assertEqual((ov_trans.rows(ov_trans.summary_clean(old), now)['day']['n'], ov_trans.rows(ov_trans.summary_clean(old), now)['day']['partial']), (50, True))
+        big = ov_trans.summary_new()
+        for i in range(ov_trans.DAY_KEEP + 5):
+            ov_trans.add(big, calls[1][0], now - 1000 + i)
+        self.assertEqual((ov_trans.day(big, now)['n'], ov_trans.day(big, now)['partial']), (ov_trans.DAY_KEEP, True))
+        if LUA:
+            src = ("package.path=arg[1]..'/?.lua;'..package.path;local T=require('ov_trans');local j=require('cjson');local c=j.decode(io.read('*a'));"
+                   "local sm=T.summary_new();for _,x in ipairs(c.calls) do T.add(sm,x[1],x[2]) end;sm=T.summary_clean(j.decode(j.encode(sm)));"
+                   "local d=T.rows(sm,c.now,'c1').day;print(j.encode({d,T.rows(T.summary_clean(c.old),c.now).day}))")
+            r = subprocess.run([LUA, '-e', "arg={[1]='%s'} %s" % (LIBLUA.as_posix(), src)], input=json.dumps({'calls': calls, 'now': now, 'old': old}),
+                               capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stderr[-600:])
+            got = json.loads(r.stdout)
+            self.assertEqual(got[0], json.loads(json.dumps(d)))
+            self.assertEqual((got[1]['n'], got[1]['partial']), (50, True))
+
     def test_the_day_counts_every_kept_record(self):
         """E82-08 (review -82): «За 24 часа» from every kept record (KEEP), not the SHOW listed: 25 of the day -> 25; older than the day and
         without a wall time are not counted; a bridge / a way back is no time without internet; a full store whose oldest record is of
@@ -407,11 +445,13 @@ class Summary(Twin):
                  {'sm': full, 'now': now + 86400 + 600}]
         py = [ov_trans.rows(ov_trans.summary_clean(c['sm']), c['now'])['day'] for c in cases]
         # a12-110 golden3 X5: the bridge-start's ds is the DARK time from the verdict to the bridge - it counts (the way back / return never)
-        self.assertEqual(py[0], {'n': 28, 'sum_ds': 25 * 40 + 11 + 13 + 17, 'gap_ds': 25 * 40 + 11, 'partial': False, 'max_ds': 40})
+        self.assertEqual(py[0], {'n': 28, 'sum_ds': 25 * 40 + 11 + 13 + 17, 'gap_ds': 25 * 40 + 11, 'partial': False, 'max_ds': 40, 'lanes': 0,
+                                 'kinds': [{'kind': 'server-change', 'n': 25, 'avg_ds': 40, 'max_ds': 40}, {'kind': 'bridge-start', 'n': 1, 'avg_ds': 11, 'max_ds': 11},
+                                           {'kind': 'bridge-back', 'n': 1, 'avg_ds': 13, 'max_ds': 13}, {'kind': 'return-primary', 'n': 1, 'avg_ds': 17, 'max_ds': 17}]})
         self.assertEqual(len(ov_trans.rows(ov_trans.summary_clean(sm1), now)['recent']), ov_trans.SHOW, 'the status still lists 10')
-        self.assertEqual(py[1], {'n': ov_trans.KEEP, 'sum_ds': 500, 'gap_ds': 500, 'partial': True, 'max_ds': 10})
-        self.assertEqual(py[2], {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0})
-        self.assertEqual(py[3], {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0})
+        self.assertEqual({k: v for k, v in py[1].items() if k != 'kinds'}, {'n': ov_trans.KEEP, 'sum_ds': 500, 'gap_ds': 500, 'partial': True, 'max_ds': 10, 'lanes': 0})
+        self.assertEqual(py[2], {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0, 'lanes': 0, 'kinds': []})
+        self.assertEqual(py[3], {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0, 'lanes': 0, 'kinds': []})
         self.assertNotIn('day', ov_trans.rows(ov_trans.summary_clean(sm1)), 'no wall clock given: no day (the old callers)')
         if LUA:
             c = dict(self.CASE, day=cases)
@@ -437,6 +477,7 @@ class Base(unittest.TestCase):
         app.root = self.root
         app.ctx.clock = lambda: clock[0]
         app.ctx.wall = lambda: WALL
+        app.settings['clock'] = 'trusted'
         app.ctx.run = lambda args, *a, **k: (0, '{"up": false}', '') if args[0] == 'ubus' else (1, '', '')
         return app
 
@@ -547,7 +588,7 @@ class AppLevel(Base):
         out = []
         self.app([5000.25], out.append).cmd_status()
         py = json.loads(out[-1])['transitions']
-        self.assertEqual(set(py['day']), {'n', 'sum_ds', 'gap_ds', 'partial', 'max_ds'})  # E82-08: the 24 h summary (test_the_day_counts_every_kept_record)
+        self.assertEqual(set(py['day']), {'n', 'sum_ds', 'gap_ds', 'partial', 'max_ds', 'lanes', 'kinds'})  # E82-08: the 24 h summary (test_the_day_counts_every_kept_record)
         self.assertEqual({k: v for k, v in py.items() if k != 'day'}, json.loads(json.dumps(ov_trans.rows(sm))))
         self.assertEqual([x['kind'] for x in py['kinds']], ['server-change', 'protocol-change', 'bridge-start'])
         self.assertEqual(py['kinds'][0], {'kind': 'server-change', 'n': 2, 'avg_ds': 18, 'max_ds': 33, 'last_ds': 33, 'last_wall': WALL})
@@ -558,10 +599,10 @@ class AppLevel(Base):
         os.remove(os.path.join(self.conf, 'transitions.json'))
         out = []
         self.app([5000.25], out.append).cmd_status()
-        self.assertEqual(json.loads(out[-1])['transitions'], {'kinds': [], 'recent': [], 'total': 0, 'day': {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0}})
+        self.assertEqual(json.loads(out[-1])['transitions'], {'kinds': [], 'recent': [], 'total': 0, 'day': {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0, 'lanes': 0, 'kinds': []}})
         if LUA:
             lua = run_lua({'op': 'status', 'conf': self.conf, 'ram': self.ram, 'root': self.root, 'wall': WALL})
-            self.assertEqual(norm(lua['transitions']), norm({'kinds': [], 'recent': [], 'total': 0, 'day': {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0}}))
+            self.assertEqual(norm(lua['transitions']), norm({'kinds': [], 'recent': [], 'total': 0, 'day': {'n': 0, 'sum_ds': 0, 'gap_ds': 0, 'partial': False, 'max_ds': 0, 'lanes': 0, 'kinds': []}}))
 
     def test_the_page_fields_of_the_information_module(self):
         # a12-82 (the page's ONE information module, owner 26.11 decisions 22-26): read-only status fields - the display name of a server

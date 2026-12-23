@@ -13,6 +13,7 @@ M.UCI={online_carrier='online_carrier_s',online_reserve='online_reserve_s',onlin
   online_strict='online_strict'}  -- the product UCI option of each key (see py)
 M.SWEEP_ACTIVE=false  -- owner 13.12: the sweep is not wired in -137 (see py)
 M.DEAD_N=2
+M.ROW_SHARE=8  -- a13-150 (see py)
 M.NOYES_FRESH=20  -- a13-145 (Codex 145 M2, see py)
 M.JOBS=4
 M.JOB_MAX=Judge.WEB_TMO+12
@@ -90,7 +91,7 @@ function M.light_site(m,key)
   return i
 end
 
-function M.note(m,key,tid,sid,idn,kind,sites,rx10,at)  -- (see py)
+function M.note(m,key,tid,sid,idn,kind,sites,rx10,at,proven)  -- (see py)
   local e=M.entry(m,key,tid,sid,idn)
   if type(sites)~='table' or not num(sites.asked) or not num(sites.ok) or not num(at) then return e.state end
   if num(e.at) and at<e.at then return e.state end
@@ -102,11 +103,12 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at)  -- (see py)
     else
       e.state='unsure';e.why='light-miss';e.full=true;e.urgent=true;e.fails=0;e.rxlive=false  -- a13-137 R2-8 (see py)
     end
-    return M._nos(e,at)
+    return M._nos(e,at,sites.dns)
   end
   local j=Judge.judge({ping=false,rx10=rx10,sites=sites})
   if j.verdict=='alive' and j.kind=='active' then
     e.state='yes';e.why='sites';e.fails=0;e.full=false;e.urgent=false;e.rxlive=false
+  elseif proven then e.state='yes';e.why='address';e.fails=0;e.full=true;e.urgent=false;e.rxlive=false  -- a13-150 F16 (see py)
   elseif M.none_opened(sites) then  -- a13-137 F2: no site opened = an active failure whatever the RX (see py)
     local live=num(rx10) and rx10>=Judge.TRAFFIC_MIN
     e.state='no';e.fails=(tonumber(e.fails) or 0)+1;e.full=true;e.urgent=false;e.rxlive=live and true or false
@@ -114,11 +116,18 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at)  -- (see py)
   else  -- a13-137 F8: an inconclusive check breaks the row (see py)
     e.state='unsure';e.why=j.why;e.full=true;e.urgent=false;e.fails=0;e.rxlive=false
   end
-  return M._nos(e,at)
+  return M._nos(e,at,sites.dns)
 end
 
-function M._nos(e,at)  -- a13-145 (see py)
-  if e.state=='yes' then e.nos=nil elseif not num(e.nos) or (num(e.ok) and e.ok>=1) then e.nos=at end  -- Codex 145 M2 (see py)
+function M._nos(e,at,dns)  -- a13-145; a13-150: the share of the opened sites of the row (see py)
+  if e.state=='yes' then e.nos=nil;e.row=nil;return e.state end
+  local ok=num(e.ok) and e.ok or 0
+  local tried=math.max(ok,(num(e.asked) and e.asked or 0)-(num(dns) and math.floor(dns) or 0))
+  local one={ok,tried,1,ok>=1 and 1 or 0}
+  local row=nil
+  if num(e.nos) and type(e.row)=='table' then row={};for i=1,4 do row[i]=e.row[i]+one[i] end end
+  if row==nil or (ok>=1 and (row[1]*M.ROW_SHARE>row[2] or row[4]*3>row[3]+1)) then e.nos=at;row=one end
+  e.row=row
   return e.state
 end
 
@@ -149,6 +158,11 @@ function M.dead(m,key,idn)  -- (see py: DEAD_N, + 1 when the last failure saw da
   return e.state=='no' and (tonumber(e.fails) or 0)>=need
 end
 
+function M._recent(m,key,idn,now,c)  -- a13-149 (Codex r5 #13): a «no» counts only while the checks go on (see py)
+  local e=get(m,key,idn)
+  return e~=nil and num(e.at) and now-e.at<=math.max(c.online_fresh,2*c.online_reserve)
+end
+
 function M.stamp(probes,m,idns,now,c)  -- (see py)
   local out={}
   for tid,p in pairs(probes or {}) do
@@ -164,8 +178,9 @@ function M.stamp(probes,m,idns,now,c)  -- (see py)
       local le=ny~=nil and get(m,tid,idn) or nil
       if le==nil or not num(le.net) or le.net<1 or not num(le.at) or now-le.at<0 or now-le.at>M.NOYES_FRESH then ny=nil end  -- the last check failed on the NETWORK (see py)
       q.noyes=ny  -- a13-145: s without a site «yes» (see py)
-      if idn~=nil and M.dead(m,tid,idn) then q.dead=true end  -- a13-137 (Nano X1): the map's confirmed death (see py)
-      if idn~=nil and M.dead(m,tid,idn) and q.ok==true then
+      local dd=idn~=nil and M.dead(m,tid,idn) and M._recent(m,tid,idn,now,c)
+      if dd then q.dead=true end  -- a13-137 (Nano X1): the map's confirmed death (see py)
+      if dd and q.ok==true then
         q.ok=false;q.judged='dead-active';q.passive=nil;q.nocap=nil;q.web_age=nil
       end
       out[tid]=q

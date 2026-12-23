@@ -117,27 +117,27 @@ function vadCreate(c){
      confirmation. Developed and verified only in emulation; not tested on a real router (label below, Help «plain-lanes»). */
   var PLN_LABEL=['Разработано, проверено только в эмуляции, на реальном роутере не проверено; проверяется по запросу клиента.',
     'Developed, verified only in emulation; not tested on a real router; tested on a customer\'s request.'];
-  var PLN_TITLE=t('Полосы обычного OpenWrt','Plain OpenWrt lanes');
+  var PLN_TITLE=t('Линии обычного OpenWrt','Plain OpenWrt lanes');
   var PLN_WHY={
-    'PLAIN-OWNED-OFF':['Режим полос выключен (по умолчанию). Включите его кнопкой «Включить режим полос».','The lanes mode is off (the default). Turn it on with «Turn the lanes mode on».'],
-    'PLAIN-OWNED-GL-FIRMWARE':['Прошивка GL.iNet: здесь полосы строятся из туннелей GL (Пульт → Серверы → Полосы).','GL.iNet firmware: here the lanes are built from the GL tunnels (Console → Servers → Lanes).'],
+    'PLAIN-OWNED-OFF':['Режим линий выключен (по умолчанию). Включите его кнопкой «Включить режим линий».','The lanes mode is off (the default). Turn it on with «Turn the lanes mode on».'],
+    'PLAIN-OWNED-GL-FIRMWARE':['Прошивка GL.iNet: здесь линии строятся из туннелей GL (Пульт → Серверы → Линии).','GL.iNet firmware: here the lanes are built from the GL tunnels (Console → Servers → Lanes).'],
     'PLAIN-OWNED-PLATFORM-UNKNOWN':['Прошивка не распознана как OpenWrt — ничего не сделано.','The firmware is not recognised as OpenWrt: nothing was done.'],
-    'PLAIN-LANE-INVALID':['Поле полосы не принято (в скобках — какое).','A lane field was not accepted (which one: in brackets).'],
-    'PLAIN-LANE-LIMIT':['Не больше 32 полос.','32 lanes at most.'],
-    'PLAIN-LANE-NO-SERVER':['В лестнице полосы нет ни одного подходящего сервера.','The lane ladder has no usable server.'],
-    'PLAIN-LANE-V6-UNSAFE':['Устройство задано только IP-адресом: добавьте его MAC, иначе другой протокол (IPv4/IPv6) уйдёт мимо полосы.','The device is named by an IP address only: add its MAC, otherwise its other protocol (IPv4/IPv6) would bypass the lane.'],
+    'PLAIN-LANE-INVALID':['Поле линии не принято (в скобках — какое).','A lane field was not accepted (which one: in brackets).'],
+    'PLAIN-LANE-LIMIT':['Не больше 32 линий.','32 lanes at most.'],
+    'PLAIN-LANE-NO-SERVER':['В лестнице линии нет ни одного подходящего сервера.','The lane ladder has no usable server.'],
+    'PLAIN-LANE-V6-UNSAFE':['Устройство задано только IP-адресом: добавьте его MAC, иначе другой протокол (IPv4/IPv6) уйдёт мимо линии.','The device is named by an IP address only: add its MAC, otherwise its other protocol (IPv4/IPv6) would bypass the lane.'],
     'PLAIN-LANE-CONFIRM':['Изменение не подтверждено.','The change was not confirmed.'],
-    'PLAIN-LANE-UNKNOWN':['Такой полосы нет — обновите окно.','No such lane: reopen the window.'],
-    'PLAIN-LANE-BUSY':['Выполняется другое изменение полос. Повторите через несколько секунд.','Another lane change is running. Try again in a few seconds.'],
-    'PLAIN-LANE-NO-CONNTRACK':['На роутере нет программы conntrack (пакет conntrack): без неё соединения, открытые до выключателя (flow offloading), шли бы мимо полосы. Поставьте: opkg install conntrack.','The router has no conntrack program (package conntrack): without it the connections opened before the kill switch (flow offloading) would bypass the lane. Install it: opkg install conntrack.'],
-    'PLAIN-DNS-UNAVAILABLE':['DNS полосы невозможен: нет нужной возможности роутера (dnsmasq-full с nftset, nftables, зона lan) или DNS-сервер уже занят другой полосой или основным DNS.','The lane DNS is not possible: a router capability is missing (dnsmasq-full with nftset, nftables, zone lan) or the DNS server is used by another lane or the main DNS.'],
-    'PLAIN-DOH-BESTEFFORT':['Для полосы по доменам подтвердите остаток: приложение со своим DNS-over-HTTPS на неизвестный адрес может обойти доменный список.','For a lane by domains confirm the residual: an app with its own DNS-over-HTTPS to an unknown address can bypass the domain list.'],
-    'PLAIN-TABLE-CONFLICT':['На роутере уже есть чужие правила в номерах полос (mwan3, pbr или ручные ip rule) — ничего не записано.','The router already has foreign rules in the lane numbers (mwan3, pbr or manual ip rules): nothing was written.'],
-    'PLAIN-KS-MISSING':['Аварийный выключатель полос на роутере неполный — полоса заблокирована (без интернета, никогда не через провайдера).','The lanes kill switch on the router is incomplete: the lane is blocked (no internet, never through the provider).'],
-    'PLAIN-KS-STALE':['Аварийный выключатель полос отличается от записанного — полоса заблокирована.','The lanes kill switch differs from the saved one: the lane is blocked.'],
-    'PLAIN-APPLY-FAILED':['Команда роутера вернула ошибку; полоса заблокирована, её клиенты без интернета до удаления полосы.','A router command failed; the lane is blocked, its clients have no internet until the lane is removed.'],
-    'PLAIN-NFT-CHECK-FAILED':['nftables не принял файл правил — он не записан; полоса заблокирована.','nftables refused the rule file: it was not saved; the lane is blocked.'],
-    'PLAIN-SERVER-IN-LANE':['Сервер ещё в лестнице полосы: сначала уберите полосу.','The server is still in a lane ladder: remove the lane first.']};
+    'PLAIN-LANE-UNKNOWN':['Такой линии нет — обновите окно.','No such lane: reopen the window.'],
+    'PLAIN-LANE-BUSY':['Выполняется другое изменение линий. Повторите через несколько секунд.','Another lane change is running. Try again in a few seconds.'],
+    'PLAIN-LANE-NO-CONNTRACK':['На роутере нет программы conntrack (пакет conntrack): без неё соединения, открытые до выключателя (flow offloading), шли бы мимо линии. Поставьте: opkg install conntrack.','The router has no conntrack program (package conntrack): without it the connections opened before the kill switch (flow offloading) would bypass the lane. Install it: opkg install conntrack.'],
+    'PLAIN-DNS-UNAVAILABLE':['DNS линии невозможен: нет нужной возможности роутера (dnsmasq-full с nftset, nftables, зона lan) или DNS-сервер уже занят другой линией или основным DNS.','The lane DNS is not possible: a router capability is missing (dnsmasq-full with nftset, nftables, zone lan) or the DNS server is used by another lane or the main DNS.'],
+    'PLAIN-DOH-BESTEFFORT':['Для линии по доменам подтвердите остаток: приложение со своим DNS-over-HTTPS на неизвестный адрес может обойти доменный список.','For a lane by domains confirm the residual: an app with its own DNS-over-HTTPS to an unknown address can bypass the domain list.'],
+    'PLAIN-TABLE-CONFLICT':['На роутере уже есть чужие правила в номерах линий (mwan3, pbr или ручные ip rule) — ничего не записано.','The router already has foreign rules in the lane numbers (mwan3, pbr or manual ip rules): nothing was written.'],
+    'PLAIN-KS-MISSING':['Аварийный выключатель линий на роутере неполный — линия заблокирована (без интернета, никогда не через провайдера).','The lanes kill switch on the router is incomplete: the lane is blocked (no internet, never through the provider).'],
+    'PLAIN-KS-STALE':['Аварийный выключатель линий отличается от записанного — линия заблокирована.','The lanes kill switch differs from the saved one: the lane is blocked.'],
+    'PLAIN-APPLY-FAILED':['Команда роутера вернула ошибку; линия заблокирована, её клиенты без интернета до удаления линии.','A router command failed; the lane is blocked, its clients have no internet until the lane is removed.'],
+    'PLAIN-NFT-CHECK-FAILED':['nftables не принял файл правил — он не записан; линия заблокирована.','nftables refused the rule file: it was not saved; the lane is blocked.'],
+    'PLAIN-SERVER-IN-LANE':['Сервер ещё в лестнице линии: сначала уберите линию.','The server is still in a lane ladder: remove the lane first.']};
   var PLN_KIND={all:['Вся сеть интерфейса','A whole interface network'],devices:['Устройства (MAC, IP)','Devices (MAC, IP)'],
     dest:['Адреса назначения (IP, сети, домены)','Destinations (IP, networks, domains)'],vlan:['VLAN / гостевая сеть','VLAN / guest network']};
   var PLN_STATE={active:['работает','active'],pending:['создаётся','being created'],blocked:['заблокирована','blocked'],removing:['удаляется','being removed']};
@@ -163,15 +163,15 @@ function vadCreate(c){
     if(!lid){c.modal({title:PLN_TITLE,body:'<p>'+plnWhy({code:'PLAIN-LANE-LIMIT'})+'</p>'});return null;}
     var body='<p class="note"><b>'+esc(t(PLN_LABEL[0],PLN_LABEL[1]))+'</b></p>'+
       '<label class="small">'+t('Назначение','Purpose')+' <input type="text" maxlength="64" data-vad="purpose" placeholder="'+esc(t('Банк','Bank'))+'"></label> '+
-      '<label class="small">'+t('Что идёт в полосу','What goes into the lane')+' <select data-vad="kind">'+['devices','dest','vlan','all'].map(function(k){return '<option value="'+k+'">'+esc(t(PLN_KIND[k][0],PLN_KIND[k][1]))+'</option>';}).join('')+'</select></label><br>'+
+      '<label class="small">'+t('Что идёт в линию','What goes into the lane')+' <select data-vad="kind">'+['devices','dest','vlan','all'].map(function(k){return '<option value="'+k+'">'+esc(t(PLN_KIND[k][0],PLN_KIND[k][1]))+'</option>';}).join('')+'</select></label><br>'+
       '<label class="small">'+t('Список (MAC и IP устройств; IP, сети и домены назначения; интерфейсы VLAN — через пробел)','List (device MACs and IPs; destination IPs, networks and domains; VLAN interfaces - separated by spaces)')+' <input type="text" data-vad="sel"></label><br>'+
-      '<label class="small">'+t('DNS-серверы полосы (через туннель)','Lane DNS servers (through the tunnel)')+' <input type="text" data-vad="res" placeholder="9.9.9.9"></label> '+
+      '<label class="small">'+t('DNS-серверы линии (через туннель)','Lane DNS servers (through the tunnel)')+' <input type="text" data-vad="res" placeholder="9.9.9.9"></label> '+
       '<label class="small">DNS <select data-vad="mode"><option value="strict">'+esc(t('строгий (по умолчанию)','strict (default)'))+'</option><option value="relaxed">'+esc(t('мягкий','relaxed'))+'</option></select></label> '+
       '<label class="small">'+t('Характер','Character')+' <select data-vad="character"><option value="normal">'+esc(t('обычная','normal'))+'</option><option value="stable">'+esc(t('стабильная (сама не возвращается)','stable (never returns by itself)'))+'</option><option value="fast">'+esc(t('быстрая','fast'))+'</option></select></label><br>'+
       '<p class="small">'+esc(t('Лестница серверов в порядке списка: сначала WireGuard (протокол 1), затем OpenVPN (протокол 2).','Server ladder in list order: WireGuard first (protocol 1), then OpenVPN (protocol 2).'))+'</p>'+
       ((v.servers||[]).length?(v.servers||[]).map(function(s,i){return '<label class="small"><input type="checkbox" data-vln-srv="'+i+'"> '+esc(s.name||s.id)+' · '+esc(s.protocol==='wireguard'?'WireGuard':'OpenVPN')+'</label>';}).join('<br>')
         :'<p class="small">'+esc(t('Каналов нет: сначала «Добавить VPN-канал».','No channels: use «Add a VPN channel» first.'))+'</p>')+
-      '<p class="small"><label><input type="checkbox" data-vln-residual> '+esc(t('Понимаю остаток для доменов: строгий DNS закрывает DNS-over-TLS и известные DNS-over-HTTPS, но приложение со своим DoH на неизвестный адрес может обойти доменный список (только для полосы по доменам).',
+      '<p class="small"><label><input type="checkbox" data-vln-residual> '+esc(t('Понимаю остаток для доменов: строгий DNS закрывает DNS-over-TLS и известные DNS-over-HTTPS, но приложение со своим DoH на неизвестный адрес может обойти доменный список (только для линии по доменам).',
         'I understand the residual for domains: strict DNS closes DNS-over-TLS and known DNS-over-HTTPS, but an app with its own DoH to an unknown address can bypass the domain list (domain lanes only).'))+'</label></p>'+
       '<div role="status" data-vad="result"></div>';
     var box=null;
@@ -189,11 +189,11 @@ function vadCreate(c){
         function(){out('<p class="small">'+plnWhy({code:'PLAIN-APPLY-FAILED'})+' '+esc(t('Нет ответа роутера.','No answer from the router.'))+'</p>');return null;});}
     function create(){var lane=read();
       return new Promise(function(resolve){
-        c.modal({title:t('Создать полосу ','Create lane ')+esc(lane.lane_id),body:'<p>'+esc(t('Роутер запишет аварийный выключатель, маршрут и DNS полосы. Пока сервер не выбран, клиенты полосы без интернета (никогда не через провайдера).',
+        c.modal({title:t('Создать линию ','Create lane ')+esc(lane.lane_id),body:'<p>'+esc(t('Роутер запишет аварийный выключатель, маршрут и DNS линии. Пока сервер не выбран, клиенты линии без интернета (никогда не через провайдера).',
           'The router writes the lane kill switch, routing and DNS. Until a server is chosen the lane clients have no internet (never through the provider).'))+'</p><p class="note"><b>'+esc(t(PLN_LABEL[0],PLN_LABEL[1]))+'</b></p>',
           buttons:[{t:t('Отмена','Cancel'),fn:function(){resolve(null);}},{t:t('Создать','Create'),cls:'primary',fn:function(){
             return plnRpc('add',lane,'',true).then(function(r){
-              if(r&&r.done===true){c.toast(esc(t('Полоса создана: ','Lane created: ')+lane.lane_id));reopen();resolve(r);return r;}
+              if(r&&r.done===true){c.toast(esc(t('Линия создана: ','Lane created: ')+lane.lane_id));reopen();resolve(r);return r;}
               out('<p class="small" data-vln-refusal>'+plnWhy(r)+'</p>');resolve(r);return r;},
               function(){out('<p class="small">'+plnWhy({code:'PLAIN-APPLY-FAILED'})+' '+esc(t('Нет ответа роутера: результат неизвестен, откройте окно заново.','No answer from the router: the result is unknown, reopen the window.'))+'</p>');resolve(null);return null;});}}]});});}
     box=c.modal({title:PLN_TITLE+' · '+lid,body:body,buttons:[{t:t('Отмена','Cancel')},{t:t('Проверить','Check'),keep:true,fn:preview},{t:t('Создать','Create'),cls:'primary',keep:true,fn:create}]});
@@ -207,17 +207,17 @@ function vadCreate(c){
       var el=field(box,'lanes');if(!el)return;
       if(!v||v.done!==true){el.innerHTML='<p class="small" data-vln-refusal>'+plnWhy(v)+'</p>';return;}
       var on=v.enabled===true;
-      el.innerHTML='<p class="small">'+esc(t('Режим полос: ','Lanes mode: '))+'<b>'+esc(on?t('включён','on'):t('выключен (по умолчанию)','off (the default)'))+'</b> '+
-        '<button class="btn sm" data-vln="'+(on?'disable':'enable')+'">'+esc(on?t('Выключить режим полос','Turn the lanes mode off'):t('Включить режим полос','Turn the lanes mode on'))+'</button></p>'+
-        (on?'<p class="small" data-vln-auto>'+esc(t('Auto полос: ','Lanes Auto: '))+'<b>'+esc(v.auto===true?t('работает','running'):t('остановлен (запускаете только вы)','stopped (only you start it)'))+'</b> '+
+      el.innerHTML='<p class="small">'+esc(t('Режим линий: ','Lanes mode: '))+'<b>'+esc(on?t('включён','on'):t('выключен (по умолчанию)','off (the default)'))+'</b> '+
+        '<button class="btn sm" data-vln="'+(on?'disable':'enable')+'">'+esc(on?t('Выключить режим линий','Turn the lanes mode off'):t('Включить режим линий','Turn the lanes mode on'))+'</button></p>'+
+        (on?'<p class="small" data-vln-auto>'+esc(t('Auto линий: ','Lanes Auto: '))+'<b>'+esc(v.auto===true?t('работает','running'):t('остановлен (запускаете только вы)','stopped (only you start it)'))+'</b> '+
           // a12-97 (review HELP-WIZ-96 W-14, owner 27.11 Auto stub): «Старт» of lanes Auto is kept but disabled with the stub code; Stop stays
           (v.auto!==true&&retired()?'<button class="btn sm" data-vln="start" disabled data-auto-retired-btn>'+esc(t('Старт','Start'))+'</button></p>'+c.autoRetiredHTML():
           '<button class="btn sm" data-vln="'+(v.auto===true?'stop':'start')+'">'+esc(v.auto===true?t('Стоп','Stop'):t('Старт','Start'))+'</button></p>'):'')+
         ((v.lanes||[]).length?'<ul data-vln-list>'+v.lanes.map(function(l,i){var st=PLN_STATE[l.state]||PLN_STATE.blocked,ch=(l.chain||[]).map(function(r){return (r.protocol==='wireguard'?'WireGuard':'OpenVPN')+': '+(r.servers||[]).join(' → ');}).join(' · ');
           return '<li class="small"><b>'+esc(l.lane_id)+'</b>'+(l.purpose?' «'+esc(l.purpose)+'»':'')+' · '+esc(t(st[0],st[1]))+' · '+esc((l.rule||{}).kind||'')+' · DNS '+esc(l.dns_mode||'')+' · '+esc(ch)+
             ((l.notices||[]).length?' · '+esc(l.notices.join(', ')):'')+' <button class="btn sm" data-vln="remove" data-i="'+i+'">'+esc(t('Удалить','Remove'))+'</button></li>';}).join('')+'</ul>'
-          :'<p class="small">'+esc(t('Полос пока нет.','No lanes yet.'))+'</p>')+
-        (on?'<button class="btn" data-vln="add">+ '+esc(t('Новая полоса','New lane'))+'</button>':'')+
+          :'<p class="small">'+esc(t('Линий пока нет.','No lanes yet.'))+'</p>')+
+        (on?'<button class="btn" data-vln="add">+ '+esc(t('Новая линия','New lane'))+'</button>':'')+
         (v.error?'<p class="small">'+plnWhy(v.error)+'</p>':'');}
     function load(){return plnRpc('view').then(function(v){view=v;draw(v);return v;},function(){draw({code:'PLAIN-APPLY-FAILED'});return null;});}
     function confirmRun(title,text,action,id){
@@ -228,13 +228,13 @@ function vadCreate(c){
       var b=e&&e.target&&e.target.closest?e.target.closest('[data-vln]'):null;if(!b||!view)return;
       var k=b.getAttribute('data-vln');
       if(k==='add')return plnForm(view,load);
-      if(k==='enable')return confirmRun(t('Включить режим полос','Turn the lanes mode on'),t('Программа сможет сама строить полосы на этом роутере. ','The program may build lanes on this router by itself. ')+t(PLN_LABEL[0],PLN_LABEL[1]),'enable','');
+      if(k==='enable')return confirmRun(t('Включить режим линий','Turn the lanes mode on'),t('Программа сможет сама строить линии на этом роутере. ','The program may build lanes on this router by itself. ')+t(PLN_LABEL[0],PLN_LABEL[1]),'enable','');
       if(k==='start'&&retired())return out(c.autoRetiredHTML());  // a12-97 W-14: Auto is off in this release - nothing is sent
-      if(k==='start')return confirmRun(t('Старт Auto полос','Start lanes Auto'),t('Auto будет само выбирать сервер каждой полосы по её лестнице и переключать при отказе. Без сервера полоса без интернета, никогда не через провайдера. ','Auto picks the server of every lane by its ladder and switches on a failure. Without a server a lane has no internet, never the provider line. ')+t(PLN_LABEL[0],PLN_LABEL[1]),'start','');
-      if(k==='stop')return confirmRun(t('Стоп Auto полос','Stop lanes Auto'),t('Auto полос больше ничего не переключает; текущие маршруты и аварийный выключатель остаются.','Lanes Auto switches nothing any more; the current routes and the kill switch stay.'),'stop','');
-      if(k==='disable')return confirmRun(t('Выключить режим полос','Turn the lanes mode off'),t('Сначала удалите все полосы.','Remove every lane first.'),'disable','');
+      if(k==='start')return confirmRun(t('Старт Auto линий','Start lanes Auto'),t('Auto будет само выбирать сервер каждой линии по её лестнице и переключать при отказе. Без сервера линия без интернета, никогда не через провайдера. ','Auto picks the server of every lane by its ladder and switches on a failure. Without a server a lane has no internet, never the provider line. ')+t(PLN_LABEL[0],PLN_LABEL[1]),'start','');
+      if(k==='stop')return confirmRun(t('Стоп Auto линий','Stop lanes Auto'),t('Auto линий больше ничего не переключает; текущие маршруты и аварийный выключатель остаются.','Lanes Auto switches nothing any more; the current routes and the kill switch stay.'),'stop','');
+      if(k==='disable')return confirmRun(t('Выключить режим линий','Turn the lanes mode off'),t('Сначала удалите все линии.','Remove every lane first.'),'disable','');
       if(k==='remove'){var l=(view.lanes||[])[+b.getAttribute('data-i')];if(!l)return;
-        return confirmRun(t('Удалить полосу ','Remove lane ')+l.lane_id,t('Клиенты полосы снова пойдут в интернет обычным путём, без VPN этой полосы.','The lane clients go to the internet the usual way again, without this lane VPN.'),'remove',l.lane_id);}}
+        return confirmRun(t('Удалить линию ','Remove lane ')+l.lane_id,t('Клиенты линии снова пойдут в интернет обычным путём, без VPN этой линии.','The lane clients go to the internet the usual way again, without this lane VPN.'),'remove',l.lane_id);}}
     if(box&&box.addEventListener)box.addEventListener('click',press);
     load();
     return box;}

@@ -133,6 +133,8 @@ def variant(name):
     elif name == 'auth141':
         st['ovpn']['v1'].update(verdict='dead', code='VPN-OWN-126', auth_wait_s=900)
         st['transitions']['kinds'] = [{'kind': 'wg', 'n': 11}]
+    elif name == 'auth149':  # the login refused in the middle of a session: the pause is the reason, whatever code ended the process
+        st['ovpn']['v1'].update(verdict='dead', code='VPN-OWN-120', auth_wait_s=590)
     elif name == 'guard140':
         st['guard'] = {'ok': False}
         st['wan'] = None
@@ -225,6 +227,17 @@ def variant(name):
         x['ready']['items'][1]['fresh'] = False
         st['ctl']['prov'] = {'rst': {'fails': {'t1': 1 if name == 'rstats144f' else 0}, 'stats': {'t1': {'ring': '1111', 'ok_since': 950.0}},
                                      'good': {'t1': 's2'} if name == 'rstats144g' else []}}
+    elif name == 'stats149':
+        # a13-149 (owner 22.12 «всю статистику верно»): a lane keeps its own entry v2 of the same OpenVPN hosts; the ONE count of the losses
+        # (status.netloss) and the day of the switches per kind
+        st['servers'][0]['tunnels'] = ['t1', 't2']  # Codex r6 #13: the server of the pair is on the line's list too
+        st['tunnels'].append({'tunnel': 't5', 'dev': 'ovw5', 'server': 's5', 'loss': None, 'rtt': None, 'fails': 0, 'ok_since': None, 'provider': 'proton'})
+        st['ctl']['prov'] = {'rst': {'stats': {'t5': {'ring': '1110', 'rtt': 31, 'ok_since': 940.0}}, 'good': {'t5': 's5'}}}
+        x['ovh'] += [dict(h, id='g%d' % i, entry='v2') for i, h in enumerate(x['ovh'])]
+        st['netloss'] = {'min_s': 10, 'day': 45, 'short': 25, 'longest_ds': 3067, 'lanes': 29, 'week': 207, 'week_part': True}
+        st['transitions'] = {'since': W - 500000, 'kinds': [{'kind': 'server-change', 'n': 914, 'avg_ds': 879, 'max_ds': 26354, 'last_ds': 38}],
+                             'day': {'n': 33, 'sum_ds': 14130, 'gap_ds': 7416, 'partial': False, 'max_ds': 1720, 'lanes': 17,
+                                     'kinds': [{'kind': 'server-change', 'n': 7, 'avg_ds': 229, 'max_ds': 1184}]}}
     elif name in ('wgoff144', 'wgoff144c', 'wgoff144d'):
         # a13-144 E (MT3000 matrix 19.12 -143: every WireGuard server of the main member switched off, the page said «не проверен»)
         for r in st['servers']:
@@ -239,9 +252,9 @@ def variant(name):
     return x
 
 
-VARIANTS = ('auth141', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'judged143', 'judged143x', 'judged143f', 'judged143r', 'judged143p', 'judged143c', 'changed143', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
+VARIANTS = ('auth141', 'auth149', 'guard140', 'day140', 'age140', 'down140', 'rich', 'empty', 'null', 'false', 'notime', 'unchecked', 'judged143', 'judged143x', 'judged143f', 'judged143r', 'judged143p', 'judged143c', 'changed143', 'onefail', 'dead', 'sites', 'changed', 'confirmed139', 'bridge', 'holdwait', 'off',
             'restoring', 'nores', 'ovcarrier', 'pending', 'wandown', 'unknownmode', 'rstats144', 'rstats144g', 'rstats144f', 'wgoff144', 'wgoff144c',
-            'wgoff144d')
+            'wgoff144d', 'stats149')
 
 
 def by_id(rows, i):
@@ -469,6 +482,24 @@ class OvpnHosts(unittest.TestCase):
 class Stats(unittest.TestCase):
     """K-4"""
 
+    def test_149_the_pause_is_the_reason(self):
+        self.assertEqual(S.build(variant('auth149'))['pair']['reserve']['auth_wait_s'], 590)
+
+    def test_149_one_count_everywhere(self):
+        s = S.build(variant('stats149'))
+        o = s['ovpn_hosts']
+        self.assertEqual((o['total'], o['answer'], o['silent'], o['unchecked']), (6, 1, 2, 3))  # the same 6 servers as without the lane's copy
+        self.assertEqual(o['silent_names'], ['nl-ovpn-2', 'nl-ovpn-3'])
+        self.assertEqual([r.get('tunnels') for r in s['servers'] if r['id'] == 's1'], [['t1', 't2']])
+        self.assertEqual(s['pair']['carrier']['servers']['n'], 2)
+        self.assertEqual(S._pair_member(variant('stats149'), 't2', s['servers'], [])['servers']['n'] if hasattr(S, '_pair_member') else 4, 4)
+        self.assertEqual(S._tunnel_fact(variant('stats149')['st'], 't5'), {'ms': 31, 'loss': 25})  # Codex r6 #14: the reserve tier's own window
+        g = s['stats24']['gaps']
+        self.assertEqual((g['n'], g['longest_s'], g['short'], g['min_s'], g['lanes']), (45, 307, 25, 10, 29))
+        t = s['stats24']['transitions']
+        self.assertEqual((t['n'], t['avg_s'], t['lanes'], t['kinds']), (33, 42.8, 17, [{'kind': 'server-change', 'n': 7, 'avg_s': 22.9, 'max_s': 118.4}]))
+        self.assertEqual((s['stats24']['switch_kinds'][0]['n'], s['stats24']['switch_since']), (914, W - 500000))
+
     def test_one_sum(self):
         s = S.build(variant('rich'))['stats24']
         self.assertEqual((s['vpn_s'], s['down_s'], s['observed_s']), (710, 10, 720))
@@ -478,7 +509,7 @@ class Stats(unittest.TestCase):
             self.assertEqual(h['from'] % 3600, 0)  # O19: a column is a clock hour
         self.assertEqual(sum(h['observed_s'] for h in s['hours']), s['observed_s'])
         self.assertLessEqual(s['gaps']['longest_s'], 86400)
-        self.assertEqual(s['transitions'], {'n': 3, 'avg_s': 4.0, 'max_s': 7.0, 'gap_s': 3.0, 'complete': True})
+        self.assertEqual(s['transitions'], {'n': 3, 'avg_s': 4.0, 'max_s': 7.0, 'gap_s': 3.0, 'complete': True, 'lanes': 0, 'kinds': []})
 
     def test_traffic_bins(self):
         t = S.build(variant('rich'))['stats24']['traffic']

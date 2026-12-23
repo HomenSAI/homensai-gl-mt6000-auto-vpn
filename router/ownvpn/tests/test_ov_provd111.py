@@ -74,7 +74,7 @@ ST = {'prov': {'on': 'primary', 'up': ['t3'], 'rst': {'ev': [{'code': 'VPN-OWN-5
 class PD(unittest.TestCase):
     def test_python(self):
         got = case_py(model(), json.loads(json.dumps(ST)))
-        self.assertEqual(got['cfg'], {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180,
+        self.assertEqual(got['cfg'], {'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge': 1, 'provider_bridge_after': 180, 'provider_bridge_silent': 1,
                                       'reserve_plan': 1, 'reserve_keep': 0})
         self.assertEqual(got['reserve'], {'provider': 'proton', 'members': ['t3', 'v2'], 'primary': 't3', 'keep': ['t3'], 'sessions': 1,
                                           'up': ['t3']})  # (d): + its OpenVPN member

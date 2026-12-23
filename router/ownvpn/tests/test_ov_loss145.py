@@ -3,8 +3,8 @@
 tunnel kept alive by the odd ping / its traffic): a CARRIER through which the readiness map (ov_online) opened no site for ov_health.Q_SITE s
 (every check of the run failed, the last one on the network) gives ONE failure signal per such run whatever q_switch says (VPN-OWN-522
 why=sites -> ov_ctl.signal_target -> the normal server change; never a dead verdict, a bridge or «all dead»).
-  ls1  ov_online: the run without a «yes» (nos / noyes): starts at the first miss, survives light misses and inconclusive checks, ends
-       with a «yes»; a new identity starts anew; stamp puts `noyes` on the probe only when the last check failed on the network
+  ls1  ov_online: the run without a «yes» (nos / noyes): starts at the first miss, survives light misses and inconclusive checks (a13-150:
+       and a site that opens now and then: at most 1 of ROW_SHARE tried in the run and in about every third check), ends with a «yes»; a new identity starts anew; stamp puts `noyes` on the probe only when the last check failed on the network
   ls2  ov_health.site_due: fires once per run at noyes >= Q_SITE on an answered carrier probe; not before, not on a spare, not on a lost
        probe (the next answered one fires), never twice for one run (a missing noyes in between included), again for a new run
   ls3  the Lua twins (ov_online + ov_health) give the same results on the same calls"""
@@ -31,6 +31,8 @@ NONE = {'ok': 0, 'net': 6, 'asked': 6}
 L_OK = {'ok': 1, 'net': 0, 'asked': 1}
 L_MISS = {'ok': 0, 'net': 1, 'asked': 1}
 L_DNS = {'ok': 0, 'net': 0, 'asked': 1, 'dns': 1}
+TWO = {'ok': 2, 'net': 4, 'asked': 6}
+P_DNS = {'ok': 1, 'net': 0, 'asked': 6, 'dns': 5}
 
 # the map calls: (op, args...) - note(key, tid, sid, idn, kind, sites, rx10, at) / noyes(key, idn, now) / stamp(probes, idns, now)
 MAP_OPS = [
@@ -48,6 +50,28 @@ MAP_OPS = [
     ['note', 't1', 't1', 's2', 'i2', 'full', NONE, 0, 61], ['noyes', 't1', 'i2', 70],
     ['stamp', {'t1': {'ok': True}}, {'t1': 'i2'}, 75], ['stamp', {'t1': {'ok': True}}, {'t1': 'i2'}, 90],
 ]
+
+
+def row(key, *checks):
+    """one check every 7 s from 100, then the age of the row 1 s after each"""
+    out = []
+    for i, s in enumerate(checks):
+        out += [['note', key, key, 's1', 'i1', 'full', s, None, 100 + 7 * i], ['noyes', key, 'i1', 101 + 7 * i]]
+    return out
+
+
+# a13-150: the share of the opened sites of the row (at most 1 of ROW_SHARE keeps it)
+ROWS = {
+    'heavy loss': (row('r1', NONE, NONE, PART, NONE, NONE, PART, NONE), [1, 8, 15, 22, 29, 36, 43]),  # 1 of 18, 2 of 36
+    'a site of six on the first check': (row('r2', PART, NONE, NONE), [1, 8, 15]),
+    'always the same site of six': (row('r3', *[PART] * 8), [1] * 8),  # the others are blocked on the way: never a run
+    'two of six, then nothing': (row('r4', NONE, TWO, NONE, NONE), [1, 1, 8, 15]),  # 2 of 12 = anew; a check without an open site never ends the row
+    'one site of six is open to us, a miss now and then': (row('r8', NONE, PART, NONE, PART, PART, NONE, PART), [1, 8, 15, 1, 1, 8, 1]),  # Codex r6 S1
+    'half of the packets lost': (row('r5', PART, TWO, PART, NONE, TWO, PART), [1, 1, 1, 8, 1, 1]),
+    'without an address = not tried': (row('r6', NONE, P_DNS), [1, 1]),  # 1 of 7 tried, not 1 of 12
+    'a yes ends it with its counts': (row('r7', NONE, NONE, NONE, OK6, PART, NONE), [1, 8, 15, None, 1, 8]),
+}
+MAP_OPS += [op for name in sorted(ROWS) for op in ROWS[name][0]]
 
 
 def run_map_py():
@@ -110,6 +134,16 @@ class Map(unittest.TestCase):
         self.assertEqual(r[20], 9.0)  # a new identity starts its own row
         self.assertEqual(r[21]['t1'].get('noyes'), 14.0)
         self.assertNotIn('noyes', r[22]['t1'])  # Codex 145 M2: the last check 29 s old (stalled) proves nothing new
+
+
+    def test_ls1_share_of_the_row(self):
+        r = run_map_py()
+        i = len(r) - sum(len(ops) for ops, _w in ROWS.values())
+        for name in sorted(ROWS):
+            ops, want = ROWS[name]
+            with self.subTest(name):
+                self.assertEqual(r[i + 1:i + len(ops):2], want)
+            i += len(ops)
 
 
 class Quality(unittest.TestCase):

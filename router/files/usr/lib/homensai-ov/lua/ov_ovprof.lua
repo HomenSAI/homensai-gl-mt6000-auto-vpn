@@ -371,6 +371,7 @@ function M.probe_view(entry,ovprobe,now,fresh,cal,ep)  -- -> {dead={idx...},aliv
   return {dead=dead,alive=alive}
 end
 function M.candidates(entry,cur,st,now,ep,probe)  -- a12-83 R82-06: ep = the member's failure episode (see py); a12-111: probe (see py)
+  st=O.norm(st)  -- a13-150: checked once
   local srv=entry.servers or {}
   local pd,pa=probe_sets(probe)
   local raw
@@ -417,6 +418,7 @@ end
 function M.probe_skipped(entry,cur,st,now,ep,probe)  -- a12-111 probewalk: distinct hosts skipped only by the probe (see py)
   local pd=probe_sets(probe)
   if next(pd)==nil or type(entry)~='table' then return 0 end
+  st=O.norm(st)
   local srv=entry.servers or {}
   local seen,n={},0
   for _,i in ipairs(M.candidates(entry,cur,st,now,ep)) do
@@ -427,6 +429,7 @@ function M.probe_skipped(entry,cur,st,now,ep,probe)  -- a12-111 probewalk: disti
 end
 function M.probe_ahead(entry,cur,st,now,ep,ovprobe,fresh,n)  -- a12-111 probewalk: the next untried hosts to probe (see py)
   if type(entry)~='table' then return {} end
+  st=O.norm(st)
   n=n or M.PROBE_AHEAD
   local fr=fresh_s(fresh)
   local keep=fr-math.min(M.PROBE_RENEW,fr/2)
@@ -514,6 +517,7 @@ end
 function M.pick(entry,cur,st,now,cfg,facts)
   local why={}
   local f={}
+  st,cfg=O.norm(st),O.norm_cfg(cfg)  -- a13-150: checked once
   for k,v in pairs(type(facts)=='table' and facts or {}) do f[k]=v end
   f.single=M.single_host(entry)  -- a12-82: the only host of a member is retried by ovpn_self_retry
   for _,i in ipairs(M.candidates(entry,cur,st,now,f.ep,f.probe)) do  -- a12-111 probewalk: + the probe's view

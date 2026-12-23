@@ -388,7 +388,7 @@ class Fallback(Twin):
         c = C('OWN-DNS-CT-NONE')
         self.assertEqual((c, ov_codes.CODES[c]['number']), ('VPN-OWN-300', '005-015-300'))
         self.assertIn('fallback', ov_codes.CODES[c]['en'])
-        self.assertIn('dns_ct', ov_codes.CODES[c]['ru'])
+        self.assertIn('запасной вариант', ov_codes.CODES[c]['ru'])
 
 
 if __name__ == '__main__':

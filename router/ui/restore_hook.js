@@ -19,7 +19,7 @@ var OVM={n:'__LAZY_OWNVPN_MODULE__',p:0};
 var OSM={n:'__LAZY_OVSERVERS_MODULE__',p:0};
 function ovServersOpen(){
   var title=t('Серверы и линии','Servers and lines');
-  lazyOpen(OSM,title,'UI-HELP-LOAD-FAILED',HV,{row:errorRow,title:codeTitle,num:codeNum,status:ovSt,laneChar:typeof OV_LANE_CHAR!=='undefined'?OV_LANE_CHAR:null,laneAddr:function(set,done){lazyMod(OVM).then(function(m){if(m.laneOpen)m.laneOpen(set,done);else toast(t('Окна адресов полосы в этой версии страницы нет.','This version of the page has no lane address window.'));},function(){OVM.p=0;failModal(title,'UI-HELP-LOAD-FAILED');});}});
+  lazyOpen(OSM,title,'UI-HELP-LOAD-FAILED',HV,{row:errorRow,title:codeTitle,num:codeNum,status:ovSt,core:function(){return ovStale()?null:ovState();},laneChar:typeof OV_LANE_CHAR!=='undefined'?OV_LANE_CHAR:null,laneAddr:function(set,done){lazyMod(OVM).then(function(m){if(m.laneOpen)m.laneOpen(set,done);else toast(t('Окна адресов линии в этой версии страницы нет.','This version of the page has no lane address window.'));},function(){OVM.p=0;failModal(title,'UI-HELP-LOAD-FAILED');});}});
 }
 function lwiFill(){var n=$('[data-lwi]',HV.root);if(n&&((HV.st||{}).lanes||{}).invite)lazyMod(LNM).then(function(m){m.invite(HV,n);},function(){LNM.p=0;});}
 function recoEmpty(){return '<div class="mt10" data-reco></div>';}
@@ -310,14 +310,14 @@ function ovWall(t){var s=ovSt();if(!s||typeof s.clock!=='number'||typeof t!=='nu
 var OV_SWITCH={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-712':1,'VPN-OWN-012':1,'VPN-OWN-063':1};  // L5: real moves only (051 / 055 / 059 / 159 move nothing)
 function ovEvents(only){var x=ovState(),rows=x?ovArr(ovObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number';}).map(function(e){return [e.t,e.code,e.fields,e.n];}).reverse():ovArr((ovSt()||{}).events);
   return rows.filter(function(e){return Array.isArray(e)&&typeof e[1]==='string'&&(!only||OV_SWITCH[e[1]]);});}
-function ovEvRow(e){var w=ovState()?e[0]:ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2])+'</div>':'')+'</span></li>';}
+function ovEvRow(e){var w=ovState()?e[0]:ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2],{time:w,code:e[1]})+'</div>':'')+'</span></li>';}
 var OV_ST_LAMP={alive:'g',checking:'y',wait_sites:'y',dead:'r'};
 LAMP.ov=(function(base){return function(){if(ovShown()!=='own')return base();var x=ovState();if(x)return ovStale()?'n':ovLanLamp(x);var s=ovSt();if(!s)return 'n';var c=ovPair(s).carrier;return c&&c.ok===true?'g':c&&c.connecting?'y':c&&c.ok===false?'r':'n';};})(LAMP.ov);
 /* -81: the lanes of the module with the button of the address window (the same block on the home page and the console tab Channels; the window
    itself is ui/ownvpn.js laneOpen). Nothing is shown without lanes. */
 function ovLanesHTML(s){
   var l=ovArr(s.lanes).filter(function(x){return x&&typeof x.set==='string'&&/^[A-Za-z0-9_]{1,31}$/.test(x.set);});
-  return l.length?'<h3>'+t('Полосы','Lanes')+'</h3><ul class="evl" data-ov-lanes="1">'+l.map(function(x){return '<li class="row"><span class="mono">'+esc(x.set)+'</span> <span class="small">'+t('доменов ','domains ')+Number(x.domains||0)+t(', IP / подсетей ',', IPs / subnets ')+Number(x.nets||0)+'</span> <button type="button" class="btn sm" data-act="ownlane" data-v="'+esc(x.set)+'">'+t('Адреса полосы…','Lane addresses…')+'</button></li>';}).join('')+'</ul>':'';
+  return l.length?'<h3>'+t('Линии','Lanes')+'</h3><ul class="evl" data-ov-lanes="1">'+l.map(function(x,i){return '<li class="row"><b title="'+esc(x.set)+'">'+esc(typeof infoLaneName==='function'?infoLaneName(x,i+1,infoCountry(x.country||(x.hold&&x.hold.country))):x.set)+'</b> <span class="small">'+t('доменов ','domains ')+Number(x.domains||0)+t(', IP / подсетей ',', IPs / subnets ')+Number(x.nets||0)+'</span> <button type="button" class="btn sm" data-act="ownlane" data-v="'+esc(x.set)+'">'+t('Адреса линии…','Lane addresses…')+'</button></li>';}).join('')+'</ul>':'';
 }
 B.ovch=function(){
   ovRefresh();var s=ovSt();if(!s)return '<p class="small mute">'+t('Нет ответа от модуля.','No answer from the module.')+'</p>';
@@ -338,7 +338,7 @@ function ovServerRows(s){
   ovArr(s.channels).forEach(function(c){
     if(!c||typeof c.server!=='string'||(car[c.server]&&c.role==='lane'))return;
     var x=ovArr(s.tunnels).filter(function(z){return z&&z.tunnel===c.tunnel;})[0];
-    car[c.server]={w:c.role==='lane'?t('полоса','lane'):t('несёт трафик','carrying'),ok:x?!(x.fails>0):null,rtt:x&&typeof x.rtt==='number'?x.rtt:null};
+    car[c.server]={w:c.role==='lane'?t('линия','lane'):t('несёт трафик','carrying'),ok:x?!(x.fails>0):null,rtt:x&&typeof x.rtt==='number'?x.rtt:null};
   });
   return ovArr(s.servers).filter(function(x){return x&&typeof x.id==='string';}).map(function(x,i){
     var c=car[x.id],w=ovObj(ovKey(warm,x.id)),r=ovArr(ovKey(rank,x.id)),b=ovKey(bl,x.id),ago=typeof w.ago==='number'?w.ago:null,age=ago!=null?' ('+ovMin(ago)+t(' назад',' ago')+')':'',bad=null,g,st,lamp;
@@ -424,7 +424,7 @@ function ovReady(x,r){
 function ovStateMember(r,stale){if(!r||(r.state==='empty'&&!r.tunnel))return null;var f=ovObj(ovObj(r.facts).tunnel),ic=ovObj(ovObj(r.facts).icmp);
   var x=ovState(),standby=x&&ovObj(x.pair).reserve===r,wait=x?ovAuthLeft(x,r):0;
   return {awaiting:!!(standby&&!stale&&r.state==='alive'&&!ovReady(x,r)),authWait:wait,proto:r.proto==='ovpn'?'OpenVPN':'WireGuard',tunnel:r.tunnel||null,dev:null,server:r.name||r.server||null,host:r.host?String(r.host)+(r.port?':'+r.port:''):null,
-    rtt:typeof f.ms==='number'?f.ms:typeof ic.ms==='number'?ic.ms:null,loss:typeof f.loss==='number'?f.loss:typeof ic.loss==='number'?ic.loss:null,
+    rtt:typeof f.ms==='number'?f.ms:typeof ic.ms==='number'&&ic.old!==true?ic.ms:null,loss:typeof f.loss==='number'?f.loss:typeof ic.loss==='number'&&ic.old!==true?ic.loss:null,
     ok:stale?null:r.state==='alive'?true:r.state==='dead'?false:null,connecting:!stale&&(r.state==='checking'||r.state==='wait_sites'),code:stale?null:wait?'VPN-OWN-113':codeOk(r.why)?r.why:null,
     down:r.state==='empty'||r.state==='unchecked',state:stale?'unknown':r.state,country:r.country||null,provider:r.provider||null,since:r.since,
     count:ovObj(r.servers).n||0,working:ovObj(r.servers).alive||0,unchecked:ovObj(r.servers).unchecked||0,lane:r.lane||null};}

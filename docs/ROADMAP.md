@@ -3,7 +3,7 @@
 
 [Фактическая версия и доказательства](CURRENT-STATUS.md) · [Последние изменения](LATEST-CHANGES.md)
 
-**Status 09.11.2026 / Статус:** 2.1.0-alpha12 is prepared for the owner's signature (source `integ/a12-20261108`, [notes](../releases/v2.1.0-alpha12.md)); it contains the plain OpenWrt monitoring of item 7 (tested only in emulation) and the restart recovery of Lua item 5 (code done). Its router acceptance on the MT3000 starts after the science run (until 14.11.2026). / 2.1.0-alpha12 подготовлена к подписи владельца; в неё вошли мониторинг обычного OpenWrt (п. 7, только эмуляция) и восстановление после перезапуска (п. 5 линии Lua, код готов); приёмка на MT3000 — после научного прогона (до 14.11.2026).
+**Status 22.12.2026 / Статус:** 2.1.0-alpha13-145 is the published version; 146–148 ran on the MT3000 stand (fault matrices), 149 is in preparation. / Опубликована 2.1.0-alpha13-145; 146–148 проверены на стенде MT3000 (матрицы сбоев), 149 готовится. Историческое: 2.1.0-alpha12 (09.11.2026) — [notes](../releases/v2.1.0-alpha12.md).
 
 ## Implemented baseline
 

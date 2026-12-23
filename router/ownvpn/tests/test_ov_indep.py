@@ -450,6 +450,9 @@ class GlVpnScriptRemoved(unittest.TestCase):
         self.assertIn(C('OWN-GATE-BOARD'), ov_gate.check(dict(base, init_sha256=ov_gate.ABSENT, firmware='0.0'), allow)['reasons'])
 
 
+STALE = '999999 other-boot'  # the mark of a cut store_write
+
+
 class TornCopy(unittest.TestCase):
     """Nano indep p2 X2: a power cut between the new secrets.json and the new model.json -> the previous pair back at the next start."""
 
@@ -486,7 +489,9 @@ class TornCopy(unittest.TestCase):
                 self.run_twin(twin, True, '999999 %s' % ov_main.boot_id()))
 
     def test_python(self):
-        self.assertEqual((self.run_twin('py', True), self.run_twin('py', False)), ('OLD', 'NEW'))
+        self.assertEqual((self.run_twin('py', True, STALE)[0], self.run_twin('py', False, STALE)[0]), ('OLD', 'NEW'))
+        # a13-149 (Codex 149 #2): without the mark of a cut store_write (a model saved alone), or with the previous pair not whole yet: kept
+        self.assertEqual((self.run_twin('py', True), self.run_twin('py', True, STALE + ' prev')), ('NEW', ('NEW', False)))
 
     @unittest.skipUnless(os.path.exists('/proc/sys/kernel/random/boot_id'), 'Linux only')
     def test_python_mark(self):
@@ -494,7 +499,8 @@ class TornCopy(unittest.TestCase):
 
     @unittest.skipUnless(LUA, 'lua5.1 not installed')
     def test_lua_twin(self):
-        self.assertEqual((self.run_twin('lua', True), self.run_twin('lua', False)), ('OLD', 'NEW'))
+        self.assertEqual((self.run_twin('lua', True, STALE)[0], self.run_twin('lua', False, STALE)[0]), ('OLD', 'NEW'))
+        self.assertEqual((self.run_twin('lua', True), self.run_twin('lua', True, STALE + ' prev')), ('NEW', ('NEW', False)))
 
     @unittest.skipUnless(LUA and os.path.exists('/proc/sys/kernel/random/boot_id'), 'lua5.1 / Linux')
     def test_lua_twin_mark(self):
@@ -567,7 +573,7 @@ class Codes(unittest.TestCase):
 
     def test_the_secrets_never_in_a_line(self):
         for c in ('VPN-OWN-170', 'VPN-OWN-171'):
-            self.assertIn('secrets.json', ov_codes.CODES['VPN-OWN-170']['ru'])
+            self.assertIn('Ключи лежат отдельно, в закрытом файле', ov_codes.CODES['VPN-OWN-170']['ru'])
             self.assertTrue(ov_codes.CODES[c]['ru'] and ov_codes.CODES[c]['en'])
 
 

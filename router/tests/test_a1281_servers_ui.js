@@ -64,13 +64,13 @@ const ok=r=>q=>(q.action==='servers_get'||q.part==='servers')?fixture(r):{done:t
     assert(h.includes(ru?'Германия (de)':'Germany (de)')&&h.includes(ru?'qx — страна не определена':'qx — country unknown'),lang+' countries');
     assert(h.includes(ru?'нет замера':'no measurement')&&!/\bde-fra|sample/i.test(h),lang+' no invented ping');
     m.T.run('view',{v:'rules'});const rules=m.T.html();
-    for(const x of ru?['Новая полоса','Устройства…','Взять правила из GL']:['New lane','Devices…','Take the GL rules'])assert(new RegExp('<button[^>]* disabled>[+ ]*'+x).test(rules),lang+' absent: '+x);
-    assert((rules.match(/data-sv="lrm"/g)||[]).length===2,lang+' a12-86: «Удалить полосу…» on every lane (test_a1286_lanes_ui.js)');
+    for(const x of ru?['Новая линия','Устройства…','Взять правила из GL']:['New lane','Devices…','Take the GL rules'])assert(new RegExp('<button[^>]* disabled>[+ ]*'+x).test(rules),lang+' absent: '+x);
+    assert((rules.match(/data-sv="lrm"/g)||[]).length===2,lang+' a12-86: «Удалить линию…» on every lane (test_a1286_lanes_ui.js)');
     assert(rules.includes(ru?'в бэкенде этой версии нет':'backend of this version'),lang+' reason');
     assert((rules.match(/role="switch"/g)||[]).length===2,lang+' a switch on every lane, none on the pair');
     if(!ru)assert(!/[А-Яа-яЁё]/.test(h+rules),'EN has no Russian: '+((h+rules).match(/.{20}[А-Яа-яЁё]+.{20}/)||[])[0]);
     // no lane window: a reason; with the hook: called with the set
-    assert(/disabled>(Адреса полосы|Lane addresses)/.test(rules),lang+' no hook -> reason');
+    assert(/disabled>(Адреса линии|Lane addresses)/.test(rules),lang+' no hook -> reason');
     const got=[],hk=mod(lang,ok(),{laneAddr:s=>got.push(s)});await hk.open();hk.T.run('addr',{l:'c2'});assert.deepStrictEqual(got,['youtube'],lang+' lane hook');
     m.T.run('view',{v:'srv'});
     // default order of the list and of the picker; frozen while editing

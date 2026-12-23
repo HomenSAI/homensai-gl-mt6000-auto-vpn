@@ -24,7 +24,8 @@ while the reserve carries), up (the reserve members kept up), swap (568 done: th
 {after, back, calm}, manual, rst (the reserve tier's own ov_ctl state), latches of 565 / 567 / 573.
 
 Act (besides ov_ctl's): {'do': 'tier', 'channel', 'tunnel': the new LAN carrier, 'tier': 'reserve' | 'primary', 'code', 'why', 'down': [reserve
-members to take down], 'up': [reserve members to bring up]} = one route replace in the pair table (never a gap: the blackhole stays);
+members to take down], 'up': [reserve members to bring up], 'forced': True (a13-150 F10: the target
+does not answer - the owner's command or a lane leaving a dead reserve - no handshake is waited for)} = one route replace in the pair table (never a gap: the blackhole stays);
 {'do': 'keep', 'down', 'up'} = the reserve's kept tunnel changes (no LAN effect); an ov_ctl action of a reserve member carries 'tier':
 'reserve' (and 'down' when break-before-make must take the WireGuard of the reserve down first)."""
 import copy
@@ -112,7 +113,7 @@ def _facts_tier(facts, tids, drop=(), extra=None):
             if mh:
                 out[k] = mh
             continue
-        if isinstance(v, dict) and k in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_cap', 'ovpn_busy', 'ovpn_tried'):
+        if isinstance(v, dict) and k in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_cap', 'ovpn_busy', 'ovpn_tried', 'ovpn_silent'):
             out[k] = {a: b for a, b in v.items() if a in tids or a not in drop}
         elif isinstance(v, list) and k == 'gone':
             out[k] = [x for x in v if x in tids or x not in drop]
@@ -139,7 +140,26 @@ def _tier_ok(pp, s, m):
     """a13-137 F3 (review C3): THE criterion of every tier move of the LAN (to the reserve provider, inside it, back to the main one, a
     lane to the reserve and back): the member answers now (no counted miss, nothing pending) AND its probe carries a fresh active answer
     (ov_ctl._fresh_answer: the readiness map's fresh «yes» through this tunnel)"""
-    return _ok_now(pp, s, m) and ov_ctl._fresh_answer(pp, m)
+    p = pp.get(m) if isinstance(pp, dict) else None
+    # a13-149 (Codex 149 r3 / agent B3): a held OpenVPN member has no session - never a tier target (its probe carries no `ready`)
+    return _ok_now(pp, s, m) and not (isinstance(p, dict) and p.get('held')) and ov_ctl._fresh_answer(pp, m)
+
+
+def _rans(pp, s, m):
+    """a13-149 (Codex 149 r3 / agent A1, Codex golden #6 / #13): a reserve member that ANSWERS NOW - its current probe is a fresh
+    active answer, nothing pending, no session held; an old counted miss of the reserve tier does not count (the tier is not ticked
+    while the main walk acts). The one predicate of the reserve's choice, of holding the GL hand-over and of the owner's command."""
+    p = pp.get(m) if isinstance(pp, dict) else None
+    return _probe_ok(pp, m) and m not in (s.get('pending') or {}) and not (isinstance(p, dict) and p.get('held')) \
+        and ov_ctl._fresh_answer(pp, m)
+
+
+def _auto_ok(s, f, now, cfg):
+    """a13-149 (Codex golden #11): the guard of every automatic provider move by time (G11, G17): the WAN up and warm, the tick not
+    late, no clock-jump window - the same as exhausted()"""
+    ff = f if isinstance(f, dict) else {}
+    return not (ff.get('late') is True or (ff.get('no_penalty') is True and ff.get('jumped') is not False) or s.get('wan') == 'down'
+                or ov_ctl.cold(s, now, cfg))
 
 
 def _home_pick(c, mem, pp, s, pa):
@@ -156,6 +176,11 @@ def _home_pick(c, mem, pp, s, pa):
     if pa in cand and not ov_ctl._held_out(c, pa):  # trio R6: pa only as a member of this list
         return pa
     return next((m for m in cand if not ov_ctl._held_out(c, m)), pa)
+
+
+def _probe_ok(probes, tid):
+    p = probes.get(tid)
+    return p.get('ok') is True if isinstance(p, dict) else p is True
 
 
 def _ok_now(probes, s, tid):
@@ -292,15 +317,37 @@ def decide_providers(model, st, probes, now, cfg=None, wan=None, facts=None):
     on = prov['on']
     if c.get('active') in rmem and on != 'reserve':  # critic -111 C1: the LAN is on the reserve (a boot / a failed move back)
         prov.update(on='reserve', mode=prov.get('mode') or 'full', pa=c.get('primary'))
+        if isinstance(prov.get('ret'), dict):  # a13-148 (Codex 147 r1 #2): a move back that did not commit arms no flap guard (G15.4)
+            prov['ret'].pop('back', None)
+        for k in ('dark0', 'bfail', 'try_to'):
+            prov.pop(k, None)
         if not _num(prov.get('since')):
             prov['since'] = now
         on = 'reserve'
     elif on == 'reserve' and r is not None and pc['provider_failover'] == 1 and c.get('active') not in rmem:
-        recent = _num(prov.get('since')) and 0 <= now - prov['since'] < 120
-        _to_primary(prov, now)  # critic -111 H3: the move to the reserve did not commit (or the owner moved to a main member): no 570
+        # a13-148 (Codex 147 r1 #2): a move that did not commit is no recovery - the outage's evidence (dark, the silent marks) stays;
+        # Codex 148 r1 #2: the outage start of before the move comes back and the next bridge waits BRIDGE_RETRY s (the main walk goes on)
+        since0 = prov['since'] if _num(prov.get('since')) else now
+        d0 = prov.pop('dark0', None)
+        if _num(d0):
+            prov['dark'] = d0
+        tt = prov.pop('try_to', None)
+        bf = {k: v for k, v in prov['bfail'].items() if _num(v) and 0 <= now - v < BRIDGE_RETRY} \
+            if isinstance(prov.get('bfail'), dict) else {}
+        if isinstance(tt, str):
+            bf[tt] = now  # Codex 148 r3 #1: per member - two answering reserves never alternate on consecutive ticks
+        if bf:
+            prov['bfail'] = bf
+        else:
+            prov.pop('bfail', None)
+        _to_primary(prov, now, lit=False)  # critic -111 H3: the move to the reserve did not commit (or the owner moved to a main member): no 570
         if r is not None and r.get('prefer') is True:  # Nano a121 X2: a move that did not commit is tried again after twice the window; the owner's own move back waits PREF_HOLD
-            prov['pref_back' if recent else 'pref_hold'] = now
+            # a13-150 (Codex r3 A3): try_to is there = the move never committed (it goes in the tick after a commit; before: any return within 120 s)
+            prov['pref_back' if isinstance(tt, str) and 0 <= now - since0 < 120 else 'pref_hold'] = now
         on = 'primary'
+    elif on == 'reserve' and c.get('active') in rmem:  # a13-148 (Codex 148 r1 #2): the move to the reserve committed
+        for k in ('dark0', 'bfail', 'try_to'):
+            prov.pop(k, None)
     pa = prov.get('pa') if on == 'reserve' and prov.get('pa') in pmem else (c.get('active') if c.get('active') in pmem else c.get('primary'))
     P = primary_view(model, pa)
     pp = {k: v for k, v in probes.items() if k in pmem}
@@ -316,8 +363,8 @@ def decide_providers(model, st, probes, now, cfg=None, wan=None, facts=None):
     if on == 'reserve' and (r is None or pc['provider_failover'] == 0 or c.get('active') not in rmem):
         back = _home_pick(c, pmem, pp, s, pa)
         a = _tier_act(c, back, 'primary', 'OWN-PROVIDER-FAILOVER-OFF', 'owner', down=_up_list(prov, r or {}) if pc['provider_failover'] == 0
-                      or r is None else None)
-        _to_primary(prov, now)
+                      or r is None else None, forced=None if _tier_ok(pp, s, back) else True)
+        _to_primary(prov, now, lit=_tier_ok(pp, s, back))  # a13-148: the owner's release is a recovery only when that member answers
         if r is None or pc['provider_failover'] == 0:
             prov.pop('up', None)
             prov.pop('swap', None)
@@ -327,12 +374,26 @@ def decide_providers(model, st, probes, now, cfg=None, wan=None, facts=None):
         if not prov.get('up') and on == 'primary' and not _num(prov.get('said')) and not _num(prov.get('said566')):
             s.pop('prov', None)  # Fable L1: the latches of the outage stay (561 / 566 once per outage across a failover off / on)
         return act, s
+    if wan is False:
+        prov.pop('unc', None)  # a13-149 (audit A1)
     if wan is False:  # G21: no verdict, no tier move; a 561 of the last WAN_GRACE s is withdrawn (the walk ran while the WAN went)
         if on == 'primary' and _num(prov.get('said_t')) and 0 <= now - prov['said_t'] <= WAN_GRACE:
             _ev(s, 'OWN-WAN-FAIL-WITHDRAWN', provider=1, code561=C('OWN-PROVIDER-EXHAUSTED'))
             prov.pop('said', None)
             prov.pop('said_t', None)
+        if isinstance(prov.get('rst'), dict):
+            # a13-150 (Codex r5 R1): the reserve's own state passes through the outage as the main one does. It was left as it stood: a change of
+            # its server begun just before the outage was judged by its old start on the first tick after it, and the first misses while its
+            # handshake came back counted at once - a working server of the reserve was blocked for 30 minutes
+            _rwalk(model, r, prov, prov['rst'], {k: v for k, v in probes.items() if k in rmem}, now,
+                   _cfg_tier(cfgd, r['sessions'] if _num(r.get('sessions')) else 1), {}, None, None, wan=False)
         return act, s
+    if st0.get('wan') == 'down' and s.get('wan') != 'down':
+        prov.pop('said566', None)  # a13-150 F6: «both providers dead» ends with its outage however it ended - after a WAN outage it is proven anew
+    if on == 'primary' and st0.get('wan') == 'down' and s.get('wan') != 'down' and 'dark' in prov:
+        # the WAN is back: ov_ctl starts its verdicts anew (fails, dead_since) - the WAN outage is no darkness of the servers here either
+        prov.pop('dark')
+        prov['lit'] = now
     if act.get('code') == C('OWN-TICK-LATE'):
         return act, s
     sessions = int(r.get('sessions') or 1)
@@ -340,6 +401,11 @@ def decide_providers(model, st, probes, now, cfg=None, wan=None, facts=None):
     rst = prov['rst']
     rp = {k: v for k, v in probes.items() if k in rmem}
     fr = _facts_tier(f.get('reserve') if isinstance(f.get('reserve'), dict) else {}, rmem, pmem)
+    for k in ('late', 'no_penalty', 'jumped'):
+        # a13-150 (Codex r5 R2): the state of the clock holds for both tiers - without it a reserve server that refused a handshake because the
+        # router's clock was not set yet (a start after a power cut) was blocked for 30 minutes
+        if k in f and k not in fr:
+            fr[k] = f[k]
     ovids = _ovpn_ids(model)
     mraw = f.get('manual') if isinstance(f.get('manual'), dict) else None
     man = None
@@ -351,6 +417,7 @@ def decide_providers(model, st, probes, now, cfg=None, wan=None, facts=None):
             man = {'tier': 'reserve', 'tunnel': mm}
         elif mm in pmem and on == 'reserve' and not prov.get('manual'):
             man = None
+    model = _held_model(model, s, c, r, f.get('ovpn_host') if isinstance(f.get('ovpn_host'), dict) else None)
     if on == 'primary':
         out, s = _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, ccfg, cfgd, pc, need, ovids, man)
     else:
@@ -370,7 +437,7 @@ def _carry(out, act):
     return out
 
 
-def _to_primary(prov, now):
+def _to_primary(prov, now, lit=True):
     prov['on'] = 'primary'
     prov.pop('mode', None)
     prov.pop('pa', None)
@@ -378,20 +445,30 @@ def _to_primary(prov, now):
     prov.pop('manual', None)
     prov.pop('pref_manual', None)
     prov['since'] = now
+    prov.pop('said566', None)  # a13-149 (Codex r5 #7): the outage of both providers is over - the next one is proven anew
+    if lit:  # a13-148 (Codex 147 r1 #2): only a move to an ANSWERING main member (a rollback / the owner's release keep the evidence)
+        prov['lit'] = now  # a13-146 (Codex r1 M1): the LAN is back on the main provider - the failures before never count for a new outage
 
 
-def _reserve_live(model, c, r, prov, rp, rst, s):
-    """The reserve member that answers NOW among the kept ones (then any member), honouring the held country; None."""
+def _reserve_live(model, c, r, prov, rp, rst, s, now=None):
+    """The reserve member that answers NOW among the kept ones (then any member), honouring the held country; None.
+    a13-148 (Codex 148 r3 #3): with `now` (an automatic move) a member whose move just rolled back is skipped - another answering one
+    is taken instead."""
     for m in _up_list(prov, r) + [x for x in r['members'] if x not in _up_list(prov, r)]:
-        if _ok_now(rp, rst, m) and _hold_ok(model, s, c, m) and ov_ctl._fresh_answer(rp, m):  # all-variants (Codex): a fresh answer
+        if now is not None and _bwait(prov, m, now):
+            continue
+        # a13-149 (Codex 149 r1 A2): an automatic move takes a member whose CURRENT probe is a fresh active answer even with an old
+        # counted miss (the reserve tier's state is not ticked while the main walk acts - one lost probe blocked the bridge for 15 steps)
+        ok = _tier_ok(rp, rst, m) or (now is not None and _rans(rp, rst, m))  # a13-149 r3: one predicate (_rans)
+        if ok and _hold_ok(model, s, c, m):  # all-variants (Codex): a fresh answer
             return m
     return None
 
 
-def _rwalk(model, r, prov, rst, rp, now, rcfg, fr, members, active):
+def _rwalk(model, r, prov, rst, rp, now, rcfg, fr, members, active, wan=True):
     """One ov_ctl.decide on the reserve tier (its own state, its own walk memory) -> (act, state)."""
     R = reserve_view(model, active, members)
-    a, rs = ov_ctl.decide(R, rst, rp, now, rcfg, True, fr)
+    a, rs = ov_ctl.decide(R, rst, rp, now, rcfg, wan, fr)
     prov['rst'] = rs
     return a, rs
 
@@ -423,16 +500,27 @@ def _session_guard(model, r, prov, a, ovids, s):
     return a
 
 
+def _keep_back(prov, c, up, wg, ovids, need=False):
+    """one connection: the OpenVPN member that took the place of the WireGuard one (568) is no use now -> it goes, the WireGuard one is kept up
+    again | None (nothing was swapped). need = the LAN or the owner's command needs the WireGuard one: also when the owner keeps OpenVPN up
+    (reserve_keep 1, Codex 150 r3 A2)"""
+    if not ((need or prov.get('swap')) and up and all(x in ovids for x in up) and wg):
+        return None
+    prov['up'] = [wg[0]]
+    prov.pop('swap', None)
+    return {'do': 'keep', 'channel': c['id'], 'tier': 'reserve', 'down': up, 'up': [wg[0]], 'code': C('OWN-PROVIDER-RESERVE-DOWN'),
+            'why': 'keep-back'}
+
+
 def _maintain(model, c, r, s, prov, rp, rst, rcfg, fr, now, ovids):
     """The reserve at rest (G12, 1.5): only its kept member, no LAN. Its kept OpenVPN that died gives the keep back to the WireGuard member
     (no OpenVPN logins at rest); a dead kept WireGuard is walked over the reserve's WireGuard servers (565 once, 567 when it answers)."""
     up = _up_list(prov, r)
     wg = [x for x in r['members'] if x not in ovids]
-    if prov.get('swap') and up and all(x in ovids for x in up) and wg and _dead(rst, up[0], ov_ctl._cfg(rcfg)['fails_needed']):
-        prov['up'] = [wg[0]]
-        prov.pop('swap', None)
-        return {'do': 'keep', 'channel': c['id'], 'tier': 'reserve', 'down': up, 'up': [wg[0]], 'code': C('OWN-PROVIDER-RESERVE-DOWN'),
-                'why': 'keep-back'}
+    if _dead(rst, up[0] if up else None, ov_ctl._cfg(rcfg)['fails_needed']):
+        a = _keep_back(prov, c, up, wg, ovids)
+        if a is not None:
+            return a
     a, rs = _rwalk(model, r, prov, rst, rp, now, rcfg, fr, up, up[0] if up else None)
     for d in a.get('dead_now') or []:
         if d.get('tunnel') in up:
@@ -442,7 +530,7 @@ def _maintain(model, c, r, s, prov, rp, rst, rcfg, fr, now, ovids):
         prov['ready'] = True
         _ev(s, 'OWN-PROVIDER-RESERVE-READY', tunnel=up[0], provider=r.get('provider'))
     if a.get('do') in ('server', 'restart', 'switch'):
-        a = _session_guard(model, r, prov, a, ovids, s)
+        a = dict(_session_guard(model, r, prov, a, ovids, s), behind=True)  # a13-150 F4: the main provider carries - the upkeep never waits in the tick
         if a.get('do') == 'switch':  # inside the kept set (keep 'both'): no LAN effect
             a = {'do': 'keep', 'channel': c['id'], 'tier': 'reserve', 'up': [a['tunnel']], 'down': a.get('down') or [],
                  'code': C('OWN-PROVIDER-RESERVE-READY'), 'why': 'keep'}
@@ -450,12 +538,197 @@ def _maintain(model, c, r, s, prov, rp, rst, rcfg, fr, now, ovids):
     return None
 
 
+BRIDGE_RETRY = 30  # s: a13-148 (Codex 148 r1 #2) - a bridge whose move did not commit is tried again only after this (the main walk goes on)
+SILENT_N = 1  # a13-149 (owner 21.12 after matrix 148: «1 сервер»; 148 = 2 -> LAN gaps 70-87 s). a13-146: servers of the main provider failed within one outage before the reserve bridges at once (provider_bridge_silent)
+SILENT_BACK = 15  # s: a failure marked this long before the outage verdict counts (the carrier's own server is marked on the verdict's tick)
+
+
+def _silent(s, c, dark, lit=None, f=None, ovids=()):
+    """a13-146 (owner 20.12): how many distinct servers of the pair channel `c`'s members were SILENT since the outage began.
+    a13-148 (Codex 147 r1 #1 / #4): WireGuard = ov_ctl's mute marks {tunnel: {server: t}} (no handshake: a silent attempt or the carrier
+    dying without a fresh handshake - never a slow server, a cookie, a quality signal or a suspect account) of servers failed_at still
+    holds; OpenVPN = the distinct hosts whose login failed by the network (facts ovpn_silent {member: [episode, n]}: never a success, an
+    auth / start / command failure) - only of the member's CURRENT episode (its executor's episode == walk_ep, opened within this
+    outage: the attempts of the previous episode never count in the tick a new one opens). Never a failure from before the carrier
+    last answered (`lit`, prov['lit']: the end of the previous outage)."""
+    since = dark - SILENT_BACK
+    if _num(lit) and lit > since:
+        since = lit
+    fa = s.get('failed_at') if isinstance(s.get('failed_at'), dict) else {}
+    mu = s.get('mute') if isinstance(s.get('mute'), dict) else {}
+    seen = set()
+    car = c.get('active')
+    # a13-149 (Codex 149 r1 A1): the outage begins with the CARRIER's death (its server marked failed on the verdict tick, at most
+    # SILENT_BACK s before the dark stamp); a spare member that failed while the carrier still answered is no evidence of this outage
+    cf = fa.get(car) if isinstance(fa.get(car), dict) else {}
+    ct = [t for t in cf.values() if _num(t) and since <= t <= dark]
+    start = max(ct) if ct else dark  # a13-149 r3 (agent B4): the carrier's LAST failure up to the dark stamp - never an older server's
+
+    def lo(m):
+        return since if m == car else max(since, start)
+    for m in c.get('members') or []:
+        row = mu.get(m) if isinstance(mu.get(m), dict) else {}
+        still = fa.get(m) if isinstance(fa.get(m), dict) else {}
+        for sid, t in row.items():
+            if isinstance(sid, str) and sid and _num(t) and t >= lo(m) and still.get(sid) == t:  # Codex 148 r1 #4: that very failure
+                seen.add(sid)
+    n = len(seen)
+    ff = f if isinstance(f, dict) else {}
+    sil = ff.get('ovpn_silent') if isinstance(ff.get('ovpn_silent'), dict) else {}
+    eps = s.get('walk_ep') if isinstance(s.get('walk_ep'), dict) else {}
+    for m in c.get('members') or []:
+        v, e = sil.get(m), eps.get(m)
+        if m in ovids and isinstance(v, list) and len(v) == 2 and _num(v[0]) and _num(v[1]) and v[1] >= 1 and _num(e) and v[0] == e \
+                and e >= lo(m):
+            n += int(v[1])
+    return n
+
+
+def _bwait(prov, tid, now):
+    """a13-148 (Codex 148 r1 #2 / r2 #4 / r3 #1): an automatic move onto reserve member `tid` rolled back less than BRIDGE_RETRY s ago ->
+    True (the bridge, the full move of G11 / G13, the flap and the preferred move wait - each member by its OWN rollback time
+    prov.bfail {member: t}; the owner's own choice and the main walk never do)"""
+    b = prov.get('bfail') if isinstance(prov.get('bfail'), dict) else {}
+    t = b.get(tid) if isinstance(tid, str) else None
+    return bool(_num(t) and 0 <= now - t < BRIDGE_RETRY)
+
+
+UNCONF_WAIT = 30  # s: a13-149 (audit A1, L-25 g) - two rounds of the readiness map (a new server is checked at once, then every 15 s)
+
+
+def _unconfirmed(model, prov, r, rp, now, hosts=None):
+    """a13-149 (audit A1, KNOWN-LIMITATIONS L-25 g): the reserve members that answer the ping while no site has confirmed them (`ready`
+    False: e.g. one site of six opens - neither «yes» nor «dead») and since when, per server: prov['unc'] {member: [server, t]}. Such a
+    member is worth waiting for UNCONF_WAIT s; then it counts as not answering for the reserve's WALK (its next server, the other member).
+    The LAN still moves only on a fresh «yes», which is taken at any moment. A restart of the same server (the walk's first step) does not
+    start the time anew, else its answering ping would end the walk every time; nor does a lost ping in between (Codex r5 #2: one miss
+    every 30 s renewed the wait for ever); the WAN down does. -> {member: waited s} of the members that answer now"""
+    old = prov.get('unc') if isinstance(prov.get('unc'), dict) else {}
+    unc, out = {}, {}
+    for m in r['members']:
+        p = rp.get(m)
+        up = isinstance(p, dict) and p.get('ok') is True
+        if not isinstance(p, dict) or p.get('held') or (up and ov_ctl._fresh_answer(rp, m)) or (not up and m not in old):
+            continue
+        sid = ov_ctl.standing(model, m, hosts)
+        o = old.get(m)
+        same = isinstance(o, list) and len(o) == 2 and o[0] == sid and _num(o[1]) and o[1] <= now
+        if not up and not same:
+            continue
+        unc[m] = o if same else [sid, now]
+        if up:
+            out[m] = now - unc[m][1]
+    if unc:
+        prov['unc'] = unc
+    else:
+        prov.pop('unc', None)
+    return out
+
+
+DORM_AGAIN = 300  # s: a13-149 (Codex r5 #1) - a dormant OpenVPN member of the reserve gets its next turn (a login) at the earliest then
+
+
+def _dormant(prov, r, rp, rst, fr, need, now, ra, ovids):
+    """a13-149 (Codex r5 #1): with ONE connection only the kept member of the reserve is up; the other one has no executor / no probe, so
+    it was neither dead nor alive for the walk: the reserve's OpenVPN was never tried after its WireGuard servers failed and the reserve
+    never counted as exhausted. While the kept one is dead (no attempt of it in flight) a member without a probe counts as dead and may be
+    started: a WireGuard one walks its servers, an OpenVPN one gets a login once per DORM_AGAIN s (then its executor's own facts rule: the
+    account's pace, gap and pause). -> (rp, fr) for the walk"""
+    miss = [m for m in r['members'] if m not in rp and m not in _up_list(prov, r)]
+    if not miss or not _dead(rst, ra, need) or ra in (rst.get('pending') or {}) or (fr.get('ovpn_busy') or {}).get(ra) is True:
+        return rp, fr
+    rp, fr, nx = dict(rp), dict(fr), dict(fr.get('ovpn_next') or {})
+    for m in miss:
+        rp[m] = {'ok': False}
+        if m in ovids:
+            t = (prov.get('dorm') or {}).get(m)
+            nx[m] = not (_num(t) and 0 <= now - t < DORM_AGAIN)
+    fr['ovpn_next'] = nx
+    return rp, fr
+
+
+def _next_round(prov, r, rst, now):
+    """a13-150 F7: both providers are dead (566 said) and the LAN is dark: the reserve tier has no background test (one connection), its servers
+    were tried once and then stood in their blocks (30 min and more) while only the active one was restarted. Every DORM_AGAIN s - the pace of
+    a dormant OpenVPN member - its walk may take them all again."""
+    if prov.get('said566') is None:
+        prov.pop('round', None)
+    elif not _num(prov.get('round')) or prov['round'] > now:
+        prov['round'] = now
+    elif now - prov['round'] >= DORM_AGAIN and not rst.get('pending'):
+        prov['round'] = now
+        prov['rst'] = rst = dict(rst, blocked={}, failed_at={k: v for k, v in (rst.get('failed_at') or {}).items() if k not in r['members']})
+    return rst
+
+
+def _dorm_turn(prov, a, rp0, ovids, now):
+    """the dormant OpenVPN member the walk starts now: its next turn waits DORM_AGAIN s"""
+    m = a.get('tunnel')
+    if a.get('do') in ('server', 'restart') and m in ovids and m not in rp0:
+        prov['dorm'] = dict(prov.get('dorm') or {}, **{m: now})
+
+
+def _held_model(model, s, c, r, hosts=None):
+    """a13-149 (Codex r5 #5): while the pair holds its country the reserve's WireGuard walks only its servers of that country (if it has
+    any) - it went to a foreign server that may not carry, and a foreign one that answered kept it from its own country's server. An OpenVPN
+    member is judged by the country of the host it runs on (Codex r6 #1: its profile's country refused a host inside the held country)"""
+    h = ov_model.hold_of(c)
+    hs = (s.get('hold') or {}).get(c['id']) if isinstance(s.get('hold'), dict) else None
+    if h is None or (isinstance(hs, dict) and _num(hs.get('out'))):
+        return model
+    # one member with a server there is enough: the others (no server there) walk nothing meanwhile (Codex r8 #1)
+    home = _home_member(model, r, h['country'])
+    tun = [dict(t, countries=[h['country']]) if home and t.get('id') in r['members'] else t for t in model.get('tunnels') or []]
+    ents = []
+    for e in model.get('openvpn') or []:
+        x = next((h for h in (e.get('servers') or []) if isinstance(h, dict) and h.get('host') == (hosts or {}).get(e.get('id'))), None) \
+            if isinstance(e, dict) and e.get('id') in r['members'] and (hosts or {}).get(e.get('id')) else None
+        ents.append(dict(e, country=x['country']) if x is not None and isinstance(x.get('country'), str) else e)
+    out = dict(model, tunnels=tun)
+    if isinstance(model.get('openvpn'), list):
+        out['openvpn'] = ents
+    return out
+
+
+def _home_member(model, r, country):
+    """a member of the reserve has a server (OpenVPN: only hosts) in `country`"""
+    srv = {x.get('id'): x for x in model.get('servers') or [] if isinstance(x, dict)}
+    return any(ov_model._srv_ok(srv.get(x)) and srv[x].get('country') == country for t in model.get('tunnels') or []
+               if t.get('id') in r['members'] for x in t.get('servers') or []) \
+        or any(isinstance(e, dict) and e.get('id') in r['members'] and e.get('countries') == [country] for e in model.get('openvpn') or [])
+
+
+def _abroad(model, s, c, r, rp):
+    """the reserve members that answer from outside the held country while a member of the reserve has a server inside it: they never stop
+    the walk to it. a13-150 F14: also when that member is the one taken down for the answering one (one connection)"""
+    h = ov_model.hold_of(c)
+    if h is None or not _home_member(model, r, h['country']):
+        return []
+    return [m for m in r['members'] if _probe_ok(rp, m) and not _hold_ok(model, s, c, m)]
+
+
+def _hold_act(act, c):
+    """a13-148 (Codex 148 r3 #2): an answering reserve waits for its retry - never the GL hand-over meanwhile (the main walk goes on)"""
+    if act.get('do') == 'gl-restore':
+        return {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
+    return act
+
+
 def _go_reserve(c, prov, tid, now, mode, pa, why, key, s, info=None):
     prov['on'] = 'reserve'
     prov['mode'] = mode
     prov['since'] = now
     prov.pop('mdown', None)  # a13-124 / Nano a124 X1
+    prov.pop('unc', None)
     prov['pa'] = pa
+    rf = (prov.get('rst') or {}).get('fails') if isinstance(prov.get('rst'), dict) else None
+    if isinstance(rf, dict) and tid in rf:
+        # a13-149 (Codex 149 r2 A1/A2): the move is taken on the member's FRESH answer - its old counted misses go with it (else one
+        # later miss = reserve_dead at once, past bridge_confirm; or _tier_ok refuses it during BRIDGE_RETRY and GL escapes)
+        rf[tid] = 0
+    if _num(prov.get('dark')):  # a13-148 (Codex 148 r1 #2): the outage start is kept until the move COMMITS (a rollback restores it)
+        prov['dark0'] = prov['dark']
+    prov['try_to'] = tid  # a13-148 (Codex 148 r2 #4): the target of this move (a rollback paces the automatic moves onto it)
     prov.pop('dark', None)
     i = info or {}
     return _tier_act(c, tid, 'reserve', key, why, tried=(i.get('tried_wg') or 0) + (i.get('tried_ovpn') or 0) if info else None,
@@ -465,7 +738,7 @@ def _go_reserve(c, prov, tid, now, mode, pa, why, key, s, info=None):
 PREF_HOLD = 3600  # s: after the owner moved back to the main provider by hand the preferred reserve does not take the LAN again
 
 
-def _prefer_reserve(model, c, r, s, prov, rp, rst, now, ccfg, pc, carrier):
+def _prefer_reserve(model, c, r, s, prov, rp, rst, now, ccfg, pc, carrier, hosts=None):
     """a13-120 (owner 04.12 «Proton основной, Nord резерв - постоянно»): the reserve provider the owner PREFERS (model providers entry 'prefer',
     op provider_prefer -> c['reserve']['prefer']) takes the LAN from the main provider once it has answered steadily for provider_return_after s
     (and switch_hold s after the last move) - the mirror of the way back; the move is held like an owner's one (prov['manual']): the main
@@ -480,12 +753,15 @@ def _prefer_reserve(model, c, r, s, prov, rp, rst, now, ccfg, pc, carrier):
     after = pc['provider_return_after']
     if _num(prov.get('pref_back')) and 0 <= now - prov['pref_back'] < 2 * after:
         return None
-    live = _reserve_live(model, c, r, prov, rp, rst, s)
+    live = _reserve_live(model, c, r, prov, rp, rst, s, now)
     if live is None:
         prov.pop('pref_ok', None)
+        prov.pop('pref_m', None)
         return None
-    if not _num(prov.get('pref_ok')):
+    who = '%s|%s' % (live, ov_ctl.standing(model, live, hosts))
+    if not _num(prov.get('pref_ok')) or prov.get('pref_m', who) != who:  # a13-149 (Codex r5 #12): the steady time of THIS member and server
         prov['pref_ok'] = now
+    prov['pref_m'] = who
     if now - prov['pref_ok'] < after:
         return None
     prov.pop('pref_ok', None)
@@ -504,36 +780,51 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
     if man is not None and man.get('tier') == 'reserve':  # G15.7 / S12: the owner's «switch here» on an answering reserve member
         tid = man.get('tunnel') if man.get('tunnel') in r['members'] else None
-        if tid is not None and _tier_ok(rp, rst, tid):  # a13-137 F3: the owner's choice moves on a fresh answer too
+        ans = tid is not None and _rans(rp, rst, tid)  # a13-137 F3; a13-149 r3 (Codex golden #13): an old miss never refuses the owner
+        if ans and _hold_ok(model, s, c, tid):
             a = _go_reserve(c, prov, tid, now, 'manual', carrier, 'owner', 'OWN-PROVIDER-FAILOVER', s)
             prov['manual'] = True
             prov.pop('mdown', None)
             return a, s
         # a13-124 (stand 04.12: VPN-OWN-565 why=manual every ~2 s, ~110 lines in 4 min while the held reserve member was dead): once per episode -
         # the record says which member is down; it is said again only after the member answered (or the hold changed)
-        if prov.get('mdown') != tid:
-            prov['mdown'] = tid
-            _ev(s, 'OWN-PROVIDER-RESERVE-DOWN', tunnel=tid, why='manual')
+        # a13-150 F17: it answers from outside the held country (the hold sent the LAN back at once: a move every second for ever) - the LAN stays,
+        # the reserve goes to its server inside the country (below) and the move follows; none there = the command waits for the hold to end
+        far = '%s|hold' % tid if ans else tid
+        if prov.get('mdown') != far:
+            prov['mdown'] = far
+            if ans:
+                _ev(s, 'OWN-PROVIDER-RESERVE-HOLD', country=(ov_model.hold_of(c) or {}).get('country'), why='hold')
+            else:
+                _ev(s, 'OWN-PROVIDER-RESERVE-DOWN', tunnel=tid, why='manual')
     elif prov.get('mdown') is not None:
         prov.pop('mdown', None)
     dark = act.get('do') != 'switch' and _dead(s, carrier, need)
     if dark:
         if not _num(prov.get('dark')):
             prov['dark'] = now
-    else:
-        prov.pop('dark', None)
+    elif 'dark' in prov and _rans(pp, s, carrier):
+        # a13-149 (self-audit 22.12 A1; matrix 148: 142-149 s to the bridge, 562 said seconds=30): only a fresh ACTIVE answer through the
+        # carrier ends the outage. A server that shook hands but passes no data (its misses start at 0 again) ends nothing: the outage
+        # clock and the silent marks stay and the next dead verdict counts on from the same start
+        prov.pop('dark')
+        prov['lit'] = now  # a13-146 (Codex r1 M1): the outage ended - its failures never count for a later one (_silent)
+    if not dark and prov.get('said566') is not None and _rans(pp, s, carrier):
+        # a13-149 (Codex r5 #7): a later outage never hands the LAN to GL on this one's «all dead»; a13-150 F6: also after a power cut inside
+        # the outage (566 comes back from flash, `dark` does not)
+        prov.pop('said566')
     # G15.4: the main one failed within return_flap of the return -> back to the reserve at once (no new walk of the main one)
     back = (prov.get('ret') or {}).get('back')
     if dark and _num(back) and 0 <= now - back <= ccfg['return_flap'] and not man:
-        live = _reserve_live(model, c, r, prov, rp, rst, s)
+        live = _reserve_live(model, c, r, prov, rp, rst, s, now)
         cur = (prov.get('ret') or {}).get('after')
         prov['ret'] = {'after': _flap_after(cur, ccfg, pc['provider_return_after'])}
-        if live is not None:
+        if live is not None and not _bwait(prov, live, now):
             a = _go_reserve(c, prov, live, now, 'full', carrier, 'flap', 'OWN-PROVIDER-RETURN-FLAP', s)
             a['after'] = prov['ret']['after']
             return a, s
         prov['ret']['flap'] = now
-    if not dark:
+    if 'dark' not in prov:  # a13-149 (self-audit A1): the delayed flap lasts as long as its outage
         prov['ret'].pop('flap', None)
     if _num(back) and not dark and now - back >= ccfg['return_reset']:  # calm on the main one: the base window again
         prov['ret'] = {}
@@ -543,9 +834,14 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
             _maintain(model, c, r, ts, tmp, rp, rst, rcfg, fr, now, ovids)
             if isinstance(tmp.get('rst'), dict):
                 prov['rst'] = tmp['rst']
-        a = _prefer_reserve(model, c, r, s, prov, rp, rst, now, ccfg, pc, carrier)
+        a = _prefer_reserve(model, c, r, s, prov, rp, rst, now, ccfg, pc, carrier, fp.get('ovpn_host'))
         if a is not None:
             return a, s
+    waited = {}
+    if _num(prov.get('dark')):
+        waited = _unconfirmed(model, prov, r, rp, now, fp.get('ovpn_host'))  # a13-149 (audit A1): counted from the start of the outage
+    else:
+        prov.pop('unc', None)
     # G11 before the main tier's act: once every untried server is tried, its later rounds are the TEST, not the walk - the provider
     # level goes first (an act of the main tier that is not executed changes nothing: its bookkeeping is after() / start_pending())
     ex, info = exhausted(P, s, fp, now, ccfg) if dark and act.get('do') != 'switch' else (False, None)
@@ -558,8 +854,17 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
             prov['ep'] = ep
             _ev(s, 'OWN-PROVIDER-EXHAUSTED', tried_wg=info['tried_wg'], tried_ovpn=info['tried_ovpn'], seconds=info['seconds'],
                 why=info['why'], provider=ov_prov.primary_name(model))
-        live = _reserve_live(model, c, r, prov, rp, rst, s)
-        if live is None and any(_ok_now(rp, rst, m) for m in r['members']):
+        live = _reserve_live(model, c, r, prov, rp, rst, s, now)
+        if live is None and any(_rans(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members']) and act.get('do') == 'gl-restore':
+            return _hold_act(act, c), s  # a13-149 r3 (Codex golden #6 / agent A1): a reserve that answers now never lets the LAN go to GL
+        if live is None and any(_bwait(prov, m, now) and _tier_ok(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members']):
+            return _hold_act(act, c), s  # a13-148 (Codex 148 r3 #2): an answering reserve waits for its retry - no GL, no 573
+        # a13-149 (audit A1 / A2): only a member the held country keeps out and one still waited for (UNCONF_WAIT) stop the reserve's walk;
+        # a held OpenVPN member (its host answers, no session) is no answer to wait for - the walk below gives it its login
+        far = _abroad(model, s, c, r, rp)
+        wait = [m for m in r['members'] if m not in far and waited.get(m, UNCONF_WAIT) < UNCONF_WAIT]
+        if live is None and (wait or any(m not in waited and m not in far and _ok_now(rp, rst, m) and not (rp.get(m) or {}).get('held')
+                                         and not _hold_ok(model, s, c, m) for m in r['members'])):
             if prov.get('said573') != ep:
                 prov['said573'] = ep
                 # a13-142 F2 (MT3000 18.12 19:12:58: VPN-OWN-573 without a country - no hold was on, the answering reserve only lacked a
@@ -568,7 +873,11 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
                 _ev(s, 'OWN-PROVIDER-RESERVE-HOLD', country=(h or {}).get('country'),
                     why='hold' if h is not None and not any(_ok_now(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members'])
                     else 'unconfirmed')
-            return act, s
+            return (_hold_act(act, c) if wait else act), s  # Codex r5 #7: never GL inside the bounded wait for a confirmation
+        if live is not None and flap_dark:  # a13-149 r3 (Codex golden #4 / agent A2; r4 #2: also once exhausted): a delayed return flap is 564, never 560 walk
+            a = _go_reserve(c, prov, live, now, 'full', carrier, 'flap', 'OWN-PROVIDER-RETURN-FLAP', s)
+            a['after'] = (prov.get('ret') or {}).get('after')
+            return a, s
         if live is not None:
             why = 'test' if prov.get('said566') is not None and prov.get('said566') == ep else 'walk'
             a = _go_reserve(c, prov, live, now, 'full', carrier, why, 'OWN-PROVIDER-FAILOVER', s, info)
@@ -578,9 +887,21 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
             return a, s
         # G13: the reserve is walked for the LAN (all its members), the LAN waits on the kill switch
         ra = _up_list(prov, r)[0]
+        rst = _next_round(prov, r, rst, now)
+        rp0 = rp
+        if waited or far:
+            rp = dict(rp, **{m: {'ok': False} for m in list(waited) + far})
+        rp, fr = _dormant(prov, r, rp, rst, fr, ov_ctl._cfg(rcfg)['fails_needed'], now, ra, ovids)
         a, rs = _rwalk(model, r, prov, rst, rp, now, rcfg, fr, None, ra)
-        if a.get('do') == 'switch' and _tier_ok(rp, rs, a.get('tunnel')):  # a13-137 F3
-            t = _go_reserve(c, prov, a['tunnel'], now, 'full', carrier, 'walk', 'OWN-PROVIDER-FAILOVER', s, info)
+        _dorm_turn(prov, a, rp0, ovids, now)
+        if a.get('do') == 'switch' and not _hold_ok(model, s, c, a.get('tunnel')):
+            a = {'do': 'none'}  # a13-150 F12: never a carrier outside the held country
+        if a.get('do') == 'switch' and _tier_ok(rp, rs, a.get('tunnel')) and not _bwait(prov, a.get('tunnel'), now):  # a13-137 F3; a13-148
+            if not flap_dark:
+                t = _go_reserve(c, prov, a['tunnel'], now, 'full', carrier, 'walk', 'OWN-PROVIDER-FAILOVER', s, info)
+            else:  # a13-149 r3: the delayed flap (see above)
+                t = _go_reserve(c, prov, a['tunnel'], now, 'full', carrier, 'flap', 'OWN-PROVIDER-RETURN-FLAP', s)
+                t['after'] = (prov.get('ret') or {}).get('after')
             prov['up'] = [a['tunnel']]
             return t, s
         rex, _ri = exhausted(reserve_view(model, ra), rs, fr, now, rcfg)
@@ -594,17 +915,57 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
                 return a, s
             return _session_guard(model, r, prov, a, ovids, s), s
         return act, s
-    # G17 (owner В1): the reserve as a bridge after provider_bridge_after s without internet while the main walk goes on (bridge on)
+    # G17 (owner В1): the reserve as a bridge after provider_bridge_after s without internet while the main walk goes on (bridge on).
+    # a13-146 (owner 20.12 «мост сразу при молчании»): or at once when SILENT_N servers of the main provider failed within this outage
+    # (provider_bridge_silent, on by default): the stand 20.12 - 8 NordVPN servers in a row gave no handshake for ~3 min while only one
+    # address was blocked, the LAN waited 118 s for the 60-s timer
     if dark and pc['provider_bridge'] == 1 and ccfg['bridge'] == 'on' and _num(prov.get('dark')) and \
-            now - prov['dark'] >= pc['provider_bridge_after'] and all(_dead(s, m, need) for m in c.get('members') or []):
-        live = _reserve_live(model, c, r, prov, rp, rst, s)
-        if live is not None:
-            dk = prov['dark']
-            a = _go_reserve(c, prov, live, now, 'bridge', carrier, 'bridge', 'OWN-PROVIDER-BRIDGE', s)
-            a['seconds'] = int(now - dk)
-            return a, s
+            all(_dead(s, m, need) for m in c.get('members') or []) and _auto_ok(s, fp, now, ccfg):  # a13-149 r3 (Codex golden #11)
+        dk = prov['dark']
+        quiet = _silent(s, c, dk, prov.get('lit'), fp, ovids) if pc['provider_bridge_silent'] == 1 else 0
+        if now - dk >= pc['provider_bridge_after'] or quiet >= SILENT_N:
+            live = _reserve_live(model, c, r, prov, rp, rst, s, now)
+            if live is not None and not _bwait(prov, live, now):  # a13-148: a rolled-back bridge onto it waits BRIDGE_RETRY s
+                late = now - dk >= pc['provider_bridge_after']
+                a = _go_reserve(c, prov, live, now, 'bridge', carrier, 'bridge' if late else 'silent', 'OWN-PROVIDER-BRIDGE', s)
+                a['seconds'] = int(now - dk)
+                if not late:
+                    a['silent'] = quiet
+                return a, s
+            up = _up_list(prov, r)
+            quit_ = waited.get(up[0], 0) >= UNCONF_WAIT
+            # a13-150 (review 2, R2-2): it answers from outside the held country while the reserve has a server inside it - it goes there now
+            far = not quit_ and up[0] in _abroad(model, s, c, r, rp)
+            own = quit_ or (far and _home_member(model, {'members': up[:1]}, ov_model.hold_of(c)['country']))
+            if live is None and (quit_ or far):
+                # a13-150 F8: the bridge is due and the kept reserve server answers the ping while no site confirms it: after UNCONF_WAIT s the
+                # reserve goes to its next server here too (before: only once the main provider was exhausted, up to 15 min of a dark LAN)
+                a = _keep_back(prov, c, up, [x for x in r['members'] if x not in ovids], ovids, True) if quit_ or not own else None  # Codex 150 r1 B1
+                if a is not None:
+                    return a, s
+            if live is None and own:
+                a, _rs = _rwalk(model, r, prov, rst, dict(rp, **{up[0]: {'ok': False}}), now, rcfg, fr, up, up[0])
+                if a.get('do') in ('server', 'restart'):
+                    return dict(_session_guard(model, r, prov, a, ovids, s), behind=True), s
+                return act, s
+    if act.get('do') == 'gl-restore' and dark and any(_rans(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members']):
+        # a13-149 r3: any answering one; r4 (Codex r3 A): only one the held country allows - else the hold would strand the LAN forever
+        # a13-148 (Codex 148 r4 #1): an answering reserve that waits for its retry holds the GL hand-over on EVERY path of the main tier
+        # (G11 no longer exhausted while an OpenVPN job of the main walk runs, G17 skipping the waiting member) - never only inside G11
+        return _hold_act(act, c), s
     if act.get('do') != 'none':
         return act, s
+    if man is not None and not dark and man.get('tunnel') in _abroad(model, s, c, r, rp) and man['tunnel'] in _up_list(prov, r) \
+            and _home_member(model, {'members': [man['tunnel']]}, ov_model.hold_of(c)['country']):  # a13-150 F17: it has a server at home itself
+        up = _up_list(prov, r)
+        a, _rs = _rwalk(model, r, prov, rst, dict(rp, **{man['tunnel']: {'ok': False}}), now, rcfg, fr, up, up[0])
+        if a.get('do') in ('server', 'restart'):
+            return dict(_session_guard(model, r, prov, a, ovids, s), behind=True), s
+        return act, s
+    if man is not None and not dark and man.get('tunnel') in r['members'] and man['tunnel'] not in ovids and man['tunnel'] not in _up_list(prov, r):
+        a = _keep_back(prov, c, _up_list(prov, r), [man['tunnel']], ovids, True)  # a13-150 (review 2, R2-8): an outage left the reserve on its OpenVPN
+        if a is not None:
+            return a, s
     m = _maintain(model, c, r, s, prov, rp, rst, rcfg, fr, now, ovids)
     return (m if m is not None else act), s
 
@@ -614,6 +975,8 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
     if prov.get('pref_manual') and r.get('prefer') is not True:  # Nano a121 X1: the owner switched the preference off - the hold it set ends, the usual way back works again
         prov.pop('manual', None)
         prov.pop('pref_manual', None)
+    if _tier_ok(rp, rst, ra):
+        prov.pop('said566', None)  # a13-149 (Codex r5 #7): the reserve carries with a fresh «yes»
     if act.get('do') == 'gl-restore' and prov.get('said566') is None:  # Fable P3: all_dead=gl only after G16, in every mode
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
     rcf = ov_ctl._cfg(rcfg)
@@ -626,6 +989,12 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
         prov['pa'] = act['tunnel']
         pa = act['tunnel']
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'behind': True}
+    elif act.get('do') in ('server', 'restart'):
+        # a13-150 F3: the LAN is on the reserve in EVERY mode (a bridge, the owner's choice, a full move, its carrier dead): a step of the main
+        # walk never waits 10 s for a handshake in the tick - the death of the reserve's carrier was seen that much later
+        act = dict(act, behind=True)
+    if man is not None and man.get('tier') == 'reserve' and man.get('tunnel') == ra and not prov.get('manual'):
+        prov['manual'], prov['mode'] = True, 'manual'  # a13-150 (review 2, R2-6): the owner chose the member that carries already: it holds
     if man is not None and man.get('tier') == 'primary':
         tid = man.get('tunnel')
         if tid in (c.get('members') or []) and _tier_ok(pp, s, tid):  # a13-137 F3
@@ -637,15 +1006,22 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
     if not _hold_ok(model, s, c, ra):
         back = _home_pick(c, list(c.get('members') or []), pp, s, pa)
         _ev(s, 'OWN-PROVIDER-RESERVE-HOLD', country=(ov_model.hold_of(c) or {}).get('country'))
-        a = _tier_act(c, back, 'primary', 'OWN-PROVIDER-RETURN', 'hold')
-        _to_primary(prov, now)
+        a = _tier_act(c, back, 'primary', 'OWN-PROVIDER-RETURN', 'hold', forced=None if _tier_ok(pp, s, back) else True)
+        _to_primary(prov, now, lit=_tier_ok(pp, s, back))  # a13-148 (Codex 148 r1 #7): only an answering member proves a recovery
         return a, s
     # while its carrier answered (the previous tick) the reserve with ONE connection walks nothing else: an OpenVPN login of it would take
     # the carrying WireGuard down (568) - its other protocol only once the carrier is dead (G13 by demand)
     rf = (rst.get('fails') or {}).get(ra) if isinstance(rst.get('fails'), dict) else None
     prev_dead = _num(rf) and rf >= rcf['fails_needed']
     rmems = None if prev_dead or int(r.get('sessions') or 1) >= 2 else [ra]
+    rst = _next_round(prov, r, rst, now)
+    rp0 = rp
+    if prev_dead:  # a13-150 F14: like the walk of the reserve in _on_primary
+        rp = dict(rp, **{m: {'ok': False} for m in _abroad(model, s, c, r, rp)})
+    if rmems is None:
+        rp, fr = _dormant(prov, r, rp, rst, fr, rcf['fails_needed'], now, ra, ovids)
     a_r, rs = _rwalk(model, r, prov, rst, rp, now, rcfg, fr, rmems, ra)
+    _dorm_turn(prov, a_r, rp0, ovids, now)
     rdead = _dead(rs, ra, rcf['fails_needed'])
     if rdead:
         # G15.6: the reserve died - any answering main member takes the LAN at once (no window: the LAN is dark)
@@ -660,10 +1036,14 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
             _ev(s, 'OWN-PROVIDER-RESERVE-DOWN', tunnel=ra, provider=r.get('provider'))
         pex, _pi = exhausted(P, s, fp, now, ccfg)
         rex, _ri = exhausted(reserve_view(model, ra), rs, fr, now, rcfg)
+        if pex and rex and prov.get('ep') is None:  # Codex 150 r1 A2: moved here by hand, no outage was said before - 566 (and F7) never came
+            prov['ep'] = _pi['ep'] if _pi.get('ep') is not None else now
         ep = prov.get('ep')
         if pex and rex and prov.get('said566') != ep:
             prov['said566'] = ep
             _ev(s, 'OWN-PROVIDER-ALL-DEAD', provider=r.get('provider'))
+        if a_r.get('do') == 'switch' and not _hold_ok(model, s, c, a_r.get('tunnel')):
+            a_r = {'do': 'none'}  # a13-150 F12: the held country binds a move inside the reserve too
         if a_r.get('do') == 'switch':  # another reserve member answers: the LAN moves inside the reserve (one route replace)
             g = _session_guard(model, r, prov, dict(a_r), ovids, s)
             return dict(g, tier='reserve'), s
@@ -671,6 +1051,10 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
             return _session_guard(model, r, prov, a_r, ovids, s), s
         return act, s
     prov.pop('rdown', None)
+    if act.get('do') == 'gl-restore':
+        # a13-148 (Codex 148 r4 #2): the reserve carrier answers - no GL hand-over in ANY reserve mode (manual and bridge returned the
+        # main tier's gl-restore of an elapsed G16 deadline; only the full mode dropped it)
+        act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
 
     def carried(a):
         # a13-143 B (MT3000 19.12 -142: `055 all_dead=true rule=kill_switch` «no server of the pair answers, no internet» every ~30 min after
@@ -689,6 +1073,10 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
             if m in (c.get('members') or []) and not ov_ctl._held_out(c, m) and _ok_now(pp, s, m) and _fresh_active(pp, m) and _num(x.get('ok_since')) and now - x['ok_since'] >= ccfg['bridge_confirm']:
                 a = _tier_act(c, m, 'primary', 'OWN-PROVIDER-RETURN', 'bridge', seconds_on_reserve=int(now - prov.get('since', now)))
                 _to_primary(prov, now)
+                # a13-146 (Codex r1 M2): the way back from a bridge arms the flap guard like the steady one (G15.4) - a main provider that
+                # dies again within return_flap goes back to the reserve at once with a doubled window, never a bridge cycle
+                r0 = prov.get('ret') if isinstance(prov.get('ret'), dict) else {}
+                prov['ret'] = {'after': r0['after'] if _num(r0.get('after')) and r0['after'] > 0 else pc['provider_return_after'], 'back': now}
                 return a, s
         if act.get('do') == 'none':
             ex, info = exhausted(P, s, fp, now, ccfg)
@@ -718,8 +1106,7 @@ def _on_reserve(model, c, r, s, prov, act, P, pa, pp, rp, rst, rcfg, fp, fr, now
     if act.get('do') == 'gl-restore':
         act = {'do': 'none', 'code': act.get('code'), 'channel': c['id'], 'all_dead': True}
     if act.get('do') != 'none':
-        act = dict(act, behind=True)  # the main walk / test goes on behind the reserve (G14): never the LAN
-        return act, s
+        return act, s  # the main walk / test goes on behind the reserve (G14, marked above): never the LAN
     if a_r.get('do') in ('server', 'restart') and (a_r.get('tunnel') == ra or int(r.get('sessions') or 1) >= 2):
         # Fable P7: the reserve carrier answers now - a step of its OTHER member would take it down (one connection)
         g = _session_guard(model, r, dict(prov), dict(a_r), ovids, {'ev': []})
@@ -786,6 +1173,13 @@ def tier_of(model, tid):
     c = _pair(model)
     r = c.get('reserve') if c is not None and isinstance(c.get('reserve'), dict) else {}
     return 'reserve' if tid in (r.get('members') or []) else 'primary'
+
+
+def gen_of(st):
+    """the generation of the reserve tier's asynchronous steps (its own ov_ctl state)"""
+    pv = st.get('prov') if isinstance(st, dict) and isinstance(st.get('prov'), dict) else {}
+    g = pv['rst'].get('gen') if isinstance(pv.get('rst'), dict) else None
+    return g if _num(g) else 0
 
 
 def walk_eps(st):
@@ -944,7 +1338,7 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
                 back = next((m for m in own if _tier_ok(probes, s, m)), None)
             ls.pop(cid, None)
             return {'do': 'tier', 'channel': cid, 'tunnel': back or x.get('la'), 'tier': 'primary', 'lane': True,
-                    'code': C('OWN-LANE-RESERVE-BACK'), 'why': why}, _lanes_put(st, pv, ls)
+                    'code': C('OWN-LANE-RESERVE-BACK'), 'why': why, **({} if back else {'forced': True})}, _lanes_put(st, pv, ls)
         if r is None or pc['provider_failover'] == 0 or not ov_prov.lane_reserve(c) or wan is False or f.get('late') is True:
             continue
         own = list(c.get('members') or []) if lcf.get('other_protocol') is True else [c.get('active')]
@@ -954,7 +1348,8 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             continue
         cc = _lane_countries(model, c, lcf)
         for m in _up_list(pv or {}, r):
-            if not (_ok_now(probes, rst, m) or _ok_now(probes, s, m)) or not ov_ctl._fresh_answer(probes, m):  # a13-137 F3
+            if m in (rst.get('pending') or {}) or not (_ok_now(probes, rst, m) or _ok_now(probes, s, m)) or \
+                    not ov_ctl._fresh_answer(probes, m):  # a13-137 F3; a13-149 (Codex 149 r2 B1): never a pending reserve member
                 continue
             t = ov_model._by_id(model.get('tunnels') or [], m)
             srv = ov_model._by_id(model.get('servers') or [], (t or {}).get('active'))

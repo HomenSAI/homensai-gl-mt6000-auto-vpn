@@ -9,7 +9,7 @@ for(const [name,src] of [['source ui/settings.js',fs.readFileSync('router/ui/set
   assert(/nfreeze:s\.net_freeze_reboot===true/.test(src),name+': net_freeze_reboot defaults to OFF (only true is on)');
   assert(/lrebind:'lanes_rebind',nfreeze:'net_freeze_reboot'/.test(src),name+': the switches write the option names');
   assert(/fTog\('lrebind'/.test(src)&&/fTog\('nfreeze'/.test(src),name+': both switches are on the page');
-  assert(src.includes('Перепривязывать полосу при смене номера правила GL')&&src.includes('Перезагрузка при зависании роутера'),name+': RU labels');
+  assert(src.includes('Перепривязывать линию при смене номера правила GL')&&src.includes('Перезагрузка при зависании роутера'),name+': RU labels');
   assert(src.includes('Re-bind a lane when GL renumbers its rule')&&src.includes('Reboot when the router freezes'),name+': EN labels');
   assert(/about 70 s after a kernel freeze/.test(src)&&/примерно через 70 с после зависания ядра/.test(src),name+': the reboot warning in both languages');
   assert(/'fwzone','lsrep','lrebind','nfreeze'\]/.test(src),name+': both belong to the Channels section');

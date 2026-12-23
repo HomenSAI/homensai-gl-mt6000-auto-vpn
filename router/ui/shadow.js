@@ -83,7 +83,7 @@ function shadowCardHTML(){shadowPoll();
   var sum=SHD.win==='dn'?v.dn:v.d1,nd=shadowNum(v.days);
   var sw='<p class="small" role="group" aria-label="'+t('Период','Period')+'"><button type="button" class="btn sm'+(SHD.win==='d1'?' on':'')+'" data-act="shadow" data-n="w1" aria-pressed="'+(SHD.win==='d1')+'">'+t('24 часа','24 hours')+'</button> '+
     '<button type="button" class="btn sm'+(SHD.win==='dn'?' on':'')+'" data-act="shadow" data-n="wn" aria-pressed="'+(SHD.win==='dn')+'">'+nd+t(' дн.',' days')+'</button> <span class="tiny mute">'+
-    t('наблюдение: ','observed: ')+shadowNum(sum&&sum.obs)+t(' ч из ',' h of ')+shadowNum(sum&&sum.hours)+' · '+t('отказов по рабочему детектору: ','production failures: ')+shadowNum(sum&&sum.v)+
+    t('часов, в которых шло наблюдение: ','hours with observations: ')+shadowNum(sum&&sum.obs)+t(' из ',' of ')+shadowNum(sum&&sum.hours)+' · '+t('отказов по рабочему детектору: ','production failures: ')+shadowNum(sum&&sum.v)+
     ' · '+t('окно сопоставления ','match window ')+shadowNum(v.match)+t(' с',' s')+'</span></p>';
   var c=v.cost&&typeof v.cost==='object'?'<p class="tiny mute" data-shadow-cost>'+t('Нагрузка тени: в среднем ','Shadow load: on average ')+shadowNum(v.cost.avg)+t(' мкс на такт (наибольшая ',' µs per tick (the largest ')+shadowNum(v.cost.max)+t(' мкс; предел 30 000 мкс — выше тень сама замолкает на час)',' µs; limit 30 000 µs - above it the shadow pauses itself for an hour)')+'</p>':'';
   return head+intro+off+paused+sw+shadowRows(sum,SHD.win)+shadowRunHTML(v)+

@@ -91,6 +91,33 @@ function type(p,el,text){for(const ch of text){el.value=el.value+ch;el.dispatch(
   assert(row.querySelector('[data-setstate="dirty"]'),'«не сохранено» inside the row');
   console.log('PASS E82-01: a stop switch keeps its table row and the focus');
 }
+// ---------- a13-149 (Codex 149 #6): a failed save shows the error AND keeps Save / Undo (a switch had no way to try again) ----------
+{
+  let answer={done:false,code:'VPN-OWN-136'},fail=false,calls=0;
+  const p=await dom('own',{answers:{ownvpn:()=>{calls++;if(fail)throw new Error('no network');return answer;}}});
+  const box=()=>p.q('[data-stbox="hold_gl"]'),has=a=>!!p.q('[data-stbox="hold_gl"] [data-act="'+a+'"]');
+  const was=p.T.setRead(p.T.setRow('hold_gl'));
+  p.T.setInput({dataset:{setrow:'hold_gl'},checked:!was,value:''});
+  assert(has('setsave')&&has('setundo'),'an edit: Save / Undo');
+  assert.strictEqual(await p.T.setSave('hold_gl'),false);
+  assert(p.q('[data-stbox="hold_gl"] [data-setstate="err"]')&&strip(box().innerHTML).includes('VPN-OWN-136'),'refused: the code: '+strip(box().innerHTML));
+  assert(has('setsave')&&has('setundo'),'refused: Save / Undo stay beside the error');
+  assert.strictEqual(p.T.SET_STATE.hold_gl.v,!was,'the edit is kept');
+  fail=true;assert.strictEqual(await p.T.setSave('hold_gl'),false,'the same button again: no answer of the router');
+  assert.strictEqual(calls,2,'really sent again');
+  assert(strip(box().innerHTML).includes('SETUP-SAVE-UNCONFIRMED')&&has('setsave')&&has('setundo'),'no answer: the same');
+  let release;fail=false;answer=new Promise(r=>{release=r;});
+  const again=p.T.setSave('hold_gl');
+  assert(p.q('[data-stbox="hold_gl"] [data-setstate="saving"]')&&!has('setsave'),'the repeat says «сохраняется…», the old error is gone');
+  release({done:true,code:'VPN-OWN-150',applies:'now'});assert.strictEqual(await again,true);
+  assert(p.q('[data-stbox="hold_gl"] [data-setstate="saved"]')&&!has('setsave'),'saved: no buttons');
+  p.T.setInput({dataset:{setrow:'hold_gl'},checked:was,value:''});answer={done:false,code:'VPN-OWN-136'};await p.T.setSave('hold_gl');
+  p.T.setUndo('hold_gl');assert(!p.T.SET_STATE.hold_gl&&!has('setundo'),'Undo after an error: the router value again');
+  // a value out of range cannot be saved: the error alone, as before
+  p.T.setInput({dataset:{setrow:'bridge_stable'},value:'0'});
+  assert(p.q('[data-stbox="bridge_stable"] [data-setstate="err"]')&&!p.q('[data-stbox="bridge_stable"] [data-act="setsave"]'),'out of range: no Save');
+  console.log('PASS a13-149: a failed save keeps the edit with its error, Save and Undo');
+}
 // ---------- Nano n83edge X1: a saved detector / recovery row still updates the page's cache (the E82-03 edit had commented it out) ----------
 {
   const p=await scene('own');

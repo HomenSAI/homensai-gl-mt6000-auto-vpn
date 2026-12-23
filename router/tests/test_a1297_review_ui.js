@@ -114,7 +114,7 @@ async function own(lang,fc,extra){
     const log=P.T.B.ovlog();
     assert(/<details class="evdev small"><summary>★ для разработчиков<\/summary><span class="mono tiny mute" data-ev-raw>setting=set:fails_needed value=4 applies=now/.test(log),'U-02: the raw line is folded, not lost');
     assert(strip(log).includes('настройка fails_needed = 4, действует сразу'),'U-02: the setting said in words');
-    assert(strip(log).includes('канал c1')&&strip(log).includes('с WireGuard · канал t1 → на WireGuard · канал t2'),'U-02: the transition said in words (a13-122: both ends with protocol and channel)');
+    assert(strip(log).includes('основной VPN')&&strip(log).includes('с WireGuard · туннель t1 → на WireGuard · туннель t2'),'U-02: the transition said in words (a13-122: both ends with protocol and tunnel; a13-149: c1 = the main VPN)');
     const ev=P.T.B['sh.events']();
     assert(/data-ev-raw>kind=protocol-change/.test(ev)&&!/<br><span class="small mute">kind=/.test(ev),'U-02: «События и причины» folds the raw tail too: '+ev.slice(0,400));
   }

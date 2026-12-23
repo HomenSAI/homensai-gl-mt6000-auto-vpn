@@ -142,6 +142,44 @@ def sample_py(x):
 
 
 class Buckets(unittest.TestCase):
+    def both(self, steps, wall):
+        a = seq_py(steps, wall)
+        if LUA:
+            self.assertEqual(norm(a), norm(run_lua({'op': 'seq', 'steps': steps, 'wall': wall})))
+        return a
+
+    def test_audit149_gap_ends_the_loss(self):
+        """a13-149 (audit A6): not-ok samples on both sides of an hour without samples are two observed losses, never one with an invented start"""
+        w = W0 + 3000
+        bad = {'key': K1, 'ok': False, 'need': 3}
+        r = self.both([{'m': i, 'w': w + i, 's': bad} for i in (0, 10, 20, 3620, 3630)], w + 3630)
+        self.assertIsNone(r['view']['dn'])  # one more not-ok tick is needed to call it a loss again
+        r = self.both([{'m': i, 'w': w + i, 's': bad} for i in (0, 10, 20, 3620, 3630, 3640)], w + 3640)
+        self.assertEqual(r['view']['dn'], 20)
+        self.assertEqual([x[1:4] for x in r['saved']['b']], [[20, 1, 20], [20, 1, 20]])
+        # the module was off for an hour with a loss open: the same after the restart; a quick restart goes on with it (test_restart)
+        st = [{'m': i, 'w': w + i, 's': {'key': K1, 'ok': False}} for i in (0, 10)]
+        r = self.both(st + [{'restart': True}] + [{'m': i, 'w': w + 3600 + i, 's': {'key': K1, 'ok': False}} for i in (20, 30)], w + 3630)
+        self.assertEqual(r['view']['dn'], 10)
+
+    def test_149r5_restart_after_a_gap_inside_one_bucket(self):
+        """Codex r5 #14: a restart 200 s after the last sample of an open loss (the same or the next 5-minute bucket) never extends it"""
+        bad = {'key': K1, 'ok': False}
+        for gap, dn in ((60, 20), (200, 10)):
+            r = self.both([{'m': 0, 'w': W0, 's': bad}, {'m': 10, 'w': W0 + 10, 's': bad}, {'restart': True},
+                           {'m': 5, 'w': W0 + 10 + gap, 's': bad}, {'m': 15, 'w': W0 + 20 + gap, 's': bad}], W0 + 20 + gap)
+            self.assertEqual(r['view']['dn'], dn, gap)
+
+    def test_audit149_clock_back(self):
+        """a13-149 (audit A5): the clock set back by an hour - the buckets stay in the last 24 h, no second counted twice"""
+        ok = {'key': K1, 'ok': True}
+        steps = [{'m': i * 60, 'w': W0 + i * 60, 's': ok} for i in range(0, 121)]
+        steps += [{'m': 7200 + i * 60, 'w': W0 + 3600 + i * 60, 's': ok} for i in range(1, 11)]
+        r = self.both(steps, W0 + 4200)
+        self.assertEqual(sum(sum(x[4].values()) for x in r['view']['b']), 130 * 60)
+        idx = [x[0] for x in r['saved']['b']]
+        self.assertEqual((idx, idx[-1]), (sorted(set(idx)), (W0 + 4200) // 300))
+
     def test_roll(self):
         r = seq_py(*CASES['roll'])
         b = r['saved']['b']

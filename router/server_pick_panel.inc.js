@@ -26,7 +26,7 @@ function serverPickPanel(ctx){
       'Когда канал падает и трафик уже на другом канале, роутер меряет серверы упавшего канала и ставит в него самый быстрый рабочий — так же, как сервер меняет сама GL. Канал, который везёт трафик, не трогается никогда; не больше 4 смен в час на канал (предел только для смены на лучший сервер: ОТКАЗАВШИЙ сервер заменяется без него, Auto перебирает весь список канала, как GL); рабочий сервер меняется только на сервер быстрее хотя бы на 20%. По умолчанию выключено до проверки на роутере.'))];
   /* a12-65: the lanes have their own switch for a dead server (option lane_server_repair, the Lanes window) */
   parts.push(E('p',{'class':'hv-step-note'},bi('Lanes: a dead server inside an extra lane is replaced by its own setting "Replace a dead server inside a lane" (Lanes window, on by default), even with this switch off.',
-    'Полосы: мёртвый сервер внутри дополнительной полосы заменяется по своей настройке «Заменять мёртвый сервер внутри полосы» (окно «Полосы», по умолчанию вкл.), даже когда этот выключатель выключен.')));
+    'Линии: мёртвый сервер внутри дополнительной линии заменяется по своей настройке «Заменять мёртвый сервер внутри линии» (окно «Линии», по умолчанию вкл.), даже когда этот выключатель выключен.')));
   if(!pick||!Array.isArray(pick.tunnels)){parts.push(E('p',{'role':'status'},bi('No server data from the router yet.','Данных о серверах от роутера пока нет.')));return E('div',{'class':'hv-server-pick'},parts);}
   if(Number.isFinite(pick.time))parts.push(E('p',{'class':'hv-step-note'},[bi('Servers read ','Серверы прочитаны '),age(pick.time),pick.enabled?'':bi('; ping is measured only while the switch is on.','; пинг меряется, только когда выключатель включён.')]));
   pick.tunnels.forEach(function(t){

@@ -19,7 +19,9 @@ class Golden111(unittest.TestCase):
         H.check(self, specs=specs)
 
     def named(self, events, want, **kw):
-        sp = dict({'seed': 'named', 'n': 3, 'm': 2, 'r': 2, 'q': 1, 'ticks': 1500, 'bridge': 'on', 'provider_bridge': 1, 'events': events}, **kw)
+        # a13-146: the paths F1-F9 are judged with the silent-provider bridge off (its own path below: 562 why=silent)
+        sp = dict({'seed': 'named', 'n': 3, 'm': 2, 'r': 2, 'q': 1, 'ticks': 1500, 'bridge': 'on', 'provider_bridge': 1, 'provider_bridge_silent': 0,
+                   'events': events}, **kw)
         r = H.Run(sp).run()
         self.assertEqual(r.problems, [])
         got = [(m[1], m[2]) for m in r.moves]
@@ -45,6 +47,13 @@ class Golden111(unittest.TestCase):
                    m=6, gap=120)  # 562 (owner В1)
         self.named([[60, 'provider_dead', 'nord'], [1000, 'provider_alive', 'nord']], [(F, 'walk'), (R, 'steady')], m=6, gap=120,
                    provider_bridge=0)  # the reserve as a bridge off: strictly the whole main walk first
+        # a13-146 (owner 20.12 «мост сразу при молчании»): the whole main provider dead - after 2 failed main servers the reserve bridges at
+        # once (562 why=silent) instead of the full move at the end of the walk; the way back after the steady window as before
+        r = self.named([[60, 'provider_dead', 'nord'], [700, 'provider_alive', 'nord']], [('OWN-PROVIDER-BRIDGE', 'silent'), (R, 'steady')],
+                       provider_bridge_silent=1)
+        self.assertLess(r.moves[0][0] - 60, 180)
+        self.named([[60, 'provider_dead', 'nord'], [700, 'provider_alive', 'nord']], [(F, 'walk'), (R, 'steady')], bridge='off',
+                   provider_bridge_silent=1)  # the bridge off: never a silent bridge
 
     def test_skipped_words_are_only_the_known_ones(self):
         words = set()

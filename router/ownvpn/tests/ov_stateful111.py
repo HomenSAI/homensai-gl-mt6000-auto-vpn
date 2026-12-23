@@ -18,7 +18,8 @@ Invariants (the judge, spec 6.3 G10-G24):
   I-NODIRECT        the pair's carrier is always one of its own tunnels (main or reserve); never gl-restore (G4/G24)
   I-PROV-ONLY-EXHAUSTED  560 why=walk only when every main server alive at that moment was attempted in the episode (G10/G11); the LAN
                     never on the reserve before (only 562 with provider_bridge, 564 flap, owner)
-  I-PROV-BRIDGE     562 only with the bridge on, provider_bridge on and the LAN dark >= provider_bridge_after s
+  I-PROV-BRIDGE     562 only with the bridge on, provider_bridge on and the LAN dark >= provider_bridge_after s (a13-146: or why=silent with
+                    provider_bridge_silent on and >= SILENT_N silent servers of the main provider; a13-149: 1)
   I-PROV-ORDER      the reserve's OpenVPN login only with its WireGuard down (568 before it, one connection) (G13)
   I-SESS            never two Proton sessions at once with one connection (our WireGuard + our OpenVPN) (G23)
   I-PROV-RETURN     563 why=steady only after the main member answered >= the return window (120, doubled by each 564 up to 960) (G15)
@@ -76,7 +77,7 @@ def model_two(n, m, r, q):
                             {'id': 'i3', 'address': ['10.2.0.2/32'], 'mtu': 1420, 'provider': 'proton'}],
              'servers': servers,
              'tunnels': [{'id': 't1', 'dev': 'ovw1', 'kind': 'wg', 'servers': list(ws), 'active': ws[0], 'identity': 'i1', 'countries': ['de']},
-                         {'id': 't3', 'dev': 'ovw2', 'kind': 'wg', 'servers': list(ps), 'active': ps[0], 'identity': 'i3', 'countries': []}],
+                         {'id': 't3', 'dev': 'ovw2', 'kind': 'wg', 'servers': list(ps), 'active': ps[0], 'identity': 'i3'}],
              'openvpn': [{'id': 'v1', 'kind': 'ovpn', 'dev': 'ovo1', 'provider': 'nordvpn',
                           'servers': [{'host': '10.8.0.%d' % i, 'port': 1194, 'proto': 'udp'} for i in range(1, m + 1)]}],
              'channels': [{'id': 'c1', 'role': 'pair', 'members': ['t1', 'v1'], 'active': 't1', 'primary': 't1', 'prio': 5290, 'table': 5201}],
@@ -176,7 +177,8 @@ class Run:
         c0 = model['channels'][0]
         rmem = c0['reserve']['members']
         cfg = {'bridge': sp['bridge'], 'return_primary': 'never', 'test': 'off', 'fails_needed': 3, 'provider_bridge': sp['provider_bridge'],
-               'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge_after': 180, 'reserve_plan': 1}
+               'provider_failover': 1, 'provider_return_after': 120, 'provider_bridge_after': 180, 'reserve_plan': 1,
+               'provider_bridge_silent': sp.get('provider_bridge_silent', 1)}  # a13-146: the silent-provider bridge (on by default)
         self.cfg = cfg
         need = 3
         self.boot, self.base = 0, 0.0
@@ -453,7 +455,9 @@ class Run:
             if now_abs - boot_at < need - 1:  # the boot tick is the first verdict
                 self.problems.append(('I-PROV-BOOT', now_abs, '560 %d s after the boot (before the main verdicts)' % (now_abs - boot_at)))
         if key == 'OWN-PROVIDER-BRIDGE':
-            if cfg.get('bridge') != 'on' or cfg.get('provider_bridge') != 1 or dark_since is None or now_abs - dark_since < 180 - 1:
+            # a13-146 (owner 20.12): why=silent - earlier than the timer, but only with the rule on and >= SILENT_N silent servers (a13-149: 1)
+            early = why == 'silent' and cfg.get('provider_bridge_silent', 1) == 1 and (act.get('silent') or 0) >= PC.SILENT_N  # a13-149: 1 (owner 21.12)
+            if cfg.get('bridge') != 'on' or cfg.get('provider_bridge') != 1 or dark_since is None or (now_abs - dark_since < 180 - 1 and not early):
                 self.problems.append(('I-PROV-BRIDGE', now_abs, '562 bridge=%s provider_bridge=%s dark=%s' % (
                     cfg.get('bridge'), cfg.get('provider_bridge'), None if dark_since is None else now_abs - dark_since)))
         if key == 'OWN-PROVIDER-RETURN' and why == 'steady':

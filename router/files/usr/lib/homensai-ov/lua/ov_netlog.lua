@@ -3,7 +3,7 @@
 -- (the reference: read its header). Shared cases: tests/test_ov_netlog111.py + tests/ov_driver_netlog111.lua.
 --   M.new() M.clean(x) M.step(s,now,wall,obs,cfg) M.feed(s,now,code,fields) M.cause(ep) M.tell(s,now,cap) M.day_key(wall)
 --   M.lost_fields(ep,obs,now) M.back_fields(ep,tell_id) M.blip_fields(ep) M.day_fields(day,ch,d) M.view(s,obs) M.hist_clean(x)
---   M.hist_add(h,ep,kind,wall) M.hist_due(s,now) M.klog_kind(line) M.klog_take(s,kind,now) M.klog_line(line) M.syslog_pick(text)
+--   M.hist_add(h,ep,kind,wall) M.hist_due(s,now) M.klog_kind(line) M.klog_take(s,kind,now) M.klog_line(line) M.syslog_win(s,eid,now,wall) M.syslog_pick(text,win)
 --   M.syslog_take(s,now) M.secs(ds) M.min_s(v)
 local codes=require('ov_codes')
 local M={}
@@ -377,14 +377,14 @@ local function line(now,code,fields)  -- a13-143: a journal line -> the facts of
   if code==C('OWN-KLOG') then cl=M.KLOG_CLASS[f.kind] end
   local x={u=tenths(now)/10,c=code,x=txt(fields),cl=cl}
   if TRY[code] and f.to==nil and f.ovpn~=true then x.try=1 end
-  if code==C('OWN-TRANSITION') then
-    if int(f.tried) then x.n=f.tried end
-    if f.channel~=nil then x.ch=f.channel end
+  if code==C('OWN-TRANSITION') and int(f.tried) then x.n=f.tried end
+  for _,k in ipairs({'lane','channel'}) do  -- a13-149 (self-audit A2): the line names its lane (see py)
+    if type(f[k])=='string' and f[k]~='' then x.ch=f[k] end
   end
   return x
 end
 step_of=function(ep,x)
-  if x.c==C('OWN-TRANSITION') and x.ch~=nil and x.ch~=ep.ch then return end  -- another channel's transition
+  if x.ch~=nil and x.ch~=ep.ch then return end  -- another channel's line (a13-149: every code, see py)
   if x.cl~=nil and ep.cz[x.cl]==nil then ep.cz[x.cl]=x.c end
   if x.try then ep.tried=ep.tried+1 end
   if int(x.n) then ep.t203=(ep.t203 or 0)+x.n end
@@ -574,9 +574,38 @@ function M.klog_take(s,kind,now)
   return d
 end
 
-function M.syslog_pick(text)
+local MONTHS={Jan=1,Feb=2,Mar=3,Apr=4,May=5,Jun=6,Jul=7,Aug=8,Sep=9,Oct=10,Nov=11,Dec=12}
+function M.syslog_win(s,eid,now,wall)  -- a13-149 (self-audit B2): the episode's window on the clock of the log (see py)
+  local ep
+  if int(eid) then
+    for _,e in pairs(s.open) do if e.id==eid then ep=e end end
+    if ep==nil then for _,e in ipairs(s.items) do if e.id==eid then ep=e;break end end end
+  end
+  if ep==nil or not num(ep.u0) or not num(now) or not num(wall) or wall<=0 then return nil end
+  local function at(u) return floor(wall-(now-u)) end
+  return {at(ep.u0),at(num(ep.u1) and ep.u1 or now),at(0)}
+end
+local function stamp(line)
+  local mo,d,h,mi,se,y=string.match(line,'^[A-Z][a-z][a-z] ([A-Z][a-z][a-z]) +(%d+) (%d+):(%d+):(%d+) (%d%d%d%d) ')
+  if mo==nil or MONTHS[mo]==nil then return nil end
+  return os.time({year=tonumber(y),month=MONTHS[mo],day=tonumber(d),hour=tonumber(h),min=tonumber(mi),sec=tonumber(se)})
+end
+function M.syslog_pick(text,win)  -- a13-149: + win, only the lines of the episode (see py)
   local out={}
-  for line in string.gmatch((text or '')..'\n','([^\n]*)\n') do
+  local lines={}
+  for line in string.gmatch((text or '')..'\n','([^\n]*)\n') do lines[#lines+1]=line end
+  if win~=nil then
+    local keep={}
+    for i=#lines,1,-1 do
+      local at=stamp(lines[i])
+      if at==nil or at<win[3] then keep[#keep+1]=lines[i]
+      elseif at<win[1] then break
+      elseif at<=win[2] then keep[#keep+1]=lines[i] end
+    end
+    lines={}
+    for i=#keep,1,-1 do lines[#lines+1]=keep[i] end
+  end
+  for _,line in ipairs(lines) do
     local low=string.lower(line)
     if any(low,M.SYS_TAGS) or (has(low,'dnsmasq') and any(low,M.SYS_FAIL)) then
       local t=clean_text(printable(line))
@@ -664,23 +693,51 @@ end
 
 -- integ -111: status.netloss {day, week, last {w0, ds, cause, code}} (see py status_view; nil = no netloss.json / not ours)
 M.WEEK=7*86400
-function M.status_view(x,h,wall)
+function M.status_view(x,h,wall,pair,limit)  -- a13-149: the ONE count of the losses (see py)
   if type(x)~='table' or x.v~=M.VERSION then return nil end
   local s=M.clean(x)
-  local d=s.day and s.days[s.day] or nil
-  local day=0
-  if type(d)=='table' then for _,r in pairs(d) do day=day+r[3] end end
-  local week=0
-  for _,r in ipairs(M.hist_clean(h).e) do
-    if r[3]=='loss' and (not (num(wall) and wall>0) or (r[1]>0 and wall-r[1]>=0 and wall-r[1]<M.WEEK)) then week=week+1 end
+  local hist=M.hist_clean(h).e
+  local rows,seen={},{}
+  for _,r in ipairs(hist) do rows[#rows+1]=r;seen[r[5]]=true end
+  for _,e in ipairs(s.items) do
+    if int(e.id) and not seen[e.id] and int(e.ds) then rows[#rows+1]={int(e.w0) and e.w0 or 0,e.ds,'loss',e.ch,e.id} end
   end
-  local out={day=day,week=week}
+  local there={}
+  for _,r in ipairs(hist) do if r[3]=='blip' then there[r[1]..'|'..r[2]..'|'..tostring(r[4])]=true end end
+  for _,b in ipairs(s.blips) do
+    if int(b[1]) and int(b[2]) and not there[b[1]..'|'..b[2]..'|'..tostring(b[3])] then rows[#rows+1]={b[1],b[2],'blip',b[3],0} end
+  end
+  local lim=10*M.min_s(limit)  -- Codex r6 #10: by the limit the page shows (see py)
+  for i,r in ipairs(rows) do rows[i]={r[1],r[2],r[2]>=lim and 'loss' or 'blip',r[4],r[5]} end
+  local valid=num(wall) and wall>0
+  local day,short,longest,lanes,week=0,0,0,0,0
+  for _,r in ipairs(rows) do
+    local mine=pair==nil or r[4]==pair
+    local age=valid and r[1]>0 and wall-r[1] or nil
+    if mine and r[3]=='loss' and (not valid or (age~=nil and age>=0 and age<M.WEEK)) then week=week+1 end
+    if age~=nil and age>=0 and age<86400 then
+      if mine then
+        if r[3]=='loss' then day=day+1 else short=short+1 end
+        if r[2]>longest then longest=r[2] end
+      elseif r[3]=='loss' then lanes=lanes+1 end
+    end
+  end
+  local out={min_s=M.min_s(limit),week=week}
+  if valid then
+    out.day=day;out.short=short;out.longest_ds=longest;out.lanes=lanes
+    local old=nil
+    for _,r in ipairs(hist) do if r[1]>0 and (old==nil or r[1]<old) then old=r[1] end end
+    out.week_part=#hist>=M.HIST_MAX and old~=nil and wall-old<M.WEEK
+  end
   local best=nil
-  for _,e in ipairs(s.items) do if int(e.id) and (best==nil or e.id>best.id) then best=e end end
+  for _,e in ipairs(s.items) do if int(e.id) and (pair==nil or e.ch==pair) and (best==nil or e.id>best.id) then best=e end end
   if best~=nil then
     out.last={w0=int(best.w0) and best.w0 or nil,ds=int(best.ds) and best.ds or nil,cause=type(best.cause)=='string' and best.cause or nil,
       code=type(best.code)=='string' and best.code or nil}
   end
+  local old=nil  -- Codex r6 #11: RAM lost it (see py)
+  for _,r in ipairs(hist) do if r[3]=='loss' and (pair==nil or r[4]==pair) then old=r end end
+  if old~=nil and (best==nil or old[5]>best.id) then out.last={w0=old[1]>0 and old[1] or nil,ds=old[2]} end
   return out
 end
 return M

@@ -341,7 +341,8 @@ class LuaSuites(unittest.TestCase):
         lib=HERE.parent/'files/usr/lib/homensai-vpn'
         driven={'test_experiment_plan.lua':([str(lib/'lua'),str(lib/'experiment_methods.json'),str(HERE/'experiment_plan_cases.json')],
                                             b'EXPERIMENT-PLAN-LUA-OK')}
-        def run(script):return subprocess.run([LUA,str(script)]+driven.get(script.name,([],b''))[0],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=1200)
+        def run(script):return subprocess.run([LUA,str(script)]+driven.get(script.name,([],b''))[0],stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=1200,
+            env=dict(os.environ,TZ='UTC') if script.name=='test_tg_mode.lua' else None)  # a13-149 (audit A12): its cases are UTC, like test_tg_mode.py
         # test_hv_core.lua measures real-time loop lag: alone, after the others
         timed={'test_hv_core.lua'}
         # the longest scripts first (measured 25.11.2026; pool.map keeps the submit order), so that none of them starts last and

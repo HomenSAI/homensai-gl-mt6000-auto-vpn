@@ -53,12 +53,12 @@ class TransReset(unittest.TestCase):
             arch = sorted((Path(conf) / 'archive').glob('transitions-*.json'))
             self.assertEqual(len(arch), 1)
             self.assertEqual(json.loads(arch[0].read_text())['kinds']['server-change']['n'], 9)
-            self.assertEqual(f._trans_sm, dict(ov_trans.summary_new(), since=1796000000, recent=SUMMARY['recent']))  # a13-125: the reset keeps its wall time and the last day (owner: the 24 h tiles are not reset)
+            self.assertEqual(f._trans_sm, dict(ov_trans.summary_new(), since=1796000000, recent=SUMMARY['recent'], d=[[1795990000, 'server-change', 81, 1, '']]))  # a13-125: the reset keeps its wall time and the last day (owner: the 24 h tiles are not reset)
             self.assertTrue(f._trans_dirty)
             self.assertEqual(f.flushed, [(1000.0, True)])
             self.assertEqual(f.said[-1], ('VPN-OWN-703', [['phase', 'DONE'], ['archive', 'flash']]))
             self.assertFalse((Path(ram) / 'trans-reset.json').exists())
-            self.assertEqual(json.loads((Path(ram) / 'transitions.json').read_text()), dict(ov_trans.summary_new(), since=1796000000, recent=SUMMARY['recent']))
+            self.assertEqual(json.loads((Path(ram) / 'transitions.json').read_text()), dict(ov_trans.summary_new(), since=1796000000, recent=SUMMARY['recent'], d=[[1795990000, 'server-change', 81, 1, '']]))
             # a13-125 (owner 05.12): the flash journal's interrupted transitions before the reset are not shown any more, the newer ones are
             import ov_tlog
             lg = {'open': {}, 'done': [{'k': 'switch', 'i': 1, 'w': 1795000000, 'ch': 'c1'}, {'k': 'switch', 'i': 1, 'w': 1796000500, 'ch': 'c1'}]}

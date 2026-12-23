@@ -36,6 +36,20 @@ local function strip(v)
   return out
 end
 M.strip=strip
+-- a13-150: the same on a tree the caller has just decoded (nobody else holds it): only a part with a null is copied, so every length stays the
+-- one strip() gives (14 % of the daemon's processor time on the MT3000 went into copies)
+local function strip_own(v)
+  if type(v)~='table' then return strip(v) end
+  for _,x in pairs(v) do if x==NULL then return strip(v) end end
+  for k,x in pairs(v) do
+    if type(x)=='table' then
+      local y=strip_own(x)
+      if y~=x then v[k]=y end
+    end
+  end
+  return v
+end
+M._strip_own=strip_own
 
 -- a12-104 (stand -102, bridge on: «ov_exec: unsafe command argument» with no hint at the command - the daemon crash-looped and the
 -- watchdog returned to GL): the refusal names the argument (index, type, why, where, a sanitised preview) and the caller. See py argv_problem.
@@ -161,18 +175,24 @@ function M.ro_path(path)  -- the RAM shadow of a flash path while the flash is r
   return r..'/'..M.RO_DIR..'/'..(string.gsub(path,'^/+',''))
 end
 local function ro_gone(sh) local f=io.open(sh..M.RO_GONE,'rb');if f then f:close();return true end;return false end
+-- a13-149 (Codex 149 #1): -> text | nil (the file is missing) | nil,err (it is there but cannot be read: an I/O error is never «no file» -
+-- the settings read as missing fell to the defaults and the module went back to GL by itself)
 local function plain_read(path)
-  local f=io.open(path,'rb')
-  if not f then return nil end
-  local s=f:read('*a');f:close()
+  local f,err,num=io.open(path,'rb')
+  if not f then
+    if num==2 then return nil end  -- ENOENT
+    return nil,tostring(err)
+  end
+  local s,rerr=f:read('*a');f:close()
+  if s==nil then return nil,tostring(rerr or 'read error') end
   return s
 end
 local function read_file(path)
   local sh=M.ro_path(path)
   if sh~=nil then
     if ro_gone(sh) then return nil end
-    local s=plain_read(sh)
-    if s~=nil then return s end
+    local s,err=plain_read(sh)
+    if s~=nil or err~=nil then return s,err end
   end
   return plain_read(path)
 end
@@ -195,11 +215,31 @@ end
 -- size checked, nixio fsync of the file (without nixio one `sync`), rename, fsync of the directory. sync=false (RAM): no fsync.
 -- mode = an octal string for chmod of the new file (nil = the umask's mode, as the older writers of that file did)
 local write0
+-- a13-149 (Codex 149 #4): what an owner's save puts into the RAM shadow can be taken back (see py ro_undo_arm / ro_undo)
+M.RO_UNDO={}
+function M.ro_undo_arm() M.RO_UNDO={armed=true} end
+local function ro_note(sh)
+  local U=M.RO_UNDO
+  if not U.armed then return end
+  for _,x in ipairs(U) do if x[1]==sh then return end end
+  U[#U+1]={sh,plain_read(sh) or false,ro_gone(sh)}
+end
+function M.ro_undo()
+  local U=M.RO_UNDO
+  M.RO_UNDO={}
+  for i=#U,1,-1 do
+    local sh,old,gone=U[i][1],U[i][2],U[i][3]
+    if old then pcall(write0,sh,old,false,'600') else os.remove(sh) end
+    if gone then pcall(write0,sh..M.RO_GONE,'',false) else os.remove(sh..M.RO_GONE) end
+  end
+end
 local function ro_write(sh,data,mode)
+  ro_note(sh)
   write0(sh,data,false,mode)
   os.remove(sh..M.RO_GONE)
 end
 local function ro_mark_gone(sh)
+  ro_note(sh)
   os.remove(sh)
   write0(sh..M.RO_GONE,'',false)
 end
@@ -280,6 +320,7 @@ local function ro_replace(src,dst)  -- a12-107: replace_durable in the RAM shado
   local data=plain_read(ss)
   if data==nil then data=plain_read(src) end
   if data==nil then return false end
+  ro_note(ds)
   write0(ds,data,false,'600')  -- critic 107 LOW: 0600 like the py twin's shadow files
   os.remove(ds..M.RO_GONE)
   ro_mark_gone(ss)
@@ -416,13 +457,44 @@ function M.rpc_in_sweep(d,now,age)
   return n
 end
 
--- -> object | nil (missing) | false (damaged)
+-- a13-149 (self-audit C1): the files of a command (.cmd-<pid>-<time>-<n>.in / .out / .err / .to, Ctx:run) a killed process left in d: removed
+-- only when that process is gone AND the file was not written for age s (see py cmd_sweep) -> how many
+M.CMD_LEFT_AGE=3600
+function M.cmd_sweep(d,now,age)
+  age=age or M.CMD_LEFT_AGE
+  now=now or os.time()
+  local fs=nixio and nixio.fs
+  local stats=fs and fs.stat
+  local p=io.popen('find '..shq(d)..' -maxdepth 1 -type f -name '..shq('.cmd-*')..(stats and '' or format(' -mmin +%d',math.ceil(age/60)-1))..' 2>/dev/null')
+  local txt=p and p:read('*a') or ''
+  if p then p:close() end
+  local n=0
+  for line in string.gmatch(txt,'[^\n]+') do
+    local name=string.match(line,'([^/]*)$')
+    local owner,ext=string.match(name,'^%.cmd%-(%d+)%-[%d%-]+%.(%a+)$')
+    local ours=owner~=nil and #owner<=10 and (ext=='in' or ext=='out' or ext=='err' or ext=='to')
+    if ours and read_file('/proc/'..owner..'/stat')==nil then
+      local old=true
+      if stats then
+        local mt=fs.stat(line,'mtime')
+        old=type(mt)=='number' and now-mt>=age
+      end
+      if old and string.sub(line,1,#d+1)==d..'/' and os.remove(line) then n=n+1 end
+    end
+  end
+  return n
+end
+
+-- -> object | nil (missing) | false (damaged; a13-149: or unreadable, as in py)
 function M.read_json(path)
-  local s=read_file(path)
-  if s==nil then return nil end
+  local s,err=read_file(path)
+  if s==nil then
+    if err~=nil then return false end
+    return nil
+  end
   local ok,v=pcall(json.decode,s)
   if not ok then return false end
-  return strip(v)
+  return strip_own(v)
 end
 
 -- ---------------------------------------------------------------------------------------------------------------------

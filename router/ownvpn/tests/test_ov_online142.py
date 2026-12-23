@@ -7,7 +7,7 @@ never learned the site addresses (only the judge's checks did, and the judge run
        ov_judge.web_script: a certificate-verified HTTPS request to the recent address)
   N-2  with the DNS failing, the reserve's light check by the recent address gives a fresh «yes» (the LAN may move onto it)
   N-3  an OpenVPN device's learned addresses are not dropped by the judge (it never checks OpenVPN devices)
-  N-4  a tunnel the map no longer checks loses its addresses
+  N-4  a tunnel the map no longer checks loses its own addresses; a13-150 F16: a check without own ones takes the last known of any tunnel
 Both twins step by step (the Lua driver ov_driver_online137.lua, op app)."""
 import os
 import shutil
@@ -62,13 +62,13 @@ class Learn(unittest.TestCase):
         self.assertIsNone(rows[0]['cached'])  # nothing learned yet
         # N-1 / N-3: 15 s later the reserve WG tunnel and the OpenVPN device are checked again WITH their recent addresses
         self.assertIn('ovw2:L', rows[2]['started'] or [])
-        self.assertEqual(sorted(rows[2]['cached'] or []), ['ovo1', 'ovw2'])
+        self.assertEqual(sorted(rows[2]['cached'] or []), ['ovo1', 'ovw1', 'ovw2'])  # ovw1: the last known ones (a13-150 F16)
         # N-2: the DNS failed, the recent address answered over HTTPS: a fresh «yes» of the reserve
         self.assertEqual(rows[3]['probes']['t2'][:2], [True, 1.0])
         self.assertIn(['t2', 'yes', 'site', 'light'], rows[3]['map'])
-        # N-4: v1 left the map (no device) - when it comes back it is checked without the old addresses
+        # N-4: v1 left the map (no device) - when it comes back it is checked with the last known addresses (a13-150 F16: without any before)
         self.assertIn('ovo1:F', rows[5]['started'] or [])
-        self.assertNotIn('ovo1', rows[5]['cached'] or [])
+        self.assertIn('ovo1', rows[5]['cached'] or [])
 
 
 if __name__ == '__main__':

@@ -19,7 +19,7 @@ for(const view of ['f5','f1']){
   // ---------- «Свой VPN» ----------
   const p=await own(view),P=pages(p),tag='own/'+view;
   need('every page',P.hdr+P.foot,[['меню из 5',/data-p="home"[\s\S]*data-p="servers"[\s\S]*data-p="settings"[\s\S]*data-p="log"[\s\S]*data-p="help"/],['версия пакета',/data-pkg/],['дизайн',/data-design/],['язык',/data-act="setlang"/],['тема',/data-act="theme"/]],tag);
-  need('Главная',P.home+P.live,[['полоса состояния',/data-b="sh.state"/],['переключатель режима',/data-act="ovmode" data-v="own"[\s\S]*data-act="ovmode" data-v="gl"/],['лампа Интернет',/data-hl="net"/],['лампа Свой VPN',/data-hl="own"/],
+  need('Главная',P.home+P.live,[['линия состояния',/data-b="sh.state"/],['переключатель режима',/data-act="ovmode" data-v="own"[\s\S]*data-act="ovmode" data-v="gl"/],['лампа Интернет',/data-hl="net"/],['лампа Свой VPN',/data-hl="own"/],
     ['карточка несущего',/data-card="carrier"/],['карточка резерва',/data-card="reserve"/],['события и фильтры',/data-act="filter" data-f="all"[\s\S]*data-f="switch"[\s\S]*data-f="problem"[\s\S]*data-f="mine"/],['За 24 часа',/За 24 часа/],['Переходы',/Переходы/],['Линии и держать страну',/data-hold=/]],tag);
   need('Серверы и линии',P.servers,[['страница макета внутри настроек',/data-svhost="srv"/],['подвкладки',/data-act="sset" data-v="rules"/]],tag);
   need('Настройки',P.settings,[['Режим и мост',/data-sset="mode"/],['Остановки',/data-sset="stops"[\s\S]*data-stops/],['Журнал модуля',/data-sset="journal"/],['Система',/data-sset="system"/],['Telegram',/id="sec-tg"/],

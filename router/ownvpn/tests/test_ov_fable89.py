@@ -371,8 +371,8 @@ class Codes(unittest.TestCase):
     def test_the_new_code(self):
         c = C('OWN-ENABLE-WAIT-LOST')
         self.assertEqual((c, ov_codes.CODES[c]['class'], ov_codes.CODES[c]['number']), ('VPN-OWN-313', 'temp', '005-015-313'))
-        self.assertIn('VPN-OWN-310', ov_codes.CODES[c]['ru'])
-        self.assertIn('ct load:', ov_codes.CODES[C('OWN-DNS-CT-NONE')]['en'])
+        self.assertIn('Ничего не изменено, VPN ведёт GL. Нажмите «Включить «Свой VPN»» снова', ov_codes.CODES[c]['ru'])
+        self.assertIn('the fallback works', ov_codes.CODES[C('OWN-DNS-CT-NONE')]['en'])
 
 
 if __name__ == '__main__':

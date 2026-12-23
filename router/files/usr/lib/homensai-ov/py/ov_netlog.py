@@ -36,7 +36,7 @@ budget, the day counters - RAM, written when it changes) and <conf>/netloss-hist
 for «№ за сутки / за неделю», the last HIST_DAYS days, at most HIST_MAX rows; written at most HIST_WRITES times an hour).
 API: new() clean(x) step(s, now, wall, obs, cfg) -> [ev]  feed(s, now, code, fields)  cause(ep)  tell(s, now, cap)  day_key(wall)
      lost_fields(ep, obs, now) back_fields(ep, tell_id) blip_fields(ep) day_fields(day, ch, d) view(s, obs)  hist_clean(x) hist_add(h, ep, kind, wall)
-     klog_kind(line) klog_take(s, kind, now) klog_line(line) syslog_pick(text) syslog_take(s, now) secs(ds) min_s(v)"""
+     klog_kind(line) klog_take(s, kind, now) klog_line(line) syslog_win(s, eid, now, wall) syslog_pick(text, win) syslog_take(s, now) secs(ds) min_s(v)"""
 import math
 import re
 import time
@@ -488,17 +488,18 @@ def _line(now, code, fields):
         x['cl'] = cl
     if code in TRY and f.get('to') is None and f.get('ovpn') is not True:
         x['try'] = 1
-    if code == C('OWN-TRANSITION'):
-        if _int(f.get('tried')):
-            x['n'] = f['tried']
-        if f.get('channel') is not None:
-            x['ch'] = f['channel']
+    if code == C('OWN-TRANSITION') and _int(f.get('tried')):
+        x['n'] = f['tried']
+    # a13-149 (self-audit 22.12 A2): the line names its lane - `channel` or, in the lane notes and lane events, `lane` (True = only a flag)
+    ch = _str(f.get('channel')) or _str(f.get('lane'))
+    if ch is not None:
+        x['ch'] = ch
     return x
 
 
 def _step_of(ep, x):
-    if x['c'] == C('OWN-TRANSITION') and x.get('ch') not in (None, ep['ch']):
-        return  # another channel's transition
+    if x.get('ch') not in (None, ep['ch']):
+        return  # another channel's line (a13-149: every code - VPN-OWN-113 of lane c2 became the cause of the pair's loss)
     cl = x.get('cl')
     if cl is not None and cl not in ep['cz']:
         ep['cz'][cl] = x['c']
@@ -690,10 +691,51 @@ def klog_take(s, kind, now):
     return d
 
 
-def syslog_pick(text):
-    """`logread` text -> at most SYS_LINES cleaned lines (the newest) of the tags that explain an outage"""
+MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
+_STAMP = re.compile(r'[A-Z][a-z][a-z] ([A-Z][a-z][a-z]) +([0-9]+) ([0-9]+):([0-9]+):([0-9]+) ([0-9][0-9][0-9][0-9]) ')
+
+
+def syslog_win(s, eid, now, wall):
+    """a13-149 (self-audit 22.12 B2: a loss at 08:55 carried a kernel line 989 s older): the window of an episode for its excerpt on the clock
+    of the log - [start, end, boot] (wall s; the start = the last answer, the end = now while it is open) | None (no episode / no clock).
+    Counted back from now by the uptime: a wall clock that jumped since (NTP after the boot) moves the window with it."""
+    ep = next((e for e in list(s['open'].values()) + s['items'] if e.get('id') == eid), None) if _int(eid) else None
+    if ep is None or not _num(ep.get('u0')) or not _num(now) or not _num(wall) or wall <= 0:
+        return None
+    u1 = ep['u1'] if _num(ep.get('u1')) else now
+    return [int(math.floor(wall - (now - u))) for u in (ep['u0'], u1, 0)]
+
+
+def _stamp(line):
+    """the time of a logread line («Tue Dec  1 16:02:33 2026 ...», the router's local time) -> wall s | None"""
+    m = _STAMP.match(line)
+    if m is None or m.group(1) not in MONTHS:
+        return None
+    try:
+        return int(time.mktime((int(m.group(6)), MONTHS.index(m.group(1)) + 1, int(m.group(2)), int(m.group(3)), int(m.group(4)),
+                                int(m.group(5)), 0, 0, -1)))
+    except (ValueError, OverflowError):
+        return None
+
+
+def syslog_pick(text, win=None):
+    """`logread` text -> at most SYS_LINES cleaned lines (the newest) of the tags that explain an outage; a13-149: with `win` (syslog_win) only
+    the lines of the episode. The log is in order of time: the first line before the start ends the search. A stamp from before the boot
+    (the clock not set yet) or none says nothing by itself - such a line counts while no newer line is older than the start."""
     out = []
-    for line in (text or '').split('\n'):
+    lines = (text or '').split('\n')
+    if win is not None:
+        keep = []
+        for line in reversed(lines):
+            at = _stamp(line)
+            if at is not None and at >= win[2]:
+                if at < win[0]:
+                    break
+                if at > win[1]:
+                    continue
+            keep.append(line)
+        lines = reversed(keep)
+    for line in lines:
         low = line.lower()
         if not any(t in low for t in SYS_TAGS):
             if not ('dnsmasq' in low and any(w in low for w in SYS_FAIL)):
@@ -803,24 +845,46 @@ def offload_change(s, view):
 WEEK = 7 * 86400
 
 
-def status_view(x, h, wall):
+def status_view(x, h, wall, pair=None, limit=None):
     """integ -111 (the main-page lamp «Пропажи интернета» and the status panel): status.netloss from the RAM file netloss.json `x` and the
-    flash history `h` -> {'day': losses of the channels today (the day counters), 'week': losses of the last 7 days (the history rows of
-    kind 'loss', by the synchronised wall clock; without it every row), 'last': {w0, ds, cause, code} of the newest finished episode}
-    (no finished episode: no 'last'); None when netloss.json is missing or not ours (the page then says «нет данных»)."""
+    flash history `h`. a13-149 (owner 22.12 «всю статистику верно»): the ONE count of the losses for every place of the page - of the pair's
+    channel `pair` (None = every channel), by the synchronised wall clock, the episodes RAM holds and flash does not yet included:
+      'day' the losses (>= net_min_s) of the last 24 h (it was the UTC calendar day with the lanes), 'short' the shorter drops of it,
+      'longest_ds' the longest of both, 'lanes' the lanes' losses of it, 'min_s' the limit; 'week' the last 7 days, 'week_part' True = the
+      history is full and starts later (>= week); 'last' {w0, ds, cause, code} of the newest finished loss (none: no key).
+    Without a valid clock: only 'week' (every row). None when netloss.json is missing or not ours (the page then says «нет данных»)."""
     if not isinstance(x, dict) or x.get('v') != VERSION:
         return None
     s = clean(x)
-    d = s['days'].get(s['day']) if s.get('day') else None
-    day = sum(r[2] for r in d.values()) if isinstance(d, dict) else 0
-    rows = [r for r in hist_clean(h)['e'] if r[2] == 'loss']
-    if _num(wall) and wall > 0:
-        rows = [r for r in rows if r[0] > 0 and 0 <= wall - r[0] < WEEK]
-    out = {'day': day, 'week': len(rows)}
+    hist = hist_clean(h)['e']
+    seen = {r[4] for r in hist}
     items = [e for e in s['items'] if _int(e.get('id'))]
+    rows = hist + [[e['w0'] if _int(e.get('w0')) else 0, e['ds'], 'loss', e.get('ch'), e['id']] for e in items
+                   if e['id'] not in seen and _int(e.get('ds'))]
+    there = {(r[0], r[1], r[3]) for r in hist if r[2] == 'blip'}
+    rows += [[b[0], b[1], 'blip', b[2], 0] for b in s['blips'] if _int(b[0]) and _int(b[1]) and (b[0], b[1], b[2]) not in there]
+    out = {'min_s': min_s(limit)}
+    # Codex r6 #10: loss / short drop by the limit the page shows, not by the limit of the time it was recorded
+    rows = [[r[0], r[1], 'loss' if r[1] >= 10 * out['min_s'] else 'blip', r[3], r[4]] for r in rows]
+    own = [r for r in rows if pair is None or r[3] == pair]
+    if _num(wall) and wall > 0:
+        day = [r for r in rows if r[0] > 0 and 0 <= wall - r[0] < 86400]
+        mine = [r for r in day if pair is None or r[3] == pair]
+        out['day'] = sum(1 for r in mine if r[2] == 'loss')
+        out['short'] = sum(1 for r in mine if r[2] == 'blip')
+        out['longest_ds'] = max([r[1] for r in mine] or [0])
+        out['lanes'] = sum(1 for r in day if r[2] == 'loss') - out['day']
+        own = [r for r in own if r[0] > 0 and 0 <= wall - r[0] < WEEK]
+        old = [r[0] for r in hist if r[0] > 0]
+        out['week_part'] = len(hist) >= HIST_MAX and bool(old) and wall - min(old) < WEEK
+    out['week'] = sum(1 for r in own if r[2] == 'loss')
+    items = [e for e in items if pair is None or e.get('ch') == pair]
     if items:
         e = max(items, key=lambda e: e['id'])
         out['last'] = {'w0': e.get('w0') if _int(e.get('w0')) else None, 'ds': e.get('ds') if _int(e.get('ds')) else None,
                        'cause': e.get('cause') if isinstance(e.get('cause'), str) else None,
                        'code': e.get('code') if isinstance(e.get('code'), str) else None}
+    old = [r for r in hist if r[2] == 'loss' and (pair is None or r[3] == pair)]
+    if old and ('last' not in out or old[-1][4] > max(e['id'] for e in items)):  # Codex r6 #11: RAM lost it (a reboot, many losses of the lines)
+        out['last'] = {'w0': old[-1][0] or None, 'ds': old[-1][1], 'cause': None, 'code': None}
     return out

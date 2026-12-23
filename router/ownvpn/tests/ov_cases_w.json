@@ -1842,6 +1842,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s6": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -1931,6 +1937,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 17,
+        "s6": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2033,6 +2046,14 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 17,
+        "s3": 32,
+        "s6": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2286,6 +2307,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2378,6 +2405,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 2,
+        "s6": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2483,6 +2517,14 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 2,
+        "s5": 32,
+        "s6": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2604,6 +2646,14 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 2,
+        "s5": 32,
+        "s6": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -2996,6 +3046,11 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 502
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -3216,6 +3271,11 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -3420,6 +3480,11 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -3529,6 +3594,13 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 20,
+        "s6": 20
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -3641,6 +3713,13 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 20,
+        "s6": 20
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -5367,6 +5446,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5468,6 +5553,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5577,6 +5668,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5681,6 +5778,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5785,6 +5888,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5884,6 +5993,12 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -5980,6 +6095,12 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6302,6 +6423,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6398,6 +6525,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6500,6 +6633,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6764,6 +6903,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6863,6 +7008,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -6966,6 +7117,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7228,6 +7385,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7329,6 +7492,12 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7438,6 +7607,12 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7549,6 +7724,12 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7666,6 +7847,12 @@
       "gen": 5,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t2": {
+        "s7": 2,
+        "s8": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t2": [
@@ -7951,6 +8138,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8045,6 +8238,12 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8139,6 +8338,12 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8230,6 +8435,12 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8318,6 +8529,12 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8423,6 +8640,14 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 301,
+        "s5": 301
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8538,6 +8763,15 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 301,
+        "s5": 301,
+        "s6": 320
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8665,6 +8899,15 @@
        "t1": "s3"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 340,
+        "s2": 2,
+        "s3": 301,
+        "s5": 301,
+        "s6": 320
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -8805,6 +9048,14 @@
        "t1": "s2"
       },
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 340,
+        "s3": 301,
+        "s5": 301,
+        "s6": 320
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -9142,6 +9393,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -9234,6 +9491,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -9339,6 +9603,14 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s6": 32
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -9599,6 +9871,11 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -9708,6 +9985,13 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 20,
+        "s6": 20
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -9820,6 +10104,13 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s3": 20,
+        "s6": 20
+       }
+      },
       "nopen": false,
       "opt": {
        "t1": [
@@ -10086,6 +10377,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s6": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10286,6 +10583,12 @@
       "gen": 1,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10372,6 +10675,13 @@
       "gen": 2,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10469,6 +10779,14 @@
       "gen": 3,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s6": 1000
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10573,6 +10891,15 @@
       "gen": 4,
       "good": {},
       "last_switch": null,
+      "mute": {
+       "t1": {
+        "s1": 2,
+        "s2": 2,
+        "s3": 17,
+        "s5": 1900,
+        "s6": 1000
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10822,6 +11149,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10886,6 +11218,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -10950,6 +11287,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -11006,6 +11348,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -11210,6 +11557,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -11274,6 +11626,11 @@
       "gen": 1,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {},
       "pending": {},
@@ -11337,6 +11694,11 @@
       "gen": 2,
       "good": {},
       "last_switch": 2,
+      "mute": {
+       "t1": {
+        "s1": 2
+       }
+      },
       "nopen": false,
       "opt": {
        "return:t1": [

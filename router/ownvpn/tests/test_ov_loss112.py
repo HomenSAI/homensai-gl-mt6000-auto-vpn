@@ -108,6 +108,8 @@ def py_call(fn, args):
         return L.every(*args)
     if fn == 'stale_s':
         return L.stale_s(*args)
+    if fn == 'pair_s':
+        return L.pair_s(*args)
     if fn == 'merge':
         return L.merge(*args)['hosts']
     if fn == 'rank_facts_bad':
@@ -174,6 +176,12 @@ CASES = [
      [{'hosts': {IPS[0]: [30, 12.5, 100], IPS[1]: [100, -1, 100, 20], IPS[2]: [5, 9.0, 100, 0]}},
       {IPS[0]: [25, 13.0], IPS[1]: [0, 40.0], IPS[3]: [0, 1.0]}, 200],
      {IPS[0]: [25, 13.0, 200, 30], IPS[1]: [0, 40.0, 200, -1], IPS[2]: [5, 9.0, 100, 0], IPS[3]: [0, 1.0, 200, -1]}),
+    # a13-149 (audit A7): a measurement of a day ago is no «previous round»; a long list has a longer pair window
+    ('merge: a previous loss a day old is no previous', 'merge', [{'hosts': {IPS[0]: [80, 30.0, 1], IPS[1]: [80, 30.0, 86401 - L.STALE_S]}},
+                                                                 {IPS[0]: [60, 30.0], IPS[1]: [60, 30.0]}, 86401],
+     {IPS[0]: [60, 30.0, 86401, -1], IPS[1]: [60, 30.0, 86401, 80]}),
+    ('pair_s: one round holds all', 'pair_s', [300, 90], L.STALE_S),
+    ('pair_s: three rounds for the list', 'pair_s', [3600, 200], 3 * 10800),
     # a12-113 (review B LOW-3): loss_every 0 = off, otherwise at least 300; the walk's freshness = max(2700, 3 rounds)
     ('every: off', 'every', [0], 0),
     ('every: too small = 300', 'every', [1], 300),

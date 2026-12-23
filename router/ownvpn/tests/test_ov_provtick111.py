@@ -281,6 +281,60 @@ class ProvTick(unittest.TestCase):
         self.assertEqual(self.w.route(), 'ovw2')
         self.assertEqual(self.w.kernel.check(), [])
 
+    def test_149_the_second_server_of_the_reserve(self):
+        """a13-149: every NordVPN server and the FIRST Proton server dead -> the reserve goes to its second server and the LAN moves onto it"""
+        self.settle_on_main()
+        self.kill_nord()
+        first = ov_model._by_id(self.saved()['tunnels'], 't3')['active']
+        hosts = {s['id']: s['host'] for s in self.model['servers']}
+        self.w.alive.discard(hosts[first])
+        self.app.restart = lambda _m, tid, _a: self.w.answers('ovw1' if tid == 't1' else 'ovw2')  # the peer restart needs real handshakes
+        self.assertTrue(self.tick(60, until=lambda: self.w.route() == 'ovw2'), self.w.lines[-8:])
+        t3 = ov_model._by_id(self.saved()['tunnels'], 't3')
+        self.assertNotEqual(t3['active'], first)
+        self.assertIn(hosts[t3['active']], [p['host'] for p in self.w.kernel.peers['ovw2'].values() if p['allowed']])
+
+    def test_149r6_swap_ends_the_openvpn_session_first(self):
+        """Codex r6 #2 / #3: the reserve goes back from a dead OpenVPN member to WireGuard: its process ends BEFORE the peer is installed, and the
+        server change plans from the same kept-up set (the peer it tests is there after it)"""
+        m = sf.model_two(3, 0, 2, 1)
+        ov_exec.write_json(os.path.join(self.conf, 'model.json'), m, sync=False)
+        self.app = make_app(self.w, self.conf, self.ram)
+        self.boot()
+        self.tick(2)
+        log = []
+
+        class Tun:
+            dev, job, table, idx, st, bad = 'ovo2', None, None, None, {}, None
+            entry = {'servers': []}
+        self.app._ov = {'v2': Tun()}
+        self.app._ovdown = lambda t, now: log.append('down')
+        inner = self.app.converge
+
+        def converge(model, desired, *a, **k):
+            log.append('ovw2' if any(p['dev'] == 'ovw2' for p in desired['peers']) else 'plan')
+            return inner(model, desired, *a, **k)
+        self.app.converge = converge
+        real = ov_main.ov_provctl.decide_providers
+
+        def decide(model, st, *a, **k):
+            act, s = real(model, st, *a, **k)
+            s['prov'] = dict(s.get('prov') or {}, up=['t3'])
+            return {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'channel': 'c1', 'tunnel': 't3', 'server': 'p2', 'tier': 'reserve',
+                    'down': ['v2'], 'up': ['t3'], 'all_dead': True}, s
+        ov_main.ov_provctl.decide_providers = decide
+        try:
+            self.w.t += 1
+            self.app.ovpn_facts = getattr(self.app, 'ovpn_facts', None)
+            self.app.cmd_tick()
+        finally:
+            ov_main.ov_provctl.decide_providers = real
+        self.assertEqual(log[0], 'down', log)
+        self.assertGreaterEqual(log.count('ovw2'), 1, log)
+        self.assertNotIn('plan', log[log.index('ovw2'):], log)  # no later plan without the peer just installed
+        hosts = {s['id']: s['host'] for s in m['servers']}
+        self.assertIn(hosts['p2'], [p['host'] for p in self.w.kernel.peers['ovw2'].values() if p['allowed']])
+
     def test_reserve_wg_never_beside_ovpn(self):
         """Item 4, on the model the daemon attaches (an OpenVPN member of the reserve exists): ov_model.reserve_up never holds the
         reserve's WireGuard tunnel and its OpenVPN together (one connection of the account), for every keep mode."""

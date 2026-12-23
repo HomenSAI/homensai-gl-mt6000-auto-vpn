@@ -106,7 +106,7 @@ function type(el,text){for(const ch of text){el.value=el.value+ch;el.dispatch('i
     assert(!s.includes('быстрое окно (6 с)')&&!s.includes('fast window (6 s)'),'C: VPN-OWN-084 without the stale 6 s');
     assert(!s.includes('договорился с сервером за 20 с')&&!s.includes('agreement with the server within 20 s'),'C: VPN-OWN-114 without the stale 20 s');
     assert(!s.includes('входил 6 раз')&&!s.includes('ждут 300 → 600'),'C: 174 / 111 / 113 name the setting, the numbers are defaults');
-    assert(s.includes('по умолчанию 10 с')&&s.includes('по умолчанию 30 с'),'C: the default values are said as defaults');
+    assert(s.includes('Пауза растёт (обычно от 5 до 30 минут)')&&s.includes('столько, сколько разрешено (обычно 6)'),'C: the default values are said as usual ones (a13-149 texts: «обычно»)');
   }
   console.log('PASS C: the code texts say defaults, never a stale «current» number (py, Lua, page)');
 }
@@ -152,7 +152,7 @@ function type(el,text){for(const ch of text){el.value=el.value+ch;el.dispatch('i
     await api.open(null,{laneAddr(){},status:()=>({lanes:[{set:'dst_net676',domains:7,nets:3}]})});await flush();
     const h=api._t.html(),txt=strip(h);
     assert(!/dst_net676/.test(txt.replace(/★[^]*?$/,''))||!/(несёт|carries) · dst_net676/.test(txt),lang+' T4: no raw set in «несёт ·»');
-    assert(new RegExp((ru?'несёт · Полоса 1':'carries · Lane 1')).test(txt),lang+' T4: «несёт · Полоса 1 · …»');
+    assert(new RegExp((ru?'несёт · Линия 1':'carries · Line 1')).test(txt),lang+' T4: «несёт · Линия 1 · …»');
     assert(txt.includes(ru?'нет ответа':'no answer')&&h.includes('data-score="29.99"'),lang+' T6: 29.99 is «нет ответа», the score kept');
     assert(txt.includes(ru?'с отказами':'with failures')&&h.includes('data-score="14.50"'),lang+' T6: a score past the 10 s window says «с отказами»');
     assert(txt.includes(ru?'0,42 с':'0.42 s'),lang+' T6 / W2: a real speed stays in seconds, the Russian decimal comma');
@@ -163,7 +163,7 @@ function type(el,text){for(const ch of text){el.value=el.value+ch;el.dispatch('i
     assert(!/<span class="code">VPN-OWN-\d{3}<\/span>/.test(h),lang+' bare code spans are gone');
     assert(txt.includes(ru?'Скорость ответа · ответы / отказы':'Answer speed · answers / failures')&&!txt.includes(ru?'1-й ответ':'1st answer'),lang+' T6: the column says what it is');
     api._t.run('view',{v:'rules'});const rl=api._t.html(),rt=strip(rl);
-    assert(!/\d dst_net676/.test(rt)&&new RegExp('1 '+(ru?'Полоса 1':'Lane 1')).test(rt),lang+' T5: the flow names the lane by its human name');
+    assert(!/\d dst_net676/.test(rt)&&new RegExp('1 '+(ru?'Линия 1':'Line 1')).test(rt),lang+' T5: the flow names the lane by its human name');
     assert(/class="btn sm addrb" data-sv="addr"[^>]*title="/.test(rl),lang+' T7: the address button wraps and has a tooltip');
   }
   console.log('PASS T4-T7: human lane names, the speed score said as such, the address button');

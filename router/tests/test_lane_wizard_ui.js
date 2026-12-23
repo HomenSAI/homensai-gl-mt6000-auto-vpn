@@ -51,7 +51,7 @@ const inv={settings:{lanes_character:ids[0]+':stable',lanes_config:[{lane_id:ids
     // ---------- the wizard ----------
     const a={st:{lanes:view},inv,lv:'w'};api.open(a);
     assert.strictEqual(a.lv,'','the button value is used once');
-    const W=api.lw.state;assert.strictEqual(W.k,1);assert.strictEqual(modals[0].title,lang==='ru'?'Архитектура полос':'Lane architecture');
+    const W=api.lw.state;assert.strictEqual(W.k,1);assert.strictEqual(modals[0].title,lang==='ru'?'Архитектура линий':'Lane architecture');
     for(let k=1;k<=5;k++){
       assert(host.innerHTML.includes('lw-steps')&&host.innerHTML.includes('lw-cur'),'step '+k+' header');
       const svg=host.dia.innerHTML;
@@ -80,7 +80,7 @@ const inv={settings:{lanes_character:ids[0]+':stable',lanes_config:[{lane_id:ids
     }
     assert.strictEqual(W.k,5);
     host.h.change({type:'change',target:target({'data-lw-f':'priority','data-lw-id':String(ids[1]),value:'0'})});
-    assert(host.dia.innerHTML.includes(lang==='ru'?'Упали все полосы = это интернет':'All lanes down = it is the internet'),'step 5: dispatcher diagram');
+    assert(host.dia.innerHTML.includes(lang==='ru'?'Упали все линии = это интернет':'All lanes down = it is the internet'),'step 5: dispatcher diagram');
     host.h.click({target:target({'data-lw-save':''})});await flush();await flush();
     // O8 (settings audit 16.11.2026): every lane in ONE call (setup_batch): all lanes or none
     assert.strictEqual(calls.filter(c=>c.m==='setup_lanes').length,0,'no call per lane');
@@ -103,7 +103,7 @@ const inv={settings:{lanes_character:ids[0]+':stable',lanes_config:[{lane_id:ids
       assert(h.includes('<table class="tbl lw-tbl">')&&h.includes(lang==='ru'?'Текущий выход':'Current exit'),'summary table');
       assert((h.match(/<section class="lw-lane">/g)||[]).length===r.summary.length,'one card per lane');
     }
-    const empty=api.lw.statsHTML({st:{}},{summary:[]});assert(empty.includes(lang==='ru'?'Данных о полосах ещё нет.':'No lane data yet.'));
+    const empty=api.lw.statsHTML({st:{}},{summary:[]});assert(empty.includes(lang==='ru'?'Данных о линиях ещё нет.':'No lane data yet.'));
     api.open({st:{lanes:view},inv,lv:'s'});await flush();
     assert(calls.some(c=>c.m==='lane_stats'),'the statistics page asks lane_stats');
   }

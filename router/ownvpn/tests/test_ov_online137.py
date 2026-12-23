@@ -135,6 +135,27 @@ def run_py_ops(ops):
     return out
 
 
+class StaleNo(unittest.TestCase):
+    """a13-149 (Codex r5 #13): a confirmed «no» counts only while the checks go on"""
+    def test_stale_no(self):
+        c = OL.cfg({})
+        bad = {'ok': 0, 'net': 6, 'asked': 6}
+        ops = [['note', 't1', 't1', 's1', 'i1', 'full', bad, 0, 0], ['note', 't1', 't1', 's1', 'i1', 'full', bad, 0, 10]]
+        m = OL.new()
+        for o in ops:
+            OL.note(m, *o[1:])
+        pr = {'t1': {'ok': True}}
+        self.assertEqual(OL.stamp(pr, m, {'t1': 'i1'}, 20, c)['t1'], {'ok': False, 'ready': False, 'judged': 'dead-active', 'dead': True, 'noyes': 20.0})
+        self.assertEqual(OL.stamp(pr, m, {'t1': 'i1'}, 10 + c['online_fresh'] + 1, c)['t1'], {'ok': True, 'ready': False})
+        if LUA:
+            src = ('package.path=arg[1].."/?.lua;"..package.path;local O=require("ov_online");local c=O.cfg({});local m=O.new();'
+                   'local b={ok=0,net=6,asked=6};O.note(m,"t1","t1","s1","i1","full",b,0,0);O.note(m,"t1","t1","s1","i1","full",b,0,10);'
+                   'local function f(t) local q=O.stamp({t1={ok=true}},m,{t1="i1"},t,c).t1;return tostring(q.ok)..tostring(q.dead) end;'
+                   'print(f(20).." "..f(10+c.online_fresh+1))')
+            r = subprocess.run([LUA, '-', str(LIBLUA)], input=src, capture_output=True, text=True, timeout=30)
+            self.assertEqual(r.stdout.strip(), 'falsetrue truenil', r.stderr)
+
+
 class Pure(unittest.TestCase):
     """O-1"""
 
@@ -247,7 +268,7 @@ def run_py_app(steps):
             probes = app.judge_tick(json.loads(json.dumps(st['probes'])), items, {'tunnels': {}}, kps, st['now'], bool(st.get('wan_down')),
                                     set(st['carriers']), set())
             res = app.online_tick(probes, items, kps, st['now'], bool(st.get('wan_down')), set(st['carriers']), st.get('ovdevs') or {},
-                                  st['model'])
+                                  st['model'], st.get('st'))
             view = OL.view(app._omap, st['now'], OL.cfg(app.settings))
             rows.append({'probes': {t: [p.get('ok') is True, p.get('ready'), p.get('judged')] for t, p in res.items()},
                          'started': ['%s:%s' % (s.split('if!')[1][:4], 'L' if s.count('reply=$(dig') == 1 else 'F') for s in started] or None,

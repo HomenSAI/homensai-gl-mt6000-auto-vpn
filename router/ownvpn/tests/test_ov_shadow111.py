@@ -571,9 +571,11 @@ class ShadowWiring(unittest.TestCase):
         codes_lua = (LIBLUA / 'ov_codes.lua').read_text(encoding='utf-8')
         for c in ('VPN-OWN-640', 'VPN-OWN-641', 'VPN-OWN-642', 'VPN-OWN-643'):
             self.assertIn('"%s"' % c, codes_lua)
-        errdb = (ROUTER / 'ownvpn' / 'errdb_own.py').read_text(encoding='utf-8')
-        for n in ('640', '641', '642', '643'):
-            self.assertIn("'%s': (" % n, errdb)
+        rec = {r['code']: r for r in json.loads((ROUTER.parent / 'vendor' / 'errors' / 'errors.VPN.json').read_text(encoding='utf-8'))['codes']}
+        for n in ('640', '641', '642', '643'):  # a13-149 texts: each has a whole sentence as its title (errdb_own.title), no hand-made one
+            t = rec['VPN-OWN-' + n]['title']
+            self.assertTrue(ov_codes.CODES['VPN-OWN-' + n]['ru'].startswith(t['ru']) and ov_codes.CODES['VPN-OWN-' + n]['en'].startswith(t['en']), n)
+            self.assertNotIn('…', t['ru'] + t['en'])
         ui = (ROUTER / 'ui' / 'shadow.js').read_text(encoding='utf-8')
         for s in ("'shadow_get'", "'shadow_run'", "'shadow_stop'", "B['sh.shadow']", 'Сравнение методов', 'Запустить сравнение на 1 час',
                   'Экспорт CSV'):

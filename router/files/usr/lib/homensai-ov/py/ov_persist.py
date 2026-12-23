@@ -520,10 +520,14 @@ def freeze(raw, d, rec=None):
             if _num(od[tid]):
                 od[tid] += d
     if isinstance(fa, dict):
+        mu = raw.get('mute') if isinstance(raw.get('mute'), dict) else {}
         for tid in fa:
             if isinstance(fa[tid], dict):
+                row = mu.get(tid) if isinstance(mu.get(tid), dict) else {}
                 for sid in fa[tid]:
                     if _num(fa[tid][sid]):
+                        if row.get(sid) == fa[tid][sid]:  # a13-148 (Codex 148 r3 #4): its silence mark moves with that very failure
+                            row[sid] += d
                         fa[tid][sid] += d
     if isinstance(we, dict):
         for tid in we:

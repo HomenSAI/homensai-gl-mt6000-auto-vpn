@@ -267,18 +267,18 @@ class LocalStartErrorNoHold(Twin):
 
 
 class WalkDoneText(unittest.TestCase):
-    """A-08: VPN-OWN-159 names its why (tried / a code / cap) and the later rounds after the cap; VPN-OWN-338 names the host holds."""
+    """A-08, a13-149 texts: VPN-OWN-159 says in plain words that the walk goes on in a circle when nothing answers; VPN-OWN-338 names the
+    OpenVPN servers. The words of the field why stay out of the text (the raw line of the journal carries them)."""
 
     def test_texts(self):
         r = ov_codes.CODES['VPN-OWN-159']
-        for lang in ('ru', 'en'):
-            for word in ('why', 'tried', 'cap', 'VPN-OWN-111', 'VPN-OWN-120', 'bridge=end'):
+        for lang, words in (('ru', ('закончен', 'другой протокол', 'если не отвечает никто, ищет дальше по кругу', 'Мимо VPN ничего не выходит')),
+                            ('en', ('is over', 'the other protocol', 'if nothing answers, goes on searching in a circle', 'Nothing leaves outside the VPN'))):
+            for word in words:
                 self.assertIn(word, r[lang], (lang, word))
-        self.assertIn('ТЕКУЩИЙ круг', r['ru'])
-        self.assertIn('CURRENT round', r['en'])
         self.assertIn('OpenVPN', ov_codes.CODES['VPN-OWN-338']['en'])
         lua = (PKG / 'lua' / 'ov_codes.lua').read_text(encoding='utf-8')
-        self.assertIn('закончен ТЕКУЩИЙ круг', lua)
+        self.assertIn('ищет дальше по кругу', lua)
 
 
 class AllDeadClockAfterWanBack(Twin):

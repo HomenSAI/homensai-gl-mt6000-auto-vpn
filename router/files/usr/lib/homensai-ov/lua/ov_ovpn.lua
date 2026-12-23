@@ -323,7 +323,9 @@ function M.event_code(ev)
   return k and C(k) or nil
 end
 
+local NORM=setmetatable({},{__mode='k'})  -- a13-150: the tables M.norm / M.norm_cfg checked already
 local function cfg_of(cfg)
+  if type(cfg)=='table' and NORM[cfg] then return cfg end
   local out={}
   for k,v in pairs(M.CFG) do out[k]=v end
   if type(cfg)=='table' then
@@ -404,13 +406,23 @@ local function st_of(st)
     glcool=M.glcool_norm(st.glcool),  -- a12-97 (C1/C2): the hosts GL's OpenVPN client just left, RAM only (see py)
     linger=M.linger_norm(st.linger)}  -- a12-103: a boot interrupted our own session, RAM only (see py)
 end
+-- a13-150 (MT3000: 23 % of the daemon's processor time went into st_of, three times per host and call): a caller that only READS the memory many times
+-- (ov_ovprof.candidates / pick) checks it once; the readers below take such a memory as it is. Lua only: the reference has no such cost
+function M.norm(st)
+  if type(st)=='table' and NORM[st] then return st end
+  local s=st_of(st)
+  NORM[s]=true
+  return s
+end
+function M.norm_cfg(cfg) local c=cfg_of(cfg);NORM[c]=true;return c end
+local function ro(st) if type(st)=='table' and NORM[st] then return st end return st_of(st) end
 local function has(l,v) for _,x in ipairs(l) do if x==v then return true end end;return false end
 
 -- a12-73: a host the walk already tried (a soft record younger than failed_memory, or a refused login; see py tried)
 -- a12-83 R82-06: the soft record r is older than the member's current failure episode ep (see py _before)
 local function before(r,ep) return num(ep) and r~=nil and r[2]<ep end
 function M.tried(st,host,now,ep)  -- a12-83 R82-06: ep = a failure of an EARLIER episode never makes a host tried in this one (see py)
-  local s=st_of(st)
+  local s=ro(st)
   local r=s.soft[host]
   -- a12-95 F95G-02: a host failed inside the episode stays tried for the whole episode (see py)
   if r~=nil and not before(r,ep) and (now==nil or (now-r[2]>=0 and now-r[2]<S.val('failed_memory'))
@@ -427,15 +439,15 @@ function M.start_failed(st,host,now)  -- a12-97 (critic A-07): a LOCAL start err
   return s
 end
 -- a12-73: when the host last failed not on the password, 0 = never (see py failed_at)
-function M.has_failed(st,host) return st_of(st).soft[host]~=nil end  -- a12-95: a record, whatever the sign of its time (see py)
+function M.has_failed(st,host) return ro(st).soft[host]~=nil end  -- a12-95: a record, whatever the sign of its time (see py)
 function M.failed_at(st,host)
-  local r=st_of(st).soft[host]
+  local r=ro(st).soft[host]
   return r and r[2] or 0
 end
 -- a12-73: every refusal is a rule of ov_stops; an UNTRIED host is never refused by a rule that could hold the walk (see py may_try)
 function M.may_try(st,host,now,cfg,facts)
   cfg=cfg_of(cfg)
-  local s=st_of(st)
+  local s=ro(st)
   local f=type(facts)=='table' and facts or {}
   local ep=num(f.ep) and f.ep or nil  -- a12-83 R82-06: the member's failure episode (see py)
   local untried=not M.tried(s,host,now,ep)
@@ -521,7 +533,7 @@ end
 -- a12-82: the timing rules of the ACCOUNT before any process start (VPN-OWN-243 / 244; see py may_login)
 function M.may_login(st,now,cfg,facts)
   cfg=cfg_of(cfg)
-  local s=st_of(st)
+  local s=ro(st)
   local f=type(facts)=='table' and facts or {}
   local ev=type(f.ev)=='table' and f.ev or nil
   local function held(rid,wait) return not (S.decide(rid,{untried=false,wait=wait,ev=ev},cfg)) end

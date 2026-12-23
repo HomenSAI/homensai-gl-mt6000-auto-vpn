@@ -75,7 +75,7 @@ const fakeD=checked=>{const d={said:[],q:()=>({checked}),say:x=>d.said.push(x)};
     m=mod(lang,q=>(q.action==='servers_get'||q.part==='servers')?fixture():q.action==='edit'?{done:true,code:'VPN-OWN-170',rev:8,results:[],leaving:[],notes:[]}:{});
     await m.open();m.T.run('view',{v:'rules'});h=m.T.html();
     assert.strictEqual((h.match(/data-sv="lrm"/g)||[]).length,2,lang+' a delete button on every lane');
-    assert(h.includes(ru?'Удалённые вами полосы: 1':'Lanes removed by you: 1')&&h.includes('data-id="lane:dst_net77"')&&h.includes('Old &lt;lane&gt;')&&!h.includes('Old <lane>'),lang+' removed lanes listed, escaped');
+    assert(h.includes(ru?'Удалённые вами линии: 1':'Lanes removed by you: 1')&&h.includes('data-id="lane:dst_net77"')&&h.includes('Old &lt;lane&gt;')&&!h.includes('Old <lane>'),lang+' removed lanes listed, escaped');
     m.T.run('ltoggle',{l:'c2',checked:false});
     m.T.run('lrm',{l:'c2'});const L=m.dlgs[m.dlgs.length-1];
     assert(L.body.includes(ru?'через пару':'with the pair')&&L.body.includes('VPN-OWN-321'),lang+' the dialog says where the traffic goes');

@@ -71,11 +71,11 @@ class Python(unittest.TestCase):
             text = telegram_report.ownvpn_text(item, lang)
             self.assertTrue(text.startswith('VPN-OWN-058 (005-015-058) OWN-RESTORED'), text)
             # a12-97 E-25: the reason in plain words of the message language, never the raw key
-            self.assertIn('the watchdog found' if lang == 'en' else 'сторож нашёл', text)
+            self.assertIn('«Own VPN» stopped answering' if lang == 'en' else '«Свой VPN» перестал отвечать', text)
             self.assertNotIn('(reason: watchdog)', text)
             self.assertNotIn('(причина: watchdog)', text)
         both = telegram_report.ownvpn_text(dict(item, reason='x; rm -rf'), None)
-        self.assertIn('Control is back', both.split('\n')[0] + both)
+        self.assertIn('Control of VPN is back with GL', both.split('\n')[0] + both)
         self.assertNotIn('rm -rf', both)
         self.assertEqual(both.count('VPN-OWN-058'), 2)
 

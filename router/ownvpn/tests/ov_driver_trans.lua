@@ -81,6 +81,7 @@ local function new()
   app.root=case.root
   app.ctx.clock=function() return T end
   app.ctx.wall=function() return case.wall end
+  app.settings.clock='trusted'
   app.ctx.run=function(_,args)
     if args[1]=='ubus' then return 0,'{"up": false}','' end
     return 1,'',''
@@ -120,7 +121,7 @@ if case.op=='status' then
   local app=A.new(case.conf,case.ram,function(l) last=l end)
   app.root=case.root
   app.ctx.clock=function() return T end
-  if case.wall then app.ctx.wall=function() return case.wall end end  -- E82-08: the day summary reads the wall clock (see py app())
+  if case.wall then app.ctx.wall=function() return case.wall end;app.settings.clock='trusted' end  -- E82-08: the day summary reads the wall clock (see py app())
   app.ctx.run=function(_,args)
     if args[1]=='ubus' then return 0,'{"up": false}','' end
     return 1,'',''

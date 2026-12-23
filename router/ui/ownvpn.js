@@ -155,7 +155,7 @@ function ovCreate(c){
     // -73 indep: the module's own copy of the GL data (what it runs from, even with GL's VPN off or deleted)
     var sto=st.store&&typeof st.store==='object'?st.store:null;
     if(sto&&sto.servers)h+='<p class="small" data-ov-store="'+esc(String(sto.servers))+'">'+t('Копия модуля (работает без VPN GL): серверов ','Copy of the module (runs without the GL VPN): servers ')+
-      esc(String(sto.servers))+t(', туннелей ',', tunnels ')+esc(String(sto.tunnels||0))+t(', списков полос ',', lane lists ')+esc(String(sto.lists||0))+
+      esc(String(sto.servers))+t(', туннелей ',', tunnels ')+esc(String(sto.tunnels||0))+t(', списков линий ',', lane lists ')+esc(String(sto.lists||0))+
       (sto.last_sync==='diff'?'; '+codeLine('VPN-OWN-169'):sto.last_sync==='empty'?'; '+codeLine('VPN-OWN-171'):'')+
       (sto.refresh&&sto.refresh.code?'; '+t('«Обновить из GL»: ','«Update from GL»: ')+codeLine(sto.refresh.code):'')+'</p>';
     var ov=st.ovpn&&typeof st.ovpn==='object'?st.ovpn:{};
@@ -240,13 +240,13 @@ function ovCreate(c){
         row('Журналы','Logs',(function(l){l=l&&typeof l==='object'?l:{};return l.target==='usb'?t('USB-флешка','USB stick')+(typeof l.free_mb==='number'?t(' (свободно ',' (free ')+l.free_mb+t(' МБ)',' MB)'):''):l.target==='ram'?t('только RAM (флешки нет)','RAM only (no stick)'):t('внутренняя память','internal memory');})(st&&st.logs)))+'</table>'+bridgeBlock(s);
     var lanes=(st&&st.lanes&&typeof st.lanes==='object')?(Array.isArray(st.lanes)?st.lanes:Object.keys(st.lanes).map(function(k){return st.lanes[k];})):[];
     if(lanes.length){
-      h+='<p class="small">'+t('Полосы: характер (Стабильная / Обычная / Быстрая), другая страна и возврат домой (Стабильная 15, Обычная 5, Быстрая 2 минуты) задаются в «Линии и правила» › «Изменить…» у полосы. Другой протокол полосы: если внутри канала полосы ничего не осталось, она переходит на другой протокол (по умолчанию выключено); меняется там же.',
+      h+='<p class="small">'+t('Линии: характер (Стабильная / Обычная / Быстрая), другая страна и возврат домой (Стабильная 15, Обычная 5, Быстрая 2 минуты) задаются в «Линии и правила» › «Изменить…» у линии. Другой протокол линии: если внутри канала линии ничего не осталось, она переходит на другой протокол (по умолчанию выключено); меняется там же.',
         'Lanes: the character (Stable / Normal / Fast), another country and the return home (Stable 15, Normal 5, Fast 2 minutes) are set in «Lines and rules» › «Change…» of the lane. The other protocol of a lane: when nothing is left inside the lane\'s channel it moves to another protocol (off by default); changed there too.')+goSet('rules')+'</p>'+
-        lanes.map(function(l,li){return '<span data-ov-lane-op="'+esc(l.set)+'">'+t('Полоса ','Lane ')+(li+1)+(l.name&&!/^(dst_net|copy|lane|line|ch|tun|tunnel|wg|ovo?|[tvsh])[_-]?[0-9]+$/i.test(String(l.name))?' «'+esc(l.name)+'»':'')+' <details class="evdev small"><summary>'+t('★ для разработчиков','★ for developers')+'</summary><span class="mono tiny mute" data-dev-raw>'+esc(l.set)+'</span></details>'+t(': другой протокол — ',': other protocol - ')+(l.other_protocol===true?t('вкл','on'):t('выкл','off'))+'</span>'+
-          (laSet(l.set)?' <button type="button" class="btn sm" data-ov="lane" data-ov-lane="'+esc(l.set)+'">'+t('Адреса полосы','Lane addresses')+' ('+(Number(l.domains||0)+Number(l.nets||0))+')…</button>':'')+'<br>';}).join('');
+        lanes.map(function(l,li){return '<span data-ov-lane-op="'+esc(l.set)+'">'+t('Линия ','Line ')+(li+1)+(l.name&&!/^(dst_net|copy|lane|line|ch|tun|tunnel|wg|ovo?|[tvsh])[_-]?[0-9]+$/i.test(String(l.name))?' «'+esc(l.name)+'»':'')+' <details class="evdev small"><summary>'+t('★ для разработчиков','★ for developers')+'</summary><span class="mono tiny mute" data-dev-raw>'+esc(l.set)+'</span></details>'+t(': другой протокол — ',': other protocol - ')+(l.other_protocol===true?t('вкл','on'):t('выкл','off'))+'</span>'+
+          (laSet(l.set)?' <button type="button" class="btn sm" data-ov="lane" data-ov-lane="'+esc(l.set)+'">'+t('Адреса линии','Lane addresses')+' ('+(Number(l.domains||0)+Number(l.nets||0))+')…</button>':'')+'<br>';}).join('');
     }
     // E82-03: the running module re-reads the saved values of this window (settings_reload); a lane's other protocol waits for the next start
-    return h+'<p class="small" data-ov-applies="1">'+t('Работающий модуль берёт значение, сохранённое в Настройках, сразу, без повторного включения режима; другой протокол полосы — при следующем включении режима. Значения продукта модуль перечитывает раз в минуту.','The running module takes a value saved in Settings at once, with no new start of the mode; the other protocol of a lane at the next start of the mode. The module reads the product values again every minute.')+'</p>';
+    return h+'<p class="small" data-ov-applies="1">'+t('Работающий модуль берёт значение, сохранённое в Настройках, сразу, без повторного включения режима; другой протокол линии — при следующем включении режима. Значения продукта модуль перечитывает раз в минуту.','The running module takes a value saved in Settings at once, with no new start of the mode; the other protocol of a lane at the next start of the mode. The module reads the product values again every minute.')+'</p>';
   }
   // A-22 (review -93): one clock on the window - local time with the zone (UTC±h)
   function ltime(w){var d=new Date(w*1000);if(isNaN(d.getTime()))return '—';function p(n){return (n<10?'0':'')+n;}var z=-d.getTimezoneOffset(),zh=Math.floor(Math.abs(z)/60),zm=Math.abs(z)%60;
@@ -360,7 +360,7 @@ function ovCreate(c){
   var LAWHY={form:['неверный вид записи','wrong form'],local:['локальная или частная сеть','local or private network'],broad:['шире /8 — слишком большая сеть','wider than /8 - too big'],
     limit:['больше предела: 512 доменов, 2048 подсетей','over the limit: 512 domains, 2048 subnets'],empty:['список пуст','the list is empty'],size:['список больше 48000 байт','the list is bigger than 48000 bytes'],
     revision:['список изменился, пока окно было открыто','the list changed while the window was open'],unreadable:['свой список на роутере не читается, поверх него не пишем','the own list on the router cannot be read, nothing is written over it'],
-    lane:['такой полосы нет','no such lane'],nogl:['возвращаться некуда: список GL и его копия пусты','nothing to return to: the GL list and its copy are empty'],write:['запись на флеш не удалась','writing to flash failed'],busy:['модуль занят, повторите','the module is busy, repeat']};
+    lane:['такой линии нет','no such lane'],nogl:['возвращаться некуда: список GL и его копия пусты','nothing to return to: the GL list and its copy are empty'],write:['запись на флеш не удалась','writing to flash failed'],busy:['модуль занят, повторите','the module is busy, repeat']};
   function laWhy(k){return LAWHY[k]?tr(LAWHY[k]):esc(String(k||''));}
   function laRows(chk){
     var r=chk.rows.filter(function(x){return x.st==='bad';}).concat(chk.rows.filter(function(x){return x.st!=='bad';})),more=r.length-LAMAX.shown;
@@ -375,7 +375,7 @@ function ovCreate(c){
   }
   function laneOpen(set,done){
     var v=null,text='',base='',busy=false,res='',conflict=null,ask=false;
-    var box=c.modal({title:t('Адреса для полосы ','Addresses of the lane ')+esc(String(set)),wide:true,body:'<div data-la-box><p class="small">'+t('Загрузка…','Loading…')+'</p></div>'});
+    var box=c.modal({title:t('Адреса для линии ','Addresses of the lane ')+esc(String(set)),wide:true,body:'<div data-la-box><p class="small">'+t('Загрузка…','Loading…')+'</p></div>'});
     function q(s){return box&&box.querySelector?box.querySelector(s):null;}
     function arr(x){return Array.isArray(x)?x.filter(function(y){return typeof y==='string';}):[];}  // an empty Lua list comes as {}
     function dirty(){return laneCheck(text).items.join('\n')!==base||laneCheck(text).bad>0;}
@@ -385,12 +385,12 @@ function ovCreate(c){
     function body(){
       if(!v)return res||'<p class="small">'+t('Загрузка…','Loading…')+'</p>';
       var src=v.source==='own'?t('свой список владельца (GL его не меняет; «Обновить из GL» его не перезаписывает)','the owner\'s own list (GL does not change it; «Update from GL» does not overwrite it)'):
-        v.source==='bad'?t('свой список не читается, полоса работает по списку GL','the own list cannot be read, the lane runs with the GL list'):
+        v.source==='bad'?t('свой список не читается, линия работает по списку GL','the own list cannot be read, the lane runs with the GL list'):
         v.source==='foreign'?t('список GL. Свой сохранённый список не применён: он от другого правила GL','the GL list. The saved own list is not applied: it belongs to another GL rule')+' · '+codeLine('VPN-OWN-190'):
-        v.source==='gl'?t('список GL. После сохранения полоса перейдёт на свой список и изменения в GL брать не будет','the GL list. After saving the lane moves to an own list and no longer follows GL'):
-        t('копия списка GL в модуле. После сохранения полоса перейдёт на свой список','the module\'s copy of the GL list. After saving the lane moves to an own list');
+        v.source==='gl'?t('список GL. После сохранения линия перейдёт на свой список и изменения в GL брать не будет','the GL list. After saving the lane moves to an own list and no longer follows GL'):
+        t('копия списка GL в модуле. После сохранения линия перейдёт на свой список','the module\'s copy of the GL list. After saving the lane moves to an own list');
       var k=laneCheck(text);
-      return '<p class="small">'+t('Одна запись на строку: домен (youtube.com), IPv4 (203.0.113.7) или подсеть (203.0.113.0/24). Домен включает все поддомены. Эти адреса пойдут через туннель полосы.',
+      return '<p class="small">'+t('Одна запись на строку: домен (youtube.com), IPv4 (203.0.113.7) или подсеть (203.0.113.0/24). Домен включает все поддомены. Эти адреса пойдут через туннель линии.',
         'One entry per line: a domain (youtube.com), an IPv4 (203.0.113.7) or a subnet (203.0.113.0/24). A domain includes all its subdomains. These addresses go through the tunnel of the lane.')+'</p>'+
         '<p class="small" data-la-source="'+esc(String(v.source))+'">'+t('Сейчас: ','Now: ')+src+'. '+t('Доменов ','Domains ')+Number(v.domains||0)+t(', IP / подсетей ',', IPs / subnets ')+Number(v.nets||0)+'.</p>'+
         '<p class="row"><label class="btn sm la-file">'+t('Загрузить из файла (.txt, .lst)','Load from a file (.txt, .lst)')+' <input type="file" accept=".txt,.lst,text/plain" data-la-file></label> '+
@@ -398,14 +398,14 @@ function ovCreate(c){
         (arr(v.prev_items).length?'<button type="button" class="btn sm" data-la="prev">'+t('Взять прошлый свой список','Take the previous own list')+' ('+arr(v.prev_items).length+')</button> ':'')+
         '<button type="button" class="btn sm" data-la="clean"'+(k.bad?'':' disabled')+'>'+t('Убрать строки с ошибками','Remove the lines with errors')+'</button> '+
         '<button type="button" class="btn sm" data-la="clear">'+t('Очистить','Clear')+'</button></p>'+
-        '<textarea rows="12" spellcheck="false" data-la-text aria-label="'+t('Адреса полосы','Lane addresses')+'">'+esc(text)+'</textarea>'+
+        '<textarea rows="12" spellcheck="false" data-la-text aria-label="'+t('Адреса линии','Lane addresses')+'">'+esc(text)+'</textarea>'+
         '<p class="small" data-la-sum>'+laSum(k)+'</p><ul class="small" data-la-chk>'+laRows(k)+'</ul>'+
-        '<p class="small mute">'+t('До «Сохранить» на роутер ничего не отправляется. После сохранения работающий режим возьмёт список на следующем такте, без перезапуска туннелей; уже открытые адреса удалённых доменов уходят из полосы по истечении своего срока. Устройства с DNS-over-HTTPS обходят DNS полосы (VPN-OWN-082).',
+        '<p class="small mute">'+t('До «Сохранить» на роутер ничего не отправляется. После сохранения работающий режим возьмёт список на следующем такте, без перезапуска туннелей; уже открытые адреса удалённых доменов уходят из линии по истечении своего срока. Устройства с DNS-over-HTTPS обходят DNS линии (VPN-OWN-082).',
           'Nothing is sent to the router before «Save». After saving the running mode takes the list on its next tick, tunnels are not restarted; addresses already resolved for a removed domain leave the lane when their time runs out. Devices with DNS-over-HTTPS bypass the lane DNS (VPN-OWN-082).')+'</p>'+
         '<p class="ov-actions"><button type="button" class="btn sm pri" data-la="save"'+(busy||k.bad||!k.items.length||k.size>LAMAX.text||v.source==='bad'?' disabled':'')+'>'+t('Сохранить','Save')+'</button> '+
         '<button type="button" class="btn sm" data-la="reload">'+t('Отменить правки и прочитать заново','Discard the edits and read again')+'</button> '+
         (v.source==='gl'||v.source==='copy'?'':'<button type="button" class="btn sm" data-la="togl">'+t('Вернуться к списку GL…','Return to the GL list…')+'</button>')+'</p>'+
-        (ask?'<div class="ov-warning note" role="alert"><p>'+t('Полоса снова пойдёт по списку GL (записей: ','The lane will run with the GL list again (entries: ')+arr(v.gl_items).length+t('). Свой список не удаляется: его можно вернуть кнопкой «Взять прошлый свой список». Более ранняя отложенная копия будет заменена.','). The own list is not deleted: «Take the previous own list» brings it back. An earlier set-aside copy is replaced.')+'</p>'+
+        (ask?'<div class="ov-warning note" role="alert"><p>'+t('Линия снова пойдёт по списку GL (записей: ','The lane will run with the GL list again (entries: ')+arr(v.gl_items).length+t('). Свой список не удаляется: его можно вернуть кнопкой «Взять прошлый свой список». Более ранняя отложенная копия будет заменена.','). The own list is not deleted: «Take the previous own list» brings it back. An earlier set-aside copy is replaced.')+'</p>'+
           '<button type="button" class="btn sm pri" data-la="toglyes">'+t('Да, вернуться к списку GL','Yes, return to the GL list')+'</button> <button type="button" class="btn sm" data-la="toglno">'+t('Отмена','Cancel')+'</button></div>':'')+
         '<div role="status" data-la-result>'+res+(conflict?'<p>'+t('Сейчас на роутере: доменов ','On the router now: domains ')+Number(conflict.domains||0)+t(', IP / подсетей ',', IPs / subnets ')+Number(conflict.nets||0)+
           '. <button type="button" class="btn sm" data-la="mine">'+t('Сохранить мой вариант поверх','Save mine over it')+'</button></p>':'')+'</div>';

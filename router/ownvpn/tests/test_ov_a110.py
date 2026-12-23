@@ -375,7 +375,7 @@ STEPS = [
 ]
 
 
-def run_analog(steps, settings=None, model=MODEL):
+def run_analog(steps, settings=None, model=MODEL, idpub=None):
     with tempfile.TemporaryDirectory() as d:
         conf, ram, root = os.path.join(d, 'conf'), os.path.join(d, 'ram'), os.path.join(d, 'root')
         for x in (conf, ram):
@@ -385,6 +385,8 @@ def run_analog(steps, settings=None, model=MODEL):
             with open(os.path.join(root, 'sys/class/net', dev, 'statistics/rx_bytes'), 'w') as f:
                 f.write('1000\n')
         case = {'conf': conf, 'ram': ram, 'root': root, 'model': model, 'steps': steps, 'settings': settings or {}}
+        if idpub is not None:
+            case['idpub'] = idpub  # a13-148: the identities' public keys as App.idpub caches them (no `wg pubkey` in the test)
         py = _rams(_analog_py(case), ram)
         lua = None
         if LUA:
@@ -408,6 +410,8 @@ def _analog_py(case):
     app = ov_main.App(case['conf'], case['ram'], out=lambda line: None)
     app.root = case['root']
     app.settings.update(case['settings'])
+    if case.get('idpub') is not None:
+        app._idpub = case['idpub']
     said, runs = [], []
     real = app.say
 
@@ -442,7 +446,8 @@ def _analog_py(case):
 
 
 def codes_of(step):
-    return [x[0] for x in step['said']]
+    # a13-146: the lane model's pair t1 and lane t3 run on one identity (i1) - its daily note VPN-OWN-715 has its own test (test_shared_key_note)
+    return [x[0] for x in step['said'] if x[0] != C('OWN-SHARED-KEY')]
 
 
 class Daemon(unittest.TestCase):
@@ -509,6 +514,37 @@ class Daemon(unittest.TestCase):
         self.assertEqual(py[3]['probes'], ALL_OK)
         if lua is not None:
             self.assertEqual(norm(lua), norm(py))
+
+    def test_shared_key_note_146(self):
+        """a13-146 (owner 20.12): two carriers (the pair's t1, the lane's t3) on one identity i1 -> VPN-OWN-715 once a day; own identities -> never"""
+        steps = [{'now': 1000, 'probes': ALL_OK}, {'now': 1001, 'probes': ALL_OK}, {'now': 1000 + 86399, 'probes': ALL_OK},
+                 {'now': 1000 + 86400, 'probes': ALL_OK}]
+        py, lua = run_analog(steps)
+        notes = [[x for x in st['said'] if x[0] == C('OWN-SHARED-KEY')] for st in py]
+        self.assertEqual(notes[0], [[C('OWN-SHARED-KEY'), [['tunnels', 't1,t3']]]])  # a13-148: only the tunnels, never a key
+        self.assertEqual([len(n) for n in notes], [1, 0, 0, 1])
+        if lua is not None:
+            self.assertEqual(norm(lua), norm(py))
+        m = copy.deepcopy(MODEL)
+        m['tunnels'][2]['identity'] = 'i3'
+        py2, lua2 = run_analog(steps[:2], None, m)
+        self.assertEqual([x[0] for st in py2 for x in st['said']], [])
+        if lua2 is not None:
+            self.assertEqual(norm(lua2), norm(py2))
+
+    def test_shared_key_by_public_key_148(self):
+        """a13-148 (Codex 147 r1 #6): one NordVPN key imported twice (identities i1 and i3: another address / MTU) is ONE key -> 715;
+        two identities with their own keys -> never (the server peer's key is never compared); no key known -> by identity as before"""
+        steps = [{'now': 1000, 'probes': ALL_OK}]
+        m = copy.deepcopy(MODEL)
+        m['tunnels'][2]['identity'] = 'i3'
+        for idpub, want in (({'i1': 'PKA=', 'i3': 'PKA='}, [[C('OWN-SHARED-KEY'), [['tunnels', 't1,t3']]]]),
+                            ({'i1': 'PKA=', 'i3': 'PKB='}, []), ({}, [])):
+            py, lua = run_analog(steps, None, m, idpub)
+            self.assertEqual([x for x in py[0]['said'] if x[0] == C('OWN-SHARED-KEY')], want, idpub)
+            self.assertNotIn('PKA=', json.dumps(py))  # the key itself never reaches a journal line
+            if lua is not None:
+                self.assertEqual(norm(lua), norm(py))
 
     def test_default_never_probes_the_throughput(self):
         py, lua = run_analog(STEPS[:5])  # golden3 (coordinator, H-2): tput_rate 0 by default - no curl, no signal

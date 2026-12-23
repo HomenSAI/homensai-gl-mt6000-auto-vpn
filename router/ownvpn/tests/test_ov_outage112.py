@@ -525,9 +525,8 @@ class Settings(unittest.TestCase):
     def test_the_code(self):
         row = ov_codes.CODES['VPN-OWN-543']
         self.assertEqual((row['key'], row['class'], row['number']), ('OWN-OUTAGE-GUARD', 'info', '005-015-543'))
-        for k in ('seconds', 'server', 'tunnel', 'outage_max'):
-            self.assertIn(k, row['ru'])
-            self.assertIn(k, row['en'])
+        self.assertIn('Интернета не было слишком долго, модуль берёт сервер, который недавно отвечал', row['ru'])  # a13-149 texts
+        self.assertIn('There was no internet for too long, the module takes a server that answered recently', row['en'])
 
 
 if __name__ == '__main__':

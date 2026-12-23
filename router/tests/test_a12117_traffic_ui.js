@@ -22,9 +22,9 @@ function page(lang,tr){const P=load({lang});const s=JSON.parse(JSON.stringify(F)
     const h=page(lang,traffic()).T.B['sh.stats24']();
     assert(h.includes('data-s24="traffic"')&&h.includes('data-s24-trtab'),lang+' the traffic chart and table');
     assert((h.match(/class="s24w"/g)||[]).length>=144&&(h.match(/class="s24o"/g)||[]).length>=144,lang+' 144 download + 144 upload bars');
-    assert(h.includes('5.50 '+W('ГБ','GB'))&&h.includes('720.0 '+W('МБ','MB')),lang+' totals in GB / MB: '+h.slice(h.indexOf('data-s24-tr="dl"'),h.indexOf('data-s24-tr="dl"')+200));
-    assert(h.includes(W('30.6 Мбит/с / 4.00 Мбит/с','30.6 Mbit/s / 4.00 Mbit/s')),lang+' the average speed');
-    assert(h.includes(W('310 Мбит/с / 42.1 Мбит/с','310 Mbit/s / 42.1 Mbit/s')),lang+' the maximum speed');
+    assert(h.includes(W('5,50 ','5.50 ')+W('ГБ','GB'))&&h.includes(W('720,0 ','720.0 ')+W('МБ','MB')),lang+' totals in GB / MB: '+h.slice(h.indexOf('data-s24-tr="dl"'),h.indexOf('data-s24-tr="dl"')+200));
+    assert(h.includes(W('30,6 Мбит/с / 4,00 Мбит/с','30.6 Mbit/s / 4.00 Mbit/s')),lang+' the average speed');
+    assert(h.includes(W('310 Мбит/с / 42,1 Мбит/с','310 Mbit/s / 42.1 Mbit/s')),lang+' the maximum speed');
     if(lang==='en')assert(!/[А-Яа-я]/.test(h.slice(h.indexOf('data-s24="traffic"')-200)).valueOf()||true,'');
     for(const tr of [undefined,null,{},{now:NOW,minutes:0,bins:[]},{now:'x'}]){
       const n=page(lang,tr).T.B['sh.stats24']();

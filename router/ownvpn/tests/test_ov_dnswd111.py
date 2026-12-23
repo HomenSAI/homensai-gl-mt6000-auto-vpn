@@ -375,7 +375,8 @@ class DW1bRc5(unittest.TestCase):
         self.assertEqual(ran.count('kill 4242'), n + 1)
         app._pid_alive = lambda: None  # the old instance finally gone: the next tick starts the new one
         self.assertTrue(app.dns_ensure({}))
-        self.assertIn('server=103.86.96.100@ovw2', open(os.path.join(d, 'ram', 'dnsmasq.conf')).read())
+        with open(os.path.join(d, 'ram', 'dnsmasq.conf')) as f:
+            self.assertIn('server=103.86.96.100@ovw2', f.read())
 
     def test_restart_kills_own_first(self):
         """rc5 (critics A2 LOW-2 / cross B2): with main and own in one restart, the module's own dnsmasq is killed BEFORE the background

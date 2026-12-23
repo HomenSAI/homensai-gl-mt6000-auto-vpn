@@ -295,9 +295,8 @@ class EnableTriesOpenVPN(unittest.TestCase):
         self.assertEqual(ov_main.SETTINGS['enable_ovpn_wait'], 300)
         self.assertEqual(C('OWN-ENABLE-OVPN'), 'VPN-OWN-374')
         self.assertEqual(ov_codes.CODES['VPN-OWN-374']['class'], 'info')
-        for k in ('wg_tried', 'ovpn_tried', 'why=ovpn'):
-            self.assertIn(k, ov_codes.CODES['VPN-OWN-366']['en'])
-            self.assertIn(k, ov_codes.CODES['VPN-OWN-366']['ru'])
+        self.assertIn('VPN снова ведёт GL. Обычно это значит, что ни один сервер не ответил', ov_codes.CODES['VPN-OWN-366']['ru'])  # a13-149 texts
+        self.assertIn('GL runs VPN again. Usually it means that no server answered', ov_codes.CODES['VPN-OWN-366']['en'])
 
     def test_a_lost_worker_of_the_try_is_seen(self):
         d, conf, ram = dirs()

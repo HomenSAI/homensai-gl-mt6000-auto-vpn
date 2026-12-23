@@ -34,7 +34,7 @@ _PROV = re.compile(r'[^A-Za-z0-9 ._+-]')
 
 
 def new():
-    return {'v': SCHEMA, 'b': [], 'dn': None, 'last': None, 'f': 0, 'pd': 0}
+    return {'v': SCHEMA, 'b': [], 'dn': None, 'w': None, 'last': None, 'f': 0, 'pd': 0}
 
 
 def _int(v, lo, hi):
@@ -67,12 +67,32 @@ def clean(x):
         out = [r for r in out if r[0] > out[-1][0] - KEEP]
     tl['b'] = out
     tl['dn'] = x['dn'] if _int(x.get('dn'), 0, 2 ** 31 - 1) else None
+    tl['w'] = x['w'] if tl['dn'] is not None and _int(x.get('w'), 1, 2 ** 53) else None
     return tl
 
 
 def saved(tl):
     """The part written to RAM / flash (the monotonic clock of the process is not)."""
-    return {'v': SCHEMA, 'b': tl['b'], 'dn': tl['dn']}
+    out = {'v': SCHEMA, 'b': tl['b'], 'dn': tl['dn']}
+    if tl['dn'] is not None and tl.get('w') is not None:
+        out['w'] = tl['w']  # the wall clock of the last sample of the open loss (a restart: does it go on?)
+    return out
+
+
+def rebase(b, idx):
+    """a13-149 (audit A5): the wall clock went back by d >= 2 buckets (rows [[idx, ...], ...], `idx` = the bucket now) -> the rows it left
+    in the future come back: only they when they fit behind the older rows (a clock that was wrong for a while), else every row (the whole
+    history was written by the wrong clock). Nothing is merged or counted twice. -> d (0 = nothing moved; one bucket = a small step of
+    the clock: the newest bucket goes on as before)"""
+    d = b[-1][0] - idx if b else 0
+    if d < 2:
+        return 0
+    n = next(i for i, r in enumerate(b) if r[0] > idx)
+    if n > 0 and b[n][0] - d <= b[n - 1][0]:
+        n = 0
+    for r in b[n:]:
+        r[0] -= d
+    return d
 
 
 def tick(tl, mono, wall, smp):
@@ -92,17 +112,29 @@ def tick(tl, mono, wall, smp):
             return True
         return False
     dt = m - last if isinstance(last, int) and 0 < m - last <= MAX_DT else 0
+    changed = False
+    if isinstance(last, int) and m - last > MAX_DT:
+        # a13-149 (audit A6): nobody looked for longer than MAX_DT - a loss before the gap and one after it are never one run (its length and
+        # its start would be invented): the loss before it ends here, a new one is confirmed anew
+        tl['f'], tl['pd'] = 0, 0
+        changed = tl['dn'] is not None
+        tl['dn'] = None
     if not isinstance(wall, (int, float)) or isinstance(wall, bool) or wall <= 0:
-        return False
+        return changed
     idx = int(wall // BUCKET)
     b = tl['b']
-    changed = False
+    if last is None and tl['dn'] is not None and not 0 <= wall - (tl.get('w') or 0) <= MAX_DT + RAM_EVERY:
+        tl['dn'] = None  # audit A6 / Codex r5 #14: the same for a saved loss whose last sample is older than that (the file is written
+        changed = True  # every RAM_EVERY s) or not known
+    tl['w'] = int(wall)
+    if rebase(b, idx):
+        changed = True
     if not b or b[-1][0] < idx:
         b.append([idx, 0, 0, 0, {}])
         while b and b[0][0] <= idx - KEEP:
             b.pop(0)
         changed = True
-    bk = b[-1]  # a clock set back stays in the newest bucket (never rewrites the past)
+    bk = b[-1]  # a clock set back by one bucket stays in the newest one (more: rebase)
     need = smp.get('need') if _int(smp.get('need'), 1, 10) else 1
     f, pd = tl.get('f') or 0, tl.get('pd') or 0
     if smp.get('skip') is True:

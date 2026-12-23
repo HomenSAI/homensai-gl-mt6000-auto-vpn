@@ -92,13 +92,13 @@ assert.strictEqual(ru_urls.filter(u=>u===F_URL).length,1,'still one read');
 const off=await page({lang:'en'});off.T.setLocale('en');const offu=serve(off.c,true);
 await off.click('[data-act="helpall"]');await flush();
 t=await route(off,'search/VPN-OWN-150');
-assert(/VPN-OWN-677 \( ?005-015-677 ?\) — The error database file was not read from the router\. \(offline\)/.test(t),'the code + numeric code + decoding: '+t.slice(t.indexOf('Results'),t.indexOf('Results')+900));
+assert(/VPN-OWN-677 \( ?005-015-677 ?\) — The error database did not load from the router \(offline\)/.test(t),'the code + numeric code + decoding: '+t.slice(t.indexOf('Results'),t.indexOf('Results')+900));
 assert(off.q('[data-act="code"][data-code="VPN-OWN-677"]')&&off.q('[data-act="hpedbretry"]'),'the code opens its card (offline); a retry button');
 const n=offu.length;await route(off,'search/VPN-OWN-150');await settle();
 assert.strictEqual(offu.length,n,'never retried by the repaint');
 assert(/In the error database/.test(t)&&/Found: /.test(t),'the Help results are still shown');
 t=await route(off,'errdb/VPN-OWN-150');
-assert(/VPN-OWN-677 \( ?005-015-677 ?\) — The error database file/.test(t)&&off.q('[data-act="hpedbretry"]'),'«База ошибок» says the same code');
+assert(/VPN-OWN-677 \( ?005-015-677 ?\) — The error database did not load/.test(t)&&off.q('[data-act="hpedbretry"]'),'«База ошибок» says the same code');
 await off.click('[data-act="hpedbretry"]');await settle();
 assert(offu.length>n,'the button reads again');
 // Nano efB2 D4: «Try again» in the search section repaints the search page once the file is read

@@ -188,12 +188,14 @@ class Defects(unittest.TestCase):
     def test_P2_a_560_that_did_not_commit_is_not_answered_with_570(self):
         """the route replace of 560 fails (ROLLED-BACK, the kernel unread): the next tick must not say VPN-OWN-570 «you switched the reserve
         off» (nobody did). Today: 560, 570, 560, 570 ... one pair every 2 s for as long as the plan fails (both go to Telegram)."""
-        s = Sim()
-        for t in range(1, 40):
-            s.tick(t, P(t < 10, False, True), apply=False)
-        codes = [x[1] for x in s.moves()]
-        self.assertIn('OWN-PROVIDER-FAILOVER', codes)
-        self.assertNotIn('OWN-PROVIDER-FAILOVER-OFF', codes, s.moves())
+        # a13-149 (Codex 149 r1 A4): both paths - the silent bridge (SILENT_N 1, the factory settings) and the full move (bridge off)
+        for pb, want in ((1, 'OWN-PROVIDER-BRIDGE'), (0, 'OWN-PROVIDER-FAILOVER')):
+            s = Sim(cfg=dict(CFG, provider_bridge=pb))
+            for t in range(1, 40):
+                s.tick(t, P(t < 10, False, True), apply=False)
+            codes = [x[1] for x in s.moves()]
+            self.assertIn(want, codes, (pb, s.moves()))
+            self.assertNotIn('OWN-PROVIDER-FAILOVER-OFF', codes, s.moves())
 
     def test_P2_a_563_that_did_not_commit_is_tried_again(self):
         """the route replace of the return fails once: the return is decided again. Today: the state says «primary», the model stays on
@@ -385,6 +387,7 @@ class Pins(unittest.TestCase):
         F, RT = 'OWN-PROVIDER-FAILOVER', 'OWN-PROVIDER-RETURN'
         for bridge in ('on', 'off'):
             r = T.Run({'seed': 'named', 'n': 4, 'm': 2, 'r': 2, 'q': 1, 'ticks': 1500, 'bridge': bridge, 'provider_bridge': 1, 'test': 'on',
+                       'provider_bridge_silent': 0,  # a13-146: the test path behind a full move (the silent bridge: test_ov_golden111)
                        'events': [[60, 'provider_dead', 'nord'], [700, 'srv_alive', ['nord', 3]]]}).run()
             self.assertEqual(r.problems, [])
             self.assertEqual([(m[1], m[2]) for m in r.moves][:2], [(F, 'walk'), (RT, 'steady')], r.moves)
