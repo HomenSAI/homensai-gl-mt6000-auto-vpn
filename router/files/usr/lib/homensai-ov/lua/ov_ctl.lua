@@ -271,6 +271,15 @@ local function st_of(st)
     end
   end
   if next(mu)~=nil then out.mute=mu end
+  local ps={}  -- a13-152: psil {tid: {sid: t}} - a silent bridge probe (see py)
+  for k,v in pairs(type(st.psil)=='table' and st.psil or {}) do
+    if type(k)=='string' and type(v)=='table' then
+      local x={}
+      for a,b in pairs(v) do if type(a)=='string' and num(b) then x[a]=b end end
+      if next(x)~=nil then ps[k]=x end
+    end
+  end
+  if next(ps)~=nil then out.psil=ps end
   local pz={}  -- walkfix R2: {tid: first failed active probe in a row} (see py)
   for k,v in pairs(type(st.pas)=='table' and st.pas or {}) do if type(k)=='string' and num(v) then pz[k]=v end end
   if next(pz)~=nil then out.pas=pz end
@@ -318,6 +327,7 @@ local function st_of(st)
     if br.stable==true then out.bridge.stable=true end
     if num(br.up) then out.bridge.up=br.up end  -- a12-84 F83-05: the calm window of bridge_stable (see py _st)
     if br.online==true then out.bridge.online=true end  -- a13-137 stage 5: started by online_now (see py _st)
+    if br.held==true then out.bridge.held=true end  -- a13-152: the walked member is the owner's choice (see py _st)
   end
   local bh={}  -- a12-82 L2: the bridge history [t, from, server|''] (see py _st)
   for _,x in ipairs(type(st.brh)=='table' and st.brh or {}) do
@@ -354,6 +364,16 @@ function M.bridge_entry(s,cfg,now,carrier,primary,member,held,untried)
     return nil
   end
   if untried() then return 'start' end
+  return nil
+end
+-- a13-152 (logic run 23.12): the lossy carrier is left BEHIND the bridge -> the member that carries meanwhile | nil (see py leave_by)
+function M.leave_by(c,s,cfg,now,carrier,primary,others,held,signal,fine)
+  if signal~='OWN-QUALITY-FAIL' or s.bridge~=nil then return nil end
+  if s.last_switch~=nil and now-s.last_switch<cfg.hold and S.active('switch_hold',cfg) then return nil end
+  if select(3,M.bridge_limits(s,cfg,now,carrier,'')) then return nil end
+  for _,m in ipairs(others) do
+    if s.pending[m]==nil and fine(m) and M.bridge_entry(s,cfg,now,carrier,primary,m,held,function() return true end)=='start' then return m end
+  end
   return nil
 end
 -- Fable a1279 M4: the ov_stops rule behind a wait of the OpenVPN executor (see py)
@@ -509,17 +529,19 @@ end
 M.MUTE_KEEP=3600  -- a13-148 (see py)
 M.RECOVER_EVERY=60  -- a13-148 (see py)
 -- a13-148 (Codex 147 r1 #4): server sid gave NO handshake on tunnel tid now (see py _mark_mute)
-local function mark_mute(s,tid,sid,now)
+local function mark_mute(s,tid,sid,now,key)  -- a13-152: key 'psil' = a failed bridge probe (see py)
+  key=key or 'mute'
   if type(tid)=='string' and type(sid)=='string' and sid~='' then
-    s.mute=s.mute or {}
-    s.mute[tid]=s.mute[tid] or {}
-    s.mute[tid][sid]=now
-    for _,k in ipairs(keys(s.mute)) do  -- Codex 148 r1 #4: every row is pruned (see py)
-      local row=type(s.mute[k])=='table' and s.mute[k] or {}
+    s[key]=s[key] or {}
+    local all=s[key]
+    all[tid]=all[tid] or {}
+    all[tid][sid]=now
+    for _,k in ipairs(keys(all)) do  -- Codex 148 r1 #4: every row is pruned (see py)
+      local row=type(all[k])=='table' and all[k] or {}
       local old={}
       for x,t in pairs(row) do if not num(t) or now-t>M.MUTE_KEEP then old[#old+1]=x end end
       for _,x in ipairs(old) do row[x]=nil end
-      if next(row)~=nil then s.mute[k]=row else s.mute[k]=nil end
+      if next(row)~=nil then all[k]=row else all[k]=nil end
     end
   end
 end
@@ -1526,6 +1548,16 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
       if to~=nil then
         local a=M.gate(s,{['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=carrier,server=to,signal=forced[carrier]},now,cfg,facts,false,false,model)
         if a~=nil then
+          local m=M.leave_by(c,s,cfg,now,carrier,primary,others,owner_held,forced[carrier],function(x)  -- a13-152: behind the bridge (see py)
+            return parsed[x]~=nil and parsed[x].ok and not dead(x) and switch_ok(x) and not held_out(c,x) and not gone_of(model,facts,x)
+              and M._fresh_answer(probes,x)
+          end)
+          if m~=nil then
+            local lv=by_id(model.tunnels,carrier).active or ''
+            merge({['do']='switch',code=C('OWN-BRIDGE'),tunnel=m,from=carrier,from_primary=carrier==primary,bridge='start',from_server=lv,leave=lv})
+            if owner_held then act.owner_from=true end
+            return act,s
+          end
           mark_failed(s,carrier,by_id(model.tunnels,carrier).active,now)
           launch(a)
           return act,s
@@ -1723,6 +1755,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
         local ct=by_id(model.tunnels,carrier)
         merge({['do']='switch',code=C('OWN-BRIDGE'),tunnel=m,from=carrier,from_primary=carrier==primary,bridge='start',
           from_server=ct and ct.active or ''})
+        if owner_held then act.owner_from=true end  -- a13-152 (see py)
         return act,s
       end
       if be=='plain' then  -- a12-82 L3: the reserve died, the primary answers: a plain move, no mark (see py)
@@ -2056,6 +2089,11 @@ local function bridge_started(s,action,now,cfg)
   local flap,same,stable,used=M.bridge_limits(s,cfg,now,frm,sv)
   s.bridge={from=frm,since=now}
   if action.online==true then s.bridge.online=true end  -- a13-137 stage 5 (see py _bridge_started)
+  if action.owner_from==true then s.bridge.held=true end
+  if flap==nil and type(action.leave)=='string' and action.leave~='' then  -- a13-152: the lossy server is left BEHIND the bridge (see py)
+    s.bridge.flap=action.leave
+    mark_failed(s,frm,action.leave,now)
+  end
   s.brh=s.brh or {}
   s.brh[#s.brh+1]={now,frm,sv}
   if flap~=nil then
@@ -2104,7 +2142,10 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
     return s
   end
   if not ok and action.probe==true and d=='server' then  -- a12-111 F5: a failed bridge probe counts nowhere (see py)
-    if type(action.server)=='string' then cool(s,action.server,now,cfg) end
+    if type(action.server)=='string' then
+      cool(s,action.server,now,cfg)
+      if action.diag~=C('OWN-HS-COOKIE') then mark_mute(s,action.tunnel,action.server,now,'psil') end  -- a13-152: the silent bridge counts it (see py)
+    end
     return s
   end
   if not ok and action.cold==true and (d=='server' or d=='restart') then  -- a12-102: a cold WAN attempt is no verdict (see py)
@@ -2114,6 +2155,7 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
         s.cold_at=s.cold_at or {}
         s.cold_at[action.tunnel]=s.cold_at[action.tunnel] or {}
         s.cold_at[action.tunnel][action.server]=now
+        if action.hs_fresh~=true and action.diag~=C('OWN-HS-COOKIE') then mark_mute(s,action.tunnel,action.server,now,'psil') end  -- a13-152 (see py)
       end
     elseif d=='restart' and not action.rotate and action.tunnel~=nil then s.restarts[action.tunnel]=now end
     s.ev[#s.ev+1]={code=C('OWN-WAN-COLD'),tunnel=action.tunnel,server=action.server,['do']=d,judged=false}
@@ -2140,6 +2182,12 @@ function M.after(st,action,ok,now,cfg,model)  -- a12-88: model scopes the accoun
       s.silent[sid]=nil;s.cool[sid]=nil
       if not action.lane then s.run={} end  -- a12-110 golden3 X4: a lane's success never clears the pair's run (see py)
       s.good[tid]=sid
+      local ps=s.psil and s.psil[tid] or nil
+      if ps and ps[sid]~=nil then  -- a13-152 (see py)
+        ps[sid]=nil
+        if next(ps)==nil then s.psil[tid]=nil end
+        if next(s.psil)==nil then s.psil=nil end
+      end
       local mu=s.mute and s.mute[tid] or nil
       if mu and mu[sid]~=nil then  -- a13-148 (Codex 148 r1 #4): it answered - its old silence never counts again (see py)
         mu[sid]=nil

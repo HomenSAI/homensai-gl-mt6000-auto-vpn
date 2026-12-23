@@ -30,6 +30,7 @@ CODES_LUA = '/usr/lib/homensai-ov/lua/ov_codes.lua'
 PLACES = '/usr/lib/homensai-vpn/places.json'
 BOARD = '/tmp/sysinfo/board_name'
 LAYOUTS = ('compact', 'lamps', 'timeline')
+RECENT = 50  # a13-152: how many transitions the recorder keeps (ov_trans)
 CORE_FRESH = 30  # s: an older snapshot is not the current state (the daemon does not run)
 # a13-137 F13 (review N-3, owner rule «one core state for every reading»): the verdicts (fresh, carriers, their lamps) come from the
 # page's own core state <ram>/core-state.json (ov_state.build) with ITS freshness bound meta.stale_after_s (= ov_state.stale_after_s);
@@ -89,6 +90,7 @@ T = {
     'uptime': ('🌐 Internet (main VPN): %s · outages: %d', '🌐 Интернет (основной VPN): %s · отключений: %d'),
     'uptime_b': ('Internet (main VPN) %s · outages %d', 'Интернет (основной VPN) %s · отключений %d'),
     'gaps': (' · %s in total · the longest %s', ' · всего %s · самое долгое %s'),
+    'part': (' · counted for %s only', ' · данные только за %s'),
     'no_wall': (' · not counted (no time): %d', ' · не учтено (нет времени): %d'),
     'off_unk': (' · the time without power is unknown', ' · время без питания неизвестно'),
     'tr': ('🔀 Transitions (%d):', '🔀 Переходы (%d):'), 'tr_b': ('Transitions (%d):', 'Переходы (%d):'),
@@ -377,7 +379,7 @@ def short_which(s, tid, sid, p):
 
 def quality(s, cid):
     """-> (lamp, rtt | None, loss | None) of a carrier by the core state's verdict (a13-137 F13: the page's verdict, not a lamp of its own):
-    alive = g, or y when its probe is degraded (loss >= 20 %, RTT >= 300 ms); checking / waiting for the sites / not checked yet / paused = y;
+    alive = g; checking / waiting for the sites / not checked yet / paused = y;
     dead / no data = r."""
     x = {}
     for c in s['lives']:  # a13-137 R2-6 (Codex 6.3 re-review №6): the row of THIS channel (a lane through the pair's tunnel has its own)
@@ -386,7 +388,7 @@ def quality(s, cid):
             break
     rtt, loss, st = x.get('rtt'), x.get('loss'), x.get('state')
     if st == 'alive':
-        lamp = 'y' if (loss is not None and loss >= 20) or (rtt is not None and rtt >= 300) else 'g'
+        lamp = 'g'  # a13-152: the core's verdict alone; its own limits (20 %, 300 ms) made it amber where the page is green
     elif st in ('checking', 'wait_sites', 'unchecked', 'paused'):
         lamp = 'y'
     else:
@@ -622,6 +624,17 @@ def _merge(iv):
     return out
 
 
+def day_core(s, span):
+    """a13-152 «единое ядро»: the last 24 hours of the report are the numbers of the page «Статистика» (stats24 of the one state) -> (per mille
+    with VPN, losses, down ds, longest ds) | None (another period, no fresh state). It counted them from the last 50 transitions by itself:
+    «100 %, 4 outages» while the page said 97.5 % and 32."""
+    x = _dict((_dict(s.get('cs')) or {}).get('stats24')) or {}
+    g = _dict(x.get('gaps')) or {}
+    if span != 86400 or not s['fresh'] or _num(x.get('vpn_pct')) is None or _num(x.get('down_s')) is None or _int(g.get('n')) is None:
+        return None
+    return int(math.floor(x['vpn_pct'] * 10 + 0.5)), _int(g['n']), int(x['down_s']) * 10, int(_num(g.get('longest_s')) or 0) * 10
+
+
 def _report(s, d, lang, layout, line, minutes):
     i = _i(lang)
     now = int(math.floor(d['now']))
@@ -670,16 +683,28 @@ def _report(s, d, lang, layout, line, minutes):
         a = (s['bw'] - off) * 10 if exact else s['bw'] * 10
         iv.append([max(a, lo * 10), min((s['bw'] + _int(s['bt']['net'])) * 10, now * 10)])
     iv = [x for x in iv if x[1] > x[0]]
-    gap = min(sum(b - a for a, b in _merge(iv)), span * 10)
+    # a13-152: the recorder keeps the last RECENT transitions; when they start later than the period, only what they cover is counted
+    walls = [_int(r.get('w')) for r in s['recent'] if _int(r.get('w')) is not None]
+    part = len(s['recent']) >= RECENT and bool(walls) and min(walls) > lo and min(walls) < now
+    known = now - min(walls) if part else span
+    if part:  # an interval that ended before the first kept transition lies outside of what is counted
+        iv = [[max(a, min(walls) * 10), b] for a, b in iv if b > min(walls) * 10]
+    gap = min(sum(b - a for a, b in _merge(iv)), known * 10)
     longest = max([b - a for a, b in iv] or [0])
-    pm = ((span * 10 - gap) * 2000 + span * 10) // (span * 20)
+    pm = ((known * 10 - gap) * 2000 + known * 10) // (known * 20)
+    n24 = day_core(s, span)
+    n = len(iv)
+    if n24 is not None:
+        pm, n, gap, longest = n24
     short = layout != 'lamps'
-    up_txt = t('uptime_b' if layout == 'lamps' else 'uptime', lang) % (pct(pm, lang), len(iv))
-    if iv:
+    up_txt = t('uptime_b' if layout == 'lamps' else 'uptime', lang) % (pct(pm, lang), n)
+    if n or gap:
         up_txt += t('gaps', lang) % (dsec(gap, lang, short), dsec(longest, lang, short))
-    if no_wall:
+    if n24 is None and part:
+        up_txt += t('part', lang) % dur(known, lang, short)
+    if n24 is None and no_wall:
         up_txt += t('no_wall', lang) % no_wall
-    if boot_in and total is not None and not exact:
+    if n24 is None and boot_in and total is not None and not exact:
         up_txt += t('off_unk', lang)
     # the transitions of the period, newest first
     rows = []  # (wall, seq, text, icon of the timeline layout)
@@ -758,9 +783,11 @@ def _report(s, d, lang, layout, line, minutes):
         out.append(t('more', lang) % (len(errs) - ERR_SHOW))
     if not errs:
         out.append(t('no_errs_p', lang) + since)
-    tail = t('d_sum', lang) % (pct(pm, lang), len(iv))
-    if iv:
+    tail = t('d_sum', lang) % (pct(pm, lang), n)
+    if n or gap:
         tail += t('gaps', lang) % (dsec(gap, lang, True), dsec(longest, lang, True))
+    if n24 is None and part:
+        tail += t('part', lang) % dur(known, lang, True)
     out.append(tail)
     parts = []
     for c in chans:
@@ -792,7 +819,7 @@ _NL_TOK = re.compile(r'[^ \t\n\r\f\v]+')
 _NL_KEY = re.compile(r'[a-z_]{1,16}\Z')
 _NL_VAL = re.compile(r'[A-Za-z0-9_.:-]{1,40}\Z')
 NL = {
-    'hdr': ('🌐 Internet was lost — No. %d today (%d this week)', '🌐 Интернет пропадал — №%d за сутки (%d за неделю)'),
+    'hdr': ('🌐 Internet was lost — No. %d in 24 hours (%d in 7 days)', '🌐 Интернет пропадал — №%d за 24 часа (%d за 7 дней)'),
     'hdr_nd': ('🌐 Internet was lost — the counters of the day and the week: no data',
                '🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных'),
     'fold': ('🌐 %d internet losses within the hour — summary', '🌐 %d пропаж интернета за час — сводка'),
@@ -954,8 +981,7 @@ def _nl_counts(starts, i, w0, tz):
     """(No. of the day, No. of the week) of the loss episode i that began at wall w0 (counted up to it); None without a clock."""
     if w0 is None or w0 <= 0:
         return None
-    day = (w0 + tz) // NL_DAY
-    n = len([1 for k, w in starts.items() if k <= i and (w + tz) // NL_DAY == day])
+    n = len([1 for k, w in starts.items() if k <= i and w > w0 - NL_DAY])  # a13-152: 24 hours like the page (it was the calendar day)
     m = len([1 for k, w in starts.items() if k <= i and w > w0 - NL_WEEK])
     return n, m
 

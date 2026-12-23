@@ -393,6 +393,14 @@ def _st(st):
                 mu[k] = x
     if mu:
         out['mute'] = mu
+    ps = {}  # a13-152: psil {tid: {sid: t}} - a bridge probe of this server found NO answer (it counts for the silent bridge only)
+    for k, v in d('psil').items():
+        if isinstance(k, str) and isinstance(v, dict):
+            x = {a: b for a, b in v.items() if isinstance(a, str) and _num(b)}
+            if x:
+                ps[k] = x
+    if ps:
+        out['psil'] = ps
     pz = {k: v for k, v in d('pas').items() if isinstance(k, str) and _num(v)}  # walkfix R2: {tid: first failed active probe in a row}
     if pz:
         out['pas'] = pz
@@ -439,6 +447,8 @@ def _st(st):
             out['bridge']['up'] = br['up']
         if br.get('online') is True:  # a13-137 stage 5: the bridge started by online_now (the bridge setting off)
             out['bridge']['online'] = True
+        if br.get('held') is True:  # a13-152: the walked member is the owner's choice (ov_main.manual_holds keeps its record meanwhile)
+            out['bridge']['held'] = True
     bh = [[x[0], x[1], x[2]] for x in (st.get('brh') if isinstance(st.get('brh'), list) else [])  # a12-82 L2: [t, from, server|'']
           if isinstance(x, list) and len(x) == 3 and _num(x[0]) and isinstance(x[1], str) and isinstance(x[2], str)]
     if bh:
@@ -573,12 +583,12 @@ MUTE_KEEP = 3600  # s: a13-148 - a mute mark older than this is dropped when the
 RECOVER_EVERY = 60  # s: a13-148 - one recovery attempt of a dead WireGuard member on a fresh answer at most this often (recover_live)
 
 
-def _mark_mute(s, tid, sid, now):
+def _mark_mute(s, tid, sid, now, key='mute'):
     """a13-148 (Codex 147 r1 #4): server `sid` gave NO handshake on tunnel `tid` now - a silent attempt (diag silent / other / none) or the
     carrier died on it without a fresh handshake. failed_at also holds slow servers, cookies, quality signals and suspect-account
     failures: the silent bridge (ov_provctl._silent) counts only these marks (and only while failed_at still holds the server)."""
     if isinstance(tid, str) and isinstance(sid, str) and sid:
-        mu = s.setdefault('mute', {})
+        mu = s.setdefault(key, {})  # a13-152: key 'psil' = a failed bridge probe (see after)
         mu.setdefault(tid, {})[sid] = now
         for k in list(mu):  # Codex 148 r1 #4: every row is pruned (a tunnel removed since included)
             row = mu[k] if isinstance(mu[k], dict) else {}
@@ -657,6 +667,23 @@ def bridge_entry(s, cfg, now, carrier, primary, member, held, untried):
     return 'start' if untried() else None
 
 
+def leave_by(c, s, cfg, now, carrier, primary, others, held, signal, fine):
+    """a13-152 (logic run 23.12): the carrier ANSWERS but loses most of the traffic (the site signal OWN-QUALITY-FAIL). Its server change ran in
+    front of the LAN: each server that does not answer was 10 s of darkness. With the bridge on and a live other member the LAN moves there
+    first and the servers are walked behind it. -> that member | None (no bridge, no live member, the bridge budget or the switch hold
+    says no: the change runs as before). fine(member) = it answers now and may carry."""
+    if signal != 'OWN-QUALITY-FAIL' or s.get('bridge') is not None:
+        return None
+    if s['last_switch'] is not None and now - s['last_switch'] < cfg['hold'] and S.active('switch_hold', cfg):
+        return None
+    if bridge_limits(s, cfg, now, carrier, '')[2]:
+        return None
+    for m in others:
+        if m not in s['pending'] and fine(m) and bridge_entry(s, cfg, now, carrier, primary, m, held, lambda: True) == 'start':
+            return m
+    return None
+
+
 def bridge_limits(s, cfg, now, frm, server):
     """a12-82 (Fable -81 L2: 80 LAN switches in 10 minutes from one flapping server, never left) -> (flap, count, stable, used) of a
     bridge starting now from member `frm` on `server` ('' = an OpenVPN member: its host is the executor's, never «left» here):
@@ -686,6 +713,12 @@ def _bridge_started(s, action, now, cfg):
     s['bridge'] = {'from': frm, 'since': now}
     if action.get('online') is True:  # a13-137 stage 5: started by online_now - kept by the bridge rules until it ends
         s['bridge']['online'] = True
+    if action.get('owner_from') is True:
+        s['bridge']['held'] = True
+    lv = action.get('leave') if flap is None else None
+    if isinstance(lv, str) and lv:  # a13-152: the lossy server of the primary is left BEHIND the bridge (see decide): marked, never returned to
+        s['bridge']['flap'] = lv
+        _mark_failed(s, frm, lv, now)
     s.setdefault('brh', []).append([now, frm, sv])
     if flap is not None:
         s['bridge']['flap'] = flap
@@ -2070,6 +2103,16 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                 a, _h = gate(s, {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'tunnel': carrier, 'server': to, 'signal': forced[carrier]},
                              now, cfg, facts, False, False, model)
                 if a is not None:
+                    m = leave_by(c, s, cfg, now, carrier, primary, others, owner_held, forced[carrier], lambda x: (
+                        parsed.get(x, (False,))[0] and not dead(x) and switch_ok(x) and not _held_out(c, x) and not _gone(model, facts, x)
+                        and _fresh_answer(probes, x)))
+                    if m is not None:
+                        lv = _by_id(model.get('tunnels', []), carrier).get('active') or ''
+                        act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'tunnel': m, 'from': carrier, 'from_primary': carrier == primary,
+                                    'bridge': 'start', 'from_server': lv, 'leave': lv})
+                        if owner_held:
+                            act['owner_from'] = True
+                        return act, s
                     _mark_failed(s, carrier, _by_id(model.get('tunnels', []), carrier).get('active'), now)
                     launch(a)
                     return act, s
@@ -2314,6 +2357,8 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                 act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'tunnel': m, 'from': carrier,
                             'from_primary': carrier == primary, 'bridge': 'start',
                             'from_server': (ct.get('active') or '') if ct is not None else ''})
+                if owner_held:
+                    act['owner_from'] = True  # a13-152: the owner chose the member the bridge walks (bridge.held)
                 return act, s
             if be == 'plain':
                 # a12-82 L3: the reserve carried legitimately and died, the primary answers: a plain move, no mark - nothing calls the
@@ -2572,6 +2617,9 @@ def after(st, action, ok, now, cfg=None, model=None):
         # block, no failed_at, no silent seconds, no speed-table failure - only the short skip
         if isinstance(action.get('server'), str):
             _cool(s, action['server'], now, cfg)
+            if action.get('diag') != C('OWN-HS-COOKIE'):
+                # a13-152: ... but it WAS silent: the silent bridge to the reserve provider counts it (ov_provctl._silent), nobody else does
+                _mark_mute(s, action.get('tunnel'), action['server'], now, 'psil')
         return s
     if not ok and action.get('cold') is True and do in ('server', 'restart'):
         # a12-102: a WireGuard attempt of the cold WAN window that did not answer is no verdict: no strike, no block, no silent seconds,
@@ -2581,6 +2629,8 @@ def after(st, action, ok, now, cfg=None, model=None):
             _cool(s, action['server'], now, cfg)
             if isinstance(tid, str):
                 s.setdefault('cold_at', {}).setdefault(tid, {})[action['server']] = now  # the walk takes the others first
+                if action.get('hs_fresh') is not True and action.get('diag') != C('OWN-HS-COOKIE'):
+                    _mark_mute(s, tid, action['server'], now, 'psil')  # a13-152 (audit LA-1): no verdict, but silence for the bridge onto the reserve
         elif do == 'restart' and not action.get('rotate') and tid is not None:
             s['restarts'][tid] = now
         ev = {'code': C('OWN-WAN-COLD'), 'tunnel': tid, 'do': do, 'judged': False}
@@ -2616,6 +2666,13 @@ def after(st, action, ok, now, cfg=None, model=None):
                 s['run'] = []
             s['good'][tid] = sid
             fa = (s.get('failed_at') or {}).get(tid)
+            ps = s.get('psil') or {}
+            if sid in (ps.get(tid) or {}):  # a13-152: it answered - its silent probe never counts again
+                ps[tid].pop(sid)
+                if not ps[tid]:
+                    ps.pop(tid)
+                if not ps:
+                    s.pop('psil', None)
             mu = (s.get('mute') or {}).get(tid)
             if mu and sid in mu:  # a13-148 (Codex 148 r1 #4): it answered - its old silence never counts again
                 mu.pop(sid)

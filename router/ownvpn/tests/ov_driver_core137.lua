@@ -15,6 +15,8 @@ if case.op=='build' then
 elseif case.op=='serve' then
   local S=require('ov_state')
   print(json.encode(S.serve(nul(case.state),nul(case.now_up),nul(case.boot),nul(case.alive),nul(case.mode))))
+elseif case.op=='overlay' then
+  print(json.encode(require('ov_state').overlay(case.view,case.state)))
 elseif case.op=='select' then
   local J=require('ov_jview')
   local r=J.select(case.lines,nul(case.since),nul(case.upto),case.limit,nul(case.before),nul(case.key))

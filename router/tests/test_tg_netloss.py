@@ -38,7 +38,7 @@ class Lines(unittest.TestCase):
     def test_one_episode_ru(self):
         out = OUT['episode-full']['ru']
         self.assertEqual(out[0], 'VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся', 'the code line first')
-        self.assertEqual(out[1], '🌐 Интернет пропадал — №2 за сутки (3 за неделю)')
+        self.assertEqual(out[1], '🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)')
         self.assertEqual(out[2], 'Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с')
         self.assertEqual(out[3], 'Где: Основной VPN · был WG de1538 DE (WireGuard)')
         self.assertEqual(out[4], 'Причина: не отвечал ни один сервер')
@@ -55,7 +55,7 @@ class Lines(unittest.TestCase):
 
     def test_one_episode_en(self):
         out = OUT['episode-full']['en']
-        self.assertEqual(out[1], '🌐 Internet was lost — No. 2 today (3 this week)')
+        self.assertEqual(out[1], '🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)')
         self.assertEqual(out[2], 'Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s')
         self.assertIn('+00:04 server change → de1402 DE · VPN-OWN-012 (005-015-012)', out)
         self.assertEqual(out[-2], 'Result: works again through OVPN es45 ES (OpenVPN)')

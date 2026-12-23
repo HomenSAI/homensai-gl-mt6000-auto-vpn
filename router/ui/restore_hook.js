@@ -1,5 +1,5 @@
 /* Optional panels loaded on a button press (page size bound): restore<N>.js, vpnadd<N>.js (also the no-provider recommendation, router/vpn_reco.json). */
-function lazyMod(o){if(!o.p)o.p=L.require(o.n).then(function(m){return m.create({t:t,esc:esc,rpcCall:rpcCall,ownStatus:infoOwnRead,autoStatus:infoAutoRead,toast:toast,modal:modal,failModal:failModal,codeOk:codeOk,probeDecision:probeDecision,fmtTime:fmtTime,codeNotice:codeNotice,codeText:codeText,codeFull:codeFull,codeNum:codeNum,reloadInventory:reloadInventory,  // a12-108 UI audit
+function lazyMod(o){if(!o.p)o.p=L.require(o.n).then(function(m){return m.create({t:t,esc:esc,rpcCall:rpcCall,ownStatus:infoOwnRead,lastCode:function(){var e=ovLastEvent();return e?e.code:null;},tunState:ovTunState,autoStatus:infoAutoRead,toast:toast,modal:modal,failModal:failModal,codeOk:codeOk,probeDecision:probeDecision,fmtTime:fmtTime,codeNotice:codeNotice,codeText:codeText,codeFull:codeFull,codeNum:codeNum,reloadInventory:reloadInventory,  // a12-108 UI audit
     returnGl:ovReturnAsk,enableOwn:ovEnableAsk,autoRunning:ovAutoRunning,returnBody:ovReturnBody,goSettings:ovGoSettings,bridgeEst:function(){return bridgeEstPart();},  // a12-111
     autoRetired:function(){return AUTO_RETIRED===true;},autoRetiredHTML:autoRetiredHTML,
     logsWhere:function(){return (typeof usbLampHTML==='function'?usbLampHTML():'')+setCodes(esc(logsWhere().replace(/^(Журналы|Logs): /,'')));}});});return o.p;}  // a12-110: the window's logs line = the page's single source
@@ -53,7 +53,7 @@ function ovStale(){var x=ovState();if(!x)return false;if(x.meta.fresh===false)re
     return x.meta.age_s+Math.max(0,Date.now()-OVS.rt)/1000>x.meta.stale_after_s;
   return OVS.rt?Date.now()-OVS.rt>(typeof INFO_STALE==='number'?INFO_STALE:90)*1000:false;}
 function ovRefresh(){
-  if(OVS.busy||(OVS.t&&Date.now()-OVS.t<20000))return;
+  if(OVS.busy||(OVS.t&&Date.now()-OVS.t<15000))return;
   OVS.busy=true;
   // E82-07: a failed poll keeps the last answer (OVS.st, its time OVS.rt) and only marks the failure: the page shows the last known state,
   // «данные устарели» after INFO_STALE s (infoNodata); «нет ответа» only when there was never an answer
@@ -67,7 +67,7 @@ function ovShown(){var l=ovLead();if(l!=='unknown')OVS.last=l;return l==='unknow
 function ovLeadSeen(){
   var lead=ovShown(),was=OVS.lead;
   if(was===lead||!(was==='own'||lead==='own')||HV.wiz||typeof render!=='function'){OVS.lead=lead;try{paintLive();}catch(e){}return;}
-  if(HV.root&&typeof $==='function'&&$('.modal-bg',HV.root)){OVS.t=(Date.now()||1)-15000;try{paintLive();}catch(e){}return;}
+  if(HV.root&&typeof $==='function'&&$('.modal-bg',HV.root)){OVS.t=(Date.now()||1)-10000;try{paintLive();}catch(e){}return;}
   OVS.lead=lead;try{render();}catch(e){}
 }
 /* who leads VPN: 'own' (the module) | 'gl' | 'switching' | 'unknown' (no answer, or a mode the page does not know: Fable a1280 M1 - the
@@ -308,6 +308,16 @@ function ovArr(v){return Array.isArray(v)?v:[];}
 function ovObj(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}
 function ovWall(t){var s=ovSt();if(!s||typeof s.clock!=='number'||typeof t!=='number')return null;return Math.round((OVS.rt-(s.clock-t)*1000)/1000);}
 var OV_SWITCH={'VPN-OWN-034':1,'VPN-OWN-175':1,'VPN-OWN-712':1,'VPN-OWN-012':1,'VPN-OWN-063':1};  // L5: real moves only (051 / 055 / 059 / 159 move nothing)
+/* a13-152: the newest event (state.last_event; it was the constant code of the status answer) and the state of the core itself: its number, its
+   age and the self-check (meta.check: two fields that contradict each other are named, VPN-OWN-716) */
+function ovLastEvent(){var x=ovState(),e=x?ovObj(x.last_event):{};return codeOk(e.code)?e:null;}
+function ovLastCode(){var e=ovLastEvent();return e?(typeof e.t==='number'&&e.t>1e9?esc(fmtTime(e.t))+' · ':'')+codeFull(e.code):'—';}
+function ovTunState(tid){var x=ovState();if(!x||ovStale())return null;var p=ovObj(x.pair),a=[ovObj(p.carrier),ovObj(p.reserve)].filter(function(m){return m.tunnel===tid;})[0],
+  l=a?null:ovArr(x.lanes).filter(function(y){return ovObj(ovObj(y).via).tunnel===tid;})[0],s=a?a.state:l?l.state:null;return s==='alive'||s==='dead'?s:s==='checking'||s==='wait_sites'?'connecting':null;}
+function ovCoreBad(){var x=ovState();return x?ovArr(ovObj(ovObj(x.meta).check).bad).filter(function(b){return typeof b==='string';}):[];}
+function ovCoreLine(){var x=ovState();if(!x)return t('нет ответа модуля','no answer of the module');var m=x.meta,b=ovCoreBad(),a=typeof m.age_s==='number'?Math.round(m.age_s+(OVS.rt?Math.max(0,Date.now()-OVS.rt)/1000:0)):null;
+  return (ovStale()?t('данные старые','old data'):t('данные свежие','fresh data'))+(a!=null?' · '+a+t(' с назад',' s ago'):'')+(typeof m.seq==='number'?' · № '+m.seq:'')+' · '+
+    (b.length?t('сверка: расхождение (','check: contradiction (')+b.join(', ')+')':t('сверка сходится','check passed'));}
 function ovEvents(only){var x=ovState(),rows=x?ovArr(ovObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number';}).map(function(e){return [e.t,e.code,e.fields,e.n];}).reverse():ovArr((ovSt()||{}).events);
   return rows.filter(function(e){return Array.isArray(e)&&typeof e[1]==='string'&&(!only||OV_SWITCH[e[1]]);});}
 function ovEvRow(e){var w=ovState()?e[0]:ovWall(e[0]);return '<li class="row nwtop"><span class="tm mono">'+(w!=null?esc(fmtTime(w)):'—')+'</span> <span>'+ovCodeLine(e[1])+(e[2]?'<div>'+evDetailHTML(e[2],{time:w,code:e[1]})+'</div>':'')+'</span></li>';}

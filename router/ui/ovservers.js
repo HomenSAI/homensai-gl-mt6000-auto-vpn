@@ -98,7 +98,7 @@ function svCreate(c){
     s=obj(s);var p=s.proto==='ovpn'?'ovpn':s.proto==='wg'?'wg':null;if(!p||typeof s.id!=='string'||!s.id)return null;
     return {id:s.id,proto:p,name:str(s.name)||str(s.host_name)||str(s.host)||s.id,rawname:str(s.name),host:str(s.host),host_name:str(s.host_name),port:num(s.port),transport:str(s.transport),country:str(s.country)||null,country_by:str(s.country_by)||null,
       account:str(s.account),profiles:ids(s.profiles),psk:s.psk===true,origin:str(s.origin),enabled:s.enabled!==false,usable:s.usable!==false,code:str(s.code),leaving:s.leaving==='off'||s.leaving==='remove'?s.leaving:null,
-      state:['carrier','reserve','alive','pause','dead','unknown','off'].indexOf(s.state)>=0?s.state:'unknown',pause_left:num(s.pause_left),checked_ago:num(s.checked_ago),n:num(s.n),
+      state:['carrier','reserve','alive','pause','dead','checking','unknown','off'].indexOf(s.state)>=0?s.state:'unknown',pause_left:num(s.pause_left),checked_ago:num(s.checked_ago),n:num(s.n),
       lines:arr(s.lines).map(obj).filter(function(x){return typeof x.tunnel==='string';}),carries:ids(s.carries),reserves:ids(s.reserves),answers:num(s.answers),failures:num(s.failures),first:num(s.first_answer_s),ping:num(s.ping_ms),pingAgo:num(s.ping_ago),
       /* a12-112 loss: the background WAN loss check (ov_loss; absent = an older backend / never measured) */
       loss:num(s.loss_pct),lossRtt:num(s.loss_rtt_ms),lossAgo:num(s.loss_ago),lossOld:s.loss_old===true,lossBad:s.loss_bad===true};
@@ -109,10 +109,13 @@ function svCreate(c){
     return {on:h.on===true,country:typeof h.country==='string'&&h.country?h.country:null,leave:h.leave===true,after:a!==null&&a>=1&&a<=1440&&a===Math.floor(a)?a:30,to:!lane&&to.length?to:null,
       state:['hold','wait','out','away'].indexOf(h.state)>=0?h.state:'off',code:/^VPN-OWN-\d{3}$/.test(str(h.code))?h.code:null,waited:num(h.waited),left:num(h.left)};
   }
+  /* a13-152 «единое ядро»: the verdict of a line as the router's one state gives it (ov_state.overlay); absent = an older backend */
+  function normCore(c){c=c&&typeof c==='object'&&!Array.isArray(c)?c:null;if(!c)return null;var n=obj(c.servers);
+    return {state:str(c.state)||'unchecked',why:str(c.why),tunnel:str(c.tunnel),server:str(c.server),follow:c.follow===true,n:num(n.n),alive:num(n.alive),dead:num(n.dead)};}
   function normLine(l){
     l=obj(l);if(typeof l.line!=='string'||!l.line)return null;var f=l.fallback&&typeof l.fallback==='object'&&!Array.isArray(l.fallback)?l.fallback:null;
     return {id:l.line,role:l.role==='lane'?'lane':'pair',set:str(l.set),name:str(l.name)||str(l.set)||l.line,enabled:l.enabled!==false,hasEnabled:typeof l.enabled==='boolean',order:num(l.order),active:str(l.active),primary:str(l.primary),end:str(l.end),off:str(l.off),
-      fallback:f?{on:f.on===true,countries:f.countries==null?null:csOf(f.countries)||[],locked:f.locked===true}:null,other_protocol:typeof l.other_protocol==='boolean'?l.other_protocol:null,reserve:typeof l.reserve==='boolean'?l.reserve:null,hold:normHold(l.hold,l.role==='lane'),
+      fallback:f?{on:f.on===true,countries:f.countries==null?null:csOf(f.countries)||[],locked:f.locked===true}:null,other_protocol:typeof l.other_protocol==='boolean'?l.other_protocol:null,reserve:typeof l.reserve==='boolean'?l.reserve:null,core:normCore(l.core),hold:normHold(l.hold,l.role==='lane'),
       members:arr(l.members).map(obj).filter(function(m){return typeof m.tunnel==='string'&&(m.proto==='wg'||m.proto==='ovpn');}).map(function(m){var cs=m.countries;
         return {tunnel:m.tunnel,proto:m.proto,dev:str(m.dev),server:str(m.server)||null,countries:Array.isArray(cs)&&cs.length?ids(cs):null,servers:ids(arr(m.servers).concat(arr(m.other))),walk:ids(m.walk),alive_n:num(m.alive_n),enabled_n:num(m.enabled_n),dormant:m.dormant===true};})};
   }
@@ -125,8 +128,11 @@ function svCreate(c){
     var o=obj(r.order),sv=arr(r.servers).map(normServer).filter(Boolean),seen={};sv=sv.filter(function(s){if(has(seen,s.id))return false;seen[s.id]=1;return true;});
     var ord={};PS.forEach(function(p){var x=obj(o[p]),a=ids(x.ids).filter(function(i){return has(seen,i);});sv.forEach(function(s){if(s.proto===p&&a.indexOf(s.id)<0)a.push(s.id);});ord[p]={mode:x.mode==='list'?'list':'fastest',own:x.mode_own===true,pin:typeof x.pin==='string'&&has(seen,x.pin)?x.pin:null,ids:a};});
     return {rev:r.rev,mode:str(r.mode)||'unknown',limits:obj(r.limits),order:ord,servers:sv,lines:arr(r.lines).map(normLine).filter(Boolean),removed:arr(r.removed).map(obj).filter(function(x){return typeof x.key==='string';}),
-      accounts:arr(r.accounts).map(obj).filter(function(x){return typeof x.id==='string';}),profiles:arr(r.profiles).map(obj).filter(function(x){return typeof x.id==='string';}),last:obj(r.last_edit),unsupported:ids(r.unsupported),prov:normProv(r.providers),at:Date.now()};
+      accounts:arr(r.accounts).map(obj).filter(function(x){return typeof x.id==='string';}),profiles:arr(r.profiles).map(obj).filter(function(x){return typeof x.id==='string';}),last:obj(r.last_edit),unsupported:ids(r.unsupported),prov:normProv(r.providers),at:Date.now(),core:r.core&&typeof r.core==='object'&&!Array.isArray(r.core)?{fresh:r.core.fresh===true,age:num(r.core.age_s)||0,lim:num(r.core.stale_after_s)||30}:null};
   }
+  /* a13-152 (Codex r2 14): the answer ages while the router does not answer - past the state's own limit nothing in it is called working */
+  function since(){return B?Math.max(0,(Date.now()-B.at)/1000):0;}
+  function oldCore(){return !!(B&&B.core&&(!B.core.fresh||B.core.age+since()>B.core.lim));}
   function bs(id){return B.servers.filter(function(s){return s.id===id;})[0]||null;}
   function bl(id){return B.lines.filter(function(l){return l.id===id;})[0]||null;}
   function bm(tid){for(var i=0;i<B.lines.length;i++)for(var j=0;j<B.lines[i].members.length;j++)if(B.lines[i].members[j].tunnel===tid)return B.lines[i].members[j];return null;}
@@ -245,6 +251,7 @@ function svCreate(c){
     var r=s.real,k=r?coreState(s,r.state):'unknown',L=r?r.carries.concat(r.reserves).map(line).filter(Boolean):[],q;
     if(s.fresh)return {k:'unknown',lamp:'n',tx:t('черновик: появится после «Сохранить»','draft: appears after «Save»'),chip:'acc'};
     if(k==='off'||!r.enabled&&!r.leaving)q={k:'off',lamp:'n',tx:t('выключен вами','switched off by you')};
+    else if(k==='checking')q={k:k,lamp:'y',tx:t('проверяется','being checked')};
     else if(k==='carrier-dead')q={k:'dead',lamp:'r',tx:t('ведёт трафик, но сейчас не отвечает','carries the traffic but does not answer now')};
     else if(k==='carrier')q={k:k,lamp:'g',chip:'ok',tx:L[0]&&L[0].role==='lane'?t('несёт · ','carries · ')+hname(L[0]):t('несёт трафик','carries traffic')};
     else if(k==='reserve')q={k:k,lamp:'g',chip:'acc',tx:t('горячий резерв: поднят','hot reserve: up')};
@@ -253,21 +260,21 @@ function svCreate(c){
     else if(k==='dead')q={k:k,lamp:'r',tx:t('проверен: не отвечает','checked: no answer')};
     /* a12-110 W1 (data accuracy): the module says «unknown» when no FRESH warm verdict exists - a server with a recent ping / answers is
        not «не проверен»: the freshest fact is said instead (the state stays «unknown» for the order and the lamp) */
-    else if(r.ping!=null&&r.pingAgo!=null)q={k:'unknown',lamp:'n',tx:t('нет свежей проверки · последний пинг ','no fresh check · last ping ')+r.ping+t(' мс, ',' ms, ')+mins(r.pingAgo)+t(' назад',' ago')};
+    else if(r.ping!=null&&r.pingAgo!=null)q={k:'unknown',lamp:'n',tx:t('нет свежей проверки · последний пинг ','no fresh check · last ping ')+r.ping+t(' мс, ',' ms, ')+mins(r.pingAgo+since())+t(' назад',' ago')};
     else if(r.answers>0)q={k:'unknown',lamp:'n',tx:t('нет свежей проверки · ответов раньше: ','no fresh check · earlier answers: ')+r.answers};
     else q={k:'unknown',lamp:'n',tx:t('не проверен','not checked')};
     if(!r.usable&&q.k==='unknown')q.tx=t('непригоден','unusable');
     return q;
   }
   /* owner's rule for EVERY list: working -> not checked -> problem (pause, then no answer) -> switched off; lowest last ping first inside */
-  function cls(s){var k=stateOf(s).k;if(!s.enabled)return 4;return {carrier:0,reserve:0,alive:0,unknown:1,pause:2,dead:3,off:4}[k];}
+  function cls(s){var k=stateOf(s).k;if(!s.enabled)return 4;return {carrier:0,reserve:0,alive:0,checking:1,unknown:1,pause:2,dead:3,off:4}[k];}
   function isBad(s){var k=stateOf(s).k;return k==='pause'||k==='dead'||(s.real&&!s.real.usable);}
   function byPing(a,b){var x=a.ping==null?1e9:a.ping,y=b.ping==null?1e9:b.ping;return x-y||a.name.localeCompare(b.name);}
   /* a12-112 loss (owner 02.12 «тестировать на потери и выбирать лучший»): a FRESH measurement of >= loss_bad % is a problem - such a
      server goes after the others of its group (the walk puts it below every server that loses less) */
   function lossBad(s){return s.loss!=null&&s.lossBad&&!s.lossOld?1:0;}
-  function lossTx(s){return s.loss==null?'':'<span class="pg'+(lossBad(s)?' warn':'')+'">'+t('потери: ','loss: ')+Math.round(s.loss)+' %'+(s.lossRtt!=null?' · '+Math.round(s.lossRtt)+t(' мс',' ms'):'')+(s.lossAgo!=null?' · '+mins(s.lossAgo)+t(' назад',' ago'):'')+(s.lossOld?t(' (устарело, перебор не учитывает)',' (old, the walk ignores it)'):'')+'</span>';}
-  function pingTx(s){return s.ping==null?t('нет замера','no measurement'):Math.round(s.ping)+t(' мс',' ms')+(s.pingAgo!=null?' · '+mins(s.pingAgo)+t(' назад',' ago'):'');}
+  function lossTx(s){return s.loss==null?'':'<span class="pg'+(lossBad(s)?' warn':'')+'">'+t('потери: ','loss: ')+Math.round(s.loss)+' %'+(s.lossRtt!=null?' · '+Math.round(s.lossRtt)+t(' мс',' ms'):'')+(s.lossAgo!=null?' · '+mins(s.lossAgo+since())+t(' назад',' ago'):'')+(s.lossOld?t(' (устарело, перебор не учитывает)',' (old, the walk ignores it)'):'')+'</span>';}
+  function pingTx(s){return s.ping==null?t('нет замера','no measurement'):Math.round(s.ping)+t(' мс',' ms')+(s.pingAgo!=null?' · '+mins(s.pingAgo+since())+t(' назад',' ago'):'');}
   function liveN(a){return a.filter(function(s){return s.enabled&&cls(s)===0;}).length;}
   function arrange(p){
     var a=S.servers.filter(function(s){return s.proto===p&&!s.gone;}),o=S.order[p];
@@ -296,10 +303,7 @@ function svCreate(c){
   function linesLeft(s){return S.lines.filter(function(l){return l.members.some(function(m){return s.tun.indexOf(m.tunnel)>=0;})&&!S.servers.some(function(x){return x.id!==s.id&&l.members.some(function(m){return inWalk(x,m);});});});}
   /* a13-149 (Codex r6 #12): the verdict of a server is the ONE of the state (ownvpn_state), the same as on «Главная»: a server that stands on a
      tunnel but is dead is not green; a host the background check heard is not «не проверен». The editable list stays the one of this page */
-  function coreState(s,k){var x=H.core?H.core():null,row=x&&Array.isArray(x.servers)?x.servers.filter(function(y){return y&&y.id===s.id;})[0]:null;if(!row||k==='off')return k;
-    if((k==='carrier'||k==='reserve')&&row.state==='dead')return 'carrier-dead';
-    if(k!=='carrier'&&k!=='reserve'&&row.role==='carrier'&&row.state==='alive')return 'carrier';
-    if(k==='unknown')return row.state==='alive'?'alive':row.state==='dead'?'dead':k;return k;}
+  function coreState(s,k){if(oldCore()&&k!=='off')return 'unknown';return k==='dead'&&s.real&&s.real.carries.length?'carrier-dead':k;}  /* a13-152: the answer itself carries the one state */
   function carrying(s){return !!(s.real&&(s.real.carries.length||s.real.reserves.length));}
   function rmLeaving(s){return !!(s&&s.real&&s.real.leaving==='remove');} // contract v1.1: such a row accepts no operation (review 26.11)
   function nextOf(s){ // the next candidate of the line this server carries: the router's own walk, then the order of the page
@@ -434,11 +438,14 @@ function svCreate(c){
     if(!H.laneAddr)return na(t('Адреса линии','Lane addresses'),'addr');
     var n=addrN(l);return '<button type="button" class="btn sm addrb" data-sv="addr" data-l="'+esc(l.id)+'" title="'+t('Адреса линии: загрузить или изменить список доменов и IP','Lane addresses: load or change the list of domains and IPs')+'">'+t('Адреса линии','Lane addresses')+(n?' ('+(n.d+n.n)+')':'')+(long?t(': загрузить / изменить…',': load / change…'):'…')+'</button>';}
   function ocText(l){return l.fallback&&l.fallback.countries&&l.fallback.countries.length?l.fallback.countries.map(cn).join(' → '):t('любая','any');}
+  /* a13-152: the active member of the line in the words of the one state («carries traffic» was said by the role alone, also of a dead server) */
+  function roleTx(l){var c=l.real&&l.real.core;return oldCore()||c&&c.why==='stale'?t('нет свежих данных','no fresh data'):c&&c.state==='dead'?t('не отвечает','does not answer'):c&&(c.state==='checking'||c.state==='wait_sites')?t('проверяется','being checked'):c&&c.state==='empty'?t('нет адресов','no addresses'):t('ещё не проверена','not checked yet');}
+  function roleChip(l,lamp){var c=l.real&&l.real.core,q=c?tileSt(l):lamp;if(q==='g'&&c&&c.follow)return chip(t('едет за парой: ','rides the pair: ')+tunName(c.tunnel),'ok');return q==='g'?chip(t('несёт трафик','carries traffic'),'ok'):q==='r'?chip(t('не отвечает','does not answer'),'bad'):q==='y'?chip(t('проверяется','being checked'),'warn'):chip(roleTx(l));}
   function lineCard(l,p){
     var m=mem(l,p);if(!m)return '';
     var M=mList(m),on=M.filter(function(s){return s.enabled;}),cur=m.server?srv(m.server)||bs(m.server):null,off=!l.real.enabled,up=!off&&l.active===m.tunnel&&B.mode==='on',o=l.members.filter(function(x){return x.tunnel===l.active;})[0];
     var lamp=off||m.dormant||B.mode!=='on'?'n':cur?stateOf(srv(cur.id)||cur).lamp:'r';
-    var role=off?chip(t('выключена','off')):m.dormant?chip(t('спит: нет включённых серверов','dormant: no server is on'),'warn'):B.mode!=='on'?chip(t('режим «Свой VPN» выключен','«Own VPN» is off')):up?chip(t('несёт трафик','carries traffic'),'ok'):cur?chip(t('горячий резерв','hot reserve'),'acc'):chip(t('нет живого сервера','no live server'),'bad');
+    var role=off?chip(t('выключена','off')):m.dormant?chip(t('спит: нет включённых серверов','dormant: no server is on'),'warn'):B.mode!=='on'?chip(t('режим «Свой VPN» выключен','«Own VPN» is off')):up?roleChip(l,lamp):cur?lamp==='r'?chip(t('резерв не отвечает','the reserve does not answer'),'bad'):chip(t('горячий резерв','hot reserve'),'acc'):chip(t('нет живого сервера','no live server'),'bad');
     var wt=p==='ovpn'?waitOf(l):null;  // a12-111 onesession: the line waits for a session of its OpenVPN account (VPN-OWN-583 / 587)
     return '<div class="lcard'+(up?' on':'')+(off&&!l.enabled?' off':'')+'"><div class="lh"><i class="lamp l '+lamp+'"></i><b>'+esc(lname(l))+'</b>'+(l.role==='lane'?tglHTML(l,p):'')+'</div><div class="lchips">'+role+' '+pendL(l)+'</div>'+
       (wt?'<p class="note warn small" data-line-wait>'+t('Линия «','The line «')+esc(lname(l))+t('» ждёт: у аккаунта разрешено ','» waits: the account is allowed ')+wt.allowed+t(' сес. OpenVPN, нужно ',' OpenVPN session(s), needed ')+wt.need+t('; увеличьте лимит в настройках аккаунта (кнопка «Сессий…» у профиля) или переведите линию на WireGuard.','; raise the limit in the account settings (the «Sessions…» button of the profile) or move the line to WireGuard.')+' '+codeLn('VPN-OWN-583')+'</p>':'')+
@@ -457,15 +464,18 @@ function svCreate(c){
   var LOPEN=null;
   /* a13-128 (Nano a127full X1): a lane that rides the pair's carrier (VPN-OWN-705, status lanes[].follow) works - green, «едет за парой», never the
      red VPN-OWN-073 */
-  function followOf(l){var st=obj(H.status?H.status():null),x=arr(st.lanes).map(obj).filter(function(y){return y.set===l.set;})[0],f=x?obj(x.follow):null;
+  function followOf(l){if(l.real&&l.real.core)return l.real.core.follow?{via:l.real.core.tunnel}:null;var st=obj(H.status?H.status():null),x=arr(st.lanes).map(obj).filter(function(y){return y.set===l.set;})[0],f=x?obj(x.follow):null;
     if(!(f&&str(f.via)))return null;
     var v=arr(st.tunnels).map(obj).filter(function(y){return y.tunnel===f.via;})[0];return v&&num(v.fails)>0?null:f;}  /* Nano a128 X1: the carrier it rides must be alive */
-  function tileSt(l){if(!l.enabled||!l.real.enabled||B.mode!=='on')return 'n';return carrierOf(l)||followOf(l)?'g':'r';}
+  /* a13-152: the colour of a line = its verdict in the router's one state, as on «Главная» and in Telegram (it was «stands on a server» = green) */
+  function tileSt(l){if(!l.enabled||!l.real.enabled||B.mode!=='on')return 'n';var c=l.real.core;
+    if(c&&oldCore())return 'n';
+    if(c)return c.state==='alive'?'g':c.state==='dead'?'r':c.state==='checking'||c.state==='wait_sites'?'y':'n';return carrierOf(l)||followOf(l)?'g':'r';}
   function laneSrv(l){var o=[];protos(l).forEach(function(m){mList(m).forEach(function(s){if(o.indexOf(s)<0)o.push(s);});});return o;}
   function tileRank(s){var k=stateOf(s).k;return !s.enabled?3:k==='carrier'?0:cls(s)===0?1:2;}
   function tileHTML(l){
     var st=tileSt(l),s=carrierOf(l),fo=s?null:followOf(l),M=laneSrv(l),live=M.filter(function(x){return x.enabled&&cls(x)===0;}).length,a=addrN(l),id='data-l="'+esc(l.id)+'"',op=LOPEN===l.id;
-    var ip=s?String(s.host||'').split(':')[0]:'',chp=st==='g'?chip(fo?t('едет за парой','rides the pair'):t('используется','in use'),'ok'):st==='r'?chip(t('не используется: нет живого сервера','not in use: no live server'),'bad'):chip(!l.enabled||!l.real.enabled?t('выключена','off'):t('режим «Свой VPN» выключен','«Own VPN» is off'));
+    var ip=s?String(s.host||'').split(':')[0]:'',chp=st==='g'?chip(fo?t('едет за парой','rides the pair'):t('используется','in use'),'ok'):st==='r'?chip(carrierOf(l)?t('сервер не отвечает','the server does not answer'):t('не используется: нет живого сервера','not in use: no live server'),'bad'):st==='y'?chip(t('проверяется','being checked'),'warn'):l.enabled&&l.real.enabled&&B.mode==='on'?chip(oldCore()||l.real.core&&l.real.core.why==='stale'?t('нет свежих данных','no fresh data'):l.real.core&&l.real.core.state==='empty'?t('нет адресов','no addresses'):t('ещё не проверена','not checked yet')):chip(!l.enabled||!l.real.enabled?t('выключена','off'):t('режим «Свой VPN» выключен','«Own VPN» is off'));
     return '<div class="ltile '+st+(op?' open':'')+'" data-ltile="'+esc(l.id)+'" data-lst="'+st+'"><div class="lth"><i class="lamp '+st+'"></i><b>'+esc(hname(l))+'</b></div><div class="ltc">'+chp+' '+pendL(l)+'</div>'+
       '<div class="tiny mute">'+(a?t('адресов ','addresses ')+(a.d+a.n)+t(' · доменов ',' · domains ')+a.d:t('адреса: нет данных','addresses: no data'))+'</div>'+
       (s&&st==='g'?'<div class="small"><b>'+PN[s.proto]+'</b> · '+srvTag(s)+(ip&&ip!==shortSrv(s)?' · <span class="mono">'+esc(ip)+'</span>':'')+(known(s.country)?' · '+esc(cn(s.country)):'')+'</div><div class="tiny">'+t('пинг: ','ping: ')+pingTx(s)+(s.loss!=null?' · '+t('потери ','loss ')+Math.round(s.loss)+' %':'')+'</div>':
@@ -582,7 +592,7 @@ function svCreate(c){
       '<div class="acts-row"><button type="button" class="btn pri" data-sv="add" data-p="wg">+ '+t('Добавить сервер','Add a server')+'</button><button type="button" class="btn" data-sv="upload">'+t('Загрузить файлы (.conf, .ovpn, .zip)','Load files (.conf, .ovpn, .zip)')+'</button><button type="button" class="btn" data-sv="gl">'+t('Обновить из GL','Update from GL')+'</button><button type="button" class="btn danger" data-sv="glrep"'+(B.mode==='off'?'':' disabled')+'>'+t('Заменить копию из GL…','Replace the copy from GL…')+'</button></div>'+
       (B.mode==='off'?'':'<p class="tiny mute" data-sv-hint="glrep">'+t('«Заменить копию из GL» — только при выключенном режиме «Свой VPN».','«Replace the copy from GL» — only with «Own VPN» off.')+'</p>')+'</section>'+
       '<section class="card"><h2>'+t('Сейчас','Now')+'</h2><div class="tiles">'+PS.map(function(p){var L=f(p);return '<div class="tile"><b>'+L.length+'</b><span>'+t('серверов в копии ','servers in the copy ')+PN[p]+' · '+nans(liveN(L))+' '+liveN(L)+'</span></div>';}).join('')+'<div class="tile"><b>'+S.lines.length+'</b><span>'+t('линий: пара + ','lines: the pair + ')+pl(nl,'линия','линии','линий','lane','lanes')+'</span></div></div>'+
-      '<dl class="kv small mt10"><dt>'+t('Несёт трафик','Carries traffic')+'</dt><dd>'+(B.mode!=='on'?t('режим «Свой VPN» выключен: VPN ведёт GL','«Own VPN» is off: GL runs VPN'):car?'<i class="lamp g"></i> '+PN[car.proto]+' · '+srvTag(car):'—')+'</dd><dt>'+t('Копия модуля','Module copy')+'</dt><dd>'+nsrv(B.servers.length)+t(' · ревизия ',' · revision ')+esc(B.rev)+'</dd>'+
+      '<dl class="kv small mt10"><dt>'+t('Несёт трафик','Carries traffic')+'</dt><dd>'+(B.mode!=='on'?t('режим «Свой VPN» выключен: VPN ведёт GL','«Own VPN» is off: GL runs VPN'):car?'<i class="lamp '+tileSt(l)+'"></i> '+PN[car.proto]+' · '+srvTag(car)+(tileSt(l)==='g'?'':' · '+roleTx(l)):'—')+'</dd><dt>'+t('Копия модуля','Module copy')+'</dt><dd>'+nsrv(B.servers.length)+t(' · ревизия ',' · revision ')+esc(B.rev)+'</dd>'+
       (B.last.code?'<dt>'+t('Последнее','Last')+'</dt><dd>'+codeLn(str(B.last.code))+(num(B.last.t)&&c.fmtTime?' <span class="mute">'+esc(c.fmtTime(B.last.t))+'</span>':'')+'</dd>':'')+'</dl></section></div>';
   }
   /* a12-111 item 31 (blocker of -111: the reserve provider could not be chosen): «Резервный провайдер» - the main one, the reserve and its
@@ -621,15 +631,20 @@ function svCreate(c){
   var ICOL={youtube:'#e23d35',bank:'#1f9e4f',tv:'#8e5bd8',netflix:'#14202c',google:'#0b63c5',telegram:'#16a3b8'};
   function icon(l){var n=l.name.replace(/[^A-Za-zА-Яа-яЁё0-9]/g,'').slice(0,2).toUpperCase();return '<span class="ricon" data-bg="'+(ICOL[l.name.toLowerCase()]||'#5a6774')+'" aria-hidden="true">'+esc(n||'•')+'</span>';}
   function protos(l){var a=l.members.slice();a.sort(function(x,y){var f=l.role==='pair'?l.primary:l.active;return (x.tunnel===f?0:1)-(y.tunnel===f?0:1);});return a;}
-  function carrierOf(l){return S.servers.filter(function(s){return s.real&&s.real.carries.indexOf(l.id)>=0;})[0]||null;}
-  function statusChip(l){var s=carrierOf(l);
+  /* a13-152 (Codex r1 5): while the reserve provider carries, the server is no member of this line - the state names it (core.server) */
+  function carrierOf(l){var c=l.real&&l.real.core;return S.servers.filter(function(s){return s.real&&s.real.carries.indexOf(l.id)>=0;})[0]||
+    (c&&!c.follow&&c.server&&c.state==='alive'?S.servers.filter(function(s){return s.real&&s.id===c.server;})[0]:null)||null;}
+  function statusChip(l){var s=carrierOf(l),q=tileSt(l);
     if(!l.real.enabled)return '<span class="chip cw"><i class="lamp n"></i>'+t('сейчас выключена: трафик идёт через пару','off now: the traffic goes through the pair')+'</span>';
     if(B.mode!=='on')return '<span class="chip cw"><i class="lamp n"></i>'+t('режим «Свой VPN» выключен','«Own VPN» is off')+'</span>';
+    if(q==='y'||q==='n')return '<span class="chip cw'+(q==='y'?' warn':'')+'"><i class="lamp '+q+'"></i>'+roleTx(l)+(s?' · '+srvTag(s):'')+'</span>';
+    if(q==='g'&&!s)return '<span class="chip ok cw"><i class="lamp g"></i>'+(followOf(l)?t('едет за парой','rides the pair'):t('работает','works'))+'</span>';
+    if(q==='r'&&s)return '<span class="chip bad cw"><i class="lamp r"></i>'+t('не отвечает: ','no answer: ')+PN[s.proto]+' · '+srvTag(s)+'</span>';
     return s?'<span class="chip ok cw"><i class="lamp g"></i>'+t('несёт: ','carries: ')+PN[s.proto]+' · '+srvTag(s)+'</span>':'<span class="chip bad cw"><i class="lamp r"></i>'+t('нет живого сервера','no live server')+'</span>';}
   function whereHTML(l){var P=protos(l),s=carrierOf(l);
     return '<h4>'+t('Куда','Where')+'</h4><div class="porder">'+P.map(function(m,i){return '<span class="pn"><i>'+(i+1)+'</i>'+PN[m.proto]+'</span>';}).join('<span class="arr">→</span>')+'</div>'+P.map(function(m){var M=mList(m);
       return '<div class="small">'+PN[m.proto]+': <b>'+M.length+'</b> '+nsel(M.length)+' · '+esc(cnl(m.countries))+'</div>'+(M.length?'<div class="dlist">'+M.slice(0,4).map(function(x){return '<span class="chip"><i class="lamp '+stateOf(x).lamp+'"></i>'+esc(x.fresh?x.name:x.id)+'</span>';}).join('')+(M.length>4?chip('+'+(M.length-4)):'')+'</div>':'');}).join('')+
-      (s&&B.mode==='on'?'<div class="small mt4">'+t('Сейчас: ','Now: ')+'<i class="lamp g"></i> '+srvTag(s)+'</div>':'')+(P.length?'<div class="row mt8">'+P.map(function(m){return '<button type="button" class="btn sm" data-sv="line" data-l="'+esc(l.id)+'" data-p="'+m.proto+'">'+t('Серверы ','Servers ')+PN[m.proto]+'…</button>';}).join('')+'</div>':'');}
+      (s&&B.mode==='on'?'<div class="small mt4">'+t('Сейчас: ','Now: ')+'<i class="lamp '+tileSt(l)+'"></i> '+srvTag(s)+'</div>':'')+(P.length?'<div class="row mt8">'+P.map(function(m){return '<button type="button" class="btn sm" data-sv="line" data-l="'+esc(l.id)+'" data-p="'+m.proto+'">'+t('Серверы ','Servers ')+PN[m.proto]+'…</button>';}).join('')+'</div>':'');}
   function chainHTML(l){
     var P=protos(l),a=P[0],n=1,h='';if(!a)return '<h4>'+t('При отказе','On failure')+'</h4><p class="small mute">—</p>';
     h+='<li><i>'+(n++)+'</i><span>'+t('Другой живой сервер ','Another live server of ')+PN[a.proto]+' ('+esc(cnl(a.countries))+')'+t(' — все по очереди',' — all in turn')+'</span></li>';

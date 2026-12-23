@@ -121,10 +121,11 @@ def _list(v):
 
 
 def clean(v):
-    """A name for the message: printable ASCII of a small whitelist, at most 40 characters (byte-equal in both twins)."""
+    """A name for the message: a small whitelist (printable ASCII, Cyrillic letters), at most 40 characters (byte-equal in both twins)."""
     if not isinstance(v, str):
         return None
-    s = re.sub(r'[^A-Za-z0-9 ._:#()+/,-]', '', v).strip()[:40].strip()
+    # a13-152: Cyrillic letters stay (a line called «Украина: банки» became «:»)
+    s = re.sub('[^A-Za-z0-9 ._:#()+/,\\-\u0400-\u047f\u0490\u0491]', '', v).strip(' ')[:40].strip(' ')
     return s or None
 
 

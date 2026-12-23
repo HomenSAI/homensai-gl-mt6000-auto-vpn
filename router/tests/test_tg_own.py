@@ -53,7 +53,7 @@ class Notice(unittest.TestCase):
         self.assertEqual(out[0], '🟢 GL-MT3000 · Свой VPN · интернет есть')
         self.assertEqual(out[2], '━━━━━ Каналы ━━━━━')
         self.assertEqual(out[3:6], ['🟢 Основной VPN (WireGuard)', 'de1538 · Германия', 'поднялся 09:56:52 · за 1 мин 52 с'])
-        self.assertIn('🟡 Линия c2 (WireGuard)', out, 'loss 25 % = degraded')
+        self.assertIn('🟢 Линия c2 (WireGuard)', out, 'the verdict of the core, never an own limit')
         self.assertIn('🔴 VPN-OWN-002 (005-015-002)', out)
         self.assertIn('🟡 VPN-OWN-380 (005-015-380)', out)
         self.assertEqual(out[-2], 'Без интернета до 2 мин 22 с · питание 09:55:00')
@@ -99,7 +99,7 @@ class Report(unittest.TestCase):
         out = REPORT['own-boot-in']['compact:ru']
         self.assertEqual(out[0], '✅ Основной VPN · WG de1538 DE')
         self.assertEqual(out[1], '09:56:52 · включение питания, за 1 м 52 с · 41 мс · потери 0 %')
-        self.assertEqual(out[2], '⚠ Линия c2 · WG ro12 RO')
+        self.assertEqual(out[2], '✅ Линия c2 · WG ro12 RO')
         self.assertEqual(out[4], '❌ Линия netflix · OVPN es45 ES')
         self.assertTrue(out[6].startswith('⚠ Ошибки за период'))
         up = [x for x in out if x.startswith('🌐 Интернет (основной VPN): ')][0]
@@ -116,6 +116,12 @@ class Report(unittest.TestCase):
         self.assertNotIn('bridge on, 3.1 s', ' '.join(x for x in out if x.startswith('🌐')), 'a bridge is no outage')
         self.assertIn('🌐 Internet (main VPN): 100 % · outages: 0', REPORT['own-quiet']['compact:en'])
         self.assertIn('🔀 No transitions', REPORT['own-quiet']['compact:en'])
+
+    def test_152_the_day_is_the_one_of_the_core(self):
+        out = REPORT['own-day-core']['compact:ru']
+        self.assertIn('🌐 Интернет (основной VPN): 97,5 % · отключений: 32 · всего 35 м 0 с · самое долгое 5 м 3 с', out)
+        self.assertIn('Украина: банки', ' '.join(out))
+        self.assertIn('данные только за 50 м', ' '.join(REPORT['own-part']['compact:ru']))
 
     def test_lamps_and_timeline_reports(self):
         b = REPORT['own-60']['lamps:ru']

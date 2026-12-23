@@ -1373,6 +1373,9 @@ M.ROWS={
 {"VPN-OWN-715","OWN-SHARED-KEY","info",  -- a13-146 (owner 20.12; see py)
   "Два туннеля используют один и тот же ключ WireGuard. Так можно, но некоторые провайдеры ограничивают новые подключения одного ключа. Если провайдер даёт несколько ключей, дайте каждому туннелю свой.",
   "Two tunnels use the same WireGuard key. This is allowed, but some providers limit new connections of one key. If the provider gives several keys, give each tunnel its own."},
+{"VPN-OWN-716","OWN-CORE-CHECK","info",  -- a13-152 (owner 23.12; see py)
+  "Две строки состояния противоречат друг другу (поле rules называет какие). VPN работает как прежде: ошибка в показе, не в защите. Если запись повторяется, пришлите файл журнала.",
+  "Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file."},
 }
 M.CODES={}
 M.BY_KEY={}

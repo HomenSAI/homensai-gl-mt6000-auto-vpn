@@ -30,6 +30,7 @@ STALE_TICKS = 3
 MIN_GAP = 3
 DEAD_N = 2  # = ov_ovprobe.DEAD_N: one silent probe is no verdict
 TAIL = 40
+GAP_SLACK = 30  # s: a13-152 - how much longer than the timeline's whole time without internet the recorder's longest break may be (its sample is up to 10 s, twice)
 SILENT_NAMES = 20
 OV_META = ('held', 'soft', 'next', 'now')
 PROV_TITLE = {'nordvpn': 'NordVPN', 'proton': 'Proton', 'mullvad': 'Mullvad'}
@@ -125,6 +126,8 @@ def _tunnels(st):
 
 
 def _members(st):
+    if st.get('mode') == 'off':
+        return {}  # a13-152 (Codex r2 10): the module runs no OpenVPN then - the executor's last file kept its servers «answering»
     ov = _d(st.get('ovpn'))
     return {k: v for k, v in ov.items() if k not in OV_META and isinstance(v, dict)}
 
@@ -356,6 +359,36 @@ def _roles(inp, pair):
     return out
 
 
+ROLE_RANK = {'carrier': 0, 'reserve': 1, 'lane': 2}  # a13-152: a server on several tunnels is judged by the most important one
+
+
+def _count(servers, tid):
+    """a13-152: the ONE count of a tunnel's servers (the pair's cards and the lines' alike; the browser counted a line's by itself and saw
+    only the servers whose FIRST tunnel it was: «1 of 1» instead of «3 of 6»). n = the switched-on ones, off = the others"""
+    mine = [r for r in servers if r['tunnel'] == tid or tid in (r.get('tunnels') or [])] if isinstance(tid, str) else []
+    out = {'n': 0, 'alive': 0, 'unchecked': 0, 'dead': 0, 'off': 0}
+    for r in mine:
+        if r['state'] == 'off':
+            out['off'] += 1
+        else:
+            out['n'] += 1
+            if r['state'] in out:
+                out[r['state']] += 1
+    return out
+
+
+def _connected(m, h):
+    """the OpenVPN member `m` is connected to THIS endpoint: the address and, when the executor names them, the port and the protocol too
+    (a13-152, Codex r2 12: one address on two ports read as two answering servers)"""
+    m = _d(m)
+    if not isinstance(m.get('host'), str) or _ip(m['host']) != h.get('host'):
+        return False
+    now = m.get('now')
+    if not (isinstance(now, list) and len(now) == 3 and _num(now[1]) and isinstance(now[2], str)):
+        return True
+    return ov_ovprof.probe_ep({'host': h.get('host'), 'port': now[1], 'proto': now[2]}) == ov_ovprof.probe_ep(h)
+
+
 def main_wg_off(inp, pair):
     """a13-144 E (MT3000 matrix 19.12 -143: every WireGuard server of the pair's main member t1 was switched off in the settings; t1 kept
     the LAN only as the active one (ov_model.effective), after the move to the reserve provider it left the channel - its tunnel went
@@ -381,7 +414,7 @@ def _servers(inp, pair):
         if not isinstance(s, dict) or not isinstance(s.get('id'), str):
             continue
         sid = s['id']
-        act = sorted(k for k, t in tun.items() if t.get('server') == sid)
+        act = sorted((k for k, t in tun.items() if t.get('server') == sid), key=lambda k: (ROLE_RANK.get(roles.get(k), 3), k))
         tid = act[0] if act else s.get('tunnel')
         off = s.get('usable') is False or s.get('enabled') is False
         if off and act:
@@ -389,10 +422,10 @@ def _servers(inp, pair):
             state, why = verdict_of(st, act[0], need, _d(inp.get('_ready')).get('items'))[0], 'disabled'
         elif off:
             state, why = 'off', 'disabled'
+        elif act:  # a13-152: a server that STANDS on a tunnel has the verdict of that tunnel - a pause of its past never hides it
+            state, why = verdict_of(st, act[0], need, _d(inp.get('_ready')).get('items'))
         elif _num(blocked.get(sid)) and (not _num(clock) or blocked[sid] > clock):
             state, why = 'paused', 'held'
-        elif act:
-            state, why = verdict_of(st, act[0], need, _d(inp.get('_ready')).get('items'))
         else:
             w = _d(warm.get(sid))
             if w.get('fresh') is False or not w:
@@ -407,7 +440,7 @@ def _servers(inp, pair):
         rows.append({'id': sid, 'name': _s(s.get('name')) or _s(s.get('host')) or sid, 'host': _s(s.get('host')), 'proto': 'wg',
                      'provider': _prov_title(inp, tid) if isinstance(tid, str) else None, 'country': _s(s.get('country')),
                      'tunnel': tid if isinstance(tid, str) else None, 'tunnels': [x for x in _l(s.get('tunnels')) if isinstance(x, str)] or None,
-                     'role': (roles.get(act[0]) if act else None) or 'spare',
+                     'role': (roles.get(act[0]) if act else None) or 'spare', 'stands': bool(act),
                      'state': state, 'why': why, 'since': since,
                      'facts': {'icmp': _icmp(inp, s.get('host')), 'tunnel': _tunnel_fact(st, act[0]) if act else None, 'probe': None,
                                'sites': _sites_fact(inp, sid=sid)}})
@@ -416,24 +449,29 @@ def _servers(inp, pair):
     for h in _l(inp.get('ovh')):
         if not isinstance(h, dict) or not isinstance(h.get('id'), str):
             continue
-        tid = h.get('entry')
+        # a13-152 (Codex r1 4): one address in two profiles is one server - the profile that is connected to it now
+        ents = [x for x in _l(h.get('entries')) if isinstance(x, str)] or [h.get('entry')]
+        on = [x for x in ents if _connected(mem.get(x), h)]
+        on.sort(key=lambda x: (0 if mem[x].get('verdict') == 'alive' else 1, ROLE_RANK.get(roles.get(x), 3)))
+        tid = on[0] if on else h.get('entry')
         m = _d(mem.get(tid))
-        cur = isinstance(m.get('host'), str) and _ip(m['host']) == h.get('host')
+        cur = bool(on)
         hd, mh = held.get(h.get('host')), _d(m.get('held')).get(h.get('host'))
         pr = _probe(inp, h)
         if h.get('enabled') is False:
             state, why = 'off', 'disabled'
+        elif cur and (m.get('verdict') in ('alive', 'dead') or m.get('connecting') is True):
+            state, why = verdict_of(st, tid, need)
         elif (isinstance(hd, list) and hd and _num(hd[0]) and (not _num(clock) or hd[0] > clock)) or \
                 (_num(mh) and (not _num(clock) or mh > clock)):
             state, why = 'paused', 'held'
-        elif cur and m.get('verdict') in ('alive', 'dead') or (cur and m.get('connecting') is True):
-            state, why = verdict_of(st, tid, need)
         else:
             state, why = _probe_state(inp, pr)
         since = _wall(inp, _ok_since(st, tid)) if cur and state == 'alive' else None
         rows.append({'id': h['id'], 'name': _s(h.get('name')) or _s(h.get('host')) or h['id'], 'host': _s(h.get('host')), 'proto': 'ovpn',
                      'provider': _prov_title(inp, tid) if isinstance(tid, str) else None, 'country': _s(h.get('country')),
-                     'tunnel': tid if isinstance(tid, str) else None, 'role': (roles.get(tid) if cur else None) or 'spare',
+                     'tunnel': tid if isinstance(tid, str) else None, 'role': (roles.get(tid) if cur else None) or 'spare', 'stands': cur,
+                     'tunnels': ents if len(ents) > 1 else None,
                      'state': state, 'why': why, 'since': since,
                      'facts': {'icmp': _icmp(inp, h.get('host')), 'tunnel': _tunnel_fact(st, tid) if cur else None, 'probe': pr,
                                'sites': _sites_fact(inp, tid=tid) if cur and isinstance(tid, str) else None}})
@@ -495,6 +533,16 @@ def _pair_ids(inp):
     res = next((m for m in others if m[:1] != (car or ' ')[:1] and (cp is None or _proto(st, m) != cp)), None)
     if res is None and others:
         res = others[0]
+    if _d(st.get('providers')).get('state') == 'carrying' and car is not None:
+        # a13-152: the reserve PROVIDER carries - «the other one» is the main provider, and it is available when ANY of its tunnels answers
+        # (its WireGuard answered for 68 s while the page judged it by its dead OpenVPN: «the main one is unavailable»)
+        pv = _d(inp.get('prov'))
+        main = [m for m in others if pv.get(m) != pv.get(car)] or others
+        for want in (('alive',), ('checking', 'wait_sites', 'unchecked')):
+            hit = next((m for m in main if verdict_of(st, m, None, _d(inp.get('_ready')).get('items'))[0] in want), None)
+            if hit is not None:
+                res = hit
+                break
     return {'channel': pc.get('id'), 'carrier_tid': car, 'reserve_tid': res}
 
 
@@ -511,7 +559,7 @@ def _route(inp, tid, servers, lanes_in):
     if not isinstance(tid, str):
         return {'tunnel': None, 'proto': None, 'state': 'empty', 'why': 'no-member', 'server': None, 'name': None, 'host': None, 'port': None,
                 'country': None, 'provider': None, 'since': None, 'facts': {'tunnel': None, 'icmp': None},
-                'servers': {'n': 0, 'alive': 0, 'unchecked': 0, 'dead': 0}, 'lane': None}
+                'servers': _count(servers, None), 'lane': None}
     proto = _proto(st, tid)
     state, why = verdict_of(st, tid, None, _d(inp.get('_ready')).get('items'))
     t = _tunnels(st).get(tid)
@@ -528,9 +576,8 @@ def _route(inp, tid, servers, lanes_in):
     row = None
     for r in servers:
         if r['tunnel'] == tid and ((sid is not None and r['id'] == sid) or (host is not None and r['host'] == host)):
-            row = r
-            break
-    mine = [r for r in servers if r['tunnel'] == tid or tid in (r.get('tunnels') or [])]  # Codex r6 #13: a server of the pair and of a line
+            if row is None or (r.get('stands') is True and row.get('stands') is not True):
+                row = r  # the endpoint it is connected to, not another port of the address
     lane = None
     for i, ln in enumerate(lanes_in):
         if isinstance(ln, dict) and ln.get('tunnel') == tid:
@@ -541,9 +588,7 @@ def _route(inp, tid, servers, lanes_in):
             'country': (row or {}).get('country'), 'provider': _prov_title(inp, tid),
             'since': _wall(inp, _ok_since(st, tid)) if state == 'alive' else None,
             'facts': {'tunnel': _tunnel_fact(st, tid), 'icmp': (row or {}).get('facts', {}).get('icmp')},
-            'servers': {'n': len(mine), 'alive': sum(1 for r in mine if r['state'] == 'alive'),
-                        'unchecked': sum(1 for r in mine if r['state'] == 'unchecked'),
-                        'dead': sum(1 for r in mine if r['state'] == 'dead')}, 'lane': lane}
+            'servers': _count(servers, tid), 'lane': lane}
 
 
 def _lanes(inp, servers):
@@ -582,7 +627,7 @@ def _lanes(inp, servers):
             server = _ip(mem[via].get('host'))
         name = None
         for r in servers:
-            if r['tunnel'] == via and server is not None and (r['id'] == server or r['host'] == server):
+            if r['tunnel'] == via and server is not None and (r['id'] == server or (r['host'] == server and r.get('stands') is True)):
                 name = r['name']
                 server = r['id']  # a13-137 R3 (Codex 6.3 r3 new №2): the server id like the pair's carrier (an OpenVPN host row id, never its IP)
                 break
@@ -595,6 +640,7 @@ def _lanes(inp, servers):
                     'targets': {'domains': dom, 'nets': nets},
                     'hold': {'country': _s(h.get('cc')), 'since': _wall(inp, h.get('since')), 'out': _num(h.get('out'))} if _num(h.get('since')) else None,
                     'since': _wall(inp, _ok_since(st, via)) if state == 'alive' and via else None,
+                    'servers': _count(servers, tid),  # a13-152: of the line's OWN tunnel, also while it rides the pair's
                     'facts': {'tunnel': _tunnel_fact(st, via) if via else None}})
     out.sort(key=lambda x: (TIER.get(x['state'], 9), x['n']))
     return out
@@ -769,9 +815,20 @@ def _stats24(inp):
     # the status panel and the lamp show the same number; the timeline gives the seconds
     nl = _d(st.get('netloss'))
     if _num(nl.get('day')) and _num(nl.get('longest_ds')):
-        out['gaps'].update({'n': int(nl['day']), 'longest_s': int(math.floor(nl['longest_ds'] / 10 + 0.5)),
+        # a13-152: «the longest» and «in all» are ONE account. The recorder counted a restart of the module as one break of 10 hours, longer than
+        # the whole time without internet: a value longer than all the time without internet the timeline saw (a missed sample aside) is not a break anybody watched
+        top = out['gaps']['longest_s']
+        longest = int(math.floor(nl['longest_ds'] / 10 + 0.5))
+        if out['window'] is not None and longest > max(top, out['down_s']) + GAP_SLACK:
+            longest = top
+        out['gaps'].update({'n': int(nl['day']), 'longest_s': longest,
                             'short': int(nl['short']) if _num(nl.get('short')) else 0, 'min_s': int(nl['min_s']) if _num(nl.get('min_s')) else 10,
                             'lanes': int(nl['lanes']) if _num(nl.get('lanes')) else 0})
+    if out['window'] is not None and out['gaps']['longest_s'] > out['down_s']:
+        out['down_s'] = out['gaps']['longest_s']  # a break shorter than one sample of the timeline
+        out['observed_s'] = out['vpn_s'] + out['down_s']
+        out['vpn_pct'] = math.floor(out['vpn_s'] * 1000 / out['observed_s'] + 0.5) / 10
+    out['unobserved_s'] = max(0, 86400 - out['observed_s']) if out['window'] is not None else None
     day = _d(_d(st.get('transitions')).get('day'))
     if _num(day.get('n')):
         n = int(day['n'])
@@ -847,8 +904,8 @@ def build(inp):
     prov {tid: provider}, jtail (ov_jview rows with ids), cls {code: class}, news (news_view), now (uptime), wall, synced, meta {seq, boot, pid}"""
     inp = _d(inp)
     st = _d(inp.get('st'))
+    ready = inp['_ready'] = _ready(inp)  # before the pair: its verdicts read the readiness map
     pair = _pair_ids(inp)
-    ready = inp['_ready'] = _ready(inp)
     servers = _servers(inp, pair)
     lanes_in = [x for x in _l(st.get('lanes')) if isinstance(x, dict)]
     carrier = _route(inp, pair['carrier_tid'], servers, lanes_in)
@@ -911,9 +968,86 @@ def build(inp):
             if off:
                 ru, en = ru + OFF_RU, en + OFF_EN
             head.update(level='warn', text=ru, text_en=en)
+    tail = out['journal']['tail']
+    out['last_event'] = {'code': tail[0]['code'], 'numeric': tail[0]['numeric'], 't': tail[0]['t'], 'id': tail[0]['id']} if tail else None
+    bad = audit(out)
+    out['meta']['check'] = {'ok': not bad, 'bad': bad}
     del inp['_s24']
     del inp['_ready']
     return out
+
+
+def audit(s):
+    """a13-152 (owner 23.12 «чтобы интерфейс соответствовал реальности ... чтобы это отслеживалось»): the state checks ITSELF before it is
+    written: two of its fields that a person reads side by side never say opposite things. -> [id of a broken rule], [] = agreed. The daemon
+    says a new list with OWN-CORE-CHECK, the page shows it under «Ядро данных»."""
+    bad = []
+    rows = {r['id']: r for r in _l(s.get('servers')) if isinstance(r, dict)}
+    car = _d(_d(s.get('pair')).get('carrier'))
+    head = _d(s.get('headline')).get('key')
+    if head in ('ok', 'bridge') and car.get('state') != 'alive':
+        bad.append('headline')
+    if _d(s.get('internet')).get('lan') == 'up' and car.get('state') != 'alive':
+        bad.append('internet')
+    places = [('carrier', car, car.get('tunnel'), car.get('server')), ('reserve', _d(_d(s.get('pair')).get('reserve')),) + tuple(
+        _d(_d(s.get('pair')).get('reserve')).get(k) for k in ('tunnel', 'server'))]
+    for ln in _l(s.get('lanes')):
+        places.append(('lane:' + str(ln.get('id')), ln, _d(ln.get('via')).get('tunnel'), _d(ln.get('via')).get('server')))
+    for name, x, tid, sid in places:
+        r = rows.get(sid) if isinstance(sid, str) else None
+        if x.get('state') == 'alive' and r is not None and r.get('tunnel') == tid and r.get('state') != 'alive':
+            bad.append('server:' + name)  # the line works, its server is called paused / dead
+        c = _d(x.get('servers'))
+        if c and (c['alive'] + c['dead'] + c['unchecked'] > c['n'] or (x.get('state') == 'alive' and r is not None and r.get('tunnel') == tid
+                                                                      and r.get('why') != 'disabled' and c['alive'] < 1
+                                                                      and _d(x.get('via')).get('follow') is not True)):
+            bad.append('count:' + name)
+    d24 = _d(s.get('stats24'))
+    if d24.get('window') is not None and _d(d24.get('gaps')).get('longest_s', 0) > d24.get('down_s', 0):
+        bad.append('gaps')
+    return bad
+
+
+LAMP_OF = {'dead': 'dead', 'paused': 'pause', 'checking': 'checking', 'wait_sites': 'checking', 'off': 'off', 'unchecked': 'unknown'}
+
+
+def overlay(view, state):
+    """a13-152 «единое ядро»: «Серверы и линии» edits the MODEL (ov_servers.view: what is switched on, the order, the draft's base), but what
+    WORKS it takes from here only: the state of every server and line of the answer is the one of the served state `state`, so this page never
+    says other than «Главная», the panel and Telegram. A state that is not fresh = nothing is called working (unknown). A server the state does
+    not see on its tunnel yet (the seconds after a change) = checking, never green. Changes and returns `view`."""
+    if not isinstance(view, dict) or not isinstance(view.get('servers'), list):
+        return view
+    s = _d(state)
+    m = _d(s.get('meta'))
+    fresh = m.get('fresh') is True
+    view['core'] = {'fresh': fresh, 'seq': m.get('seq'), 'made_at': m.get('made_at'), 'age_s': m.get('age_s'), 'why': m.get('stale_reason'),
+                    'stale_after_s': m.get('stale_after_s')}
+    rows = {r['id']: r for r in _l(s.get('servers')) if isinstance(r, dict) and isinstance(r.get('id'), str)}
+    for r in view['servers']:
+        c = rows.get(r.get('id'))
+        stands = 'carrier' if _l(r.get('carries')) else 'reserve' if _l(r.get('reserves')) else None
+        if not fresh:
+            r['state'] = 'off' if r.get('state') == 'off' else 'unknown'
+        elif c is None:
+            r['state'] = 'checking' if stands else r.get('state')
+        elif stands and c.get('stands') is not True:
+            r['state'] = 'checking'
+        elif c.get('state') == 'alive':
+            r['state'] = stands or 'alive'
+        else:
+            r['state'] = LAMP_OF.get(c.get('state'), 'unknown')
+    lanes = {x['id']: x for x in _l(s.get('lanes')) if isinstance(x, dict) and isinstance(x.get('id'), str)}
+    for ln in _l(view.get('lines')):
+        if ln.get('role') == 'lane':
+            x = _d(lanes.get(ln.get('line')))
+            via = _d(x.get('via'))
+        else:
+            x = via = _d(_d(s.get('pair')).get('carrier'))
+        ln['core'] = {'state': (x.get('state') or 'unchecked') if fresh else 'unchecked', 'why': x.get('why') if fresh else 'stale',
+                      'tunnel': via.get('tunnel'), 'server': via.get('server'), 'follow': via.get('follow') is True,
+                      'servers': x.get('servers') if isinstance(x.get('servers'), dict) else None}
+    return view
 
 
 def serve(state, now_up, boot, alive, mode=None):
@@ -955,4 +1089,16 @@ def serve(state, now_up, boot, alive, mode=None):
                            'text_en': 'No fresh data: ' + en, 'icons': [], 'was': _d(s.get('headline')).get('key')}
         out['internet'] = dict(_d(s.get('internet')), lan='unknown', wan='unknown', via=None)
         out['protection'] = dict(_d(s.get('protection')), state='unknown')
+        # a13-152: ... and so does every line, tunnel and server: no reader (the page, a tile, Telegram) can paint an old state green
+        out['lanes'] = [_quiet(x) for x in _l(s.get('lanes'))]
+        out['servers'] = [_quiet(x) for x in _l(s.get('servers'))]
+        if isinstance(s.get('pair'), dict):
+            out['pair'] = dict(s['pair'], **{k: _quiet(s['pair'].get(k)) for k in ('carrier', 'reserve') if isinstance(s['pair'].get(k), dict)})
     return out
+
+
+def _quiet(x):
+    """a row of a state that is not fresh: its verdict is unknown now (was = the last one); switched off / empty are settings, they stay"""
+    if not isinstance(x, dict) or x.get('state') in ('off', 'empty'):
+        return x
+    return dict(x, state='unchecked', why='stale', was=x.get('state'))

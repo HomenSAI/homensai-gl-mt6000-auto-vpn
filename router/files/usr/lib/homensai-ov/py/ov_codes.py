@@ -1389,6 +1389,9 @@ ROWS = (
     ('VPN-OWN-715', 'OWN-SHARED-KEY', 'info',  # a13-146 (owner 20.12): two tunnels on one WireGuard key
      'Два туннеля используют один и тот же ключ WireGuard. Так можно, но некоторые провайдеры ограничивают новые подключения одного ключа. Если провайдер даёт несколько ключей, дайте каждому туннелю свой.',
      'Two tunnels use the same WireGuard key. This is allowed, but some providers limit new connections of one key. If the provider gives several keys, give each tunnel its own.'),
+    ('VPN-OWN-716', 'OWN-CORE-CHECK', 'info',  # a13-152 (owner 23.12): the data core contradicts itself (ov_state.audit)
+     'Две строки состояния противоречат друг другу (поле rules называет какие). VPN работает как прежде: ошибка в показе, не в защите. Если запись повторяется, пришлите файл журнала.',
+     'Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file.'),
 )
 
 CODES = {r[0]: {'number': GROUP + r[0][len(PREFIX):], 'key': r[1], 'class': r[2], 'ru': r[3], 'en': r[4]} for r in ROWS}

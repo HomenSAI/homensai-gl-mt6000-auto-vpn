@@ -60,6 +60,7 @@ function indWhere(go){
 }
 /* a code is shown only when this build knows it (a code of a branch not merged yet - e.g. VPN-OWN-670 / 677 - is left out, never a bare number) */
 function indCode(c){return codeOk(c)&&(!/^VPN-OWN-\d{3}$/.test(c)||(typeof OV_TITLES!=='undefined'&&!!OV_TITLES[c]))?c:null;}
+var IND_LIVE=['own','bridge','sessions','lanes','provider','offload','probe','netloss'];
 function indMk(id,label,st,val,o){o=o||{};return {id:id,label:label,st:st,val:val,code:o.code?indCode(o.code):null,tip:o.tip||'',go:o.go&&o.go.code&&!indCode(o.go.code)?null:o.go||null,icon:o.icon||null};}
 /* ---------- the items (each reads the one snapshot; unknown = 'nd') ---------- */
 function indItems(){
@@ -191,6 +192,11 @@ function indItems(){
   I(indMk('quality',[t('Смена сервера по качеству','Server change by quality')],qs==null?'nd':qs?'on':'off',qs==null?nd:qs?t('вкл','on'):t('выкл','off'),{go:{row:'q_switch'}}));
   var nf=typeof inv.net_freeze_reboot==='boolean'?inv.net_freeze_reboot:null;
   I(indMk('freeze',[t('Перезагрузка при зависании','Reboot on a hang')],nf==null?'nd':nf?'on':'off',nf==null?nd:nf?t('вкл','on'):t('выкл','off'),{go:{row:'net_freeze'}}));
+  /* a13-152 «единое ядро»: the core itself - how old it is, its number, its self-check */
+  if(core){var cb=ovCoreBad();I(indMk('core',[t('Ядро данных','Data core')],ovStale()?'bad':cb.length?'warn':'on',ovCoreLine(),{go:{row:'mode'},code:cb.length?'VPN-OWN-716':null,
+    tip:t('Все страницы, плашки и Telegram читают одно состояние, которое роутер собирает раз в 10 секунд.','Every page, tile and Telegram read one state the router builds every 10 seconds.')}));}
+  /* ... and a tile that says what WORKS now is never green on an old state */
+  if(core&&ovStale())out.forEach(function(x){if(IND_LIVE.indexOf(x.id)>=0&&x.st!=='off'){x.st='nd';x.code=null;x.icon=null;x.val=nd+t(' — состояние старое',' - the state is old');}});
   /* problems first (owner 29.11), the rest in the fixed order */
   return out.map(function(x,i){x.i=i;return x;}).sort(function(a,b){var ra=IND_RANK[a.st]!=null?IND_RANK[a.st]:2,rb=IND_RANK[b.st]!=null?IND_RANK[b.st]:2;return ra-rb||a.i-b.i;});
 }

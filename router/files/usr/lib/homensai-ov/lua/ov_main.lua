@@ -4071,6 +4071,16 @@ function App:manual_holds(model,walked)
   if not same then E.write_json(self:p('manual.json'),keep,true) end
   return out
 end
+function App:bridge_owner(model,st)  -- a13-152 (L-29 b): «switch here» on the carrying tunnel ends the bridge of the owner's member (see py)
+  local br=st.bridge
+  if type(br)~='table' then return end
+  local raw=E.read_json(self:p('manual.json'))
+  local kept=false
+  for _,c in ipairs((model or {}).channels or {}) do
+    if c.role=='pair' and type(raw)=='table' and br.from~=nil and raw[c.id]==br.from then kept=true end
+  end
+  if kept then br.held=true elseif br.held==true then st.bridge=nil end
+end
 function App:set_manual(model,cid,tid)
   local raw=E.read_json(self:p('manual.json'))
   if type(raw)~='table' then raw={} end
@@ -6629,11 +6639,14 @@ function App:analog_step(model,probes,st,now,hf)
     if o.force then signals[#signals+1]={tid,'OWN-QUALITY-FAIL',plus({{'hold',cfg.q_hold}})} end
   end
   hf.q=q
+  if st.wan=='down' then hf.again=nil end  -- a13-151 (see py)
   local qs=H.quality_keep(hf.qs,tids)
   for _,tid in ipairs(tids) do  -- a13-145 (owner 20.12, see py): no site through a carrier for Q_SITE s = one signal per run
     local p=probes[tid]
     local fire
     qs,fire=H.site_due(qs,tid,cset[tid]==true and pending[tid]==nil,p.ok==true,p.noyes,now)
+    if (self.lateyes or {})[tid] and type(hf.again)=='table' and hf.again[1]==tid then hf.again=nil end
+    fire=H.site_again(hf,tid,wg[tid] and wg[tid].active or nil,cset[tid]==true and pending[tid]==nil,p.ok==true,p.ready,now) or fire  -- a13-151 (see py)
     local had=false
     for _,x in ipairs(signals) do if x[1]==tid then had=true end end
     if fire and not had then
@@ -6642,6 +6655,7 @@ function App:analog_step(model,probes,st,now,hf)
     end
   end
   hf.qs=qs
+  self.lateyes=nil
   local tp={}
   if type(hf.tp)=='table' then for k,v in pairs(hf.tp) do tp[k]=v end end
   local run=type(tp.run)=='table' and tp.run or nil
@@ -6684,7 +6698,8 @@ function App:analog_step(model,probes,st,now,hf)
   local ctl=#signals>0 and self:ctl_cfg() or nil
   for _,sg in ipairs(signals) do
     local tid,key,f=sg[1],sg[2],sg[3]
-    if probes[tid]~=nil and probes[tid].ok==true and Ctl.signal_target(model,st,tid,now,ctl)==nil then
+    if probes[tid]~=nil and probes[tid].force~=nil then  -- a13-151: one signal per tunnel and tick (see py)
+    elseif probes[tid]~=nil and probes[tid].ok==true and Ctl.signal_target(model,st,tid,now,ctl)==nil then
       -- a12-110 golden3 H-2: nothing to change to - no signal, only the report (see py)
       local x={}
       for i,v in ipairs(f) do x[i]=v end
@@ -6710,11 +6725,12 @@ function App:analog_step(model,probes,st,now,hf)
       end
     end
   end
+  self.sigsite={};self.sigback=nil  -- a13-151 (see py)
   for _,sg in ipairs(signals) do  -- a13-145 (Codex 145 r2 H2, see py): a site signal not issued gives its try back
     local site=false
     for _,v in ipairs(sg[3]) do if v[1]=='why' and v[2]=='sites' then site=true end end
     local p=probes[sg[1]]
-    if site and not (type(p)=='table' and p.force==sg[2]) then hf.qs=H.site_uncount(hf.qs,sg[1]) end
+    if site and not (type(p)=='table' and p.force==sg[2]) then hf.qs=H.site_uncount(hf.qs,sg[1]) elseif site then self.sigsite[sg[1]]=false end
   end
   return probes
 end
@@ -6909,9 +6925,8 @@ function App:judge_collect(now)
     else
       os.remove(job.path);os.remove(job.path..'.tmp')
       self.jjob[tid]=nil
-      local sites=nil
-      if not late then sites=Judge.web_parse(text) end
-      if sites~=nil then
+      local sites=Judge.web_parse(text)
+      if OL.usable(now-job.start,sites) then  -- a13-151 (see py)
         self.jres[tid]={key=job.key,t=job.start,sites=sites,used=false}
         self:online_dns_learn(tid,job.key,text,job.start)
       end
@@ -7012,6 +7027,10 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
     for _,job in pairs(jobs) do self.jlate[#self.jlate+1]=job.path end
     self.ojob={};jobs=self.ojob
   end
+  local pact
+  for _,x in ipairs(type(model)=='table' and model.channels or {}) do if x.role=='pair' then pact=x.active;break end end
+  local cp=pact and (probes or {})[pact] or nil
+  local dark=not (type(cp)=='table' and cp.ok==true)  -- a13-151 (see py)
   for tid,job in pairs(jobs) do  -- (1) the map's own checks
     local late=now-job.start>OL.JOB_MAX or now<job.start
     local cur=tun[tid]
@@ -7021,11 +7040,13 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
     else
       os.remove(job.path);os.remove(job.path..'.tmp')
       jobs[tid]=nil
-      if not (late or cur==nil or cur[2]~=job.idn) then
-        local sites=Judge.web_parse(text,job.only)
+      local sites=Judge.web_parse(text,job.only)
+      local proven=job.pin==true and Judge.addr_proven(text)
+      if not dark and carriers[tid] and cur~=nil and cur[2]==job.idn and late and OL.usable(now-job.start,sites,job.only,proven) then self.lateyes=self.lateyes or {};self.lateyes[tid]=true end  -- a13-151 (see py)
+      if cur~=nil and cur[2]==job.idn and (OL.usable(now-job.start,sites,job.only,proven,dark) or (sites==nil and not late)) then  -- a13-151 (see py)
         if sites~=nil then self:online_dns_learn(tid,tostring(cur[1])..'#'..tostring(cur[2]),text,job.start) end  -- a13-142 F1 (see py)
         OL.note(m,tid,tid,cur[3],cur[2],job.only~=nil and 'light' or 'full',sites,self:judge_rx10(tid,now),job.start,
-          job.pin==true and Judge.addr_proven(text))
+          proven)
       end
     end
   end
@@ -7033,7 +7054,7 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
     local cur=tun[tid]
     if cur~=nil and not r.omap and r.key==tostring(cur[1])..'#'..tostring(cur[2]) then
       r.omap=true
-      OL.note(m,tid,tid,cur[3],cur[2],'full',r.sites,self:judge_rx10(tid,now),r.t)
+      if OL.usable(now-r.t,r.sites,nil,false,dark) then OL.note(m,tid,tid,cur[3],cur[2],'full',r.sites,self:judge_rx10(tid,now),r.t) end  -- a13-151 (see py)
     end
   end
   OL.prune(m,tids)
@@ -7079,7 +7100,7 @@ function App:online_tick(probes,items,kpeers,now,wan_down,carriers,ovdevs,model,
       if kind=='light' then only=OL.light_site(m,tid) end
       local cached=Judge.dns_known(self.jlast_ip,(self.jdns or {})[tid],tostring(x[1])..'#'..tostring(x[2]),now)
       local pin=only==nil and self:pin_case(model,st,probes,tid,now)
-      local path=self:judge_spawn(tid,Judge.web_script(x[1],self.settings.dns_port,nil,cached,only,pin and self.settings.probe_targets or nil))
+      local path=self:judge_spawn(tid,Judge.web_script(x[1],self.settings.dns_port,nil,cached,only,only==nil and self.settings.probe_targets or nil))  -- a13-152: every full check (see py)
       if path~=nil then
         jobs[tid]={idn=x[2],start=now,path=path,only=only,pin=pin}
         n=n+1
@@ -7254,6 +7275,23 @@ function App.reserve_held(m,out)  -- a13-149 (Codex r6 #1, see py)
   end
   return m
 end
+function App:dns_follow(st,lanes)  -- a13-152: the module DNS follows the provider move in the same tick (see py)
+  local m=self.moved
+  self.moved=nil
+  if m==nil then return end
+  local _f,m2=self:prov_attach(m,Mo.effective(m),st)
+  self:dns_ensure(Mo.hold_view(m2,Ctl.hold_out(st),self:ovpn_countries()),lanes)
+end
+function App:wan_seen(probes)  -- a13-152: a tunnel that answers in two ticks running = the line is there (see py)
+  local up=self:wan_up()
+  local through=false
+  for tid,p in pairs(probes) do
+    if type(p)=='table' and p.ok==true and p.passive~=true and p.held~=true and p.skip~=true and (type(p.rtt)=='number' or self.ov[tid]~=nil) then through=true end
+  end
+  if up or not through then self.wan_thru=0 else self.wan_thru=(self.wan_thru or 0)+1 end
+  if self.wan_thru>=2 then return true end
+  return up
+end
 function App:prov_move(full,act,st,now,cfg)
   local m2=full
   if act['do']=='tier' then m2=Mo.switch_tier(full,act.channel,act.tunnel) end
@@ -7274,7 +7312,7 @@ function App:prov_move(full,act,st,now,cfg)
   local res=self:converge(m3,self:want(m3),'switch',nil,adevs,hs,radd)
   local ok=res~=nil and res.phase=='COMMITTED'
   self.prov_ok=ok
-  if ok and act['do']=='tier' then self:save_model(m3) end
+  if ok and act['do']=='tier' then self:save_model(m3);self.moved=m3 end
   if ok and act['do']=='tier' and act.tier=='reserve' and type(st.prov)=='table' then st.prov.try_to=nil end  -- a13-150 (Codex r4 B1, see py)
   if ok and act['do']=='tier' and act.tier=='primary' and act.why~='hold' and act.lane~=true then
     self:reserve_wait_drop(m3,act.channel,(by_id(full.channels or {},act.channel) or {}).active)  -- a13-150 (review 2, R2-3; Codex r3 A1, see py)
@@ -9809,11 +9847,12 @@ function App:cmd_tick()
   -- a12-89: never the target of a move back (see py / ov_ctl _gone); `gone` from above
   if #gone>0 then facts.gone=gone end
   local holds=self:manual_holds(model,(st.bridge or {}).from)  -- M7 (see py)
+  self:bridge_owner(model,st)
   if next(holds)~=nil then facts.manual=holds end  -- the owner's choice of a channel member holds the channel
   local all_ok=true
   for _,tid in ipairs(order) do if probes[tid]~=nil and not probes[tid].ok then all_ok=false end end  -- X1: py all(probes.values())
   local wan=nil
-  if not all_ok then wan=self:wan_up() end
+  if not all_ok then wan=self:wan_seen(probes) end
   self:nl_observe(model,probes,st,wan,now,synced)  -- a12-111 stick week: the loss recorder only reads (see py; never raises)
   local act
   for _,c in ipairs(model.channels) do  -- a12-111: the reserve tier's facts (see py)
@@ -9920,17 +9959,20 @@ function App:cmd_tick()
     end
   elseif act['do']=='tier' or act['do']=='keep' then  -- a12-111 item 31: the provider move / the reserve's kept tunnel (see py)
     st=self:prov_move(full,act,st,now,cfg)
+    self:dns_follow(st,lanes)
   elseif act['do']=='switch' and act.tier=='reserve' then
     local a3={}
     for k,v in pairs(act) do a3[k]=v end
     a3['do']='tier'
     st=self:prov_move(full,a3,st,now,cfg)
+    self:dns_follow(st,lanes)
   elseif act['do']=='switch' then
     local m2=Mo.switch_member(full,act.channel,act.tunnel)
     -- stage A: the emergency switch never waits for a lane (or any other) tunnel's handshake
     local res=self:converge(m2,self:want(m2),'switch',nil,Mo.others_async(m2,act.tunnel))
     local ok=res~=nil and res.phase=='COMMITTED'
     if ok then self:save_model(m2) end
+    if ok and act.leave~=nil and (self.sigsite or {})[act.from]~=nil then self.sigsite[act.from]=true end  -- a13-152 (Codex r1 1, see py)
     if ok and act.owner==true then self:set_manual(m2,act.channel,act.tunnel) end  -- a13-150 (Codex r2 A1, see py)
     local verdict=ok;if res==nil then verdict=nil end  -- A81-07: no plan (kernel unread) = no verdict
     st=PC.after_tier(st,act,verdict,now,cfg)
@@ -10026,8 +10068,11 @@ function App:cmd_tick()
     if pcall(E.write_json,self:p('rank.json'),st.rank,true) then self.rank_saved=now end
   end
   -- stage A (№2): the next tick's lateness is measured from the END of this one
+  if self.sigback~=nil then H.signal_back(hf,self.sigback[1],self.sigback[2],self.ctx:clock());self.sigback=nil end  -- a13-151 (see py)
+  for x,ran in pairs(self.sigsite or {}) do if not ran then H.signal_unused(hf,x) end end
+  self.sigsite={}
   local hw={h=H.tick_end(h,self.ctx:clock()),notes=notes}
-  for _,x in ipairs({'q','qs','tp','sig','once'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
+  for _,x in ipairs({'q','qs','tp','sig','once','again','back'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
   E.write_json(self:r('health.json'),hw,false)
   return code
 end
@@ -10069,6 +10114,7 @@ end
 function App:run_action(model,act,st,now,cfg,async)
   local code=act.code
   local tid=act.tunnel
+  if act.signal and (self.sigsite or {})[tid]~=nil then self.sigsite[tid]=true end  -- a13-151 (see py)
   local dev=by_id(model.tunnels,tid).dev
   local fields={{'tunnel',tid}}
   if act.lane then fields[#fields+1]={'lane',act.channel} end
@@ -10120,6 +10166,7 @@ function App:run_action(model,act,st,now,cfg,async)
   elseif not good and self:wan_up()==false then judged=nil end  -- owner decision 21.11 #11: never while the WAN is down
   local a2={}
   for kk,v in pairs(act) do a2[kk]=v end
+  if not good and res~=nil and act.signal and (self.sigsite or {})[tid]~=nil then self.sigback={tid,by_id(model.tunnels,tid).active} end  -- a13-151 (see py)
   if not good and res~=nil then a2.failed_now=true end  -- a72d O6: judged or not, the next pick skips it (ov_ctl.after)
   if good and last and type(last[2])=='number' then a2.hs_s=last[2] end  -- a12-73: seconds to the first handshake -> speed table
   if not good and last then a2.silent=last[2];a2.diag=last[4] end  -- stage A: silent seconds (T2) + diagnosis (T3)
@@ -11274,7 +11321,13 @@ function App:cmd_switch(cid,tid)
   end
   if code==C('OWN-PLAN-NOOP') then  -- a13-150 F19: the carrier itself takes back a command that still waits (see py)
     local raw=E.read_json(self:p('manual.json'))
-    if type(raw)=='table' and raw[cid]~=nil and raw[cid]~=tid then self:set_manual(model,cid,tid) end
+    local ctl=E.read_json(self:r('ctl.json'))
+    local bridged=false
+    if type(ctl)=='table' and type(ctl.bridge)=='table' then
+      for _,c in ipairs(model.channels or {}) do if c.id==cid and c.role=='pair' then bridged=true end end
+    end
+    -- a13-152 (L-29 b): the bridge ends too, the LAN stays here (see py)
+    if bridged or (type(raw)=='table' and raw[cid]~=nil and raw[cid]~=tid) then self:set_manual(model,cid,tid) end
     self:owner_walk_end()
   end
   if code~=C('OWN-CHANNEL-SWITCH') then return self:say(code,{{'channel',cid},{'to',tid}}) end
@@ -12731,6 +12784,7 @@ function App:servers_view()
     ping=self:ping_read(now),login=login,ovpn_cfg=self.settings.ovpn,ovpn_ca=ovca,
     prov=type(ctl)=='table' and ctl.prov or nil,prov_cfg=self.settings,ovpn_acct=self:ovpn_acct_ids(),ovpn_need=E.read_json(self:r('ovpn-need.json')),
     loss=LD.read(self),loss_bad=self.settings.loss_bad,loss_stale=LS.stale_s(LS.every(self.settings.loss_every))})  -- a12-112 loss: the page's loss / rtt (see py)  -- a12-111 onesession: n of m sessions (see py)  -- a12-111 item 31: the reserve provider block (see py)  -- a12-111: the account's pace as the executor uses it
+  ST.overlay(v,self:_state_rpc({}))  -- a13-152 «единое ядро»: what WORKS comes from the one served state (see py)
   v.done=true
   return v
 end
@@ -13559,9 +13613,11 @@ function App:state_inputs(st,model,source)
   local ovh,seen={},{}
   for _,e in ipairs(I.ov_entries(model)) do
     for _,s in ipairs(I.ov_hosts(e)) do
-      if type(s.id)=='string' and not seen[s.id] then
-        seen[s.id]=true
-        ovh[#ovh+1]={id=s.id,entry=e.id,name=s.label or s.name,host=s.host,port=s.port,proto=s.proto,country=s.country,enabled=PF.on(s)}
+      if type(s.id)=='string' and seen[s.id] then
+        local en=seen[s.id].entries;en[#en+1]=e.id  -- a13-152 (Codex r1 4, see py)
+      elseif type(s.id)=='string' then
+        ovh[#ovh+1]={id=s.id,entries={e.id},entry=e.id,name=s.label or s.name,host=s.host,port=s.port,proto=s.proto,country=s.country,enabled=PF.on(s)}
+        seen[s.id]=ovh[#ovh]
       end
     end
   end
@@ -13652,12 +13708,27 @@ function App:state_publish(force,sig)  -- F15: at most every MIN_GAP s; between 
     self.status_only=false
     if not okb then error(s,0) end
     E.write_json(self:r(App.STATE_FILE),s,false)
+    self:core_check(s,now)
   end)
   if not ok then
     self.state_sig_last=nil  -- a13-137 (Nano a137fix X2): a failed write is no publication - the next loop past MIN_GAP writes again
     self:usb_internal('state',err)
   end
   return ok
+end
+App.CORE_AGAIN=3600
+function App:core_check(s,now)  -- a13-152: two states running contradict themselves the same way (see py core_check)
+  local bad=((s.meta or {}).check or {}).bad or {}
+  local key=table.concat(bad,',')
+  local was=self.core_bad or ''
+  self.core_bad=key
+  if key=='' or key~=was then return end
+  local keep={}
+  for k,t in pairs(self.core_said or {}) do if now-t>=0 and now-t<App.CORE_AGAIN then keep[k]=t end end
+  self.core_said=keep
+  if keep[key]~=nil then return end
+  keep[key]=now
+  self:say(C('OWN-CORE-CHECK'),{{'rules',key}})
 end
 function App:state_daemon_alive()  -- the pid the daemon wrote is a live module daemon (daemon_alive: its cmdline, never a reused pid)
   return self:daemon_alive(E.read_json(self:r('daemon.pid')))

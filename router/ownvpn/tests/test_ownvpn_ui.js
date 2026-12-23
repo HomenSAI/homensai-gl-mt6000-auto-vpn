@@ -18,7 +18,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let n=0;
 for(const lang of ['ru','en']){
   const t=(ru,en)=>lang==='ru'?ru:en;
-  const ov=box.ovCreate({t,esc});
+  const ov=box.ovCreate({t,esc,lastCode:()=>'VPN-OWN-051'});  // a13-152: the last event is the newest one of the state, never the constant code of the status
   // the warning is the module's own text and version (ov_mode.WARNING via the shared cases b1)
   assert.strictEqual(box.OV_WARNING.version,cases.warning_version);
   assert.strictEqual(box.OV_WARNING[lang],cases.warning[lang]);

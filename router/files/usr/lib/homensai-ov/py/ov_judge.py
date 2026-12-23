@@ -132,14 +132,14 @@ def web_script(dev, dns_port, tmo=WEB_TMO, cached=None, only=None, addrs=None):
 
 def web_parse(text, only=None):
     """-> {'ok': sites that gave their own page, 'net': sites that failed on the network, 'asked': 6, 'dns': sites without an address
-    (only when > 0), 'cache_hits', 'addr' / 'addr_net': known addresses asked / without any reply (only when asked)} | None (not every site
+    (only when > 0), 'cache_hits', 'addr' / 'addr_net': known addresses asked / without any reply (only when asked), 'addr_ok': replied with a valid certificate (> 0)} | None (not every site
     reported once,
     or one site reported twice differently: the check did not run - unknown). only = the index of the one site of a light check
     (ov_online): asked 1, every other site's line is ignored"""
     if only is not None and not (_num(only) and 0 <= only < len(SITES) and int(only) == only):
         return None
     want = {h: w for h, _p, w, _m in (SITES if only is None else (SITES[int(only)],))}
-    seen, hits, addr = {}, set(), {}
+    seen, hits, addr, bad = {}, set(), {}, set()
     for ln in str(text or '').splitlines():
         m = LINE.match(ln.strip())
         if m and m.group(1) in want:
@@ -151,6 +151,8 @@ def web_parse(text, only=None):
         elif ADDR_LINE.match(ln.strip()):
             a = ADDR_LINE.match(ln.strip())
             addr[a.group(1)] = a.group(2) == '28' and addr.get(a.group(1), True)
+            if a.group(2) != '0':
+                bad.add(a.group(1))
     if len(seen) < len(want):
         return None
     out = {'ok': sum(1 for h, c in seen.items() if c == want[h]), 'net': sum(1 for c in seen.values() if c == '000'),
@@ -163,6 +165,8 @@ def web_parse(text, only=None):
         out['dns'] = dns
     if addr:
         out['addr'], out['addr_net'] = len(addr), sum(addr.values())
+        if len(addr) > len(bad):  # a13-152: addresses that replied over HTTPS with a valid certificate (ov_online.note)
+            out['addr_ok'] = len(addr) - len(bad)
     return out
 
 

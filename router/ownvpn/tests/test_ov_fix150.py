@@ -135,7 +135,7 @@ class M1(Case):
             for rc, silent in ((28, 2), (0, 0), (52, 0), (7, 0)):
                 out = subprocess.check_output(['sh', '-s'], input=script, text=True, timeout=20,
                                               env=dict(os.environ, PATH=d + os.pathsep + os.environ['PATH'], RC=str(rc)))
-                self.assertEqual(ov_judge.web_parse(out), {'ok': 0, 'net': 0, 'asked': 6, 'dns': 6, 'addr': 2, 'addr_net': silent})
+                self.assertEqual(ov_judge.web_parse(out), dict({'ok': 0, 'net': 0, 'asked': 6, 'dns': 6, 'addr': 2, 'addr_net': silent}, **({} if rc else {'addr_ok': 2})))
 
     def test_daemon_twins(self):
         """judge_tick of both daemons: the verdict needs 10 s without one received byte, counted since before the check began"""

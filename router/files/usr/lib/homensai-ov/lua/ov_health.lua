@@ -323,6 +323,33 @@ function M.site_uncount(memo,tid)  -- a13-145 (Codex 145 r2 H2, see py)
   if type(r)=='table' and #r==3 and fin(r[3]) then m[tid]={r[1],r[2],math.max(0,math.floor(r[3])-1)} end
   return m
 end
+M.AGAIN_MAX=30
+M.AGAIN_TRIES=5
+function M.signal_unused(hf,tid)  -- a13-151 (see py)
+  if type(hf.sig)=='table' and #hf.sig>0 then
+    local s={}
+    for i=1,#hf.sig-1 do s[i]=hf.sig[i] end
+    hf.sig=s
+  end
+  hf.qs=M.site_uncount(hf.qs,tid)
+end
+function M.signal_back(hf,tid,sid,now)  -- a13-151 (see py)
+  local back={}
+  for _,x in ipairs(type(hf.back)=='table' and hf.back or {}) do if fin(x) and now-x>=0 and now-x<3600 then back[#back+1]=x end end
+  if #back>=M.AGAIN_TRIES then return end
+  back[#back+1]=now
+  hf.back=back
+  M.signal_unused(hf,tid)
+  hf.again={tid,sid,now}
+end
+function M.site_again(hf,tid,sid,carrier,ok,ready,now)  -- a13-151 (see py)
+  local a=hf.again
+  if type(a)~='table' or #a~=3 or a[1]~=tid then return false end
+  if a[2]~=sid or not fin(a[3]) or now-a[3]<0 or now-a[3]>M.AGAIN_MAX or carrier~=true or (ready~=false and ready~=nil) then hf.again=nil;return false end
+  if ok~=true or ready~=false then return false end
+  hf.again=nil
+  return true
+end
 function M.quality_keep(q,tids)
   local o={}
   if type(q)~='table' then return o end

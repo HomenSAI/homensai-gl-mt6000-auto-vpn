@@ -78,7 +78,7 @@
     "router/vendor_diagnostics.inc.js": "f20739cf638fc58182bfe07168139e78f5d9fe53947def6b41b9ceb9d0f675bb",
     "router/viewport_state.inc.js": "42c3bbf8b69d69a0058ac089ed455ff05fc00a73c7adfa80d6ab1280bcdfdb1b",
     "scripts/sync-documentation.py": "96d0d48ddc5a32f4ba73c21bcfcc017bf7e251e821146c44fcfbed18d24a9cec",
-    "vendor/errors/errors.lock": "6394d2019712d01c01abf1fe30a3e2932f5c5cb95686394a9d45d63772188616"
+    "vendor/errors/errors.lock": "7fa71828b19231fc058980a3b63a6f5cf4cbcce784b064fee2af37c6beab6d9b"
   },
   "outputs": {
     "docs/TRAINING.en.md": "69091bcc4a14c4466e0eff40e7c74fb97bfe2d5ed0b31731686b4c3889adb857",
@@ -91,6 +91,6 @@
     "docs/AI-LAN.ru.md": "6c9b42872e2c7aeefb8175073ded17acf330bd18f331f0694a535fe15825d2f7",
     "docs/INSTALL.ru.md": "551283288ab1c10df006eab6c4cb9b0fa0394bae7ec622a659c65d4c3438a38b",
     "docs/BUILTIN-HELP.ru.md": "d1fdd4368200ae431a9f0a8e03529a886d5f0fd0eb149558d4f0abd524dd55b0",
-    "docs/ERROR_CODES.md": "2099bd3681e585f6033b3b559926a22957581edad55768c4ffc107b934ba87d5"
+    "docs/ERROR_CODES.md": "9ba9e554551be689af018c293a541021da0c1d90a368a3d823badc4b8cf1da05"
   }
 }

@@ -357,7 +357,7 @@ function fwRecheck(){
 }
 /* live parts: the bindings of views.paintLive (one snapshot per paint) */
 B['sh.nodata']=function(){return fwBanner()+shNodata();};B['sh.state']=shStateHTML;B['sh.bandr']=shBandRight;B['sh.pair']=shPair;B['sh.events']=function(){return shEvents('a');};B['sh.events.d']=function(){return shEvents('d');};
-B['sh.day']=shDay;B['sh.trans']=shTrans;B['sh.lines']=shLines;B['sh.hlamps']=shHlamps;B['sh.mode']=shMode;B['sh.srv']=function(){return shServerLists();};
+B['sh.lastcode']=ovLastCode;B['sh.core']=function(){return esc(ovCoreLine());};B['sh.day']=shDay;B['sh.trans']=shTrans;B['sh.lines']=shLines;B['sh.hlamps']=shHlamps;B['sh.mode']=shMode;B['sh.srv']=function(){return shServerLists();};
 
 /* a12-111 rc2 indicators (owner 01.12 ~17:15): «Режимы и настройки» (ui/indicators.js) right under the state band (Ф-5) / the state card (Ф-1) */
 function pageHome(){
@@ -716,7 +716,7 @@ function ssetMode(){
   var s=S0(),b=s.band||{},st=(typeof ovSt==='function'&&ovSt())||{};
   var state='<section class="card" data-sv-state><h2>'+t('Состояние модуля','Module state')+'</h2><div class="shst">'+lampI(s.src==='none'?'n':b.lamp)+' <b>'+esc(b.title||'—')+'</b></div>'+
     (b.code?'<div class="small mt5">'+codeFull(b.code)+'</div>':'')+(b.prot?'<div class="small mute mt5">'+esc(b.prot)+'</div>':'')+
-    '<dl class="kv small mt8"><dt>'+t('Режим','Mode')+'</dt><dd>'+esc(({on:t('включён: ведёт модуль','on: the module runs VPN'),off:t('выключен: ведёт GL','off: GL runs VPN'),enabling:t('включается','switching on'),restoring:t('возврат к GL','back to GL')})[st.mode]||st.mode||'—')+'</dd><dt>'+t('Последний код','Last code')+'</dt><dd>'+(codeOk(st.code)?codeFull(st.code):'—')+'</dd></dl>'+
+    '<dl class="kv small mt8"><dt>'+t('Режим','Mode')+'</dt><dd>'+esc(({on:t('включён: ведёт модуль','on: the module runs VPN'),off:t('выключен: ведёт GL','off: GL runs VPN'),enabling:t('включается','switching on'),restoring:t('возврат к GL','back to GL')})[st.mode]||st.mode||'—')+'</dd><dt>'+t('Последний код','Last code')+'</dt><dd data-b="sh.lastcode">'+ovLastCode()+'</dd><dt>'+t('Ядро данных','Data core')+'</dt><dd data-core-line data-b="sh.core">'+esc(ovCoreLine())+'</dd></dl>'+
         (st.mode?'<details class="evdev small"><summary>'+t('★ для разработчиков','★ for developers')+'</summary><span class="mono tiny mute" data-mode-raw>mode='+esc(st.mode)+'</span></details>':'')+
     '<p class="mt8"><button type="button" class="btn sm" data-act="ownvpn">'+t('Окно «Свой VPN»: все значения модуля','The «Own VPN» window: all module values')+'</button> <button type="button" class="btn sm danger" data-act="restore">'+t('Вернуть как было…','Restore as it was…')+'</button></p>'+
     '<p class="tiny mute" data-restore-note>'+t('«Вернуть как было» восстанавливает настройки GL до установки и перезагружает роутер; пока «Свой VPN» включён, он отказывает (PREINSTALL-RESTORE-OWN-MODE-ON): сначала «GL».','«Restore as it was» brings back the GL settings from before the installation and reboots the router; while «Own VPN» is on it refuses (PREINSTALL-RESTORE-OWN-MODE-ON): first «GL».')+'</p>'+

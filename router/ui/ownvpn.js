@@ -113,7 +113,7 @@ function ovCreate(c){
     return h;
   }
   function memberRow(tid,m){
-    var v=m.connecting?'connecting':m.verdict;
+    var v=(c.tunState&&c.tunState(tid))||(m.connecting?'connecting':m.verdict);  // a13-152: the verdict of the one state, as on every page
     var held=m.held&&typeof m.held==='object'?Object.keys(m.held).sort():[];
     return '<tr><td class="mono">'+esc(tid)+'</td><td>OpenVPN</td><td class="mono">'+esc(m.dev||'—')+'</td><td class="mono">'+esc(m.host||'—')+'</td>'+
       '<td>'+(VERDICT[v]?tr(VERDICT[v]):esc(v||'—'))+'</td><td>'+(m.code?codeLine(m.code):'—')+'</td>'+
@@ -189,7 +189,7 @@ function ovCreate(c){
       (gf.changed===true?'; '+t('файлы профилей GL изменились','the GL profile files changed'):'')+
       (gf.hotplug===true?'; '+t('хотплаг GL 99-vpn-client-tunnel-switch на месте (при включённом режиме модуль убирает его и возвращает при возврате GL)','the GL hotplug 99-vpn-client-tunnel-switch is in place (while the mode is on the module moves it out and puts it back on the return to GL)'):'')+
       ((gr.length||gf.changed===true||gf.hotplug===true)&&st.mode==='on'?' '+codeLine('VPN-OWN-152'):'')+'</p>';
-    if(st.code)h+='<p>'+t('Последнее событие: ','Last event: ')+codeLine(st.code)+'</p>';
+    var le=c.lastCode?c.lastCode():null;if(le)h+='<p>'+t('Последнее событие: ','Last event: ')+codeLine(le)+'</p>';
     return h;
   }
   // a12-82 (Fable -81 L2/L3/L7/R6; owner 26.11 «спокойный набор»): the bridge's own values - module settings (ov_stops rules); a12-94 (owner

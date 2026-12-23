@@ -572,6 +572,10 @@ def _silent(s, c, dark, lit=None, f=None, ovids=()):
         for sid, t in row.items():
             if isinstance(sid, str) and sid and _num(t) and t >= lo(m) and still.get(sid) == t:  # Codex 148 r1 #4: that very failure
                 seen.add(sid)
+        pb = (s.get('psil') if isinstance(s.get('psil'), dict) else {}).get(m)
+        for sid, t in (pb if isinstance(pb, dict) else {}).items():  # a13-152: a bridge probe found it silent in this outage (ov_ctl.after)
+            if isinstance(sid, str) and sid and _num(t) and t >= lo(m):
+                seen.add(sid)
     n = len(seen)
     ff = f if isinstance(f, dict) else {}
     sil = ff.get('ovpn_silent') if isinstance(ff.get('ovpn_silent'), dict) else {}
@@ -920,7 +924,9 @@ def _on_primary(model, c, r, s, prov, act, P, pp, rp, rst, rcfg, fp, fr, now, cc
     # (provider_bridge_silent, on by default): the stand 20.12 - 8 NordVPN servers in a row gave no handshake for ~3 min while only one
     # address was blocked, the LAN waited 118 s for the 60-s timer
     if dark and pc['provider_bridge'] == 1 and ccfg['bridge'] == 'on' and _num(prov.get('dark')) and \
-            all(_dead(s, m, need) for m in c.get('members') or []) and _auto_ok(s, fp, now, ccfg):  # a13-149 r3 (Codex golden #11)
+            all(_dead(s, m, need) for m in c.get('members') or []) and _auto_ok(dict(s, wan_up=None), fp, now, ccfg):  # a13-149 r3 (Codex golden #11)
+        # a13-152 (audit LA-1): the 180 s after the line came back forbade the bridge onto a CONFIRMED reserve (181 s of a dark LAN instead of
+        # 17); the window protects the main servers from verdicts, a bridge judges nobody
         dk = prov['dark']
         quiet = _silent(s, c, dk, prov.get('lit'), fp, ovids) if pc['provider_bridge_silent'] == 1 else 0
         if now - dk >= pc['provider_bridge_after'] or quiet >= SILENT_N:

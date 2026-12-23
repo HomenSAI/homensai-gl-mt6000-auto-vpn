@@ -14,6 +14,7 @@ M.MIN_GAP=3
 M.DEAD_N=2
 M.TAIL=40
 M.SILENT_NAMES=20
+M.GAP_SLACK=30  -- a13-152 (see py)
 local OV_META={held=true,soft=true,next=true,now=true}
 local PROV_TITLE={nordvpn='NordVPN',proton='Proton',mullvad='Mullvad'}
 local RET={['VPN-OWN-001']=true,['VPN-OWN-058']=true,['VPN-OWN-139']=true,['VPN-OWN-144']=true,['VPN-OWN-145']=true,['VPN-OWN-163']=true,['VPN-OWN-325']=true}
@@ -92,6 +93,7 @@ local function tunnels(st)
 end
 local function members(st)
   local out={}
+  if st.mode=='off' then return out end  -- a13-152 (Codex r2 10, see py)
   for k,v in pairs(d(st.ovpn)) do if not OV_META[k] and type(v)=='table' then out[k]=v end end
   return out
 end
@@ -298,6 +300,32 @@ local function sites_fact(inp,sid,tid)
   return {state=best.state,ok=nn(best.ok),asked=nn(best.asked),kind=nn(best.kind),at=nn(best.at),age=nn(best.age),fresh=best.fresh}
 end
 
+local function connected(m,h)  -- a13-152 (Codex r2 12): the address, the port and the protocol (see py _connected)
+  m=d(m)
+  if not str(m.host) or ip_(m.host)~=h.host then return false end
+  local w=m.now
+  if not (type(w)=='table' and #w==3 and num(w[2]) and str(w[3])) then return true end
+  local p1,q1=PF.probe_ep({host=h.host,port=w[2],proto=w[3]})
+  local p2,q2=PF.probe_ep(h)
+  return p1==p2 and q1==q2
+end
+local function count_of(servers,tid)  -- a13-152: the ONE count of a tunnel's servers (see py _count)
+  local out={n=0,alive=0,unchecked=0,dead=0,off=0}
+  if not str(tid) then return out end
+  for _,r in ipairs(servers) do
+    local has=r.tunnel==tid
+    for _,x in ipairs(l(r.tunnels)) do if x==tid then has=true end end
+    if has then
+      if r.state=='off' then out.off=out.off+1
+      else
+        out.n=out.n+1
+        if r.state=='alive' or r.state=='unchecked' or r.state=='dead' then out[r.state]=out[r.state]+1 end
+      end
+    end
+  end
+  return out
+end
+
 function M.main_wg_off(inp,pair)  -- a13-144 E: every server row of the pair's members switched off (see py main_wg_off)
   local st=d(inp.st)
   local ch=nil
@@ -328,13 +356,17 @@ local function servers_of(inp,pair)
       local sid=s.id
       local act={}
       for _,k in ipairs(sorted_keys(tun)) do if tun[k].server==sid then act[#act+1]=k end end
+      if #act>1 then
+        local rk={carrier=0,reserve=1,lane=2}  -- a13-152 (see py ROLE_RANK)
+        table.sort(act,function(a,b) local x,y=rk[roles[a]] or 3,rk[roles[b]] or 3;if x~=y then return x<y end;return a<b end)
+      end
       local tid=act[1] or s.tunnel
       local state,why
       local off=s.usable==false or s.enabled==false
       if off and act[1] then state=verdict_of(st,act[1],need,d(inp._ready).items) why='disabled'  -- a13-144 E (see py)
       elseif off then state,why='off','disabled'
+      elseif act[1] then state,why=verdict_of(st,act[1],need,d(inp._ready).items)  -- a13-152: it STANDS on a tunnel - that verdict (see py)
       elseif num(blocked[sid]) and (not num(clock) or blocked[sid]>clock) then state,why='paused','held'
-      elseif act[1] then state,why=verdict_of(st,act[1],need,d(inp._ready).items)
       else
         local w=warm[sid]
         local has=type(w)=='table' and next(w)~=nil
@@ -349,7 +381,7 @@ local function servers_of(inp,pair)
       rows[#rows+1]={id=sid,name=s_(s.name) or s_(s.host) or sid,host=nn(s_(s.host)),proto='wg',
         provider=nn(str(tid) and prov_title(inp,tid) or nil),country=nn(s_(s.country)),tunnel=nn(str(tid) and tid or nil),
         tunnels=(type(s.tunnels)=='table' and #s.tunnels>0) and s.tunnels or NULL,
-        role=(act[1] and roles[act[1]]) or 'spare',state=state,why=nn(why),since=nn(since),
+        role=(act[1] and roles[act[1]]) or 'spare',stands=act[1]~=nil,state=state,why=nn(why),since=nn(since),
         facts={icmp=nn(icmp(inp,s.host)),tunnel=nn(act[1] and tunnel_fact(st,act[1]) or nil),probe=NULL,sites=sites_fact(inp,sid,nil)}}
     end
   end
@@ -357,22 +389,31 @@ local function servers_of(inp,pair)
   local held=d(d(st.ovpn).held)
   for _,h in ipairs(l(inp.ovh)) do
     if type(h)=='table' and str(h.id) then
-      local tid=h.entry
+      local tid,cur=h.entry,false  -- a13-152 (Codex r1 4): the profile that is connected to this address now (see py)
+      local best=nil
+      local ents=l(h.entries)
+      if ents[1]==nil then ents={h.entry} end
+      for i,x in ipairs(ents) do
+        local y=d(str(x) and mem[x] or nil)
+        if connected(y,h) then
+          local k=(y.verdict=='alive' and 0 or 1000)+(({carrier=0,reserve=1,lane=2})[roles[x]] or 3)*100+i
+          if best==nil or k<best then best=k;tid=x;cur=true end
+        end
+      end
       local m=d(str(tid) and mem[tid] or nil)
-      local cur=str(m.host) and ip_(m.host)==h.host
       local hd,mh=held[h.host],d(m.held)[h.host]
       local pr=probe(inp,h)
       local state,why
       if h.enabled==false then state,why='off','disabled'
+      elseif cur and (m.verdict=='alive' or m.verdict=='dead' or m.connecting==true) then state,why=verdict_of(st,tid,need)
       elseif (type(hd)=='table' and num(hd[1]) and (not num(clock) or hd[1]>clock)) or (num(mh) and (not num(clock) or mh>clock)) then
         state,why='paused','held'
-      elseif (cur and (m.verdict=='alive' or m.verdict=='dead')) or (cur and m.connecting==true) then state,why=verdict_of(st,tid,need)
       else state,why=probe_state(inp,pr) end
       local since=nil
       if cur and state=='alive' then since=wall_of(inp,ok_since(st,tid)) end
       rows[#rows+1]={id=h.id,name=s_(h.name) or s_(h.host) or h.id,host=nn(s_(h.host)),proto='ovpn',
         provider=nn(str(tid) and prov_title(inp,tid) or nil),country=nn(s_(h.country)),tunnel=nn(str(tid) and tid or nil),
-        role=(cur and roles[tid]) or 'spare',state=state,why=nn(why),since=nn(since),
+        role=(cur and roles[tid]) or 'spare',stands=cur,tunnels=#ents>1 and ents or NULL,state=state,why=nn(why),since=nn(since),
         facts={icmp=nn(icmp(inp,h.host)),tunnel=nn(cur and tunnel_fact(st,tid) or nil),probe=nn(pr),
           sites=(cur and str(tid)) and sites_fact(inp,nil,tid) or NULL}}
     end
@@ -435,6 +476,19 @@ local function pair_ids(inp)
     if string.sub(m,1,1)~=string.sub(car or ' ',1,1) and (cp==nil or proto_of(st,m)~=cp) then res=m;break end
   end
   if res==nil and others[1] then res=others[1] end
+  if d(st.providers).state=='carrying' and car~=nil then  -- a13-152: any tunnel of the main provider that answers = available (see py)
+    local pv=d(inp.prov)
+    local main={}
+    for _,m in ipairs(others) do if pv[m]~=pv[car] then main[#main+1]=m end end
+    if #main==0 then main=others end
+    local hit=nil
+    for _,want in ipairs({{alive=true},{checking=true,wait_sites=true,unchecked=true}}) do
+      for _,m in ipairs(main) do
+        if hit==nil and want[(M.verdict_of(st,m,nil,d(inp._ready).items))] then hit=m end
+      end
+    end
+    if hit~=nil then res=hit end
+  end
   return {channel=pc.id,carrier_tid=car,reserve_tid=res}
 end
 
@@ -442,7 +496,7 @@ local function route(inp,tid,servers,lanes_in)
   local st=d(inp.st)
   if not str(tid) then
     return {tunnel=NULL,proto=NULL,state='empty',why='no-member',server=NULL,name=NULL,host=NULL,port=NULL,country=NULL,provider=NULL,
-      since=NULL,facts={tunnel=NULL,icmp=NULL},servers={n=0,alive=0,unchecked=0,dead=0},lane=NULL}
+      since=NULL,facts={tunnel=NULL,icmp=NULL},servers=count_of(servers,nil),lane=NULL}
   end
   local proto=proto_of(st,tid)
   local state,why=verdict_of(st,tid,nil,d(inp._ready).items)
@@ -460,16 +514,11 @@ local function route(inp,tid,servers,lanes_in)
   end
   local row=nil
   for _,r in ipairs(servers) do
-    if r.tunnel==tid and ((sid~=nil and r.id==sid) or (host~=nil and r.host==host)) then row=r;break end
+    if r.tunnel==tid and ((sid~=nil and r.id==sid) or (host~=nil and r.host==host)) then
+      if row==nil or (r.stands==true and row.stands~=true) then row=r end  -- the endpoint it is connected to (see py)
+    end
   end
-  local mine={}
-  for _,r in ipairs(servers) do  -- Codex r6 #13: a server of the pair and of a line (see py)
-    local has=r.tunnel==tid
-    for _,x in ipairs(l(r.tunnels)) do if x==tid then has=true end end
-    if has then mine[#mine+1]=r end
-  end
-  local cnt={n=#mine,alive=0,unchecked=0,dead=0}
-  for _,r in ipairs(mine) do if cnt[r.state]~=nil and r.state~='n' then cnt[r.state]=cnt[r.state]+1 end end
+  local cnt=count_of(servers,tid)
   local lane=nil
   for i,ln in ipairs(lanes_in) do if type(ln)=='table' and ln.tunnel==tid then lane=i;break end end
   local rw=row or {}
@@ -513,7 +562,7 @@ local function lanes_of(inp,servers)
       if isnull(server) then server=nil end
       local name=nil
       for _,r in ipairs(servers) do
-        if r.tunnel==via and server~=nil and (r.id==server or r.host==server) then name=r.name;server=r.id;break end  -- R3: the id (see py)
+        if r.tunnel==via and server~=nil and (r.id==server or (r.host==server and r.stands==true)) then name=r.name;server=r.id;break end  -- R3: the id (see py)
       end
       local h=d(hold[ln.channel])
       local home=l(ln.home)
@@ -525,6 +574,7 @@ local function lanes_of(inp,servers)
         auth_wait_s=auth_wait(st,via,state),
         via={tunnel=nn(via),server=nn(server),name=nn(name),proto=nn(via and proto_of(st,via) or nil),follow=str(fo.via)},
         country=nn(s_(ln.country) or (str(home[1]) and home[1] or nil)),targets={domains=dom,nets=nets},hold=hd,since=nn(since),
+        servers=count_of(servers,tid),  -- a13-152 (see py)
         facts={tunnel=nn(via and tunnel_fact(st,via) or nil)}}
     end
   end
@@ -694,11 +744,22 @@ local function stats24(inp)
   end
   local nl=d(st.netloss)  -- a13-149: the ONE count of the losses (see py)
   if num(nl.day) and num(nl.longest_ds) then
-    out.gaps.n=math.floor(nl.day);out.gaps.longest_s=math.floor(nl.longest_ds/10+0.5)
+    local top,longest=out.gaps.longest_s,math.floor(nl.longest_ds/10+0.5)
+    if not isnull(out.window) and longest>math.max(top,out.down_s)+M.GAP_SLACK then longest=top end  -- a13-152: one account of the breaks (see py)
+    out.gaps.n=math.floor(nl.day);out.gaps.longest_s=longest
     out.gaps.short=num(nl.short) and math.floor(nl.short) or 0;out.gaps.min_s=num(nl.min_s) and math.floor(nl.min_s) or 10
     out.gaps.lanes=num(nl.lanes) and math.floor(nl.lanes) or 0
   end
   out.switch_since=num(d(st.transitions).since) and math.floor(st.transitions.since) or NULL
+  out.unobserved_s=NULL
+  if not isnull(out.window) then
+    if out.gaps.longest_s>out.down_s then  -- a13-152 (see py)
+      out.down_s=out.gaps.longest_s
+      out.observed_s=out.vpn_s+out.down_s
+      out.vpn_pct=math.floor(out.vpn_s*1000/out.observed_s+0.5)/10
+    end
+    out.unobserved_s=math.max(0,86400-out.observed_s)
+  end
   local day=d(d(st.transitions).day)
   if num(day.n) then
     local n=math.floor(day.n)
@@ -776,8 +837,8 @@ end
 function M.build(inp)
   inp=d(inp)
   local st=d(inp.st)
+  inp._ready=ready_of(inp)  -- before the pair: its verdicts read the readiness map
   local pair=pair_ids(inp)
-  inp._ready=ready_of(inp)
   local servers=servers_of(inp,pair)
   local lanes_in={}
   for _,x in ipairs(l(st.lanes)) do if type(x)=='table' then lanes_in[#lanes_in+1]=x end end
@@ -839,9 +900,76 @@ function M.build(inp)
       head.level,head.text,head.text_en='warn',ru,en
     end
   end
+  local t0=out.journal.tail[1]
+  out.last_event=t0 and {code=t0.code,numeric=t0.numeric,t=t0.t,id=t0.id} or NULL
+  local bad=M.audit(out)
+  out.meta.check={ok=#bad==0,bad=bad}
   inp._s24=nil
   inp._ready=nil
   return out
+end
+
+function M.audit(s)  -- a13-152: the state checks itself (see py audit)
+  local bad={}
+  local rows={}
+  for _,r in ipairs(l(s.servers)) do if type(r)=='table' and r.id~=nil then rows[r.id]=r end end
+  local pr=d(s.pair)
+  local car,res=d(pr.carrier),d(pr.reserve)
+  local head=d(s.headline).key
+  if (head=='ok' or head=='bridge') and car.state~='alive' then bad[#bad+1]='headline' end
+  if d(s.internet).lan=='up' and car.state~='alive' then bad[#bad+1]='internet' end
+  local places={{'carrier',car,car.tunnel,car.server},{'reserve',res,res.tunnel,res.server}}
+  for _,ln in ipairs(l(s.lanes)) do places[#places+1]={'lane:'..tostring(ln.id),ln,d(ln.via).tunnel,d(ln.via).server} end
+  for _,p in ipairs(places) do
+    local name,x,tid,sid=p[1],p[2],p[3],p[4]
+    local r=str(sid) and rows[sid] or nil
+    local same=r~=nil and r.tunnel==tid
+    if x.state=='alive' and same and r.state~='alive' then bad[#bad+1]='server:'..name end
+    local c=d(x.servers)
+    if c.n~=nil and (c.alive+c.dead+c.unchecked>c.n or (x.state=='alive' and same and r.why~='disabled' and c.alive<1 and d(x.via).follow~=true)) then bad[#bad+1]='count:'..name end
+  end
+  local d24=d(s.stats24)
+  if type(d24.window)=='table' and (d(d24.gaps).longest_s or 0)>(d24.down_s or 0) then bad[#bad+1]='gaps' end
+  return bad
+end
+
+local LAMP_OF={dead='dead',paused='pause',checking='checking',wait_sites='checking',off='off',unchecked='unknown'}
+function M.overlay(view,state)  -- a13-152: «Серверы и линии» takes what WORKS from the core only (see py overlay)
+  if type(view)~='table' or type(view.servers)~='table' then return view end
+  local s=d(state)
+  local m=d(s.meta)
+  local fresh=m.fresh==true
+  view.core={fresh=fresh,seq=nn(m.seq),made_at=nn(m.made_at),age_s=nn(m.age_s),why=nn(m.stale_reason),stale_after_s=nn(m.stale_after_s)}
+  local rows={}
+  for _,r in ipairs(l(s.servers)) do if type(r)=='table' and str(r.id) then rows[r.id]=r end end
+  for _,r in ipairs(view.servers) do
+    local c=rows[r.id]
+    local stands=(l(r.carries)[1]~=nil and 'carrier') or (l(r.reserves)[1]~=nil and 'reserve') or nil
+    if not fresh then r.state=(r.state=='off') and 'off' or 'unknown'
+    elseif c==nil then if stands then r.state='checking' end
+    elseif stands and c.stands~=true then r.state='checking'
+    elseif c.state=='alive' then r.state=stands or 'alive'
+    else r.state=LAMP_OF[c.state] or 'unknown' end
+  end
+  local lanes={}
+  for _,x in ipairs(l(s.lanes)) do if type(x)=='table' and str(x.id) then lanes[x.id]=x end end
+  for _,ln in ipairs(l(view.lines)) do
+    local x,via
+    if ln.role=='lane' then x=d(lanes[ln.line]);via=d(x.via) else x=d(d(s.pair).carrier);via=x end
+    local why='stale'
+    if fresh then why=nn(x.why) end
+    ln.core={state=fresh and x.state or 'unchecked',why=why,tunnel=nn(via.tunnel),server=nn(via.server),follow=via.follow==true,
+      servers=(type(x.servers)=='table') and x.servers or NULL}
+  end
+  return view
+end
+
+local function quiet(x)  -- a13-152: a row of a state that is not fresh (see py _quiet)
+  if type(x)~='table' or x.state=='off' or x.state=='empty' then return x end
+  local o={}
+  for k,v in pairs(x) do o[k]=v end
+  o.was=nn(x.state);o.state='unchecked';o.why='stale'
+  return o
 end
 
 function M.serve(state,now_up,boot,alive,mode)
@@ -890,6 +1018,15 @@ function M.serve(state,now_up,boot,alive,mode)
     for k,v in pairs(d(s.protection)) do pr[k]=v end
     pr.state='unknown'
     out.protection=pr
+    local function all(t) local o={};for i,x in ipairs(l(t)) do o[i]=quiet(x) end;return o end
+    out.lanes=all(s.lanes)  -- a13-152: nothing old is green for any reader (see py)
+    out.servers=all(s.servers)
+    if type(s.pair)=='table' then
+      local p={}
+      for k,v in pairs(s.pair) do p[k]=v end
+      p.carrier=quiet(p.carrier);p.reserve=quiet(p.reserve)
+      out.pair=p
+    end
   end
   return out
 end

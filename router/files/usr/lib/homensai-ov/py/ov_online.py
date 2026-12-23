@@ -41,6 +41,7 @@ SWEEP_ACTIVE = False  # owner 13.12: the sweep of the other servers is not wired
 DEAD_N = 2  # two active failures in a row = dead (design item 1)
 JOBS = 4  # at most this many checks of the map at once (the router's load)
 JOB_MAX = ov_judge.WEB_TMO + 12  # s: a check older than this is dropped (its late output ignored)
+READ_MAX = 60  # s: a13-151 - a finished check that OPENED its sites is still read this long after its start (see usable)
 STATES = ('unchecked', 'yes', 'unsure', 'no')
 
 
@@ -154,6 +155,18 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at, proven=False):
         e.update({'state': 'yes', 'why': 'sites', 'fails': 0, 'full': False, 'urgent': False, 'rxlive': False})
     elif proven:
         e.update({'state': 'yes', 'why': 'address', 'fails': 0, 'full': True, 'urgent': False, 'rxlive': False})
+    elif none_opened(sites) and _num(sites.get('addr_ok')) and sites['addr_ok'] >= ov_judge.ADDR_MIN:
+        # a13-152 (audit LA-3; matrices 144-150 and the MT6000: 10 runs of 10): all six sites are plain HTTP. A server that closes port 80 opened
+        # none of them, the map overruled a living ping and killed one live server after another. Both known addresses replied over HTTPS with a
+        # valid certificate through this very tunnel: the internet is there. Two such checks running make a «yes»; the first one decides nothing
+        # (at 50 % loss both get through now and then - the row of the loss rule, _nos, must go on)
+        n = int(e.get('addrs') or 0) + 1
+        if n >= 2:
+            e.update({'state': 'yes', 'why': 'address', 'fails': 0, 'full': True, 'urgent': False, 'rxlive': False})
+        elif e.get('state') != 'no':
+            e.update({'state': 'unsure', 'why': 'address', 'full': True, 'urgent': True})
+        e['addrs'] = n
+        return _nos(e, at, sites.get('dns'))
     elif none_opened(sites):
         # a13-137 F2 (review C2 / P1): a COMPLETE check where no site tried through the tunnel opened (network failures, a stub page, a
         # broken reply - anything but «no address») is an active failure whatever the RX window says: an OpenVPN tunnel has no WireGuard
@@ -164,6 +177,7 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at, proven=False):
     else:
         # a13-137 F8 (review C8 / P6): an inconclusive check between two failures breaks the row («DEAD_N in a row» is in a row)
         e.update({'state': 'unsure', 'why': j['why'], 'full': True, 'urgent': False, 'fails': 0, 'rxlive': False})
+    e.pop('addrs', None)
     return _nos(e, at, sites.get('dns'))
 
 
@@ -198,6 +212,17 @@ def noyes(m, key, idn, now):
     if e is None or e.get('state') == 'yes' or not _num(e.get('nos')) or now < e['nos']:
         return None
     return math.floor((now - e['nos']) * 10 + 0.5) / 10.0
+
+
+def usable(age, sites, only=None, proven=False, dark=True):
+    """a13-151 (matrix 150: the daemon restarted while the main provider was dead - a tick that waits 10 s for a handshake lasts 15-16 s, so
+    every check of the reserve was older than JOB_MAX when it was read, all were dropped and the LAN stood 217 s beside a live reserve): may
+    the result of a check started `age` s ago be taken? Up to JOB_MAX any; up to READ_MAX one that opened its sites (the quorum, the one site
+    of a light check, or proven) - it is dated by its start, so it only ages; an old failure proves nothing, as before.
+    dark = the pair's carrier does not answer now: only then (Codex 151 r1 #2) - a working carrier is left by a timely check alone"""
+    if not 0 <= age <= READ_MAX or not isinstance(sites, dict):
+        return False
+    return age <= JOB_MAX or dark is True and (proven is True or _num(sites.get('ok')) and sites['ok'] >= (ov_judge.SITE_QUORUM if only is None else 1))
 
 
 def none_opened(sites):

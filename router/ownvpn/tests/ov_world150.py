@@ -119,6 +119,8 @@ class World(PT.World):
         self.lines.w = self
         self.procs, self.maxs, self.hs, self.rx = {}, {'proton': 1}, {}, {}
         self.events, self.sim, self.stall = [], None, 0
+        self.busy = 0  # a13-151: s of a tick's own work while it waits for a handshake (the MT3000: a tick of 15-16 s with a wait of 10)
+        self.lossy = {}  # a13-151: {server host: the loss through it}
         self.provh = {s['host']: s['provider'] for s in model['servers']}
 
     def adv(self, sec):
@@ -173,7 +175,7 @@ class World(PT.World):
 
     def reply(self, dev, n, tries=1):
         """an exchange through the tunnel: n bytes come back (counted) -> it came in time"""
-        if not self.passes(dev) or not any(self.rnd.random() < (1 - self.loss) ** 2 for _ in range(tries)):
+        if not self.passes(dev) or not any(self.rnd.random() < (1 - self.lossy.get(self.host_of(dev), self.loss)) ** 2 for _ in range(tries)):
             return False
         self.got(dev, n)
         return not self.slow
@@ -291,12 +293,12 @@ def make(w, conf, ram, settings):
                     waited.append([d, 0, None])
                     continue
                 ph = ((w.kernel.peers.get(d) or {}).get(s.get('peer')) or {}).get('host')
-                if d in ready or (w.wan and ph is not None and ph not in w.dead):
+                if (d in ready and not (w.busy and ph in w.dead)) or (w.wan and ph is not None and ph not in w.dead):
                     waited.append([d, 0.1, True, None])
                     continue
                 sec = hs or app.settings['handshake_wait']
                 w.stall += sec
-                w.adv(sec)
+                w.adv(sec + w.busy)
                 waited.append([d, sec, False, C('OWN-HS-SILENT')])
                 if s.get('required') is not False:
                     bad = d
@@ -384,6 +386,11 @@ class Sim:
                 self.calls.append({'fn': name, 'args': args, 'out': json.loads(json.dumps(out))})
             return out
         return run
+
+    def restart(self):
+        """a13-151: the daemon was killed and started again: its memory is gone, its files stay"""
+        self.app = make(self.w, self.conf, self.ram, self.set)
+        self.app.cmd_boot()
 
     def end(self):
         ov_ovrun.Tunnel = self._real

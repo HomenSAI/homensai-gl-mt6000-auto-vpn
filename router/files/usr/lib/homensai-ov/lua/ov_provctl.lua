@@ -255,9 +255,9 @@ local function rans(pp,s,m)  -- a13-149 r3 (Codex golden #6 / #13, agent A1): an
 end
 M._rans=rans
 
-local function auto_ok(s,f,now,cfg)  -- a13-149 r3 (Codex golden #11): the time guard of an automatic provider move (see py _auto_ok)
+local function auto_ok(s,f,now,cfg,cold_too)  -- a13-149 r3 (Codex golden #11): the time guard of an automatic provider move (see py _auto_ok)
   local ff=type(f)=='table' and f or {}
-  return not (ff.late==true or (ff.no_penalty==true and ff.jumped~=false) or s.wan=='down' or Ctl.cold(s,now,cfg))
+  return not (ff.late==true or (ff.no_penalty==true and ff.jumped~=false) or s.wan=='down' or (cold_too~=true and Ctl.cold(s,now,cfg)))
 end
 
 -- a13-137 R11: failover off / hold released / reserve removed = OWNER commands (13.12, executed at once); the only AUTOMATIC
@@ -520,6 +520,10 @@ function M._silent(s,c,dark,lit,f,ovids)  -- a13-146 (owner 20.12); a13-148 (Cod
     for sid,t in pairs(row) do
       if type(sid)=='string' and sid~='' and num(t) and t==t and t>=lo(m) and still[sid]==t and not seen[sid] then seen[sid]=true;n=n+1 end
     end
+    local pb=type(s.psil)=='table' and type(s.psil[m])=='table' and s.psil[m] or {}
+    for sid,t in pairs(pb) do  -- a13-152: a bridge probe found it silent in this outage (see py)
+      if type(sid)=='string' and sid~='' and num(t) and t==t and t>=lo(m) and not seen[sid] then seen[sid]=true;n=n+1 end
+    end
   end
   local ff=type(f)=='table' and f or {}
   local sil=type(ff.ovpn_silent)=='table' and ff.ovpn_silent or {}
@@ -738,7 +742,7 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
     end
     return act,s
   end
-  if dark and pc.provider_bridge==1 and ccfg.bridge=='on' and num(prov.dark) and auto_ok(s,fp,now,ccfg) then  -- a13-149 r3 (Codex golden #11)  -- a13-148: a rolled-back bridge waits (see py)  -- G17 + a13-146 «мост сразу при молчании» (see py)
+  if dark and pc.provider_bridge==1 and ccfg.bridge=='on' and num(prov.dark) and auto_ok(s,fp,now,ccfg,true) then  -- a13-149 r3 (Codex golden #11)  -- a13-148: a rolled-back bridge waits (see py)  -- G17 + a13-146 «мост сразу при молчании» (see py)
     local alld=true
     for _,m in ipairs(c.members or {}) do if not is_dead(s,m,need) then alld=false end end
     if alld then

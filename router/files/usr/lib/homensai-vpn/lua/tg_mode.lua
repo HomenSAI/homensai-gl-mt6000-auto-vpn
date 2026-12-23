@@ -87,8 +87,17 @@ local function iface_ok(v) return str(v) and #v>=1 and #v<=15 and string.find(v,
 local function strip(s) return (string.gsub(string.gsub(s,'^ +',''),' +$','')) end
 function M.clean(v)
   if not str(v) then return nil end
-  local s=strip(string.gsub(v,'[^A-Za-z0-9 ._:#()+/,%-]',''))
-  s=strip(string.sub(s,1,40))
+  local o={}
+  for c in string.gmatch(v,'[%z\1-\127\194-\244][\128-\191]*') do  -- a13-152: Cyrillic letters stay (see py)
+    local a,b=string.byte(c,1,2)
+    if #c==1 then if string.find(c,'^[A-Za-z0-9 ._:#()+/,%-]$') then o[#o+1]=c end
+    elseif #c==2 and (a==208 or a==209 or (a==210 and (b==144 or b==145))) then o[#o+1]=c end
+  end
+  local i,j=1,#o
+  while i<=j and o[i]==' ' do i=i+1 end
+  while j>=i and o[j]==' ' do j=j-1 end
+  j=math.min(j,i+39)
+  local s=strip(table.concat(o,'',i,j))
   if s=='' then return nil end
   return s
 end

@@ -100,7 +100,7 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
   if list==nil then return nil end
   local want={}
   for _,s in ipairs(list) do want[s[1]]=s[3] end
-  local seen,hits,cnt,addr={},{},0,{}
+  local seen,hits,cnt,addr,bad={},{},0,{},{}
   for ln in string.gmatch(tostring(text or ''),'[^\n]+') do
     local h,c=string.match(ln,'^%s*W ([a-z0-9.-]+) ([0-9a-z]+)%s*$')
     if h and want[h] then
@@ -111,7 +111,7 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
       local hit=string.match(ln,'^H ([a-z0-9.-]+)$')
       if hit and want[hit] then hits[hit]=true end
       local ip,rc=string.match(ln,'^%s*A ([0-9.]+) ([0-9]+)%s*$')
-      if ip then addr[ip]=rc=='28' and addr[ip]~=false end
+      if ip then addr[ip]=rc=='28' and addr[ip]~=false;if rc~='0' then bad[ip]=true end end
     end
   end
   if cnt<#list then return nil end
@@ -130,6 +130,9 @@ function M.web_parse(text,only)  -- {ok, net, asked} | nil (see py)
   if next(addr)~=nil then
     out.addr,out.addr_net=0,0
     for _,silent in pairs(addr) do out.addr=out.addr+1;if silent then out.addr_net=out.addr_net+1 end end
+    local good=0
+    for ip in pairs(addr) do if not bad[ip] then good=good+1 end end
+    if good>0 then out.addr_ok=good end  -- a13-152 (see py)
   end
   return out
 end

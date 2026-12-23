@@ -395,6 +395,46 @@ def site_uncount(memo, tid):
     return m
 
 
+AGAIN_MAX = 30  # s
+AGAIN_TRIES = 5  # rolled back changes an hour that cost nothing (Codex 151 r1 #1: a list where nobody answers was walked for ever)
+
+
+def signal_back(hf, tid, sid, now):
+    """a13-151 (matrix 150, 70 % loss: the change after the signal found two dead servers, the router went back and waited, and both attempts
+    had used up signal_max of the hour - 104 and 177 s without the internet): a site signal whose server change was rolled back is no switch.
+    It gives its place in the hourly budget back and asks for the next server at once (site_again). The servers that failed are skipped by
+    the walk's own memory; after AGAIN_TRIES within the hour the budget is spent as before. sid = the server the tunnel stays on. hf =
+    health.json, changed in place"""
+    back = [x for x in hf['back'] if _fin(x) and 0 <= now - x < 3600] if isinstance(hf.get('back'), list) else []
+    if len(back) >= AGAIN_TRIES:
+        return
+    hf['back'] = back + [now]
+    signal_unused(hf, tid)
+    hf['again'] = [tid, sid, now]
+
+
+def signal_unused(hf, tid):
+    """a13-151 (Codex 151 r2 #5): a site signal of this tick whose server change never ran (the pair's action came first) costs nothing"""
+    if isinstance(hf.get('sig'), list) and hf['sig']:
+        hf['sig'] = hf['sig'][:-1]
+    hf['qs'] = site_uncount(hf.get('qs'), tid)
+
+
+def site_again(hf, tid, sid, carrier, ok, ready, now):
+    """-> the signal at once: the last change of this carrier was rolled back at most AGAIN_MAX s ago and still no site is confirmed (ready
+    False). Asked once; a confirmed site, another server or the time ends it (Codex 151 r1 #3)."""
+    a = hf.get('again')
+    if not isinstance(a, list) or len(a) != 3 or a[0] != tid:
+        return False
+    if a[1] != sid or not _fin(a[2]) or not 0 <= now - a[2] <= AGAIN_MAX or carrier is not True or (ready is not False and ready is not None):
+        hf.pop('again', None)
+        return False
+    if ok is not True or ready is not False:
+        return False
+    hf.pop('again', None)
+    return True
+
+
 def quality_keep(q, tids):
     """Only the records of the tunnels that still exist."""
     return {k: v for k, v in q.items() if k in tids} if isinstance(q, dict) else {}

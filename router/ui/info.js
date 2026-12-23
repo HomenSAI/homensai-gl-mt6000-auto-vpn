@@ -292,7 +292,7 @@ function infoSnap(){
 function infoNoAnswer(){
   var st=HV.st||{},prod=!!st.rpc_error||!uiRouterAnswered(st);
   var own=typeof ovSt==='function'&&!ovSt()&&typeof OVS!=='undefined'&&OVS.fail===true;
-  return prod&&own;
+  return prod&&own||own&&!ovState()&&!OVS.last;  // a13-152: the module did not answer once - the page never says «GL runs VPN» by itself
 }
 /* a12-98 U-07: the state of the module is not read yet - neutral band «Загрузка…» with the code of «waiting for the router's VPN data» (VPN-PAIR-163) */
 function infoLoadingState(o){
@@ -302,9 +302,10 @@ function infoLoadingState(o){
 }
 function infoNone(o){
   o.src='none';o.lead='unknown';
-  o.nodata={reason:'no-answer',text:t('Нет ответа роутера: ни служба продукта, ни модуль «Свой VPN» не прислали состояние, поэтому кто ведёт VPN — неизвестно; страница ничего не угадывает. Проверьте питание и сеть роутера; страница повторяет запрос сама.',
+  var alone=!(HV.st||{}).rpc_error&&uiRouterAnswered(HV.st||{});  /* a13-152: the product answered, the VPN module did not */
+  o.nodata={reason:'no-answer',text:alone?t('Модуль «Свой VPN» не ответил, поэтому кто ведёт VPN — неизвестно; страница ничего не угадывает и повторяет запрос сама.','The «Own VPN» module did not answer, so who runs VPN is unknown; the page guesses nothing and asks again by itself.'):t('Нет ответа роутера: ни служба продукта, ни модуль «Свой VPN» не прислали состояние, поэтому кто ведёт VPN — неизвестно; страница ничего не угадывает. Проверьте питание и сеть роутера; страница повторяет запрос сама.',
     'No answer from the router: neither the product service nor the «Own VPN» module sent its state, so who runs VPN is unknown; the page guesses nothing. Check the router power and network; the page asks again by itself.')};
-  o.band={lamp:'n',key:'no-answer',title:t('Состояние неизвестно — нет ответа роутера','State unknown - no answer from the router'),sub:'',prot:'',code:null};
+  o.band={lamp:'n',key:'no-answer',title:alone?t('Режим неизвестен — модуль VPN не ответил','Mode unknown - the VPN module did not answer'):t('Состояние неизвестно — нет ответа роутера','State unknown - no answer from the router'),sub:'',prot:'',code:null};
   o.primary={role:'primary',label:t('Основной канал','Primary channel'),none:true,rows:[]};
   o.reserve={role:'reserve',label:t('Резерв','Reserve'),none:true,rows:[]};
   o.events=[];o.trans={rows:[]};o.lines=[];o.lanes=null;o.servers=null;
@@ -415,10 +416,10 @@ function infoFromState(o,x){
   /* the lanes */
   /* the lanes: every row from state.lanes (the router's state per lane), the server counts from state.servers of the lane's tunnel */
   var at=typeof x.meta.made_at==='number'?x.meta.made_at:null,list=infoArr(x.lanes).filter(function(l){return l&&typeof l.id==='string';}).map(function(y){
-    var v=infoObj(y.via),f=infoObj(infoObj(y.facts).tunnel),st=stale?'none':INFO_LNST[y.state]||'none',mem=srv.filter(function(s){return v.tunnel&&s.tunnel===v.tunnel;}),cc=y.country||null;
+    var v=infoObj(y.via),f=infoObj(infoObj(y.facts).tunnel),st=stale?'none':INFO_LNST[y.state]||'none',mem=infoObj(y.servers),cc=y.country||null;
     return {id:y.id,set:y.set||null,n:y.n,name:infoLaneName({name:y.name},y.n,infoCountry(cc)),cc:cc,country:infoCountry(cc),proto:v.proto==='ovpn'?'OpenVPN':v.proto==='wg'?'WireGuard':null,
       server:v.follow?t('через туннель пары','through the pair tunnel'):(v.name||v.server||null),follow:v.follow?{via:v.tunnel,dev:null}:null,st:st,state:y.state,rtt:typeof f.ms==='number'?f.ms:null,loss:typeof f.loss==='number'?f.loss:null,
-      count:mem.length,working:mem.filter(function(s){return s.state==='work';}).length,since:typeof y.since==='number'&&at!=null?Math.max(0,at-y.since):null,
+      count:typeof mem.n==='number'?mem.n:0,working:stale||typeof mem.alive!=='number'?0:mem.alive,since:typeof y.since==='number'&&at!=null?Math.max(0,at-y.since):null,
       domains:infoObj(y.targets).domains,nets:infoObj(y.targets).nets,authWait:ovAuthLeft(x,y),
       code:stale?null:ovAuthLeft(x,y)?'VPN-OWN-113':codeOk(y.why)?y.why:LANE_CODE[st]||null,enabled:y.enabled!==false};});
   list.sort(function(a,b){return LANE_ORDER[a.st]-LANE_ORDER[b.st]||(a.st==='ok'?(a.rtt==null?1e9:a.rtt)-(b.rtt==null?1e9:b.rtt):0)||a.n-b.n;});
@@ -429,7 +430,7 @@ function infoFromState(o,x){
   /* «За 24 часа»: the same numbers as the page «Статистика» (stats24 of the state) */
   var s24=infoObj(x.stats24),tr=infoObj(s24.transitions);
   o.day={tiles:[[infoPct(s24.vpn_pct),t('время с VPN','time with VPN')],[typeof tr.n==='number'?(tr.complete===false?'≥ ':'')+tr.n:'—',t('переключений за 24 ч','switches in 24 h')],
-    [typeof tr.avg_s==='number'?secs(Math.round(tr.avg_s*10)):'—',t('среднее переключение','average switch')],[typeof tr.gap_s==='number'?secs(Math.round(tr.gap_s*10)):'—',t('без интернета при переключениях','without internet during switches')]],
+    [typeof tr.avg_s==='number'?secs(Math.round(tr.avg_s*10)):'—',t('среднее переключение','average switch')],[typeof tr.gap_s==='number'?secs(Math.round(tr.gap_s*10)):'—',t('пауза при самих переключениях','the pause of the switches themselves')]],
     note:t('В длительность переключений не входит время, когда интернета не было у самого провайдера.','The length of a switch does not include the time without internet from the provider itself.')+(o.asof?' '+o.asof.replace(/^ · /,''):''),pct:typeof s24.vpn_pct==='number'?s24.vpn_pct:null};
   /* the events: the journal tail of the state (wall clock, newest first) */
   var jt=infoArr(infoObj(x.journal).tail).filter(function(e){return e&&typeof e.t==='number'&&typeof e.code==='string';});

@@ -17,6 +17,7 @@ M.ROW_SHARE=8  -- a13-150 (see py)
 M.NOYES_FRESH=20  -- a13-145 (Codex 145 M2, see py)
 M.JOBS=4
 M.JOB_MAX=Judge.WEB_TMO+12
+M.READ_MAX=60  -- a13-151 (see py usable)
 M.STATES={'unchecked','yes','unsure','no'}
 
 local function num(v) return type(v)=='number' and v==v end
@@ -109,6 +110,12 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at,proven)  -- (see py)
   if j.verdict=='alive' and j.kind=='active' then
     e.state='yes';e.why='sites';e.fails=0;e.full=false;e.urgent=false;e.rxlive=false
   elseif proven then e.state='yes';e.why='address';e.fails=0;e.full=true;e.urgent=false;e.rxlive=false  -- a13-150 F16 (see py)
+  elseif M.none_opened(sites) and num(sites.addr_ok) and sites.addr_ok>=Judge.ADDR_MIN then  -- a13-152: only port 80 is closed (see py)
+    local n=(tonumber(e.addrs) or 0)+1
+    if n>=2 then e.state='yes';e.why='address';e.fails=0;e.full=true;e.urgent=false;e.rxlive=false
+    elseif e.state~='no' then e.state='unsure';e.why='address';e.full=true;e.urgent=true end
+    e.addrs=n
+    return M._nos(e,at,sites.dns)
   elseif M.none_opened(sites) then  -- a13-137 F2: no site opened = an active failure whatever the RX (see py)
     local live=num(rx10) and rx10>=Judge.TRAFFIC_MIN
     e.state='no';e.fails=(tonumber(e.fails) or 0)+1;e.full=true;e.urgent=false;e.rxlive=live and true or false
@@ -116,6 +123,7 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at,proven)  -- (see py)
   else  -- a13-137 F8: an inconclusive check breaks the row (see py)
     e.state='unsure';e.why=j.why;e.full=true;e.urgent=false;e.fails=0;e.rxlive=false
   end
+  e.addrs=nil
   return M._nos(e,at,sites.dns)
 end
 
@@ -135,6 +143,11 @@ function M.noyes(m,key,idn,now)  -- a13-145 (see py)
   local e=get(m,key,idn)
   if e==nil or e.state=='yes' or not num(e.nos) or now<e.nos then return nil end
   return r1(now-e.nos)
+end
+
+function M.usable(age,sites,only,proven,dark)  -- a13-151 (see py)
+  if not (age>=0 and age<=M.READ_MAX) or type(sites)~='table' then return false end
+  return age<=M.JOB_MAX or (dark==nil or dark==true) and (proven==true or (num(sites.ok) and sites.ok>=(only==nil and Judge.SITE_QUORUM or 1)))
 end
 
 function M.none_opened(sites)  -- (see py)

@@ -486,7 +486,9 @@ class Stats(unittest.TestCase):
         self.assertEqual(S.build(variant('auth149'))['pair']['reserve']['auth_wait_s'], 590)
 
     def test_149_one_count_everywhere(self):
-        s = S.build(variant('stats149'))
+        v = variant('stats149')
+        v['st']['timeline']['b'][1] = [W // BUCKET - 5, 300, 1, 300, {'nordvpn|wg|0|0': 1}]  # a13-152: the timeline saw that break too
+        s = S.build(v)
         o = s['ovpn_hosts']
         self.assertEqual((o['total'], o['answer'], o['silent'], o['unchecked']), (6, 1, 2, 3))  # the same 6 servers as without the lane's copy
         self.assertEqual(o['silent_names'], ['nl-ovpn-2', 'nl-ovpn-3'])

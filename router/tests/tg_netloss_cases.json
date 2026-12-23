@@ -22,7 +22,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -45,7 +45,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -91,7 +91,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (2 in 7 days)",
      "Time: 09:43:20 – 09:44:20 · lasted 1 min 0 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -120,7 +120,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (2 за 7 дней)",
      "Время: 09:43:20 – 09:44:20 · длилось 1 мин 0 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -172,7 +172,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (1 in 7 days)",
      "Time: 09:10:00 – 09:10:30 · lasted 30.0 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the router itself lost the internet, before the VPN",
@@ -185,7 +185,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (1 за 7 дней)",
      "Время: 09:10:00 – 09:10:30 · длилось 30,0 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: пропал интернет у самого роутера, ещё до VPN",
@@ -221,7 +221,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (1 in 7 days)",
      "Time: 09:26:40 – 09:26:48 · lasted 8.0 s",
      "Where: Line netflix · was WG ro12 RO (WireGuard)",
      "Cause: the VPN server stopped answering",
@@ -234,7 +234,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (1 за 7 дней)",
      "Время: 09:26:40 – 09:26:48 · длилось 8,0 с",
      "Где: Линия netflix · был WG ro12 RO (WireGuard)",
      "Причина: VPN-сервер перестал отвечать",
@@ -272,7 +272,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
      "🌐 2 internet losses within the hour — summary",
      "",
-     "🌐 Internet was lost — No. 1 today (1 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (1 in 7 days)",
      "Time: 09:10:00 – 09:10:30 · lasted 30.0 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the router itself lost the internet, before the VPN",
@@ -283,7 +283,7 @@
      "Result: works again through WG de1538 DE (WireGuard)",
      "Short drops since the last message: 0 (0.0 s in total)",
      "",
-     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (2 in 7 days)",
      "Time: 09:43:20 – 09:44:20 · lasted 1 min 0 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -314,7 +314,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
      "🌐 2 пропаж интернета за час — сводка",
      "",
-     "🌐 Интернет пропадал — №1 за сутки (1 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (1 за 7 дней)",
      "Время: 09:10:00 – 09:10:30 · длилось 30,0 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: пропал интернет у самого роутера, ещё до VPN",
@@ -325,7 +325,7 @@
      "Итог: снова работает через WG de1538 DE (WireGuard)",
      "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
      "",
-     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (2 за 7 дней)",
      "Время: 09:43:20 – 09:44:20 · длилось 1 мин 0 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -377,7 +377,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (2 in 7 days)",
      "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the router itself lost the internet, before the VPN",
@@ -391,7 +391,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (2 за 7 дней)",
      "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: пропал интернет у самого роутера, ещё до VPN",
@@ -428,7 +428,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 3 today (4 this week)",
+     "🌐 Internet was lost — No. 3 in 24 hours (4 in 7 days)",
      "Time: 09:55:00 – 09:56:10 · lasted 1 min 10 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the VPN control passed to GL",
@@ -441,7 +441,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №3 за сутки (4 за неделю)",
+     "🌐 Интернет пропадал — №3 за 24 часа (4 за 7 дней)",
      "Время: 09:55:00 – 09:56:10 · длилось 1 мин 10 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: управление VPN перешло к GL",
@@ -477,7 +477,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "🌐 Internet was lost — No. 4 in 24 hours (5 in 7 days)",
      "Time: 09:56:40 – 09:56:49 · lasted 9.0 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the cause is not determined",
@@ -489,7 +489,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "🌐 Интернет пропадал — №4 за 24 часа (5 за 7 дней)",
      "Время: 09:56:40 – 09:56:49 · длилось 9,0 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: причина не определена",
@@ -524,7 +524,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "🌐 Internet was lost — No. 4 in 24 hours (5 in 7 days)",
      "Time: 09:58:20 – 09:58:25 · lasted 5.5 s",
      "Where: Line netflix · was WG ro12 RO (WireGuard)",
      "Cause: DNS did not answer",
@@ -536,7 +536,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "🌐 Интернет пропадал — №4 за 24 часа (5 за 7 дней)",
      "Время: 09:58:20 – 09:58:25 · длилось 5,5 с",
      "Где: Линия netflix · был WG ro12 RO (WireGuard)",
      "Причина: не отвечал DNS",
@@ -673,7 +673,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
      "🌐 3 internet losses within the hour — summary",
      "",
-     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (2 in 7 days)",
      "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the router itself lost the internet, before the VPN",
@@ -685,7 +685,7 @@
      "Result: works again through WG de1538 DE (WireGuard)",
      "Short drops since the last message: 0 (0.0 s in total)",
      "",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -706,7 +706,7 @@
      "Result: works again through OVPN es45 ES (OpenVPN)",
      "Short drops since the last message: 4 (11.1 s in total)",
      "",
-     "🌐 Internet was lost — No. 3 today (4 this week)",
+     "🌐 Internet was lost — No. 3 in 24 hours (4 in 7 days)",
      "Time: 09:55:00 – 09:56:10 · lasted 1 min 10 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the VPN control passed to GL",
@@ -721,7 +721,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
      "🌐 3 пропаж интернета за час — сводка",
      "",
-     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (2 за 7 дней)",
      "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: пропал интернет у самого роутера, ещё до VPN",
@@ -733,7 +733,7 @@
      "Итог: снова работает через WG de1538 DE (WireGuard)",
      "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
      "",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -754,7 +754,7 @@
      "Итог: снова работает через OVPN es45 ES (OpenVPN)",
      "Короткие провалы с прошлого сообщения: 4 (всего 11,1 с)",
      "",
-     "🌐 Интернет пропадал — №3 за сутки (4 за неделю)",
+     "🌐 Интернет пропадал — №3 за 24 часа (4 за 7 дней)",
      "Время: 09:55:00 – 09:56:10 · длилось 1 мин 10 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: управление VPN перешло к GL",
@@ -792,7 +792,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Losses folded into one message",
      "🌐 4 internet losses within the hour — summary",
      "",
-     "🌐 Internet was lost — No. 1 today (2 this week)",
+     "🌐 Internet was lost — No. 1 in 24 hours (2 in 7 days)",
      "Time: 09:00:00 – 09:00:41 · lasted 41.3 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: the router itself lost the internet, before the VPN",
@@ -804,7 +804,7 @@
      "Result: works again through WG de1538 DE (WireGuard)",
      "Short drops since the last message: 0 (0.0 s in total)",
      "",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -831,7 +831,7 @@
      "VPN-OWN-672 (005-015-672) OWN-NET-FOLDED — Пропажи сведены в одно сообщение",
      "🌐 4 пропаж интернета за час — сводка",
      "",
-     "🌐 Интернет пропадал — №1 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №1 за 24 часа (2 за 7 дней)",
      "Время: 09:00:00 – 09:00:41 · длилось 41,3 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: пропал интернет у самого роутера, ещё до VPN",
@@ -843,7 +843,7 @@
      "Итог: снова работает через WG de1538 DE (WireGuard)",
      "Короткие провалы с прошлого сообщения: 0 (всего 0,0 с)",
      "",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -1046,7 +1046,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (2 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (2 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -1069,7 +1069,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (2 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (2 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -1114,7 +1114,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 4 today (5 this week)",
+     "🌐 Internet was lost — No. 4 in 24 hours (5 in 7 days)",
      "Time: 09:58:20 – 09:58:25 · lasted 5.5 s",
      "Where: Line c1 · was WG s2 (WireGuard)",
      "Cause: DNS did not answer",
@@ -1126,7 +1126,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №4 за сутки (5 за неделю)",
+     "🌐 Интернет пропадал — №4 за 24 часа (5 за 7 дней)",
      "Время: 09:58:20 – 09:58:25 · длилось 5,5 с",
      "Где: Линия c1 · был WG s2 (WireGuard)",
      "Причина: не отвечал DNS",
@@ -1160,7 +1160,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -1183,7 +1183,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -1295,7 +1295,7 @@
    "out": {
     "en": [
      "OWN-NOT-IN-TABLE",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -1318,7 +1318,7 @@
     ],
     "ru": [
      "OWN-NOT-IN-TABLE",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -1364,7 +1364,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -1387,7 +1387,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",
@@ -1433,7 +1433,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:50:10 · lasted 10.0 s",
      "Where: Main VPN",
      "Cause: no data",
@@ -1447,7 +1447,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:50:10 · длилось 10,0 с",
      "Где: Основной VPN",
      "Причина: нет данных",
@@ -1484,7 +1484,7 @@
    "out": {
     "en": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — The internet came back",
-     "🌐 Internet was lost — No. 2 today (3 this week)",
+     "🌐 Internet was lost — No. 2 in 24 hours (3 in 7 days)",
      "Time: 09:50:00 – 09:56:53 · lasted 6 min 53 s",
      "Where: Main VPN · was WG de1538 DE (WireGuard)",
      "Cause: no server answered",
@@ -1505,7 +1505,7 @@
     ],
     "ru": [
      "VPN-OWN-670 (005-015-670) OWN-NET-BACK — Интернет вернулся",
-     "🌐 Интернет пропадал — №2 за сутки (3 за неделю)",
+     "🌐 Интернет пропадал — №2 за 24 часа (3 за 7 дней)",
      "Время: 09:50:00 – 09:56:53 · длилось 6 мин 53 с",
      "Где: Основной VPN · был WG de1538 DE (WireGuard)",
      "Причина: не отвечал ни один сервер",

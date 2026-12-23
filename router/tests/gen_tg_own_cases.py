@@ -88,7 +88,7 @@ def files(**kw):
         c = json.loads(kw['core']) if kw['core'] is not None else None
         kw = dict(kw, state=cstate(up=c['up'], boot=c['boot']) if c is not None else None)
     for k, v in kw.items():
-        path = {'core': R + '/core.json', 'state': R + '/core-state.json', 'events': R + '/events.log', 'trans': R + '/transitions.json', 'tlog': C + '/trans-log.json',
+        path = {'model': C + '/model.json', 'core': R + '/core.json', 'state': R + '/core-state.json', 'events': R + '/events.log', 'trans': R + '/transitions.json', 'tlog': C + '/trans-log.json',
                 'mode': C + '/mode.json', 'board': O.BOARD, 'pid': R + '/daemon.pid', 'proc': '/proc/4242/cmdline'}[k]
         if v is None:
             out.pop(path, None)
@@ -117,6 +117,12 @@ REPORTS = [
     ('own-nocore', files(core=None), dict(D, up=4000), 60),
     ('own-quiet', files(trans=json.dumps({'v': 1, 'kinds': {}, 'recent': []}), tlog=None, events=None), dict(D, up=40000), 60),
     ('own-day', files(core=core(up=39999)), dict(D, up=40000), 1440),
+    # a13-152 «единое ядро»: the last 24 hours = stats24 of the state (the page «Статистика»), a line's Cyrillic name stays
+    ('own-day-core', files(state=json.dumps(dict(json.loads(cstate()), stats24={'vpn_pct': 97.5, 'down_s': 2100, 'gaps': {'n': 32, 'longest_s': 303}})),
+                           model=json.dumps(dict(MODEL, channels=[dict(c, label='Украина: банки') if c['id'] == 'c2' else c for c in MODEL['channels']]))), D, 1440),
+    # ... and the last 50 transitions that start later than the period are said to be only that part of it
+    ('own-part', files(trans=json.dumps(dict(TRANS, recent=[{'k': 'server-change', 'ds': 100, 'ch': 'c1', 'f': 't1', 'fs': 's9', 'fp': 'wg', 't': 't1',
+                                                            'ts': 's1', 'tp': 'wg', 'w': NOW - 60 * (i + 1)} for i in range(50)]))), D, 1440),
     # a13-137 F13: the verdicts come from the core state only - a fresh core.json without it is no current state; the carrier the page
     # shows as «checking» is never a green lamp in Telegram, whatever its ping says
     ('own-core-without-state', files(core=core(up=3999), state=None), dict(D, up=4000), 60),

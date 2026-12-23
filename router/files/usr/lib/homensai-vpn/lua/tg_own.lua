@@ -14,6 +14,7 @@ M.PLACES='/usr/lib/homensai-vpn/places.json'
 M.BOARD='/tmp/sysinfo/board_name'
 M.LAYOUTS={'compact','lamps','timeline'}
 M.CORE_FRESH=30
+M.RECENT=50  -- a13-152: how many transitions the recorder keeps (ov_trans)
 M.STATE_FILE='/core-state.json'  -- a13-137 F13 (see py)
 M.BOOT_WAIT=600
 M.WINDOW=600
@@ -61,6 +62,7 @@ local T={
   uptime={'🌐 Internet (main VPN): %s · outages: %d','🌐 Интернет (основной VPN): %s · отключений: %d'},
   uptime_b={'Internet (main VPN) %s · outages %d','Интернет (основной VPN) %s · отключений %d'},
   gaps={' · %s in total · the longest %s',' · всего %s · самое долгое %s'},
+  part={' · counted for %s only',' · данные только за %s'},
   no_wall={' · not counted (no time): %d',' · не учтено (нет времени): %d'},
   off_unk={' · the time without power is unknown',' · время без питания неизвестно'},
   tr={'🔀 Transitions (%d):','🔀 Переходы (%d):'},tr_b={'Transitions (%d):','Переходы (%d):'},
@@ -325,7 +327,7 @@ local function quality(s,cid)  -- a13-137 F13: the core state's verdict; R2-6: t
   local rtt,loss,st=x.rtt,x.loss,x.state
   local lamp
   if st=='alive' then
-    lamp=((loss~=nil and loss>=20) or (rtt~=nil and rtt>=300)) and 'y' or 'g'
+    lamp='g'  -- a13-152: the core's verdict alone; its own limits (20 %, 300 ms) made it amber where the page is green
   elseif st=='checking' or st=='wait_sites' or st=='unchecked' or st=='paused' then lamp='y'
   else lamp='r' end
   return lamp,rtt,loss
@@ -568,6 +570,13 @@ local function tk_word(r,i)
   return (k and TK[k] or TK_NONE)[i]
 end
 
+local function day_core(s,span)  -- a13-152 «единое ядро»: the last 24 hours = the numbers of the page «Статистика» (see py day_core)
+  local x=dict((dict(s.cs) or {}).stats24) or {}
+  local g=dict(x.gaps) or {}
+  if span~=86400 or not s.fresh or num(x.vpn_pct)==nil or num(x.down_s)==nil or int(g.n)==nil then return nil end
+  return {floor(num(x.vpn_pct)*10+0.5),int(g.n),floor(num(x.down_s))*10,floor(num(g.longest_s) or 0)*10}
+end
+
 local function report(s,d,lang,layout,line,minutes)
   local i=ix(lang)
   local now=floor(d.now)
@@ -624,18 +633,31 @@ local function report(s,d,lang,layout,line,minutes)
   local iv2={}
   for _,x in ipairs(iv) do if x[2]>x[1] then iv2[#iv2+1]=x end end
   iv=iv2
+  local first_w=nil  -- a13-152: the last RECENT transitions may start later than the period (see py)
+  for _,r in ipairs(s.recent) do if int(r.w)~=nil and (first_w==nil or int(r.w)<first_w) then first_w=int(r.w) end end
+  local part=#s.recent>=M.RECENT and first_w~=nil and first_w>lo and first_w<now
+  if part then
+    local cut={}
+    for _,x in ipairs(iv) do if x[2]>first_w*10 then cut[#cut+1]={math.max(x[1],first_w*10),x[2]} end end
+    iv=cut
+  end
   local longest=0
   for _,x in ipairs(iv) do if x[2]-x[1]>longest then longest=x[2]-x[1] end end
   local copy={}
   for _,x in ipairs(iv) do copy[#copy+1]={x[1],x[2]} end
   local gap=0
   for _,x in ipairs(merge(copy)) do gap=gap+x[2]-x[1] end
-  gap=math.min(gap,span*10)
-  local pm=floor(((span*10-gap)*2000+span*10)/(span*20))
-  local up_txt=fmt(t(layout=='lamps' and 'uptime_b' or 'uptime',lang),pct(pm,lang),#iv)
-  if #iv>0 then up_txt=up_txt..fmt(t('gaps',lang),dsec(gap,lang,short),dsec(longest,lang,short)) end
-  if no_wall>0 then up_txt=up_txt..fmt(t('no_wall',lang),no_wall) end
-  if boot_in and total~=nil and not exact then up_txt=up_txt..t('off_unk',lang) end
+  local known=part and now-first_w or span
+  gap=math.min(gap,known*10)
+  local pm=floor(((known*10-gap)*2000+known*10)/(known*20))
+  local n24=day_core(s,span)
+  local n=#iv
+  if n24~=nil then pm,n,gap,longest=n24[1],n24[2],n24[3],n24[4] end
+  local up_txt=fmt(t(layout=='lamps' and 'uptime_b' or 'uptime',lang),pct(pm,lang),n)
+  if n>0 or gap>0 then up_txt=up_txt..fmt(t('gaps',lang),dsec(gap,lang,short),dsec(longest,lang,short)) end
+  if n24==nil and part then up_txt=up_txt..fmt(t('part',lang),dur(known,lang,short)) end
+  if n24==nil and no_wall>0 then up_txt=up_txt..fmt(t('no_wall',lang),no_wall) end
+  if n24==nil and boot_in and total~=nil and not exact then up_txt=up_txt..t('off_unk',lang) end
   local rows={}
   for _,r in ipairs(recs) do
     local kw=(TK[r.k or ''] or TK_NONE)[i]
@@ -717,8 +739,9 @@ local function report(s,d,lang,layout,line,minutes)
   for _,x in ipairs(items) do cat(out,x[3]) end
   if #errs>M.ERR_SHOW then out[#out+1]=fmt(t('more',lang),#errs-M.ERR_SHOW) end
   if #errs==0 then out[#out+1]=t('no_errs_p',lang)..since end
-  local tail=fmt(t('d_sum',lang),pct(pm,lang),#iv)
-  if #iv>0 then tail=tail..fmt(t('gaps',lang),dsec(gap,lang,true),dsec(longest,lang,true)) end
+  local tail=fmt(t('d_sum',lang),pct(pm,lang),n)
+  if n>0 or gap>0 then tail=tail..fmt(t('gaps',lang),dsec(gap,lang,true),dsec(longest,lang,true)) end
+  if n24==nil and part then tail=tail..fmt(t('part',lang),dur(known,lang,true)) end
   out[#out+1]=tail
   local parts={}
   for _,c in ipairs(chans) do
@@ -743,7 +766,7 @@ local NL_CAPS={24,12,6,3,0}
 local NL_DAY,NL_WEEK=86400,604800
 local NL_LANES,NL_LANE_STEPS=6,6
 local NL={
-  hdr={'🌐 Internet was lost — No. %d today (%d this week)','🌐 Интернет пропадал — №%d за сутки (%d за неделю)'},
+  hdr={'🌐 Internet was lost — No. %d in 24 hours (%d in 7 days)','🌐 Интернет пропадал — №%d за 24 часа (%d за 7 дней)'},
   hdr_nd={'🌐 Internet was lost — the counters of the day and the week: no data','🌐 Интернет пропадал — счётчик за сутки и неделю: нет данных'},
   fold={'🌐 %d internet losses within the hour — summary','🌐 %d пропаж интернета за час — сводка'},
   time={'Time: %s – %s · lasted %s','Время: %s – %s · длилось %s'},
@@ -880,10 +903,9 @@ local function nl_offset(a,b)
 end
 local function nl_counts(starts,i,w0,tz)
   if w0==nil or w0<=0 then return nil end
-  local day=floor((w0+tz)/NL_DAY)
   local n,m=0,0
   for k,w in pairs(starts) do
-    if k<=i and floor((w+tz)/NL_DAY)==day then n=n+1 end
+    if k<=i and w>w0-NL_DAY then n=n+1 end  -- a13-152: 24 hours like the page (it was the calendar day)
     if k<=i and w>w0-NL_WEEK then m=m+1 end
   end
   return {n,m}

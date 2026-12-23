@@ -185,8 +185,8 @@ class Quality(unittest.TestCase):
         # Codex 145 H1 (r2 L): the memo is in the health.json save lists of both daemons
         py = (PKG / 'py' / 'ov_main.py').read_text(encoding='utf-8')
         lua = (PKG / 'lua' / 'ov_main.lua').read_text(encoding='utf-8')
-        self.assertIn("for x in ('q', 'qs', 'tp', 'sig', 'once'):", py)
-        self.assertIn("for _,x in ipairs({'q','qs','tp','sig','once'}) do", lua)
+        self.assertIn("for x in ('q', 'qs', 'tp', 'sig', 'once', 'again', 'back'):", py)
+        self.assertIn("for _,x in ipairs({'q','qs','tp','sig','once','again','back'}) do", lua)
 
     def test_ls2_nonfinite(self):
         self.assertEqual(H.site_due({'t1': [float('nan'), 0, 1]}, 't1', True, True, 40, float('nan')), ({}, False))

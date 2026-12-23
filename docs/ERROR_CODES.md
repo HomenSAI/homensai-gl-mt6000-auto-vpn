@@ -26116,3 +26116,17 @@ DNS роутера снова отвечает после перезапуска
 **Что делать:** Ничего делать не нужно, это обычное событие.
 
 **Action:** Nothing to do, this is a normal event.
+
+## OWN-CORE-CHECK
+
+Две строки состояния противоречат друг другу (поле rules называет какие) / Two lines of the state contradict each other (the field rules names them)
+
+**База ошибок / Error database:** [VPN-OWN-716](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-716) · Цифровой код / Numeric code 005-015-716
+
+**RU:** Две строки состояния противоречат друг другу (поле rules называет какие). VPN работает как прежде: ошибка в показе, не в защите. Если запись повторяется, пришлите файл журнала.
+
+**EN:** Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file.
+
+**Что делать:** Ничего делать не нужно, это обычное событие.
+
+**Action:** Nothing to do, this is a normal event.

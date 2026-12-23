@@ -96144,6 +96144,58 @@
         "own-vpn",
         "translation-draft"
       ]
+    },
+    {
+      "code": "VPN-OWN-716",
+      "number": "005-015-716",
+      "key": "OWN_CORE_CHECK",
+      "aliases": [
+        "OWN-CORE-CHECK"
+      ],
+      "level": "info",
+      "audience": "user",
+      "title": {
+        "ru": "Две строки состояния противоречат друг другу (поле rules называет какие)",
+        "uk": "Two lines of the state contradict each other (the field rules names them)",
+        "en": "Two lines of the state contradict each other (the field rules names them)",
+        "de": "Two lines of the state contradict each other (the field rules names them)"
+      },
+      "cause": {
+        "ru": "Две строки состояния противоречат друг другу (поле rules называет какие). VPN работает как прежде: ошибка в показе, не в защите. Если запись повторяется, пришлите файл журнала.",
+        "uk": "Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file.",
+        "en": "Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file.",
+        "de": "Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file."
+      },
+      "action": {
+        "ru": "Ничего делать не нужно, это обычное событие.",
+        "uk": "Nothing to do, this is a normal event.",
+        "en": "Nothing to do, this is a normal event.",
+        "de": "Nothing to do, this is a normal event."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": false,
+      "help": "errors/VPN-OWN-716",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "own-vpn",
+        "translation-draft"
+      ]
     }
   ]
 }
