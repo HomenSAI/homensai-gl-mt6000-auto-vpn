@@ -502,3 +502,10 @@ VPN module that runs all tunnels itself after boot (nothing is handed to GL).
 - **Why it is not fixed now:** (a), (b) and (d) change rules or times that the owner set, so the owner decides; (c) has been seen only in the model.
 - **What the product does now:** on none of these paths does the network leave outside the VPN. For (b) and (c) press “Switch here”.
 - **★ For developers:** `py/ov_provctl.py` (_silent), `py/ov_main.py` (manual_holds), `py/ov_ctl.py` (the time limit of a partial server).
+
+## L-31 · Findings of the full reading of 152, left in 153 (24.12)
+- **Codes:** VPN-OWN-568 (005-015-568, the only session of the reserve moves to another tunnel), VPN-OWN-575 (005-015-575, a line is back from the reserve), VPN-OWN-522 (005-015-522, the connection was poor for too long).
+- **What happens:** (a) If a change of the tunnel of a one-connection reserve provider breaks half way, the module can take the new tunnel for up before the former one is closed. (b) The background check of spare servers can take the only connection of the reserve provider. (c) A line on the reserve whose own second protocol answers again can come back before its return time. (d) Two processes that find an abandoned lock at the same moment could in theory both take it. (e) The number of working servers in the editor of “Servers and lines” is counted from the draft, not from the core. (f) At about 50 % loss, when the sites open now and then, the server is not changed.
+- **Why it is not fixed now:** (a) to (e) were found by reading the code, no router has shown them, and a fix changes the order of the core's steps; (f) is a threshold the owner set.
+- **What the product does now:** on none of these paths does the network leave outside the VPN.
+- **★ For developers:** `py/ov_provctl.py` (_session_guard, decide_lane_reserve), `py/ov_ctl.py` (warm_pick), `py/ov_main.py` (lock_break), `py/ov_servers.py` (alive_n), `py/ov_online.py` (_nos).

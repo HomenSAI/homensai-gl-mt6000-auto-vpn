@@ -166,41 +166,52 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at, proven=False):
         elif e.get('state') != 'no':
             e.update({'state': 'unsure', 'why': 'address', 'full': True, 'urgent': True})
         e['addrs'] = n
-        return _nos(e, at, sites.get('dns'))
+        return _nos(e, at, sites.get('dns'), sites.get('addr'), sites['addr_ok'])
     elif none_opened(sites):
         # a13-137 F2 (review C2 / P1): a COMPLETE check where no site tried through the tunnel opened (network failures, a stub page, a
         # broken reply - anything but «no address») is an active failure whatever the RX window says: an OpenVPN tunnel has no WireGuard
         # RX window, a ping-only MTU hole keeps retransmissions arriving. Data arriving (>= TRAFFIC_MIN) only asks one failure more.
         live = _num(rx10) and rx10 >= ov_judge.TRAFFIC_MIN
         e.update({'state': 'no', 'why': 'sites' if j['verdict'] == 'dead' else ('sites-traffic' if live else 'sites-none'),
-                  'fails': int(e.get('fails') or 0) + 1, 'full': True, 'urgent': False, 'rxlive': bool(live)})
+                  'fails': int(e.get('fails') or 0) + 1, 'full': True, 'urgent': False, 'rxlive': bool(live), 'no_at': at})
     else:
         # a13-137 F8 (review C8 / P6): an inconclusive check between two failures breaks the row («DEAD_N in a row» is in a row)
         e.update({'state': 'unsure', 'why': j['why'], 'full': True, 'urgent': False, 'fails': 0, 'rxlive': False})
     e.pop('addrs', None)
-    return _nos(e, at, sites.get('dns'))
+    return _nos(e, at, sites.get('dns'), sites.get('addr'), sites.get('addr_ok'))
 
 
 ROW_SHARE = 8  # a13-150: a row of checks goes on while at most one site in ROW_SHARE tried through the tunnel opened
+PAGE_SHARE = 4  # a13-153: see _nos
+ROW_KEEP = 40  # a13-153: the checks a row remembers (200 s at the carrier's pace)
 NOYES_FRESH = 20  # s: a13-145 (Codex 145 M2) - noyes goes on the probe only while the last check started at most this long ago
 
 
-def _nos(e, at, dns=None):
+def _nos(e, at, dns=None, addr=0, addr_ok=0):
     """a13-145: e['nos'] = the start of the current row of checks through which the sites did not open (None while «yes»); a check where
     sites opened (Codex 145 M2: two of six = «unsure», yet the sites open) starts the row anew at its own start.
     a13-150 (matrices 144-149 and the MT6000 night 23.12: at 70 % loss one site of six opens now and then, the row began anew each time and
     the rule fired in 7 runs of 19, the LAN stood 70-169 s): only when more than one in ROW_SHARE of the sites tried in this row opened, or a
     site opened in more than about every third check (Codex r6 S1: five sites of six blocked on the way, the sixth opens with a miss now and
-    then - a working server). e['row'] = [opened, tried, checks, checks where a site opened] (without an address = not tried)"""
+    then - a working server). Without an address = not tried"""
     if e.get('state') == 'yes':
         e.update({'nos': None, 'row': None})
         return e['state']
     ok = int(e['ok']) if _num(e.get('ok')) else 0
     tried = max(ok, (int(e['asked']) if _num(e.get('asked')) else 0) - (int(dns) if _num(dns) else 0))
-    one = [ok, tried, 1, 1 if ok >= 1 else 0]
-    row = [x + y for x, y in zip(e['row'], one)] if _num(e.get('nos')) and isinstance(e.get('row'), list) else None
-    if row is None or (ok >= 1 and (row[0] * ROW_SHARE > row[1] or row[3] * 3 > row[2] + 1)):
-        e['nos'], row = at, one
+    # a13-153 (MT6000 night 24.12: 70 % loss, the LAN dark 144 s): one opened site threw the whole row away and the 30 s began anew. The
+    # checks are kept and the row is the LONGEST run of the last ones that satisfies the same two shares; a check that opened a site never
+    # erases the misses before it. e['row'] = [[at, opened, tried, addresses asked, addresses that replied], ...] (the last ROW_KEEP, since the
+    # last «yes»). The journal of that night showed the rest: at 70 % loss one of the six tiny HTTP pages opened in every second check, so the
+    # share of the CHECKS never held, while no real page (TLS) opened at home for 144 s. The two known addresses are asked over HTTPS in the same
+    # check: while they stay silent too, one opened page in PAGE_SHARE tried is no internet
+    old = e['row'] if _num(e.get('nos')) and isinstance(e.get('row'), list) else []
+    row = [x for x in old if isinstance(x, list) and len(x) == 5][-(ROW_KEEP - 1):] + [[at, ok, tried, int(addr or 0), int(addr_ok or 0)]]
+    e['nos'], o, t, w, a, r = at, 0, 0, 0, 0, 0
+    for n, x in enumerate(reversed(row)):
+        o, t, w, a, r = o + x[1], t + x[2], w + (1 if x[1] >= 1 else 0), a + x[3], r + x[4]
+        if o == 0 or (o * ROW_SHARE <= t and w * 3 <= n + 2) or (a > 0 and r * ROW_SHARE <= a and o * PAGE_SHARE <= t):
+            e['nos'] = x[0]
     e['row'] = row
     return e['state']
 
@@ -255,7 +266,9 @@ def _recent(m, key, idn, now, c):
     """a13-149 (Codex r5 #13): a confirmed «no» counts only while the checks go on - with no result for online_fresh s (two rounds of a
     longer reserve pace) nothing is known any more: a checker that stopped answering never keeps a live tunnel dead"""
     e = _get(m, key, idn)
-    return e is not None and _num(e.get('at')) and now - e['at'] <= max(c['online_fresh'], 2 * c['online_reserve'])
+    # a13-153 (Astra 24.12): dated by the last check that FAILED - a first reply of the addresses kept the old verdict and made it young again
+    at = e.get('no_at') if e is not None and _num(e.get('no_at')) else (e or {}).get('at')
+    return _num(at) and now - at <= max(c['online_fresh'], 2 * c['online_reserve'])
 
 
 def stamp(probes, m, idns, now, c):

@@ -300,7 +300,10 @@ write0=function(path,data,sync,mode,tmp)  -- tmp = a fixed temporary name in the
   if mode then os.execute('chmod '..shq(mode)..' '..shq(tmp)) end
   if sync~=false then
     if nixio and nixio.open then
-      local h=nixio.open(tmp,'r');if h then h:sync();h:close() end
+      local h,_,oerr=nixio.open(tmp,'r')  -- a13-153: like py os.fsync - what is not on flash is never reported as saved
+      local oks,_,serr
+      if h then oks,_,serr=h:sync();h:close() end
+      if not h or (not oks and serr) then os.remove(tmp);error('sync failed: '..tostring(serr or oerr),0) end
     else os.execute('sync') end
   end
   local okr,rerr=os.rename(tmp,path)

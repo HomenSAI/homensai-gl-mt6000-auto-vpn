@@ -421,7 +421,8 @@ function M.flash_due(last,now,dirty)
 end
 
 -- E82-08: «За 24 часа» of the pair, from every transition of the day (a13-149, see py day)
-local STAY={['walk-exhausted']=true,recovered=true}  -- a13-149 (Codex r6 #7, see py)
+local STAY={['walk-exhausted']=true,recovered=true,['bridge-end']=true}  -- a13-149 (Codex r6 #7, see py)
+local function moved(r) return not STAY[r[2]] and not (r[2]=='provider-failover' and r[4]~=1) end  -- a13-153 (see py _moved)
 function M.day(sm,now,pair)
   local n,sum,gap,mx,lanes=0,0,0,0,0
   local by={}
@@ -429,7 +430,7 @@ function M.day(sm,now,pair)
   for _,r in ipairs(sm.d) do
     if now>=r[1] and now-r[1]<M.DAY then
       if pair==nil or r[5]=='' or r[5]==pair then
-        if not STAY[r[2]] then
+        if moved(r) then
           n=n+1;sum=sum+r[3]
           if r[3]>mx then mx=r[3] end
         end  -- a13-137: the longest of the day (the core state's transitions.max_s; see py)
@@ -437,7 +438,7 @@ function M.day(sm,now,pair)
         local k=by[r[2]] or {0,0,0}
         k[1]=k[1]+1;k[2]=k[2]+r[3];k[3]=math.max(k[3],r[3])
         by[r[2]]=k
-      elseif not STAY[r[2]] then lanes=lanes+1 end
+      elseif moved(r) then lanes=lanes+1 end
     end
   end
   local kinds={}

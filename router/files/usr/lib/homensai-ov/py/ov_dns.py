@@ -52,7 +52,7 @@ def pair_devs(model, ovdev=None):
 
 
 def servers(model, defaults):
-    out = []
+    out, bare = [], False
     for c in model.get('channels', []):
         if c.get('role') != 'pair':
             continue
@@ -63,6 +63,11 @@ def servers(model, defaults):
             for ip in (i.get('dns') if i and isinstance(i.get('dns'), list) else []):
                 if ov_import.ipv4(ip) and ip not in out:
                     out.append(ip)
+            # a13-153: the reserve provider carries and brings no resolver of its own - the main provider's private one does not answer there
+            if tid == c.get('active') and tid not in (c.get('members') or []) and not [x for x in (i or {}).get('dns') or [] if ov_import.ipv4(x)]:
+                bare = True
+    if bare:
+        out += [ip for ip in (defaults if isinstance(defaults, list) else []) if ov_import.ipv4(ip) and ip not in out]
     if not out:
         out = [ip for ip in (defaults if isinstance(defaults, list) else []) if ov_import.ipv4(ip)]
     return out

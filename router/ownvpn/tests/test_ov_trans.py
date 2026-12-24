@@ -407,7 +407,7 @@ class Summary(Twin):
         for k in ov_trans.STAY:
             ov_trans.add(s2, dict(calls[1][0], kind=k, ds=5000), now - 5)
         d2 = ov_trans.rows(s2, now, 'c1')['day']
-        self.assertEqual((d2['n'], d2['sum_ds'], d2['max_ds'], len(d2['kinds']), d2['gap_ds']), (d['n'], d['sum_ds'], d['max_ds'], 4, d['gap_ds'] + 10000))
+        self.assertEqual((d2['n'], d2['sum_ds'], d2['max_ds'], len(d2['kinds']), d2['gap_ds']), (d['n'], d['sum_ds'], d['max_ds'], 2 + len(ov_trans.STAY), d['gap_ds'] + 5000 * len(ov_trans.STAY)))
         self.assertEqual([(k['kind'], k['n']) for k in d['kinds']], [('server-change', 52), ('provider-return', 52)])
         self.assertEqual(d['gap_ds'], sum(10 + i for i in range(130) if i % 5 and i % 2))  # the ways back never count as «without internet»
         self.assertEqual(len(sm['recent']), ov_trans.KEEP)

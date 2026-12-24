@@ -65,8 +65,8 @@ ROWS = {
     'heavy loss': (row('r1', NONE, NONE, PART, NONE, NONE, PART, NONE), [1, 8, 15, 22, 29, 36, 43]),  # 1 of 18, 2 of 36
     'a site of six on the first check': (row('r2', PART, NONE, NONE), [1, 8, 15]),
     'always the same site of six': (row('r3', *[PART] * 8), [1] * 8),  # the others are blocked on the way: never a run
-    'two of six, then nothing': (row('r4', NONE, TWO, NONE, NONE), [1, 1, 8, 15]),  # 2 of 12 = anew; a check without an open site never ends the row
-    'one site of six is open to us, a miss now and then': (row('r8', NONE, PART, NONE, PART, PART, NONE, PART), [1, 8, 15, 1, 1, 8, 1]),  # Codex r6 S1
+    'two of six, then nothing': (row('r4', NONE, TWO, NONE, NONE), [1, 1, 15, 22]),  # 2 of 12 = too many; a13-153: 2 of 18 keep the whole row since the check with the two
+    'one site of six is open to us, a miss now and then': (row('r8', NONE, PART, NONE, PART, PART, NONE, PART), [1, 8, 15, 8, 1, 8, 8]),  # Codex r6 S1; a13-153: only the last checks count, never a run of 30 s
     'half of the packets lost': (row('r5', PART, TWO, PART, NONE, TWO, PART), [1, 1, 1, 8, 1, 1]),
     'without an address = not tried': (row('r6', NONE, P_DNS), [1, 1]),  # 1 of 7 tried, not 1 of 12
     'a yes ends it with its counts': (row('r7', NONE, NONE, NONE, OK6, PART, NONE), [1, 8, 15, None, 1, 8]),
@@ -122,8 +122,8 @@ class Map(unittest.TestCase):
         self.assertEqual(r[1], None)  # «yes» now
         self.assertEqual(r[3], 2.0)  # the row started at the light miss (10)
         self.assertEqual(r[5], 14.0)  # Codex 145 M2: a check where one site opened starts the run anew at its start (11)
-        self.assertEqual(r[7], 29.0)  # a full failure keeps it
-        self.assertEqual(r[8]['t1'].get('noyes'), 29.0)  # the last check 20 s old: still recent
+        self.assertEqual(r[7], 30.0)  # a full failure keeps it (a13-153: the light miss before the one opened site belongs to it again)
+        self.assertEqual(r[8]['t1'].get('noyes'), 30.0)  # the last check 20 s old: still recent
         self.assertEqual(r[10], None)  # a light «yes» ends it
         self.assertNotIn('noyes', r[11]['t1'])  # absent while «yes» (an old value is dropped)
         self.assertEqual(r[13], None)  # a clock before the row start: no value

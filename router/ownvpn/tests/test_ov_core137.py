@@ -455,7 +455,7 @@ class Verdicts(unittest.TestCase):
         u = S.build(variant('unknownmode'))
         self.assertEqual((u['headline']['key'], u['headline']['code']), ('mode-unknown', 'VPN-OWN-227'))
         b = S.build(variant('bridge'))
-        self.assertEqual((b['headline']['key'], b['headline']['code']), ('bridge-wait', 'VPN-OWN-255'))
+        self.assertEqual((b['headline']['key'], b['headline']['code']), ('bridge', 'VPN-OWN-255'))  # a13-153: the bridge carries, only the way back waits
         self.assertTrue(b['pair']['bridge']['budget_spent'])
         self.assertIn('bridge', b['headline']['icons'])
 

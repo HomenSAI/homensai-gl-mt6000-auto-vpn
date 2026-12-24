@@ -42,7 +42,7 @@ M.HEAD={
 local HEAD=M.HEAD
 local OFF_RU,OFF_EN=' · серверы WireGuard основного выключены в настройках',' · the primary WireGuard servers are switched off in the settings'  -- a13-144 E
 local NET={ok='up',bridge='up',['all-dead']='down',['hold-wait']='down',['gl-hold']='down',wan='down',['mode-unknown']='down'}
-local STALE_TEXT={['no-state']={'служба ещё не записала состояние','the service has not written the state yet'},
+local STALE_TEXT={restart={'служба перезапускается','the service is starting again'},['no-state']={'служба ещё не записала состояние','the service has not written the state yet'},
   daemon={'служба модуля не работает','the module service is not running'},
   boot={'состояние от прошлой загрузки роутера','the state is from the previous boot of the router'},
   age={'служба не обновляла состояние %d с','the service has not updated the state for %d s'}}
@@ -156,6 +156,8 @@ function M.verdict_of(st,tid,need,ready)  -- a13-143 A: ready = the readiness ma
     return 'unchecked','no-check'
   end
   if m~=nil then
+    local rst=d(d(ctl.prov).rst)
+    if d(ctl.stats)[tid]==nil and d(rst.stats)[tid]~=nil then ctl=rst;pend=d(rst.pending)[tid] end  -- a13-153: the reserve provider's own tier (see py)
     local f0=d(ctl.fails)[tid]
     local fails=num(f0) and math.floor(f0) or 0
     if m.connecting==true then return 'checking','connecting' end
@@ -621,7 +623,7 @@ local function headline(inp,pair,carrier,reserve)
   elseif br then
     key=(carrier.state=='alive') and 'bridge' or 'bridge-wait'
     if st.bridge.online==true then code='VPN-OWN-712' end  -- a13-137 F11 (see py)
-    if budget(st) then key,code='bridge-wait','VPN-OWN-255' end
+    if budget(st) then code='VPN-OWN-255' end  -- a13-153: only the way back waits (see py)
   elseif pair.carrier_tid==nil then key='none'
   elseif carrier.state=='dead' and (reserve.state=='dead' or reserve.state=='empty' or reserve.state=='off') then key='all-dead'
   elseif carrier.state=='wait_sites' then key='sites'
@@ -754,6 +756,9 @@ local function stats24(inp)
   out.unobserved_s=NULL
   if not isnull(out.window) then
     if out.gaps.longest_s>out.down_s then  -- a13-152 (see py)
+      local more,at=out.gaps.longest_s-out.down_s,nil  -- a13-153: the bars show the same seconds (see py)
+      for i,h in ipairs(out.hours) do if at==nil or h.down_s>=out.hours[at].down_s then at=i end end
+      if at~=nil then out.hours[at].down_s=out.hours[at].down_s+more;out.hours[at].observed_s=out.hours[at].observed_s+more end
       out.down_s=out.gaps.longest_s
       out.observed_s=out.vpn_s+out.down_s
       out.vpn_pct=math.floor(out.vpn_s*1000/out.observed_s+0.5)/10
@@ -972,7 +977,7 @@ local function quiet(x)  -- a13-152: a row of a state that is not fresh (see py 
   return o
 end
 
-function M.serve(state,now_up,boot,alive,mode)
+function M.serve(state,now_up,boot,alive,mode,pid)
   local s=type(state)=='table' and state or nil
   local meta=s and d(s.meta) or {}
   local reason,age=nil,nil
@@ -982,6 +987,7 @@ function M.serve(state,now_up,boot,alive,mode)
     if num(now_up) then age=math.max(0,r_(now_up-meta.up)) end
     local lim=num(meta.stale_after_s) and meta.stale_after_s or M.stale_after_s()
     if meta.source~='rpc' and alive==false then reason='daemon'  -- a13-137 F6 (see py)
+    elseif meta.source~='rpc' and num(pid) and num(d(meta.daemon).pid) and meta.daemon.pid~=pid then reason='restart'  -- a13-153 (see py)
     elseif age~=nil and age>lim then reason='age' end
   end
   if s==nil then
@@ -1012,7 +1018,13 @@ function M.serve(state,now_up,boot,alive,mode)
       was=nn(type(s.headline)=='table' and s.headline.key or nil)}
     local inet={}
     for k,v in pairs(d(s.internet)) do inet[k]=v end
-    inet.lan='unknown';inet.wan='unknown';inet.via=NULL
+    inet.lan='unknown';inet.wan='unknown';inet.via=NULL;inet.down_since=NULL
+    if type(s.stats24)=='table' then  -- a13-153: an old state never says «no internet now» (see py)
+      local x,g={},{}
+      for k,v in pairs(s.stats24) do x[k]=v end
+      for k,v in pairs(d(x.gaps)) do g[k]=v end
+      g.now_down_since=NULL;x.gaps=g;out.stats24=x
+    end
     out.internet=inet
     local pr={}
     for k,v in pairs(d(s.protection)) do pr[k]=v end

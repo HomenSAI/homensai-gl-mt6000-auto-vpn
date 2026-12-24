@@ -308,7 +308,7 @@ function M.site_due(memo,tid,carrier,ok,noyes,now)  -- a13-145 (see py)
   if carrier~=true or ok~=true or noyes<M.Q_SITE then return m,false end
   local start=now-noyes
   local r=m[tid]
-  if r~=nil and math.abs(r[1]-start)<1.0 then
+  if r~=nil and (math.abs(r[1]-start)<1.0 or (r[1]<=now and start<=r[2] and r[2]<=now)) then  -- a13-153 (see py)
     if r[3]>=M.SITE_TRIES or now-r[2]<M.SITE_RETRY then return m,false end
     m[tid]={r[1],now,r[3]+1}
     return m,true

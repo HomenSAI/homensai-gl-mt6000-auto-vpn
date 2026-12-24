@@ -1079,6 +1079,10 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     elseif ok then x.ok_since=x.ok_since or now
     elseif not M.steady_keeps(x.ring,txnorx,cfg) then x.ok_since=nil end  -- a12-107: an isolated miss keeps the answer window
     s.stats[tid]=x
+    local wt=by_id(model.tunnels or {},tid)
+    if wt~=nil and (wt.kind or 'wg')=='wg' and type(wt.active)=='string' then  -- a13-153: the owner changed the server (see py)
+      if ok and wan~=false and s.pending[tid]==nil and s.good[tid]~=nil and s.good[tid]~=wt.active and M._fresh_yes(probes[tid]) then s.good[tid]=wt.active end
+    end
   end
   if s.pas~=nil and next(s.pas)==nil then s.pas=nil end
   if wan==false or (s.unc~=nil and next(s.unc)==nil) then s.unc=nil end
@@ -1542,25 +1546,40 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
       if s.dead_since~=nil then act.code=C('OWN-RECOVERED');s.dead_since=nil end
     end
     if carrier==primary and ret.back~=nil and now-ret.back>=cfg.return_reset then ret.after=nil;ret.back=nil end
-    if forced[carrier]~=nil and s.pending[carrier]==nil and not ovpn_known(carrier) then
+    if forced[carrier]~=nil and s.pending[carrier]==nil then
       -- a12-110 golden3 H-2: a slow / bad-quality signal on the working carrier = its normal server change (see py)
-      local to=M.signal_target(model,s,carrier,now,cfg)
+      local ovc=ovpn_known(carrier)  -- a13-153: ... unless another protocol answers NOW (see py)
+      local to=nil
+      if not ovc then to=M.signal_target(model,s,carrier,now,cfg) end
+      local a=nil
       if to~=nil then
-        local a=M.gate(s,{['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=carrier,server=to,signal=forced[carrier]},now,cfg,facts,false,false,model)
+        a=M.gate(s,{['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=carrier,server=to,signal=forced[carrier]},now,cfg,facts,false,false,model)
+      end
+      if to==nil or a~=nil then
+        local function fine(x)
+          return parsed[x]~=nil and parsed[x].ok and not dead(x) and switch_ok(x) and not held_out(c,x) and not gone_of(model,facts,x)
+            and M._fresh_answer(probes,x)
+        end
+        local m=nil
+        if not ovc then m=M.leave_by(c,s,cfg,now,carrier,primary,others,owner_held,forced[carrier],fine) end  -- a13-152: behind the bridge (see py)
+        if m~=nil then
+          local lv=by_id(model.tunnels,carrier).active or ''
+          merge({['do']='switch',code=C('OWN-BRIDGE'),tunnel=m,from=carrier,from_primary=carrier==primary,bridge='start',from_server=lv,leave=lv})
+          if owner_held then act.owner_from=true end
+          return act,s
+        end
         if a~=nil then
-          local m=M.leave_by(c,s,cfg,now,carrier,primary,others,owner_held,forced[carrier],function(x)  -- a13-152: behind the bridge (see py)
-            return parsed[x]~=nil and parsed[x].ok and not dead(x) and switch_ok(x) and not held_out(c,x) and not gone_of(model,facts,x)
-              and M._fresh_answer(probes,x)
-          end)
-          if m~=nil then
-            local lv=by_id(model.tunnels,carrier).active or ''
-            merge({['do']='switch',code=C('OWN-BRIDGE'),tunnel=m,from=carrier,from_primary=carrier==primary,bridge='start',from_server=lv,leave=lv})
-            if owner_held then act.owner_from=true end
-            return act,s
-          end
           mark_failed(s,carrier,by_id(model.tunnels,carrier).active,now)
           launch(a)
           return act,s
+        end
+        if forced[carrier]=='OWN-QUALITY-FAIL' and s.bridge==nil and (s.last_switch==nil or now-s.last_switch>=cfg.hold or not S.active('switch_hold',cfg)) then
+          for _,x in ipairs(others) do
+            if s.pending[x]==nil and fine(x) then
+              merge({['do']='switch',code=C('OWN-CHANNEL-SWITCH'),tunnel=x,from=carrier,from_primary=carrier==primary,signal=forced[carrier]})
+              return act,s
+            end
+          end
         end
       end
     end
@@ -2546,6 +2565,20 @@ local function lane_walk_end(s,ch,tid,ov,facts,now,cfg)
 end
 
 -- a12-110 golden3 H-2: the server a slow / bad-quality signal on WireGuard tunnel tid changes to -> sid | nil (see py signal_target)
+function M._fresh_yes(p) return type(p)=='table' and num(p.ready) end  -- a13-153 (see py)
+function M.signal_other(model,st,tid,probes)  -- a13-153 (see py)
+  local s=st_of(st)
+  for _,c in ipairs(model.channels or {}) do
+    if c.role=='pair' and c.active==tid then
+      for _,m in ipairs(c.members or {}) do
+        local p=probes[m]
+        if m~=tid and s.pending[m]==nil and type(p)=='table' and p.ok==true and M._fresh_yes(p) then return true end
+      end
+      return false
+    end
+  end
+  return false
+end
 function M.signal_target(model,st,tid,now,cfg)
   cfg=cfg_of(cfg)
   local s=st_of(st)

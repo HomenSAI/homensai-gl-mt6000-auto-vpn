@@ -1483,6 +1483,9 @@ function App:usb_prepare(req,now)  -- a12-108 «Подготовить флеш�
       if e==nil then rc,err=0,'' else rc,err=1,e end
     elseif step[1][1]=='@reread' then
       if self:usb_reread(name) then rc,err=0,'' else rc,err=1,'no /dev/'..name..'1 /dev/'..name..'2' end
+      local b=nil
+      if rc==0 then b=self:usb_prepare_bound(req,name) end
+      if b~=nil and b~='busy' then rc,err=1,'another disk ('..b..')' end  -- a13-153: before mkfs (see py)
     elseif step[1][1]=='@mountd' then  -- fix usbfsck: verified in /proc/mounts (see py)
       local bad=self:usb_mountd(step[1][2],step[1][3],step[1][4])
       if #bad==0 then rc,err=0,'' else rc,err=1,'not mounted '..table.concat(bad,' ') end
@@ -2555,6 +2558,10 @@ end
 -- ---- the stick copier (inside usb-writer; see py glog_usb_step) ----
 function App:glog_usb_step(now)
   local cur=type(self.usb)=='table' and self.usb or {}
+  if not self:glog_on() and cur.target=='usb' then  -- a13-153: switched on on the page (see py)
+    local cmd=E.read_json(self:r(App.GLOG_CMD))
+    if type(cmd)=='table' and cmd.on==1 then self.settings.glog=1 end
+  end
   if not self:glog_on() or cur.target~='usb' or type(cur.dir)~='string' or type(cur.sub)~='string' or App.usb_nixio==nil then return false end
   if self.gu==nil then
     local x=E.read_json(self:r(App.GLOG_UFILE))
@@ -4257,6 +4264,7 @@ App.WALK_FILES={'ctl.json',App.OVHOSTS_FILE}  -- a12-95: the walk memory in RAM 
 function App:walk_clear()  -- a12-95 (Fable OG2-03, Nano n95og2): the ONE place that forgets the walk memory (see py)
   for _,name in ipairs(App.WALK_FILES) do os.remove(self:r(name)) end
   self.ovhosts=nil
+  self:owner_walk_end();self:owner_pick_end()  -- a13-153: a command that still waits ends with the mode (see py)
   self:walk_forget()  -- a12-96 (Fable OG2-07): the flash copy goes on every exit from the mode (see py)
 end
 function App:ovhosts_in(tid,t)  -- a12-95 F95G-06: a new executor takes the earlier one's soft / held (see py _ovhosts_in)
@@ -4470,8 +4478,8 @@ function App:ovpn_caps(fresh)
   -- Nano a73 p2 X1: every call reads the RAM file again; «cannot run» is probed again after CAPS_RETRY s (see py)
   local rec=E.read_json(self:r(App.OVPN_CAPS_FILE))
   if not fresh and type(rec)=='table' and rec.boot==self.ctx:boot_id() and type(rec.run)=='boolean'
-      and (rec.launch=='mgmt' or rec.launch=='nomgmt' or rec.launch==json.null)
-      and (rec.launch~=json.null or self.status_only or type(rec.t)~='number'
+      and (rec.launch=='mgmt' or rec.launch=='nomgmt' or rec.launch==json.null or rec.launch==nil)  -- a13-153: read_json gives nil for null
+      and ((rec.launch~=nil and rec.launch~=json.null) or self.status_only or type(rec.t)~='number'
         or (self.ctx:clock()-rec.t>=0 and self.ctx:clock()-rec.t<App.CAPS_RETRY)) then
     if rec.launch==json.null then rec.launch=nil end
     self.ovcaps=rec
@@ -5066,7 +5074,7 @@ function App:ovpn_view()
 end
 
 -- a12-111 onesession (owner 01.12): the OpenVPN sessions per account (rc4 owner 02.12: NordVPN 2), module-wide (see py ovpn_slots .. ovpn_held)
-App.CLAIM_TTL=300
+App.OVCLAIM_TTL=300  -- a13-153: its own name (the module claim's CLAIM_TTL=30 below replaced it)
 
 function App:ovpn_slots(model,now)
   local O_=require('ov_ovpn')
@@ -5078,7 +5086,7 @@ function App:ovpn_slots(model,now)
     for _,tid in ipairs(c.members or {}) do
       if ents[tid]~=nil then
         local cl=self.ovclaim[tid]
-        local claim=type(cl)=='table' and cl[2]==c.id and now-cl[1]>=0 and now-cl[1]<App.CLAIM_TTL
+        local claim=type(cl)=='table' and cl[2]==c.id and now-cl[1]>=0 and now-cl[1]<App.OVCLAIM_TTL
         local fl=self.ovfails or {}
         if claim and c.active~=tid and fl[c.active]~=nil and (tonumber(fl[c.active]) or 0)==0 then  -- walkfix R1 (see py)
           claim=false
@@ -5092,7 +5100,7 @@ function App:ovpn_slots(model,now)
     end
   end
   local keep={}
-  for k,v in pairs(self.ovclaim) do if rank[k]~=nil and type(v)=='table' and now-v[1]>=0 and now-v[1]<App.CLAIM_TTL then keep[k]=v end end
+  for k,v in pairs(self.ovclaim) do if rank[k]~=nil and type(v)=='table' and now-v[1]>=0 and now-v[1]<App.OVCLAIM_TTL then keep[k]=v end end
   self.ovclaim=keep
   local ids={}
   for tid in pairs(rank) do ids[#ids+1]=tid end
@@ -6582,6 +6590,12 @@ function App:say_hourly(hf,key,code,fields,now,period)  -- a13-146: + period (se
   hf.once=once
   return self:say(code,fields)
 end
+function App:ovpn_sid(tid)  -- a13-153 (see py)
+  local x=(self.ov or {})[tid]
+  if x==nil or type(x.idx)~='number' then return nil end
+  local h=(x.entry.servers or {})[x.idx+1]
+  return type(h)=='table' and type(h.id)=='string' and h.id or nil
+end
 function App:analog_step(model,probes,st,now,hf)
   local cfg=self.settings
   local need=math.floor(cfg.fails_needed)
@@ -6595,6 +6609,9 @@ function App:analog_step(model,probes,st,now,hf)
     if type(a)=='string' and wg[a]~=nil and not Mode.is_ovpn(model,a) and not cset[a] then cset[a]=true;carriers[#carriers+1]=a end
   end
   table.sort(carriers)
+  local watched={}  -- a13-153: + the pair's OpenVPN carrier (see py)
+  for a in pairs(cset) do watched[a]=true end
+  for _,c in ipairs(model.channels or {}) do if c.role=='pair' and type(c.active)=='string' then watched[c.active]=true end end
   do  -- a13-146 (owner 20.12): two carriers on one WireGuard key - said once a day; a13-148: by the LOCAL public key (see py)
     local okp,idp=pcall(self.idpub,self,model)
     if not okp or type(idp)~='table' then idp={} end
@@ -6644,13 +6661,13 @@ function App:analog_step(model,probes,st,now,hf)
   for _,tid in ipairs(tids) do  -- a13-145 (owner 20.12, see py): no site through a carrier for Q_SITE s = one signal per run
     local p=probes[tid]
     local fire
-    qs,fire=H.site_due(qs,tid,cset[tid]==true and pending[tid]==nil,p.ok==true,p.noyes,now)
+    qs,fire=H.site_due(qs,tid,watched[tid]==true and pending[tid]==nil,p.ok==true,p.noyes,now)
     if (self.lateyes or {})[tid] and type(hf.again)=='table' and hf.again[1]==tid then hf.again=nil end
     fire=H.site_again(hf,tid,wg[tid] and wg[tid].active or nil,cset[tid]==true and pending[tid]==nil,p.ok==true,p.ready,now) or fire  -- a13-151 (see py)
     local had=false
     for _,x in ipairs(signals) do if x[1]==tid then had=true end end
     if fire and not had then
-      signals[#signals+1]={tid,'OWN-QUALITY-FAIL',{{'tunnel',tid},{'server',wg[tid] and wg[tid].active or nil},{'carrier',true},
+      signals[#signals+1]={tid,'OWN-QUALITY-FAIL',{{'tunnel',tid},{'server',wg[tid] and wg[tid].active or self:ovpn_sid(tid)},{'carrier',true},
         {'hold',H.Q_SITE},{'why','sites'},{'noyes',p.noyes}}}
     end
   end
@@ -6698,8 +6715,11 @@ function App:analog_step(model,probes,st,now,hf)
   local ctl=#signals>0 and self:ctl_cfg() or nil
   for _,sg in ipairs(signals) do
     local tid,key,f=sg[1],sg[2],sg[3]
+    local sites=false
+    for _,x in ipairs(f) do if x[1]=='why' and x[2]=='sites' then sites=true end end
     if probes[tid]~=nil and probes[tid].force~=nil then  -- a13-151: one signal per tunnel and tick (see py)
-    elseif probes[tid]~=nil and probes[tid].ok==true and Ctl.signal_target(model,st,tid,now,ctl)==nil then
+    elseif probes[tid]~=nil and probes[tid].ok==true and Ctl.signal_target(model,st,tid,now,ctl)==nil
+      and not (sites and Ctl.signal_other(model,st,tid,probes)) then  -- a13-153 (see py)
       -- a12-110 golden3 H-2: nothing to change to - no signal, only the report (see py)
       local x={}
       for i,v in ipairs(f) do x[i]=v end
@@ -8406,8 +8426,11 @@ function App:enable_ovpn_carried(now)
   local e=E.read_json(self:r(App.EGRESS_FILE))
   local up=type(e)=='table' and e.up or nil
   if type(up)~='number' or now-up<0 or now-up>App.ENABLE_OVPN_FRESH then return nil end
+  local act=nil
+  for _,c in ipairs((self:model() or {}).channels or {}) do if c.role=='pair' then act=c.active;break end end
   for _,d in ipairs(type(e.devs)=='table' and e.devs or {}) do
-    if type(d)=='table' and d.role=='pair' and type(d.tunnel)=='string' and type(d.ok)=='number' and up-d.ok<=1 then return d.tunnel end
+    if type(d)=='table' and d.role=='pair' and type(d.tunnel)=='string' and (type(act)~='string' or d.tunnel==act)  -- a13-153: never a standby (see py)
+      and type(d.ok)=='number' and up-d.ok<=1 then return d.tunnel end
   end
   return nil
 end
@@ -8449,6 +8472,9 @@ function App:enable_ovpn_wait(walk,t_enable,t0)  -- t0 = the hand-off: the windo
   local n=self:enable_ovpn_logins(t0,self.ctx:clock())
   if fin~='returned' then
     if not self:lock(60) then fin='lock'
+    elseif self:mode()=='on' and self:enable_ovpn_carried(self.ctx:clock())~=nil then  -- a13-153: it carries by now (see py)
+      return self:say(C('OWN-ENABLED'),{{'tunnels',#((self.enable_model or {}).tunnels or {})},{'ovpn',true},
+        {'carrier',self:enable_ovpn_carried(self.ctx:clock())},{'ovpn_tried',n},{'seconds',math.floor(self.ctx:clock()-t_enable)}})
     elseif self:mode()=='on' then
       self:restore('enable-ovpn-failed')
       self:enable_ovpn_undo()
@@ -8912,7 +8938,7 @@ function App:cmd_early()
   if self.settings_bad then self:say(C('OWN-SETTINGS-UNREADABLE'),{{'file',self:p('settings.json')},{'mode','strict'}}) end
   local full=self:want(model)
   local routed=self:killswitch_routes(model)
-  local live=self:kernel(model).observed
+  local live=self:kept_whole(model,self:kernel(model).observed)
   local r0
   if live~=nil and #(live.links or {})>0 and live.nft_present then
     r0={phase='COMMITTED',kept=true}  -- a service start on a running mode (H4) keeps the live tunnels (see cmd_boot)
@@ -8987,6 +9013,15 @@ function App:unknown_mode(by)
   return C('OWN-MODE-UNKNOWN')
 end
 
+function App:kept_whole(model,live)  -- a13-153 (Astra 24.12, P0): our tunnels are kept only behind a WHOLE kill switch (see py)
+  if live==nil or #(live.links or {})==0 or not live.nft_present or self:nft_whole({observed=live}) then return live end
+  self:killswitch_rearm(true)
+  local again=self:kernel(model).observed
+  if self:nft_whole({observed=again}) then return again end
+  if E.read_json(self:r('guard.json'))~=nil then return nil end
+  return live
+end
+
 function App:cmd_boot()
   local mode=self:mode()
   self:flash_sweep()  -- a12-103 flash: the leftovers of a cut write, then the transitions the cut interrupted (see py)
@@ -9030,7 +9065,7 @@ function App:cmd_boot()
   end
   self:boot_notes(model)
   local full=self:want(model)
-  local live=live0  -- a13-148 (Codex 148 r1 #6): ONE observation decides the boot (see py)
+  local live=self:kept_whole(model,live0)  -- a13-148 (Codex 148 r1 #6): ONE observation decides the boot (see py)
   local r0
   if live~=nil and #live.links>0 and live.nft_present then
     r0={phase='COMMITTED',kept=true}  -- a daemon restart in the same boot keeps the live tunnels (see py/ov_main.cmd_boot)
@@ -9972,7 +10007,7 @@ function App:cmd_tick()
     local res=self:converge(m2,self:want(m2),'switch',nil,Mo.others_async(m2,act.tunnel))
     local ok=res~=nil and res.phase=='COMMITTED'
     if ok then self:save_model(m2) end
-    if ok and act.leave~=nil and (self.sigsite or {})[act.from]~=nil then self.sigsite[act.from]=true end  -- a13-152 (Codex r1 1, see py)
+    if ok and (act.leave~=nil or act.signal~=nil) and (self.sigsite or {})[act.from]~=nil then self.sigsite[act.from]=true end  -- a13-152 (Codex r1 1, see py)
     if ok and act.owner==true then self:set_manual(m2,act.channel,act.tunnel) end  -- a13-150 (Codex r2 A1, see py)
     local verdict=ok;if res==nil then verdict=nil end  -- A81-07: no plan (kernel unread) = no verdict
     st=PC.after_tier(st,act,verdict,now,cfg)
@@ -10060,6 +10095,7 @@ function App:cmd_tick()
   if App.devs_key(self:ovpn_dns_devs())~=App.devs_key(self.dnsov) then self:dns_ensure(model,lanes) end
   self:flush_ev(st)
   E.write_json(self:r('ctl.json'),st,false)
+  if self.daemon and (act['do']=='switch' or act['do']=='tier' or act['do']=='server') then self:state_publish(true) end  -- a13-153: the page learns the move at once (see py)
   do  -- a12-96: the walk memory on flash (never stops the tick, see py)
     local okw,werr=pcall(self.walk_save,self,st,now)
     if not okw then self:say(C('OWN-PERSIST-WRITE-FAILED'),{{'error',tostring(werr)}}) end
@@ -10720,7 +10756,7 @@ function App:test_step(model,st,act,wan,facts,now,cfg)
   if wg_real and not beside then return st end
   local n=#cands
   local start=t.cursor%n
-  local batch,ident,nxt={},nil,n
+  local batch,ident,nxt,other={},nil,n,nil
   for i=0,n-1 do
     local c=cands[((start+i)%n)+1]
     local srv=by_id(model.servers,c[2])
@@ -10728,8 +10764,9 @@ function App:test_step(model,st,act,wan,facts,now,cfg)
       ident=srv.identity
       batch[#batch+1]={tunnel=c[1],server=c[2],pub=srv.pub,srv=srv}
       if #batch>=math.floor(cfg.test_batch) then nxt=i+1;break end
-    end
+    elseif srv~=nil and srv.pub and srv.pub~='' and ident~=nil and srv.identity~=ident and other==nil then other=i end  -- a13-153 (see py)
   end
+  if #batch<math.floor(cfg.test_batch) and other~=nil then nxt=other end
   t.cursor=(start+nxt)%n  -- the next batch starts after the last server taken (one identity per batch)
   if #batch==0 then return st end
   local srvs={}
@@ -10993,6 +11030,12 @@ function App:cmd_server(tid,sid)
   local res=self:converge(m2,self:want(m2),'server',nil,Mo.others_async(m2,tid))
   if res and res.phase=='COMMITTED' then
     self:save_model(m2)
+    raw=E.read_json(self:r('ctl.json'))
+    if type(raw)=='table' and type(raw.pending)=='table' and raw.pending[tid]~=nil then  -- a13-153: the daemon's attempt on the server before (see py)
+      raw.pending[tid]=nil
+      if type(raw.held)=='table' then raw.held[tid]=nil end
+      E.write_json(self:r('ctl.json'),raw,false)
+    end
     self:wg_kick(m2,tid,sel.to)  -- a12-102: the owner's change of a member that does not carry gets its handshake kicked too (see py)
   end
   local dev=by_id(m2.tunnels,tid).dev
@@ -11047,6 +11090,7 @@ function App:server_now(tid,sid)
     if t~=nil then
       if not contains(t.servers or {},sid) then return self:say(C('OWN-UNKNOWN-ID'),{{'tunnel',tid},{'server',sid}}) end
       self:owner_walk_end()  -- a13-131: a new owner command ends an older walk (see py)
+      self:owner_pick_end()  -- a13-153 (see py)
       if Ctl.blocked_for(E.read_json(self:r('ctl.json')),sid,self.ctx:clock())>0 then code=C('OWN-SERVER-EXHAUSTED')  -- a13-131 (see py)
       elseif t.active~=sid then code=self:cmd_server(tid,sid) else code=C('OWN-SERVER-SAME') end
       if code~=C('OWN-JOURNAL-COMMITTED') and code~=C('OWN-SERVER-SAME') then
@@ -11123,6 +11167,7 @@ function App:owner_walk_start(model,tid,sid)  -- (see py: only a non-carrying me
 end
 
 function App:owner_walk_end() os.remove(self:r(App.OWNER_WALK)) end  -- (see py)
+function App:owner_pick_end() os.remove(self:r(App.OWNER_PICK)) end  -- a13-153 (see py)
 
 function App:owner_fresh(model,tid)  -- a13-137 F5: the map's fresh «yes» of `tid` from <ram>/ready.json (see py owner_fresh)
   local v=E.read_json(self:r('ready.json'))
@@ -11265,7 +11310,7 @@ function App:owner_walk_step(full,model,st,probes,now,wan_down)  -- (see py owne
   if fresh and contains(allowed,act) then return switch(act) end
   local cands={}
   for _,x in ipairs(allowed) do if x~=act then cands[#cands+1]=x end end
-  if self.settings.server_order~='list' then cands=Ctl.rank_order(st,cands) end
+  if Mo.order_mode(model,'wg',self.settings.server_order)~='list' then cands=Ctl.rank_order(st,cands) end  -- a13-153 (see py)
   if #cands==0 then return finish(C('OWN-OWNER-WALK-EXHAUSTED'),'no-server') end
   local nxt=cands[1]
   put(nxt,now,nil)
@@ -11279,7 +11324,10 @@ function App:owner_pick_take(model,now)
   if type(raw)~='table' then return nil end
   os.remove(self:r(App.OWNER_PICK))
   local tid,want,t0=raw.tunnel,raw.want,raw.t
-  if type(tid)~='string' or type(want)~='table' or type(t0)~='number' or now-t0<0 or now-t0>App.OWNER_PICK_TTL then return nil end
+  if type(tid)~='string' or type(want)~='table' or type(t0)~='number' or now-t0<0 or now-t0>App.OWNER_PICK_TTL then
+    if type(tid)=='string' then self:say(C('OWN-OVPN-NO-CANDIDATE'),{{'tunnel',tid},{'server',raw.server},{'why','owner-pick-expired'}}) end  -- a13-153 (see py)
+    return nil
+  end
   if not Mode.is_ovpn(model,tid) or self.ov[tid]==nil then self:say(C('OWN-OVPN-NO-CANDIDATE'),{{'tunnel',tid},{'server',raw.server},{'why','owner-pick-executor-not-ready'}});return nil end
   local entry=by_id(model.openvpn or {},tid)
   local host=entry and by_id(entry.servers or {},raw.server) or nil
@@ -11929,7 +11977,13 @@ function App:restore_blind(b,model,reason,interrupted)
   local res=E.apply(self.ctx,plan,nil,nil,self:p('gl-journal.json'),'gl-restore',false,true)
   if res.phase~='COMMITTED' then return self:say(res.code,{{'reason',reason},{'blind',true}}) end
   self:restore_done(b,res,reason)
-  self:remove_ours(model)  -- (the kernel is unreadable: no block can be kept - the return as before)
+  if self:hold_keep(b,reason)~=nil then  -- a13-153 (Astra 24.12, P0): the hold holds here too (see py)
+    for _,t in ipairs(model.tunnels or {}) do self.ctx:run({'ip','link','del','dev',t.dev}) end
+    self:killswitch_routes(model)
+    self:killswitch_rearm(true)
+    return self:hold_begin(b,reason,{{'blind',true}})
+  end
+  self:remove_ours(model)  -- (the kernel is unreadable; no hold is wanted - the return as before)
   self:dns_stop()
   self:ovpn_down()  -- stage Б: our OpenVPN processes go
   self:set_mode('off')
@@ -13768,7 +13822,7 @@ function App:_state_rpc(req)
     self.state_ro=false
     if okb then s=b end
   end
-  return ST.serve(s,self.ctx:clock(),boot,alive,mode)
+  return ST.serve(s,self.ctx:clock(),boot,alive,mode,alive and E.read_json(self:r('daemon.pid')) or nil)
 end
 -- a13-137 O15: one command entry with a request id - a repeated rid (the Python fallback of a Lua failure, a resent click) never runs twice
 App.RID_FILE='rid.json'

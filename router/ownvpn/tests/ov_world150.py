@@ -180,6 +180,30 @@ class World(PT.World):
         self.got(dev, n)
         return not self.slow
 
+    tcp = False  # a13-153: True = pages and addresses open like real TCP under packet loss (the night of 24.12), not in one lucky exchange
+
+    def fetch(self, dev, n, tls=False, sec=3.0):
+        """one page over TCP through the tunnel within `sec` s: every packet is lost by itself both ways, lost ones are sent again (SYN 1, 2 s;
+        data 0.25 s doubling); a TLS server's first answer is three packets"""
+        if not self.tcp or not self.passes(dev):
+            return self.reply(dev, n, 2)
+        p, t = self.lossy.get(self.host_of(dev), self.loss), 0.05
+
+        def leg(rto, packs=1):
+            left, w = packs, 0.0
+            while w < sec:
+                left = sum(1 for _ in range(left) if self.rnd.random() < p)
+                if not left:
+                    return w
+                w, rto = w + rto, rto * 2
+            return sec
+        for up, down, rto in [(1, 1, 1.0)] + ([(1, 3, 0.25), (1, 1, 0.25)] if tls else [(1, 1, 0.25)]):
+            t += leg(rto, up) + leg(rto, down)
+            if t >= sec:
+                return False
+        self.got(dev, n)
+        return not self.slow
+
     def ping(self, dev):
         return any([self.host_of(dev) not in self.noping and self.reply(dev, 128) for _ in range(2)])  # two targets
 
@@ -236,8 +260,8 @@ class World(PT.World):
             ip = '203.0.113.%d' % (1 + list(want).index(h))  # each site has one address
             dns = not self.nodns and any([self.reply(x, 150) for x in self.dns_devs()])
             asked = ip if dns else CACHED.search(part).group(1)
-            ok = bool(asked) and asked == ip and ip not in self.blocked and self.reply(dev, 60, 2) and (
-                self.sites(dev) or h == ov_judge.SITES[0][0]) and self.reply(dev, 1500, 2)
+            ok = bool(asked) and asked == ip and ip not in self.blocked and (self.tcp or self.reply(dev, 60, 2)) and (
+                self.sites(dev) or h == ov_judge.SITES[0][0]) and self.fetch(dev, 1500)
             if ok and self.host_of(dev) in self.captive:
                 out.append('W %s %s' % (h, 'body' if dns else 'dns'))
                 continue
@@ -245,7 +269,7 @@ class World(PT.World):
                 out.append('D %s %s 300' % (h, ip) if dns else 'H ' + h)
             out.append('W %s %s' % (h, want[h] if ok else ('000' if dns else 'dns')))
         for ip in ADDR.findall(text):
-            ok = ip not in self.blocked and self.reply(dev, 400, 2)
+            ok = ip not in self.blocked and self.fetch(dev, 400, tls=True)
             out.append('A %s %d' % (ip, (60 if self.host_of(dev) in self.captive else 0) if ok else 28))
         with open(m.group(1), 'w') as f:
             f.write('\n'.join(out) + '\n')

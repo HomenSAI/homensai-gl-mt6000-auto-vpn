@@ -984,6 +984,7 @@ function Tunnel:run(job,now,mode)
     elseif d=='active' then
       self.dev,self.idx,res.ok=new_dev,idx,true
       self.errs={0,nil}
+      self.fails=0  -- a13-153 (see py)
       self.ok_at=now  -- a12-98 O-1
       self.dead_at,self.again,self.said,self.ext_free=nil,nil,nil,nil  -- a12-82: a new live carrier; a12-98 X2
       self.dead_by,self.adopted=nil,nil  -- a12-108

@@ -978,6 +978,7 @@ class Tunnel:
             elif d == 'active':
                 self.dev, self.idx, res['ok'] = new_dev, idx, True
                 self.errs = [0, None]
+                self.fails = 0  # a13-153: the misses of the host before it - one lost answer of the new one was called its death
                 self.ok_at = now  # a12-98 O-1: the probe of the plan answered
                 self.dead_at = self.again = self.said = self.ext_free = self.dead_by = self.adopted = None  # a12-82: a new live carrier; a12-98 X2; a12-108
                 res['code'] = plan['code']

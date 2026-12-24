@@ -89765,10 +89765,10 @@
         "de": "The connection through the tunnel was poor for too long, it counts as a failure"
       },
       "cause": {
-        "ru": "Связь через туннель слишком долго была плохой, её признали отказом. Модуль меняет сервер, если есть на какой; до ответа нового трафик идёт через прежний.",
-        "uk": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server if there is another one; until the new one answers the traffic goes through the former.",
-        "en": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server if there is another one; until the new one answers the traffic goes through the former.",
-        "de": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server if there is another one; until the new one answers the traffic goes through the former."
+        "ru": "Связь через туннель слишком долго была плохой, её признали отказом. Модуль меняет сервер, а если менять не на что, уводит сеть на другой протокол, который отвечает. До этого трафик идёт через прежний.",
+        "uk": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server, and if there is none to change to, moves the network to another protocol that answers. Until then the traffic goes through the former.",
+        "en": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server, and if there is none to change to, moves the network to another protocol that answers. Until then the traffic goes through the former.",
+        "de": "The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server, and if there is none to change to, moves the network to another protocol that answers. Until then the traffic goes through the former."
       },
       "action": {
         "ru": "Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».",

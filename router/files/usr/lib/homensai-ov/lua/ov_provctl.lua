@@ -1222,6 +1222,23 @@ local function lanes_put(st,pv,ls)
   return out
 end
 
+local function exit_country(model,tid,f)  -- a13-153 (see py _exit_country)
+  local t=by_id(model.tunnels or {},tid)
+  if t~=nil then
+    local srv=by_id(model.servers or {},t.active)
+    return type(srv)=='table' and srv.country or nil
+  end
+  local e=by_id(model.openvpn or {},tid)
+  local h=type(f.ovpn_host)=='table' and f.ovpn_host[tid] or nil
+  if h==nil then return nil end
+  for _,x in ipairs((e or {}).servers or {}) do if type(x)=='table' and x.host==h then return x.country end end
+  return nil
+end
+local function lane_need(lcf,ccfg)  -- a13-153 (see py _lane_need)
+  local ch=lcf.character
+  return math.max(ch=='fast' and 2 or 1,ccfg.fails_needed+(ch=='stable' and 1 or (ch=='fast' and -1 or 0)))
+end
+
 function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
   st=type(st)=='table' and st or {}
   probes=type(probes)=='table' and probes or {}
@@ -1280,12 +1297,17 @@ function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
       for _,m in ipairs(own) do
         if num(okm[m]) and now-okm[m]>=ret and Ctl._fresh_answer(probes,m) then back=m;break end  -- a13-137 F3 (see py)
       end
+      local forced=rdead and 'reserve_dead' or nil  -- a13-153: + the reserve took a server in a country this lane may not leave through (see py)
+      if not rdead and not gone then
+        local xc,okc=exit_country(model,ra,f),lane_countries(model,c,lcf)
+        if okc~=nil and type(xc)=='string' and not contains(okc,xc) then forced='country' end
+      end
       local why=nil
-      if back~=nil then why='steady' elseif gone then why='off' elseif rdead then why='reserve_dead' end  -- R11: 'off' = owner command, 'reserve_dead' = confirmed death
+      if back~=nil then why='steady' elseif gone then why='off' else why=forced end  -- R11: 'off' = owner command, 'reserve_dead' = confirmed death
       -- Nano review X1 / X3 (see py): no judgement in a late tick / after a clock jump; the steady way home only after switch_hold
       local since=type(x.since)=='number' and x.since or now
       if why=='steady' and (f.late==true or f.no_penalty==true or now-since<ccfg.hold) then
-        if gone then why='off' elseif rdead then why='reserve_dead' else why=nil end
+        if gone then why='off' else why=forced end
       end
       if why~=nil and wan~=false then
         if back==nil then  -- a13-137 F3: a forced way home - a fresh own member first; R2-4: the ONE exception of the fresh rule (see py)
@@ -1302,14 +1324,14 @@ function M.decide_lane_reserve(model,st,probes,now,cfg,lanes_cfg,facts,wan)
       vc.role='pair';vc.members=own;vc.primary=own[1]
       local view=copy(model)
       view.channels={vc}
-      local ex=exhausted(view,s,f,now,ccfg)
+      local ncfg=copy(ccfg);ncfg.fails_needed=lane_need(lcf,ccfg)  -- a13-153: the lane's own threshold
+      local ex=exhausted(view,s,f,now,ncfg)
       if ex then
         local cc=lane_countries(model,c,lcf)
         for _,m in ipairs(up_list(pv or {},r)) do
           if (rst.pending or {})[m]==nil and (ok_now(probes,rst,m) or ok_now(probes,s,m)) and Ctl._fresh_answer(probes,m) then  -- a13-137 F3; a13-149 (Codex 149 r2 B1, see py)
-            local t=by_id(model.tunnels or {},m)
-            local srv=by_id(model.servers or {},(t or {}).active)
-            if not (cc~=nil and not (type(srv)=='table' and contains(cc,srv.country))) then
+            local xc=exit_country(model,m,f)  -- a13-153: + an OpenVPN member (see py)
+            if cc==nil or (xc~=nil and contains(cc,xc)) then
               ls[cid]={la=c.active,since=now}
               return {['do']='tier',channel=cid,tunnel=m,tier='reserve',lane=true,code=C('OWN-LANE-RESERVE'),why='walk'},lanes_put(st,pv,ls)
             end

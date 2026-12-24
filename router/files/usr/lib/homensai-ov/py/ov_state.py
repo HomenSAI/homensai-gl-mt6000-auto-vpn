@@ -59,6 +59,7 @@ HEAD = {
 OFF_RU, OFF_EN = ' · серверы WireGuard основного выключены в настройках', ' · the primary WireGuard servers are switched off in the settings'  # a13-144 E
 NET = {'ok': 'up', 'bridge': 'up', 'all-dead': 'down', 'hold-wait': 'down', 'gl-hold': 'down', 'wan': 'down', 'mode-unknown': 'down'}
 STALE_TEXT = {'no-state': ('служба ещё не записала состояние', 'the service has not written the state yet'),
+              'restart': ('служба перезапускается', 'the service is starting again'),
               'daemon': ('служба модуля не работает', 'the module service is not running'),
               'boot': ('состояние от прошлой загрузки роутера', 'the state is from the previous boot of the router'),
               'age': ('служба не обновляла состояние %d с', 'the service has not updated the state for %d s')}
@@ -202,6 +203,9 @@ def verdict_of(st, tid, need=None, ready=None):
             return 'alive', 'sites'
         return 'unchecked', 'no-check'
     if m is not None:
+        rst = _d(_d(ctl.get('prov')).get('rst'))
+        if tid not in _d(ctl.get('stats')) and tid in _d(rst.get('stats')):  # a13-153: the reserve provider's member is judged by its own tier
+            ctl, pend = rst, _d(rst.get('pending')).get(tid)
         fails = int(_d(ctl.get('fails')).get(tid)) if _num(_d(ctl.get('fails')).get(tid)) else 0
         if m.get('connecting') is True:
             return 'checking', 'connecting'
@@ -689,7 +693,7 @@ def _headline(inp, pair, carrier, reserve):
         if _d(st.get('bridge')).get('online') is True:
             code = 'VPN-OWN-712'  # a13-137 F11: the move onto a fresh «yes» (the bridge setting off) has its own code
         if _budget(st):
-            key, code = 'bridge-wait', 'VPN-OWN-255'
+            code = 'VPN-OWN-255'  # a13-153: only the way BACK waits - the bridge itself carries (the page said «waiting», the LAN lamp grey)
     elif pair['carrier_tid'] is None:
         key = 'none'
     elif carrier['state'] == 'dead' and reserve['state'] in ('dead', 'empty', 'off'):
@@ -825,7 +829,12 @@ def _stats24(inp):
                             'short': int(nl['short']) if _num(nl.get('short')) else 0, 'min_s': int(nl['min_s']) if _num(nl.get('min_s')) else 10,
                             'lanes': int(nl['lanes']) if _num(nl.get('lanes')) else 0})
     if out['window'] is not None and out['gaps']['longest_s'] > out['down_s']:
-        out['down_s'] = out['gaps']['longest_s']  # a break shorter than one sample of the timeline
+        more = out['gaps']['longest_s'] - out['down_s']  # a break shorter than one sample of the timeline
+        at = max(range(len(out['hours'])), key=lambda i: (out['hours'][i]['down_s'], i)) if out['hours'] else None
+        if at is not None:  # a13-153: the bars show the same seconds as the total
+            out['hours'][at]['down_s'] += more
+            out['hours'][at]['observed_s'] += more
+        out['down_s'] = out['gaps']['longest_s']
         out['observed_s'] = out['vpn_s'] + out['down_s']
         out['vpn_pct'] = math.floor(out['vpn_s'] * 1000 / out['observed_s'] + 0.5) / 10
     out['unobserved_s'] = max(0, 86400 - out['observed_s']) if out['window'] is not None else None
@@ -1050,7 +1059,7 @@ def overlay(view, state):
     return view
 
 
-def serve(state, now_up, boot, alive, mode=None):
+def serve(state, now_up, boot, alive, mode=None, pid=None):
     """the rpc side: the written state + age_s and the freshness rule (age > STALE_TICKS ticks, the daemon not alive while the mode needs it,
     another boot) -> the state to answer; a stale one: headline nodata with the reason ONCE, the current lamps unknown (the page greys them),
     the history (stats24, journal) stays with its made_at («по состоянию на ЧЧ:ММ»)."""
@@ -1068,6 +1077,8 @@ def serve(state, now_up, boot, alive, mode=None):
             # a13-137 F6 (review P2): a state the daemon wrote is never fresh without the daemon - whatever the mode (the mode off builds its
             # own state in state_rpc; this is the fallback when that build failed)
             reason = 'daemon'
+        elif meta.get('source') != 'rpc' and _num(pid) and _num(_d(meta.get('daemon')).get('pid')) and meta['daemon']['pid'] != pid:
+            reason = 'restart'  # a13-153: written by the PREVIOUS daemon
         elif age is not None and age > (meta.get('stale_after_s') if _num(meta.get('stale_after_s')) else stale_after_s()):
             reason = 'age'
     if s is None:
@@ -1087,7 +1098,9 @@ def serve(state, now_up, boot, alive, mode=None):
             ru, en = ru % (age or 0), en % (age or 0)
         out['headline'] = {'level': 'nodata', 'key': 'stale', 'code': None, 'numeric': None, 'text': 'Нет свежих данных: ' + ru,
                            'text_en': 'No fresh data: ' + en, 'icons': [], 'was': _d(s.get('headline')).get('key')}
-        out['internet'] = dict(_d(s.get('internet')), lan='unknown', wan='unknown', via=None)
+        out['internet'] = dict(_d(s.get('internet')), lan='unknown', wan='unknown', via=None, down_since=None)
+        if isinstance(s.get('stats24'), dict):  # a13-153: «no internet now» is no history - an old state never says it
+            out['stats24'] = dict(s['stats24'], gaps=dict(_d(s['stats24'].get('gaps')), now_down_since=None))
         out['protection'] = dict(_d(s.get('protection')), state='unknown')
         # a13-152: ... and so does every line, tunnel and server: no reader (the page, a tile, Telegram) can paint an old state green
         out['lanes'] = [_quiet(x) for x in _l(s.get('lanes'))]

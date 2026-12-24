@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=homensai-auto-vpn
 PKG_VERSION:=2.1.0-alpha13
-PKG_RELEASE:=152
+PKG_RELEASE:=153
 PKG_LICENSE:=LicenseRef-HomenSAI-Personal-Commercial-1.0
 
 include $(INCLUDE_DIR)/package.mk

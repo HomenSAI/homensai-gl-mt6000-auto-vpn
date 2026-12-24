@@ -36,6 +36,7 @@ def stub(model, cmd_server, cmd_switch, walk=False):
     s.set_manual = lambda m, cid, tid: s.calls.append(('hold', cid, tid))
     s.owner_walk_start = lambda m, tid, sid: (s.calls.append(('walk', tid, sid)), walk)[1]  # a13-131: not a walkable tunnel by default
     s.owner_walk_end = lambda: None  # (a13-131: a new command ends an older walk - not counted here)
+    s.owner_pick_end = lambda: None  # (a13-153: ... and an OpenVPN host that still waits)
     s._lan_stage = App._lan_stage
     return s
 

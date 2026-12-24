@@ -488,7 +488,7 @@ def flash_due(last, now, dirty):
 
 
 DAY = 86400
-STAY = ('walk-exhausted', 'recovered')  # a13-149 (Codex r6 #7): records of an outage in which the carrier did not change - no switch
+STAY = ('walk-exhausted', 'recovered', 'bridge-end')  # a13-153: + the end of a bridge (the LAN stayed where it was)  # a13-149 (Codex r6 #7): records of an outage in which the carrier did not change - no switch
 NO_GAP = ('bridge-back', 'return-primary', 'provider-return')  # a12-111: + provider-return  # the traffic flowed during these (the page's «без интернета» never counts them)
 
 
@@ -496,6 +496,12 @@ def gap_of(r):
     """Does record `r` count in «без интернета»? Not a bridge record (the traffic flowed through the bridge) - except a12-110 golden3 X5:
     the bridge-start itself, whose ds is the DARK time from the verdict to the bridge (VPN-OWN-175); never a way back / a return."""
     return (r.get('b') != 1 or r['k'] in ('bridge-start', 'provider-bridge')) and r['k'] not in NO_GAP  # a12-111: + provider-bridge
+
+
+def _moved(r):
+    """a day's row [t, kind, ds, gap, channel]: did the LAN move? The bridge onto the reserve provider that became its carrier (a
+    provider-failover without a gap) moved with its provider-bridge already (a13-153: one failure was counted as two switches)"""
+    return r[1] not in STAY and not (r[1] == 'provider-failover' and r[3] != 1)
 
 
 def day(sm, now, pair=None):
@@ -510,7 +516,7 @@ def day(sm, now, pair=None):
         _day_rows(sm)
     rec = [r for r in sm['d'] if 0 <= now - r[0] < DAY]
     mine = [r for r in rec if pair is None or r[4] in ('', pair)]
-    own = [r for r in mine if r[1] not in STAY]
+    own = [r for r in mine if _moved(r)]
     kinds = []
     for k in KINDS:
         x = [r[2] for r in mine if r[1] == k]
@@ -518,7 +524,7 @@ def day(sm, now, pair=None):
             kinds.append({'kind': k, 'n': len(x), 'avg_ds': (2 * sum(x) + len(x)) // (2 * len(x)), 'max_ds': max(x)})
     return {'n': len(own), 'sum_ds': min(sum(r[2] for r in own), INT_MAX), 'gap_ds': min(sum(r[2] for r in mine if r[3] == 1), INT_MAX),
             'max_ds': max([r[2] for r in own] or [0]), 'partial': sm.get('dp') is not None and now - sm['dp'] < DAY,
-            'lanes': sum(1 for r in rec if pair is not None and r[4] not in ('', pair) and r[1] not in STAY), 'kinds': kinds}
+            'lanes': sum(1 for r in rec if pair is not None and r[4] not in ('', pair) and _moved(r)), 'kinds': kinds}
 
 
 def rows(sm, now=None, pair=None):

@@ -1272,6 +1272,23 @@ def _lane_countries(model, c, lcfg):
     return out
 
 
+def _exit_country(model, tid, f):
+    """a13-153: the country member `tid` leaves through now: a WireGuard tunnel's server, an OpenVPN member's current host (facts ovpn_host) | None"""
+    t = ov_model._by_id(model.get('tunnels') or [], tid)
+    if t is not None:
+        srv = ov_model._by_id(model.get('servers') or [], t.get('active'))
+        return srv.get('country') if isinstance(srv, dict) else None
+    e = ov_model._by_id(model.get('openvpn') or [], tid)
+    h = f['ovpn_host'].get(tid) if isinstance(f.get('ovpn_host'), dict) else None
+    return next((x.get('country') for x in (e or {}).get('servers') or [] if isinstance(x, dict) and h is not None and x.get('host') == h), None)
+
+
+def _lane_need(lcf, ccfg):
+    """the lane's own number of misses (ov_ctl.decide_lanes: «fast» one less, «stable» one more)"""
+    ch = lcf.get('character')
+    return max(2 if ch == 'fast' else 1, ccfg['fails_needed'] + (1 if ch == 'stable' else (-1 if ch == 'fast' else 0)))
+
+
 def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=None, wan=None):
     """-> (act | None, st). act = {'do': 'tier', 'channel': <lane>, 'tunnel': <reserve tunnel | the lane's own member>, 'tier', 'code':
     574 / 575, 'why', 'lane': True} (one per tick, the lanes in id order)."""
@@ -1325,10 +1342,13 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
                 if _num(okm.get(m)) and now - okm[m] >= ret and ov_ctl._fresh_answer(probes, m):  # a13-137 F3: + a fresh «yes» now
                     back = m
                     break
-            why = 'steady' if back is not None else ('off' if gone else ('reserve_dead' if rdead else None))
+            # a13-153: the reserve's own maintenance took a server in a country this lane may not leave through
+            xc, okc = _exit_country(model, ra, f), _lane_countries(model, c, lcf)
+            forced = 'reserve_dead' if rdead else ('country' if not gone and okc is not None and isinstance(xc, str) and xc not in okc else None)
+            why = 'steady' if back is not None else ('off' if gone else forced)
             # Nano review X1 / X3: no judgement in a late tick or after a clock jump; the steady way home only after switch_hold on the reserve
             if why == 'steady' and (f.get('late') is True or f.get('no_penalty') is True or now - (x.get('since') if _num(x.get('since')) else now) < ccfg['hold']):
-                why = 'off' if gone else ('reserve_dead' if rdead else None)
+                why = 'off' if gone else forced
             if why is None or wan is False:
                 continue
             if back is None:
@@ -1349,7 +1369,7 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             continue
         own = list(c.get('members') or []) if lcf.get('other_protocol') is True else [c.get('active')]
         view = dict(model, channels=[dict(c, role='pair', members=own, primary=own[0] if own else None)])
-        ex, _info = exhausted(view, s, f, now, ccfg)
+        ex, _info = exhausted(view, s, f, now, dict(ccfg, fails_needed=_lane_need(lcf, ccfg)))  # a13-153: the lane's own threshold
         if not ex:
             continue
         cc = _lane_countries(model, c, lcf)
@@ -1357,9 +1377,7 @@ def decide_lane_reserve(model, st, probes, now, cfg=None, lanes_cfg=None, facts=
             if m in (rst.get('pending') or {}) or not (_ok_now(probes, rst, m) or _ok_now(probes, s, m)) or \
                     not ov_ctl._fresh_answer(probes, m):  # a13-137 F3; a13-149 (Codex 149 r2 B1): never a pending reserve member
                 continue
-            t = ov_model._by_id(model.get('tunnels') or [], m)
-            srv = ov_model._by_id(model.get('servers') or [], (t or {}).get('active'))
-            if cc is not None and not (isinstance(srv, dict) and srv.get('country') in cc):
+            if cc is not None and _exit_country(model, m, f) not in cc:  # a13-153: + an OpenVPN member (it was never found, the lane stayed dark)
                 continue
             ls[cid] = {'la': c.get('active'), 'since': now}
             return {'do': 'tier', 'channel': cid, 'tunnel': m, 'tier': 'reserve', 'lane': True, 'code': C('OWN-LANE-RESERVE'),

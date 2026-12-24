@@ -24391,9 +24391,9 @@ USB-флешка перестала отвечать, журналы пишут�
 
 **База ошибок / Error database:** [VPN-OWN-522](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-522) · Цифровой код / Numeric code 005-015-522
 
-**RU:** Связь через туннель слишком долго была плохой, её признали отказом. Модуль меняет сервер, если есть на какой; до ответа нового трафик идёт через прежний.
+**RU:** Связь через туннель слишком долго была плохой, её признали отказом. Модуль меняет сервер, а если менять не на что, уводит сеть на другой протокол, который отвечает. До этого трафик идёт через прежний.
 
-**EN:** The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server if there is another one; until the new one answers the traffic goes through the former.
+**EN:** The connection through the tunnel was poor for too long, it counts as a failure. The module changes the server, and if there is none to change to, moves the network to another protocol that answers. Until then the traffic goes through the former.
 
 **Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
 

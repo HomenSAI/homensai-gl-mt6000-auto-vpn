@@ -1505,6 +1505,12 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
         elif not steady_keeps(x['ring'], txnorx, cfg):  # a12-107: an isolated miss keeps the answer window (steady_miss)
             x['ok_since'] = None
         s['stats'][tid] = x
+        wt = _by_id(model.get('tunnels', []), tid)
+        if wt is not None and wt.get('kind', 'wg') == 'wg' and isinstance(wt.get('active'), str):
+            # a13-153 (MT6000 night 24.12): the OWNER changed the server (his command runs in its own process) - «good» stayed the old one, and
+            # when the sites failed later the page said «not checked» for two minutes. A server whose sites are confirmed now is the good one
+            if ok and wan is not False and tid not in s['pending'] and s['good'].get(tid) not in (None, wt['active']) and _fresh_yes(probes[tid]):
+                s['good'][tid] = wt['active']
     if 'pas' in s and not s['pas']:
         s.pop('pas')
     if wan is False or not s.get('unc'):
@@ -2095,27 +2101,40 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                 s['dead_since'] = None
         if carrier == primary and ret['back'] is not None and now - ret['back'] >= cfg['return_reset']:
             ret['after'], ret['back'] = None, None
-        if carrier in forced and carrier not in s['pending'] and not ovpn_known(carrier):
+        if carrier in forced and carrier not in s['pending']:
             # a12-110 golden3 H-2: a slow / bad-quality signal on the working carrier = its normal server change by the golden rule (see
             # FORCE_KEYS); nothing to change to / held by a guard = the carrier stays (no verdict, no bridge, no all-dead)
-            to = signal_target(model, s, carrier, now, cfg)
+            # a13-153 (Astra 24.12): ... unless another protocol answers NOW: with no other WireGuard server left, or on an OpenVPN carrier (its
+            # hosts take logins and pauses), the LAN stayed on the lossy tunnel beside a live one for as long as the loss went on
+            ovc = ovpn_known(carrier)
+            to = None if ovc else signal_target(model, s, carrier, now, cfg)
+            a = None
             if to is not None:
                 a, _h = gate(s, {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'tunnel': carrier, 'server': to, 'signal': forced[carrier]},
                              now, cfg, facts, False, False, model)
+            if to is None or a is not None:
+                def fine(x):
+                    return (parsed.get(x, (False,))[0] and not dead(x) and switch_ok(x) and not _held_out(c, x) and not _gone(model, facts, x)
+                            and _fresh_answer(probes, x))
+                m = None if ovc else leave_by(c, s, cfg, now, carrier, primary, others, owner_held, forced[carrier], fine)
+                if m is not None:
+                    lv = _by_id(model.get('tunnels', []), carrier).get('active') or ''
+                    act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'tunnel': m, 'from': carrier, 'from_primary': carrier == primary,
+                                'bridge': 'start', 'from_server': lv, 'leave': lv})
+                    if owner_held:
+                        act['owner_from'] = True
+                    return act, s
                 if a is not None:
-                    m = leave_by(c, s, cfg, now, carrier, primary, others, owner_held, forced[carrier], lambda x: (
-                        parsed.get(x, (False,))[0] and not dead(x) and switch_ok(x) and not _held_out(c, x) and not _gone(model, facts, x)
-                        and _fresh_answer(probes, x)))
-                    if m is not None:
-                        lv = _by_id(model.get('tunnels', []), carrier).get('active') or ''
-                        act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'tunnel': m, 'from': carrier, 'from_primary': carrier == primary,
-                                    'bridge': 'start', 'from_server': lv, 'leave': lv})
-                        if owner_held:
-                            act['owner_from'] = True
-                        return act, s
                     _mark_failed(s, carrier, _by_id(model.get('tunnels', []), carrier).get('active'), now)
                     launch(a)
                     return act, s
+                if forced[carrier] == 'OWN-QUALITY-FAIL' and s.get('bridge') is None and (
+                        s['last_switch'] is None or now - s['last_switch'] >= cfg['hold'] or not S.active('switch_hold', cfg)):
+                    m = next((x for x in others if x not in s['pending'] and fine(x)), None)
+                    if m is not None:
+                        act.update({'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'tunnel': m, 'from': carrier,
+                                    'from_primary': carrier == primary, 'signal': forced[carrier]})
+                        return act, s
         # owner 25.11 (the bridge): the carrier is the live member of the other protocol while the walked channel (bridge['from'])
         # is searched; a live server there = back to it at once (the golden rule's carrier); nothing untried left there = the bridge
         # ends and this member stays the carrier (VPN-OWN-159 of the walked channel), the return policy applies from then on
@@ -2933,6 +2952,22 @@ def signal_target(model, st, tid, now, cfg=None):
     avoid = walk_avoid(model, tid) + ([sv['host']] if sv is not None and sv.get('host') else [])
     to = walk_pick(model, s, tid, now, cfg, _skip(s, now, cfg), avoid, False, True, True)[0]
     return to if to is not None and to != t.get('active') else None
+
+
+def signal_other(model, st, tid, probes):
+    """a13-153: the pair's carrier `tid` loses most of the traffic and has no server to change to: does another member of the pair answer now
+    with a site confirmed through it? (decide moves the LAN there)"""
+    s = _st(st)
+    for c in model.get('channels', []):
+        if c.get('role') == 'pair' and c.get('active') == tid:
+            return any(m != tid and m not in s['pending'] and isinstance(probes.get(m), dict) and probes[m].get('ok') is True and _fresh_yes(probes[m])
+                       for m in c.get('members') or [])
+    return False
+
+
+def _fresh_yes(p):
+    """the probe carries a fresh «yes» of the readiness map (`ready` = its age in s; False = none)"""
+    return isinstance(p, dict) and _num(p.get('ready')) and not isinstance(p.get('ready'), bool)
 
 
 def _lane_pace_wait(s, facts, tid, now):

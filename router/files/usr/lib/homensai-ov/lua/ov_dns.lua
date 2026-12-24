@@ -33,18 +33,24 @@ function M.pair_devs(model,ovdev)
 end
 
 function M.servers(model,defaults)
-  local out={}
+  local out,bare={},false
   for _,c in ipairs(model.channels or {}) do
     if c.role=='pair' then
       for _,tid in ipairs(pair_ids(c)) do
         local t=by_id(model.tunnels,tid)
         local s=t and by_id(model.servers,t.active) or nil
         local i=s and by_id(model.identities,s.identity) or nil
+        local own=false
         for _,ip in ipairs(i and type(i.dns)=='table' and i.dns or {}) do
+          if I.ipv4(ip) then own=true end
           if I.ipv4(ip) and not contains(out,ip) then out[#out+1]=ip end
         end
+        if tid==c.active and not contains(c.members or {},tid) and not own then bare=true end  -- a13-153: the reserve provider carries (see py)
       end
     end
+  end
+  if bare then
+    for _,ip in ipairs(type(defaults)=='table' and defaults or {}) do if I.ipv4(ip) and not contains(out,ip) then out[#out+1]=ip end end
   end
   if #out==0 then
     for _,ip in ipairs(type(defaults)=='table' and defaults or {}) do if I.ipv4(ip) then out[#out+1]=ip end end

@@ -14,6 +14,8 @@ M.UCI={online_carrier='online_carrier_s',online_reserve='online_reserve_s',onlin
 M.SWEEP_ACTIVE=false  -- owner 13.12: the sweep is not wired in -137 (see py)
 M.DEAD_N=2
 M.ROW_SHARE=8  -- a13-150 (see py)
+M.PAGE_SHARE=4  -- a13-153 (see py)
+M.ROW_KEEP=40  -- a13-153 (see py)
 M.NOYES_FRESH=20  -- a13-145 (Codex 145 M2, see py)
 M.JOBS=4
 M.JOB_MAX=Judge.WEB_TMO+12
@@ -115,26 +117,35 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at,proven)  -- (see py)
     if n>=2 then e.state='yes';e.why='address';e.fails=0;e.full=true;e.urgent=false;e.rxlive=false
     elseif e.state~='no' then e.state='unsure';e.why='address';e.full=true;e.urgent=true end
     e.addrs=n
-    return M._nos(e,at,sites.dns)
+    return M._nos(e,at,sites.dns,sites.addr,sites.addr_ok)
   elseif M.none_opened(sites) then  -- a13-137 F2: no site opened = an active failure whatever the RX (see py)
     local live=num(rx10) and rx10>=Judge.TRAFFIC_MIN
-    e.state='no';e.fails=(tonumber(e.fails) or 0)+1;e.full=true;e.urgent=false;e.rxlive=live and true or false
+    e.state='no';e.fails=(tonumber(e.fails) or 0)+1;e.full=true;e.urgent=false;e.rxlive=live and true or false;e.no_at=at
     if j.verdict=='dead' then e.why='sites' elseif live then e.why='sites-traffic' else e.why='sites-none' end
   else  -- a13-137 F8: an inconclusive check breaks the row (see py)
     e.state='unsure';e.why=j.why;e.full=true;e.urgent=false;e.fails=0;e.rxlive=false
   end
   e.addrs=nil
-  return M._nos(e,at,sites.dns)
+  return M._nos(e,at,sites.dns,sites.addr,sites.addr_ok)
 end
 
-function M._nos(e,at,dns)  -- a13-145; a13-150: the share of the opened sites of the row (see py)
+function M._nos(e,at,dns,addr,addr_ok)  -- a13-145; a13-150: the share of the opened sites of the row (see py)
   if e.state=='yes' then e.nos=nil;e.row=nil;return e.state end
   local ok=num(e.ok) and e.ok or 0
   local tried=math.max(ok,(num(e.asked) and e.asked or 0)-(num(dns) and math.floor(dns) or 0))
-  local one={ok,tried,1,ok>=1 and 1 or 0}
-  local row=nil
-  if num(e.nos) and type(e.row)=='table' then row={};for i=1,4 do row[i]=e.row[i]+one[i] end end
-  if row==nil or (ok>=1 and (row[1]*M.ROW_SHARE>row[2] or row[4]*3>row[3]+1)) then e.nos=at;row=one end
+  local row={}  -- a13-153: the longest run of the last checks that satisfies the shares (see py)
+  if num(e.nos) and type(e.row)=='table' then
+    for _,x in ipairs(e.row) do if type(x)=='table' and #x==5 then row[#row+1]=x end end
+    while #row>M.ROW_KEEP-1 do table.remove(row,1) end
+  end
+  row[#row+1]={at,ok,tried,num(addr) and math.floor(addr) or 0,num(addr_ok) and math.floor(addr_ok) or 0}
+  e.nos=at
+  local o,t,w,a,r=0,0,0,0,0
+  for i=#row,1,-1 do
+    local x=row[i]
+    o,t,w,a,r=o+x[2],t+x[3],w+(x[2]>=1 and 1 or 0),a+x[4],r+x[5]
+    if o==0 or (o*M.ROW_SHARE<=t and w*3<=#row-i+2) or (a>0 and r*M.ROW_SHARE<=a and o*M.PAGE_SHARE<=t) then e.nos=x[1] end
+  end
   e.row=row
   return e.state
 end
@@ -173,7 +184,9 @@ end
 
 function M._recent(m,key,idn,now,c)  -- a13-149 (Codex r5 #13): a «no» counts only while the checks go on (see py)
   local e=get(m,key,idn)
-  return e~=nil and num(e.at) and now-e.at<=math.max(c.online_fresh,2*c.online_reserve)
+  if e==nil then return false end
+  local at=num(e.no_at) and e.no_at or e.at  -- a13-153: dated by the last check that FAILED (see py)
+  return num(at) and now-at<=math.max(c.online_fresh,2*c.online_reserve)
 end
 
 function M.stamp(probes,m,idns,now,c)  -- (see py)

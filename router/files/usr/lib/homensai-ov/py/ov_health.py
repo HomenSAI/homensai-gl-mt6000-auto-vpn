@@ -376,7 +376,7 @@ def site_due(memo, tid, carrier, ok, noyes, now):
         return m, False
     start = now - noyes
     r = m.get(tid)
-    if r is not None and abs(r[0] - start) < 1.0:
+    if r is not None and (abs(r[0] - start) < 1.0 or r[0] <= now and start <= r[1] <= now):  # a13-153: the start of a row moves (ov_online._nos)
         if r[2] >= SITE_TRIES or now - r[1] < SITE_RETRY:
             return m, False
         m[tid] = [r[0], now, r[2] + 1]
