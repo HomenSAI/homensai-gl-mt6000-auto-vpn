@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-23T22:14:00Z",
+ "updated": "2026-12-24T11:53:00Z",
  "items": [
+  {
+   "id": "2026-12-24-a153-ready",
+   "kind": "ready",
+   "date": "2026-12-24T11:53:00Z",
+   "version": "2.1.0-alpha13-153",
+   "for": "<2.1.0-alpha13-153",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-153: Выпуск 2.1.0-alpha13-153 (подписан): при потерях 60–70 % пакетов роутер вовремя уходит на другой сервер или протокол; закрыты два редких пути мимо VPN…",
+    "en": "2.1.0-alpha13-153 is ready: Release 2.1.0-alpha13-153 (signed): at 60–70 % packet loss the router leaves for another server or protocol in time; two rare paths outside the VPN are closed…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-153",
+   "until": "2027-01-07"
+  },
+  {
+   "id": "2026-12-24-a153-new",
+   "kind": "info",
+   "date": "2026-12-24T11:53:00Z",
+   "version": "2.1.0-alpha13-153",
+   "channel": "alpha",
+   "text": {
+    "ru": "Выпуск 2.1.0-alpha13-153 (подписан): при потерях 60–70 % пакетов роутер вовремя уходит на другой сервер или протокол; закрыты два редких пути мимо VPN; страница сразу показывает переход и не называет работающий мост ожиданием.…",
+    "en": "Release 2.1.0-alpha13-153 (signed): at 60–70 % packet loss the router leaves for another server or protocol in time; two rare paths outside the VPN are closed; the page shows a move at once and no longer calls a working bridge a wait.…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-153",
+   "until": "2027-01-07"
+  },
   {
    "id": "2026-12-23-a152-ready",
    "kind": "ready",
@@ -242,33 +269,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-135",
    "until": "2026-12-23"
-  },
-  {
-   "id": "2026-12-07-a130-ready",
-   "kind": "ready",
-   "date": "2026-12-07T19:29:00Z",
-   "version": "2.1.0-alpha13-130",
-   "for": "<2.1.0-alpha13-130",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-130: В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
-    "en": "2.1.0-alpha13-130 is ready: In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
-   "until": "2026-12-21"
-  },
-  {
-   "id": "2026-12-07-a130-new",
-   "kind": "info",
-   "date": "2026-12-07T19:29:00Z",
-   "version": "2.1.0-alpha13-130",
-   "channel": "alpha",
-   "text": {
-    "ru": "В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
-    "en": "In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer, and «Switch here» for WireGuard is the owner's command…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
-   "until": "2026-12-21"
   }
  ]
 }
