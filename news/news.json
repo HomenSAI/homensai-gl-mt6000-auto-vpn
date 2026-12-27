@@ -1,7 +1,88 @@
 {
  "v": 1,
- "updated": "2026-12-23T10:56:00Z",
+ "updated": "2026-12-27T10:39:00Z",
  "items": [
+  {
+   "id": "2026-12-27-a156-ready",
+   "kind": "ready",
+   "date": "2026-12-27T10:39:00Z",
+   "version": "2.1.0-alpha13-156",
+   "for": "<2.1.0-alpha13-156",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-156: Версия 156: сеть быстрее уходит на живой резерв при потерях и пока OpenVPN ждёт входа; молчащая линия сама находит рабочий сервер. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-156 is ready: Version 156: the network moves to a live backup sooner under packet loss and while an OpenVPN login waits; a silent line finds a working server by itself. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-156",
+   "until": "2027-01-10"
+  },
+  {
+   "id": "2026-12-27-a156-new",
+   "kind": "info",
+   "date": "2026-12-27T10:39:00Z",
+   "version": "2.1.0-alpha13-156",
+   "channel": "alpha",
+   "text": {
+    "ru": "Версия 156: сеть быстрее уходит на живой резерв при потерях и пока OpenVPN ждёт входа; молчащая линия сама находит рабочий сервер.",
+    "en": "Version 156: the network moves to a live backup sooner under packet loss and while an OpenVPN login waits; a silent line finds a working server by itself."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-156",
+   "until": "2027-01-10"
+  },
+  {
+   "id": "2026-12-24-a153-ready",
+   "kind": "ready",
+   "date": "2026-12-24T11:53:00Z",
+   "version": "2.1.0-alpha13-153",
+   "for": "<2.1.0-alpha13-153",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-153: Выпуск 2.1.0-alpha13-153 (подписан): при потерях 60–70 % пакетов роутер вовремя уходит на другой сервер или протокол; закрыты два редких пути мимо VPN…",
+    "en": "2.1.0-alpha13-153 is ready: Release 2.1.0-alpha13-153 (signed): at 60–70 % packet loss the router leaves for another server or protocol in time; two rare paths outside the VPN are closed…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-153",
+   "until": "2027-01-07"
+  },
+  {
+   "id": "2026-12-24-a153-new",
+   "kind": "info",
+   "date": "2026-12-24T11:53:00Z",
+   "version": "2.1.0-alpha13-153",
+   "channel": "alpha",
+   "text": {
+    "ru": "Выпуск 2.1.0-alpha13-153 (подписан): при потерях 60–70 % пакетов роутер вовремя уходит на другой сервер или протокол; закрыты два редких пути мимо VPN; страница сразу показывает переход и не называет работающий мост ожиданием.…",
+    "en": "Release 2.1.0-alpha13-153 (signed): at 60–70 % packet loss the router leaves for another server or protocol in time; two rare paths outside the VPN are closed; the page shows a move at once and no longer calls a working bridge a wait.…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-153",
+   "until": "2027-01-07"
+  },
+  {
+   "id": "2026-12-23-a152-ready",
+   "kind": "ready",
+   "date": "2026-12-23T22:14:00Z",
+   "version": "2.1.0-alpha13-152",
+   "for": "<2.1.0-alpha13-152",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-152: Выпуск 2.1.0-alpha13-152 (подписан): все страницы и Telegram берут данные из одного состояния роутера и сами проверяют, что оно свежее; при сильных потерях сеть сначала уходит на живой туннель…",
+    "en": "2.1.0-alpha13-152 is ready: Release 2.1.0-alpha13-152 (signed): every page and Telegram take their data from one state of the router and check that it is fresh; under heavy packet loss the network moves to a live tunnel first…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-152",
+   "until": "2027-01-06"
+  },
+  {
+   "id": "2026-12-23-a152-new",
+   "kind": "info",
+   "date": "2026-12-23T22:14:00Z",
+   "version": "2.1.0-alpha13-152",
+   "channel": "alpha",
+   "text": {
+    "ru": "Выпуск 2.1.0-alpha13-152 (подписан): все страницы и Telegram берут данные из одного состояния роутера и сами проверяют, что оно свежее; при сильных потерях сеть сначала уходит на живой туннель…",
+    "en": "Release 2.1.0-alpha13-152 (signed): every page and Telegram take their data from one state of the router and check that it is fresh; under heavy packet loss the network moves to a live tunnel first…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-152",
+   "until": "2027-01-06"
+  },
   {
    "id": "2026-12-23-a150-ready",
    "kind": "ready",
@@ -189,86 +270,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-136",
    "until": "2026-12-26"
-  },
-  {
-   "id": "2026-12-12-a136-new",
-   "kind": "info",
-   "date": "2026-12-12T18:22:00Z",
-   "version": "2.1.0-alpha13-136",
-   "channel": "alpha",
-   "text": {
-    "ru": "Исправлен счётчик трафика WireGuard: после нескольких гигабайт переставали идти фоновые проверки серверов в «Своём VPN».",
-    "en": "Fixed the WireGuard traffic counter: after a few gigabytes the background server checks in «Own VPN» stopped running."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-136",
-   "until": "2026-12-26"
-  },
-  {
-   "id": "2026-12-09-a135-new",
-   "kind": "info",
-   "date": "2026-12-09T15:43:00Z",
-   "version": "2.1.0-alpha13-135",
-   "channel": "alpha",
-   "text": {
-    "ru": "Тестовый выпуск подписан; CI прошёл. Установлен на MT3000 со второй попытки; причина первого отказа остановки изучается.",
-    "en": "Signed test release; CI passed. Installed on MT3000 on the second attempt; the cause of the initial shutdown failure is under investigation."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-135",
-   "until": "2026-12-23"
-  },
-  {
-   "id": "2026-12-07-a130-ready",
-   "kind": "ready",
-   "date": "2026-12-07T19:29:00Z",
-   "version": "2.1.0-alpha13-130",
-   "for": "<2.1.0-alpha13-130",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-130: В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
-    "en": "2.1.0-alpha13-130 is ready: In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
-   "until": "2026-12-21"
-  },
-  {
-   "id": "2026-12-07-a130-new",
-   "kind": "info",
-   "date": "2026-12-07T19:29:00Z",
-   "version": "2.1.0-alpha13-130",
-   "channel": "alpha",
-   "text": {
-    "ru": "В -130: судья живости туннеля против ложных переходов на мост (молчащий пинг больше не считается обрывом, если идут данные или открываются сайты), перенос LAN только по свежему живому ответу…",
-    "en": "In -130: a tunnel liveness judge against false bridge switches (a silent ping is no outage while data flows or sites open), the LAN moves only on a fresh active answer, and «Switch here» for WireGuard is the owner's command…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-130",
-   "until": "2026-12-21"
-  },
-  {
-   "id": "2026-12-07-a129-ready",
-   "kind": "ready",
-   "date": "2026-12-07T08:44:00Z",
-   "version": "2.1.0-alpha13-129",
-   "for": "<2.1.0-alpha13-129",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-129: DNS модуля больше не отказывает на запросы TXT и DNS по TCP (найдено проверкой с компьютера в сети); DNS по-прежнему ходит только через туннели. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-129 is ready: The module DNS no longer refuses TXT queries and DNS over TCP (found by a LAN-client check); DNS still leaves through the tunnels only. Signed package. Installing needs your confirmation"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-129",
-   "until": "2026-12-21"
-  },
-  {
-   "id": "2026-12-07-a129-new",
-   "kind": "info",
-   "date": "2026-12-07T08:44:00Z",
-   "version": "2.1.0-alpha13-129",
-   "channel": "alpha",
-   "text": {
-    "ru": "DNS модуля больше не отказывает на запросы TXT и DNS по TCP (найдено проверкой с компьютера в сети); DNS по-прежнему ходит только через туннели.",
-    "en": "The module DNS no longer refuses TXT queries and DNS over TCP (found by a LAN-client check); DNS still leaves through the tunnels only."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-129",
-   "until": "2026-12-21"
   }
  ]
 }
