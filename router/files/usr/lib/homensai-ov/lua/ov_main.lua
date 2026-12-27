@@ -5183,14 +5183,36 @@ function App:ovpn_release(model,now)
     end
   end
 end
-function App:ovpn_claim(tid,st,cfg,model,now)
+function App.tier_fails(st,model)  -- the main tier's misses; the pair's carrier on the reserve = its own (a13-155 Codex 155 r3 #2, r4 #2, see py)
+  st=type(st)=='table' and st or {}
+  local out={}
+  for k,v in pairs(type(st.fails)=='table' and st.fails or {}) do out[k]=v end
+  local rst=type(st.prov)=='table' and st.prov.rst or nil
+  local rf=type(rst)=='table' and type(rst.fails)=='table' and rst.fails or {}
+  for _,c in ipairs(type(model)=='table' and model.channels or {}) do
+    if c.role=='pair' and c.active~=nil then
+      local own=false
+      for _,x in ipairs(c.members or {}) do if x==c.active then own=true end end
+      if not own then out[c.active]=rf[c.active] end
+    end
+  end
+  return out
+end
+function App:ovpn_claim(tid,st,cfg,model,now,dry)
   local need=(type(cfg)=='table' and type(cfg.fails_needed)=='number') and cfg.fails_needed or 2
   local fails=(type(st)=='table' and type(st.fails)=='table') and st.fails or {}
+  local pv=(type(st)=='table' and type(st.prov)=='table') and st.prov or {}
   for _,c in ipairs((type(model)=='table' and model.channels) or {}) do
-    local has=false
-    for _,x in ipairs(c.members or {}) do if x==tid then has=true end end
-    if has and c.active~=tid and (tonumber(fails[c.active]) or 0)>=need then
-      self.ovclaim[tid]={now,c.id}
+    local a,has,own,fl=c.active,false,false,fails
+    for _,x in ipairs(c.members or {}) do
+      if x==tid then has=true end
+      if x==a then own=true end
+    end
+    if not own and c.role=='pair' then  -- a13-155 (Codex 155-01): on the reserve its own misses count (see py)
+      fl=(type(pv.rst)=='table' and type(pv.rst.fails)=='table') and pv.rst.fails or {}
+    end
+    if has and a~=tid and a~=nil and (tonumber(fl[a]) or 0)>=need then
+      if dry~=true then self.ovclaim[tid]={now,c.id} end
       return true
     end
   end
@@ -6719,7 +6741,7 @@ function App:analog_step(model,probes,st,now,hf)
     for _,x in ipairs(f) do if x[1]=='why' and x[2]=='sites' then sites=true end end
     if probes[tid]~=nil and probes[tid].force~=nil then  -- a13-151: one signal per tunnel and tick (see py)
     elseif probes[tid]~=nil and probes[tid].ok==true and Ctl.signal_target(model,st,tid,now,ctl)==nil
-      and not (sites and Ctl.signal_other(model,st,tid,probes)) then  -- a13-153 (see py)
+      and not (sites and Ctl.signal_other(model,st,tid,probes,self.settings.provider_failover==1)) then  -- a13-153 (see py)
       -- a12-110 golden3 H-2: nothing to change to - no signal, only the report (see py)
       local x={}
       for i,v in ipairs(f) do x[i]=v end
@@ -9753,8 +9775,7 @@ function App:cmd_tick()
     end
   end
   local got=self:probe_many(items)
-  self.ovfails={}  -- walkfix R1: ovpn_slots ends a claim when the channel's carrier answers again (see py)
-  for k,v in pairs(type(st.fails)=='table' and st.fails or {}) do self.ovfails[k]=v end
+  self.ovfails=App.tier_fails(st,model)  -- walkfix R1: ovpn_slots ends a claim when the channel's carrier answers again (see py)
   for tid,x in pairs(self:ovpn_probe(model,now)) do got[tid]=x end
   st=self:ovpn_settle(st,now,cfg,model)  -- stage B part 2: before decide() judges the pending actions
   self:ovpn_dev_follow(full)  -- Nano a116 X1: the full copy; a12-115 (incident 03.12 09:23): the carrier route follows a new OpenVPN device (see py)
@@ -9914,6 +9935,7 @@ function App:cmd_tick()
   st=self:walk_wan(raw,st,act,now)  -- a12-96: failures just before the WAN-down verdict are not the servers' (see py)
   st._note=raw._note  -- decide() keeps only its own keys
   st._lnote=type(raw._lnote)=='table' and raw._lnote or {}
+  if act.carry~=true or not self:ovpn_claim(act.tunnel,st,cfg,model,now,true) then PC._unclaim(st) end  -- a13-155 (Codex 155-07, r3 #3, see py)
   self:flush_ev(st)  -- a12-72e Ф6: the controller's events BEFORE the action they lead to (see py)
   for _,d in ipairs(act.dead_now or {}) do
     local p=probes[d.tunnel] or {}
@@ -9994,6 +10016,7 @@ function App:cmd_tick()
     end
   elseif act['do']=='tier' or act['do']=='keep' then  -- a12-111 item 31: the provider move / the reserve's kept tunnel (see py)
     st=self:prov_move(full,act,st,now,cfg)
+    if act.signal and self.prov_ok and (self.sigsite or {})[act.from]~=nil then self.sigsite[act.from]=true end  -- a13-154 (see py)
     self:dns_follow(st,lanes)
   elseif act['do']=='switch' and act.tier=='reserve' then
     local a3={}
@@ -10154,6 +10177,7 @@ function App:run_action(model,act,st,now,cfg,async)
   local dev=by_id(model.tunnels,tid).dev
   local fields={{'tunnel',tid}}
   if act.lane then fields[#fields+1]={'lane',act.channel} end
+  if self.warm~=nil and act.server~=nil and self.warm.server==act.server then self:warm_stop() end  -- a13-155 (Codex 155-05, see py)
   if self.test~=nil and self.test.batch~=nil then  -- a12-110: the test's interface goes first; a12-112: only a batch holding the step's server (see py)
     local beside,clash=test_beside(model,act,not Mode.is_ovpn(model,tid),Ctl._cfg_of(cfg))
     local hit=not beside
@@ -10670,7 +10694,7 @@ function App:warm_step(model,st,act,wan,facts,now,cfg)
     return st
   end
   if real or self.settings.warm~='on' then return st end
-  local cand=Ctl.warm_pick(model,st,now,cfg,facts)
+  local cand=Ctl.warm_pick(PC.lanes_view(model,st),st,now,cfg,facts)  -- a13-155 (Codex 155-03, see py)
   if cand==nil then return st end
   local srv=by_id(model.servers,cand.server)
   local keep_n,keep_l=st._note,st._lnote

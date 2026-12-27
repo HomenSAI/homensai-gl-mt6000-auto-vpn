@@ -61,6 +61,13 @@ class R1Carry(Twin):
     def decide(self, st, pr, cfg, f=None, model=None):
         return self.call('ov_ctl.decide', model or lane_on_v2(), st, pr, self.NOW, cfg, True, f if f is not None else facts(self.NOW))
 
+    def walks_meanwhile(self, act, st2):
+        """a13-156: the login of v1 may not start now - no login, no claim (the lane keeps its session), no penalty; the pair does not stand
+        still any more («none», why=ovpn_session, for 40 s in the matrix of 155): its own next WireGuard server is tried"""
+        self.assertEqual((act['do'], act['tunnel'], act['server'], act.get('carry')), ('server', 't1', 's2', None))
+        self.assertEqual([e for e in st2['ev'] if e.get('step') == 'claim'], [])
+        self.assertEqual(st2['switch_fail'], {})
+
     def test_the_bridge_switch_onto_a_held_member_is_its_login(self):
         act, st2 = self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'))
         self.assertEqual((act['do'], act['tunnel'], act.get('carry')), ('server', 'v1', True))
@@ -81,9 +88,7 @@ class R1Carry(Twin):
         self.assertNotIn('probe', act)
         self.assertIsNone(act.get('server'))
         # (Nano R1 F2) no host may take a login now (the member's own backoff, the account's gap): it waits - the lane keeps its session
-        act, st2 = self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'), facts(self.NOW, ok=False))
-        self.assertEqual((act['do'], act.get('why')), ('none', 'ovpn_session'))
-        self.assertEqual(st2['switch_fail'], {})
+        self.walks_meanwhile(*self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'), facts(self.NOW, ok=False)))
 
     def test_the_session_limit_never_hides_the_probed_host_but_a_stale_answer_does(self):
         # (cross review B on A) the daemon's ovpn_try says ok False for a member without a session (583: the lane holds it) - 'carry' says
@@ -93,8 +98,7 @@ class R1Carry(Twin):
         act, _s = self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'), f)
         self.assertEqual((act['do'], act['probe']['host']), ('server', H1))
         f['ovpn_try']['v1'][H1]['carry'] = False  # the account's gap / pace / pause: no login now - it waits (Nano R1 F2)
-        act, _s = self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'), f)
-        self.assertEqual((act['do'], act.get('why')), ('none', 'ovpn_session'))
+        self.walks_meanwhile(*self.decide(dying(self.NOW), probes(), dict(CFG, bridge='on'), f))
         # (cross review A on B) only a fresh answer picks the host: within two probe rounds (120 s)
         f = facts(self.NOW)
         f['ovprobe'][H1]['at'] = self.NOW - 121
@@ -110,9 +114,7 @@ class R1Carry(Twin):
         self.assertEqual((act['do'], act.get('why'), 'bridge' in act), ('none', 'ovpn_session', False))
         st = dying(self.NOW)
         st['att'] = [self.NOW - 10 + i * 0.1 for i in range(5)]  # the storm guard holds a login now
-        act, st2 = self.decide(st, probes(), dict(CFG, bridge='on', attempts_per_min=5))
-        self.assertEqual((act['do'], act['tunnel'], act.get('why')), ('none', 'v1', 'ovpn_session'))
-        self.assertEqual(st2['switch_fail'], {})
+        self.walks_meanwhile(*self.decide(st, probes(), dict(CFG, bridge='on', attempts_per_min=5)))  # (an untried server is never held)
 
     def test_the_reserve_tier_switch_is_untouched(self):
         act = {'do': 'switch', 'tier': 'reserve', 'tunnel': 'v1', 'code': 'X'}

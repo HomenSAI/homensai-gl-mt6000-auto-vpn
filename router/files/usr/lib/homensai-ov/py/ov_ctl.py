@@ -171,6 +171,7 @@ def warm_wait(cfg=None):
 # server carries until the new one answered), the slow server is marked failed (the walk memory: no return to it within failed_memory).
 # Never a dead verdict, never a bridge, never all_dead / VPN-OWN-055; the daemon raises no signal when there is nothing to change to
 FORCE_KEYS = ('OWN-TUNNEL-SLOW', 'OWN-QUALITY-FAIL')
+LOSS_MUTE = 60  # s: a13-154: a server that stayed silent this recently counts for the move onto the reserve provider under heavy loss
 HS_FRESH = S_('hs_fresh')  # a WireGuard session lives 180 s: a younger handshake with a failing probe = «tunnel up, no traffic»
 LISTS = ('block_steps', 'account_backoff')
 RET_KEY = 'return:'  # -73 indep: the key prefix of the return budget in s['opt'] (a tunnel id never has a ':')
@@ -1388,6 +1389,19 @@ def decide(model, st, probes, now, cfg=None, wan=None, facts=None):
     return _carry_held(model, act, s, probes, now, _cfg(cfg), facts), s
 
 
+def _login_waits(model, c, m, s, probes, now, cfg, facts):
+    """a13-156 (matrix 155 r0-01: 40 s without a page beside ten free servers and a live reserve): member `m` answers only the probe
+    without a login ('held') and no login of it may start NOW (the account's gap / pause, its hosts' backoff, a guard) -> True: it is no
+    target of the LAN yet. _carry_held turned the move there into «nothing this tick», every tick, and neither the carrier's own servers nor
+    the reserve provider were asked meanwhile. A login in flight is no such wait (its job answers in seconds)."""
+    p = probes.get(m) if isinstance(probes, dict) else None
+    if not isinstance(p, dict) or p.get('held') is not True or m in s['pending']:
+        return False
+    a = _carry_held(model, {'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'channel': c.get('id'), 'tunnel': m}, dict(s, ev=[]), probes, now,
+                    cfg, facts)
+    return a.get('do') == 'none'
+
+
 def _carry_held(model, act, s, probes, now, cfg, facts):
     """a12-111 walkfix R1 (review A, BLOCKER with the bridge off): an OpenVPN member of the pair WITHOUT a session of its account (one
     session per account, a lane's carrier on another member of the same account holds it - ov_ovpn.session_plan) is alive by the probe
@@ -1955,32 +1969,8 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
             s['check']['tried'] = True
         act.update(a)
 
-    def recover_live(tid):
-        """a13-148 (matrix 146/147 all_wireguard_blocked: after the block ended the OpenVPN member carried and the dead WireGuard member
-        t1 made no attempt for ~3.5 min - every server of it was struck and BLOCKED by the outage, the test runs only while every member
-        is dead, the walk skips blocked servers; Codex 147 r1 #5): the first server of dead WireGuard member `tid`'s list (its own
-        countries, never a host another tunnel of ours uses, never its own active server) that is blocked now, answered the background
-        check AFTER its last failure / strike, within walk_fresh s and still live, and is not voided by a failed take (test_void) - or None.
-        Paced: one such attempt per member every RECOVER_EVERY s (rcv); the attempt is a take on an answer (ttake), so its failure voids
-        the answers for test_void's growing step. Strikes, blocks and account guards stay; failed_at / blocked are never cleared here."""
-        t = _by_id(model.get('tunnels', []), tid)
-        ok = (s.get('warm') or {}).get('ok') or {}
-        if t is None or t.get('kind', 'wg') != 'wg' or tid in s['pending'] or not ok:
-            return None
-        r = (s.get('rcv') or {}).get(tid)
-        if _num(r) and 0 <= now - r < RECOVER_EVERY:
-            return None
-        fa = (s.get('failed_at') or {}).get(tid) or {}
-        tv = s.get('tvoid') or {}
-        for x in ov_model.ranked(model, tid, {'now': now, 'blocked': {}, 'avoid_hosts': walk_avoid(model, tid)}):
-            o, b = ok.get(x), s['blocked'].get(x)
-            if x == t.get('active') or not _num(o) or not (0 <= now - o < cfg['walk_fresh']) or not (_num(b) and b > now):
-                continue
-            st_ = s['strikes'].get(x)
-            last = max(fa.get(x) if _num(fa.get(x)) else 0, st_[1] if isinstance(st_, list) and len(st_) == 2 and _num(st_[1]) else 0)
-            if o > last and warm_state(s, x, now, cfg) == 'live' and not (x in tv and tv[x][1] > now):
-                return x
-        return None
+    def recover_live(tid):  # a13-155: shared with the lanes
+        return _recover_live(model, s, tid, now, cfg)
 
     def budget(tid):
         """None when an optional action on tunnel `tid` may run now, otherwise the monotonic time it may (Ф3: per tunnel).
@@ -2005,7 +1995,9 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
 
     def switch_ok(m):  # Nano F2-X3: a switch that just failed is not repeated before `hold` (repair goes on instead)
         u = s['switch_fail'].get(m)
-        return not (_num(u) and u > now) or not S.active('switch_hold', cfg)  # a12-73: the rule switch_hold
+        if _num(u) and u > now and S.active('switch_hold', cfg):  # a12-73: the rule switch_hold
+            return False
+        return not _login_waits(model, c, m, s, probes, now, cfg, facts)
 
     carrier = c['active']
 
@@ -2124,6 +2116,12 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                     if owner_held:
                         act['owner_from'] = True
                     return act, s
+                if a is not None and facts.get('reserve_live') is True and forced[carrier] == 'OWN-QUALITY-FAIL' and s.get('bridge') is None and any(
+                        _num(t) and 0 <= now - t <= LOSS_MUTE for t in ((s.get('mute') or {}).get(carrier) or {}).values()):
+                    # a13-154: the owner's rule of 20.12 / 22.12 (the reserve provider after ONE silent server) under loss too: each further silent
+                    # server was 10-15 s of darkness in front of the LAN beside a live reserve
+                    act['lossy'] = carrier
+                    return act, s
                 if a is not None:
                     _mark_failed(s, carrier, _by_id(model.get('tunnels', []), carrier).get('active'), now)
                     launch(a)
@@ -2135,6 +2133,12 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                         act.update({'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'tunnel': m, 'from': carrier,
                                     'from_primary': carrier == primary, 'signal': forced[carrier]})
                         return act, s
+                    if to is None:
+                        act['lossy'] = carrier  # a13-154: nothing in the main provider - the provider level decides in this very tick
+                        return act, s
+            elif forced[carrier] == 'OWN-QUALITY-FAIL' and s.get('bridge') is None and facts.get('reserve_live') is True:
+                act['lossy'] = carrier  # a13-156: a guard (sessions / storm / pause) holds the change - the live reserve needs no login
+                return act, s
         # owner 25.11 (the bridge): the carrier is the live member of the other protocol while the walked channel (bridge['from'])
         # is searched; a live server there = back to it at once (the golden rule's carrier); nothing untried left there = the bridge
         # ends and this member stays the carrier (VPN-OWN-159 of the walked channel), the return policy applies from then on
@@ -2954,14 +2958,15 @@ def signal_target(model, st, tid, now, cfg=None):
     return to if to is not None and to != t.get('active') else None
 
 
-def signal_other(model, st, tid, probes):
+def signal_other(model, st, tid, probes, reserve=False):
     """a13-153: the pair's carrier `tid` loses most of the traffic and has no server to change to: does another member of the pair answer now
-    with a site confirmed through it? (decide moves the LAN there)"""
+    with a site confirmed through it? (decide moves the LAN there) a13-154: reserve = the members of the reserve provider count too
+    (ov_provctl._on_primary moves the LAN there: MT3000 24.12, two runs of three stayed 40-90 s on the lossy server beside a live reserve)"""
     s = _st(st)
     for c in model.get('channels', []):
         if c.get('role') == 'pair' and c.get('active') == tid:
             return any(m != tid and m not in s['pending'] and isinstance(probes.get(m), dict) and probes[m].get('ok') is True and _fresh_yes(probes[m])
-                       for m in c.get('members') or [])
+                       for m in list(c.get('members') or []) + (list((c.get('reserve') or {}).get('members') or []) if reserve else []))
     return False
 
 
@@ -3128,6 +3133,17 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
                     server = {'do': 'server', 'code': C('OWN-LANE-OTHER-COUNTRY') if sel.get('other_country') else
                               C('OWN-SERVER-CHANGE'), 'server': sel['to'], 'async': True,
                               'other_country': bool(sel.get('other_country'))}
+                else:  # a13-155: every server failed in this episode, one of them answered the background check since
+                    rx = _recover_live(model, s, tid, now, cfg)
+                    # a recovery a guard holds never keeps the lane from its other protocol below (Codex 155-02)
+                    wt = budget_of(s, tid, now, cfg, cfg['budget_lane'])
+                    # the same «untried» as the guards below: blocked by another tunnel's failure it was never tried here (Codex 155 r3 #4)
+                    lw = rx is not None and int(s['fails'].get(tid) or 0) >= need and rx not in _walk_tried(s, tid, now, cfg)
+                    if rx is not None and (wt is None or S.decide('budget_lane', {'untried': lw, 'wait': wt, 'ev': []}, cfg)[0]) and gate(
+                            dict(s, ev=[]), {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'tunnel': tid, 'server': rx}, now, cfg, facts,
+                            'lane' if lw else False, False, model, tid)[0] is not None:
+                        server = {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'server': rx, 'async': True, 'other_country': False,
+                                  'recover': True}
             # the golden rule (23.11): every server of the lane's channel (its own country first, another one only when
             # the lane allows it) before a restart of the server that just failed; server_first 'off' = restart first
             a = (restart or server) if cfg['server_first'] == 'off' else server
@@ -3230,6 +3246,9 @@ def decide_lanes(model, st, probes, now, cfg=None, lanes_cfg=None, wan=None, fac
             continue
         act.update(a)
         act.update({'channel': c['id'], 'tunnel': tid, 'optional': True})
+        if a.get('recover') is True:  # a13-155: paced and voided like the pair's
+            s.setdefault('rcv', {})[tid] = now
+            s.setdefault('ttake', {})[a['server']] = now
         if a.get('spare_fix'):  # a12-111 lanespare: the repair leaves now - the next one waits the next step of ovpn_self_retry
             r = (s.get('sprep') or {}).get(tid)
             s.setdefault('sprep', {})[tid] = [(r[0] if r else 0) + 1, now]
@@ -3456,27 +3475,59 @@ def warm_note(st, sid, ok, now, cfg=None):
 RECOVER_PROBE_EVERY = 60  # s: a13-148 - one background check of a blocked server of a dead WireGuard member at most this often
 
 
+def _recover_live(model, s, tid, now, cfg):
+    """a13-148 (matrix 146/147 all_wireguard_blocked: after the block ended the OpenVPN member carried and the dead WireGuard member
+    t1 made no attempt for ~3.5 min - every server of it was struck and BLOCKED by the outage, the test runs only while every member
+    is dead, the walk skips blocked servers; Codex 147 r1 #5): the first server of dead WireGuard member `tid`'s list (its own
+    countries, never a host another tunnel of ours uses, never its own active server) that is blocked now, answered the background
+    check AFTER its last failure / strike, within walk_fresh s and still live, and is not voided by a failed take (test_void) - or None.
+    Paced: one such attempt per member every RECOVER_EVERY s (rcv); the attempt is a take on an answer (ttake), so its failure voids
+    the answers for test_void's growing step. a13-155: also the active tunnel of a dead lane (decide_lanes). Strikes, blocks and account guards stay; failed_at / blocked are never cleared here."""
+    t = _by_id(model.get('tunnels', []), tid)
+    ok = (s.get('warm') or {}).get('ok') or {}
+    if t is None or t.get('kind', 'wg') != 'wg' or tid in s['pending'] or not ok:
+        return None
+    r = (s.get('rcv') or {}).get(tid)
+    if _num(r) and 0 <= now - r < RECOVER_EVERY:
+        return None
+    fa = (s.get('failed_at') or {}).get(tid) or {}
+    tv = s.get('tvoid') or {}
+    for x in ov_model.ranked(model, tid, {'now': now, 'blocked': {}, 'avoid_hosts': walk_avoid(model, tid)}):
+        o, b = ok.get(x), s['blocked'].get(x)
+        if x == t.get('active') or not _num(o) or not (0 <= now - o < cfg['walk_fresh']) or not (_num(b) and b > now):
+            continue
+        st_ = s['strikes'].get(x)
+        last = max(fa.get(x) if _num(fa.get(x)) else 0, st_[1] if isinstance(st_, list) and len(st_) == 2 and _num(st_[1]) else 0)
+        if o > last and warm_state(s, x, now, cfg) == 'live' and not (x in tv and tv[x][1] > now):
+            return x
+    return None
+
+
 def _recover_pick(model, s, now, cfg, w):
     """a13-148 (Codex 148 r1 #1; matrix all_wireguard_blocked): while another member CARRIES a pair, its dead WireGuard member gets no
     background check (warm_pick waits for every tunnel without failures; the continuous test runs only while every member is dead), so
     recover_live never saw an answer after the outage. -> {'tunnel', 'server', 'recover': True} of the first ranked BLOCKED server of such
     a member (never its own active server, never a host another tunnel of ours uses) not checked within RECOVER_PROBE_EVERY s - or None.
-    The probe is a handshake on the throw-away interface (no traffic, no login); the global storm gap WARM_GAP paces all probes."""
+    The probe is a handshake on the throw-away interface (no traffic, no login); the global storm gap WARM_GAP paces all probes.
+    a13-155 (MT6000 25.12: the Ukrainian line stood 776, 458 and 426 s): a dead lane's own active WireGuard tunnel too - after one silent
+    round every server of it is blocked for ~30 min, and only the restart of the LAST one was tried, once per restart_every (300 s)."""
     need = cfg['fails_needed']
+    pair = {m for c in model.get('channels', []) if c.get('role') == 'pair' for m in c.get('members') or []}  # their search is the pair's own
     best = None  # Codex 148 r2 #2: the LEAST recently checked eligible server (never checked first; rank, then member order break ties)
     for c in model.get('channels', []):
-        if c.get('role') != 'pair':
+        a, lane = c.get('active'), c.get('role') == 'lane'
+        if (lane and a in pair) or (not lane and c.get('role') != 'pair'):
             continue
-        a = c.get('active')
-        if not isinstance(a, str) or int(s['fails'].get(a) or 0) >= need:
+        if not isinstance(a, str) or (int(s['fails'].get(a) or 0) >= need) != lane:
             continue
-        for mi, m in enumerate(c.get('members') or []):
+        for mi, m in enumerate([a] if lane else c.get('members') or []):
             t = _by_id(model.get('tunnels', []), m)
-            if m == a or t is None or t.get('kind', 'wg') != 'wg' or int(s['fails'].get(m) or 0) < need:
+            if (m == a and not lane) or t is None or t.get('kind', 'wg') != 'wg' or int(s['fails'].get(m) or 0) < need:
                 continue
             for ri, x in enumerate(ov_model.ranked(model, m, {'now': now, 'blocked': {}, 'avoid_hosts': walk_avoid(model, m)})):
                 b = s['blocked'].get(x)
-                if x == t.get('active') or not (_num(b) and b > now):
+                tv = (s.get('tvoid') or {}).get(x)
+                if x == t.get('active') or not (_num(b) and b > now) or (tv and tv[1] > now):  # a13-155 (Codex 155-04): its answer is void now
                     continue
                 seen = [v for v in ((w.get('ok') or {}).get(x), (w.get('fail') or {}).get(x), (w.get('try') or {}).get(x)) if _num(v)]
                 last = max(seen) if seen else None

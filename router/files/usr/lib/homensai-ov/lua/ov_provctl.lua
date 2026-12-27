@@ -552,6 +552,7 @@ local function go_reserve(c,prov,tid,now,mode,pa,why,key,s,info)
   if num(prov.dark) then prov.dark0=prov.dark end  -- a13-148 (Codex 148 r1 #2): kept until the move commits (see py)
   prov.try_to=tid  -- a13-148 (Codex 148 r2 #4, see py)
   prov.dark=nil
+  M._unclaim(s)
   local kw={}
   if info~=nil then
     kw.tried=(T(info.tried_wg) and info.tried_wg or 0)+(T(info.tried_ovpn) and info.tried_ovpn or 0)
@@ -591,6 +592,18 @@ local function prefer_reserve(model,c,r,s,prov,rp,rst,now,ccfg,pc,carrier,hosts)
   a.from_provider=Pv.primary_name(model)
   a.to_provider=r.provider
   return a
+end
+
+function M._claim(act)  -- a13-155: the next step is a login that first takes the account's session from a lane (see py)
+  return act.carry==true and (act['do']=='server' or act['do']=='restart')
+end
+
+function M._unclaim(s)  -- a13-155: the reserve takes the LAN now, the claim is not made in this tick (see py)
+  local ev={}
+  for _,e in ipairs(type(s.ev)=='table' and s.ev or {}) do
+    if e.step~='claim' then ev[#ev+1]=e end
+  end
+  s.ev=ev
 end
 
 local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,cfgd,pc,need,ovids,man)
@@ -742,19 +755,21 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
     end
     return act,s
   end
+  local claim=M._claim(act)
   if dark and pc.provider_bridge==1 and ccfg.bridge=='on' and num(prov.dark) and auto_ok(s,fp,now,ccfg,true) then  -- a13-149 r3 (Codex golden #11)  -- a13-148: a rolled-back bridge waits (see py)  -- G17 + a13-146 «мост сразу при молчании» (see py)
     local alld=true
-    for _,m in ipairs(c.members or {}) do if not is_dead(s,m,need) then alld=false end end
+    for _,m in ipairs(c.members or {}) do if not (is_dead(s,m,need) or (claim and m==act.tunnel) or (type(pp[m])=='table' and pp[m].held==true)) then alld=false end end  -- a13-155 / 156 (see py)
     if alld then
       local dk=prov.dark
       local quiet=pc.provider_bridge_silent==1 and M._silent(s,c,dk,prov.lit,fp,ovids) or 0
-      if now-dk>=pc.provider_bridge_after or quiet>=M.SILENT_N then
+      if now-dk>=pc.provider_bridge_after or quiet>=M.SILENT_N or (claim and pc.provider_bridge_silent==1) then
         local live=reserve_live(model,c,r,prov,rp,rst,s,now)
         if live~=nil and not M._bwait(prov,live,now) then  -- a13-148 (see py)
           local late=now-dk>=pc.provider_bridge_after
-          local a=go_reserve(c,prov,live,now,'bridge',carrier,late and 'bridge' or 'silent','OWN-PROVIDER-BRIDGE',s)
+          local why=late and 'bridge' or (quiet>=M.SILENT_N and 'silent' or 'login')
+          local a=go_reserve(c,prov,live,now,'bridge',carrier,why,'OWN-PROVIDER-BRIDGE',s)
           a.seconds=trunc(now-dk)
-          if not late then a.silent=quiet end
+          if why=='silent' then a.silent=quiet end
           return a,s
         end
         local up=up_list(prov,r)
@@ -778,6 +793,16 @@ local function on_primary(model,c,r,s,prov,act,P,pp,rp,rst,rcfg,fp,fr,now,ccfg,c
   end
   if act['do']=='gl-restore' and dark then  -- a13-148 (Codex 148 r4 #1); a13-149 r3: any answering reserve holds GL (see py)
     for _,m in ipairs(r.members) do if rans(rp,rst,m) and hold_ok(model,s,c,m) then return M._hold_act(act,c),s end end  -- r4 (see py)
+  end
+  local lossy=(act['do']=='none' and act.lossy==carrier)
+    or (claim and (act.signal=='OWN-QUALITY-FAIL' or (type(act.leave)=='string' and act.leave~='')))  -- a13-155 (see py)
+  if lossy and not dark and not T(man) and auto_ok(s,fp,now,ccfg,true) then  -- a13-154: heavy loss, nothing to change to (see py)
+    local live=reserve_live(model,c,r,prov,rp,rst,s,now)
+    if live~=nil then
+      local a=go_reserve(c,prov,live,now,'full',carrier,'loss','OWN-PROVIDER-FAILOVER',s)
+      a['from']=carrier;a.from_provider=Pv.primary_name(model);a.to_provider=r.provider;a.signal='OWN-QUALITY-FAIL'
+      return a,s
+    end
   end
   if act['do']~='none' then return act,s end
   if man~=nil and not dark and man.tunnel~=nil and M._abroad(model,s,c,r,rp)[man.tunnel] and contains(up_list(prov,r),man.tunnel)
@@ -845,6 +870,7 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
   end
   if rmems==nil then rp,fr=M._dormant(prov,r,rp,rst,fr,rcf.fails_needed,now,ra,ovids) end
   local a_r,rs=rwalk(model,r,prov,rst,rp,now,rcfg,fr,rmems,ra)
+  local dorm0=prov.dorm
   M._dorm_turn(prov,a_r,rp0,ovids,now)
   local rdead=is_dead(rs,ra,rcf.fails_needed)
   if rdead then
@@ -870,6 +896,15 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
       prov.said566=ep
       ev(s,'OWN-PROVIDER-ALL-DEAD',{provider=r.provider})
     end
+    local x=pp[pa] or {}  -- a13-155 (Codex 155 r3 #1): the member the LAN left answers only the probe without a login - it is asked here (see py)
+    if act['do']~='gl-restore' and not M._claim(act) and x.ok==true and x.held==true and not Ctl._held_out(c,pa) then
+      local a=Ctl._carry_held(model,{['do']='switch',code=C('OWN-CHANNEL-SWITCH'),channel=c.id,tunnel=pa},s,pp,now,ccfg,fp)
+      if M._claim(a) then act=a end
+    end
+    if M._claim(act) and a_r['do']~='switch' then
+      prov.dorm=dorm0  -- (Codex 155 r4 #1) the reserve's own login does not run in this tick (see py)
+      return act,s
+    end
     if a_r['do']=='switch' and not hold_ok(model,s,c,a_r.tunnel) then a_r={['do']='none'} end  -- a13-150 F12 (see py)
     if a_r['do']=='switch' then
       local g=session_guard(model,r,prov,copy(a_r),ovids,s)
@@ -881,11 +916,26 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
   end
   prov.rdown=nil
   if act['do']=='gl-restore' then act={['do']='none',code=act.code,channel=c.id,all_dead=true} end  -- a13-148 (Codex 148 r4 #2, see py)
+  if M._claim(act) then act={['do']='none',code=C('OWN-PLAN-NOOP'),channel=c.id} end  -- a13-155 (Codex 155 r3 #3, see py)
   local function carried(a)  -- a13-143 B: the main pair's «all dead» behind a LIVE reserve is no LAN outage (see py)
     if rp[ra]~=nil and a['do']=='none' and a.all_dead==true then local b=copy(a);b.carried=true;return b end  -- only with a probe of ra (see py)
     return a
   end
   if T(prov.manual) then return carried(act),s end
+  if type(rp[ra])=='table' and rp[ra].force=='OWN-QUALITY-FAIL' and auto_ok(s,fp,now,ccfg,true) then
+    for _,m in ipairs(prim_first(c)) do  -- a13-156: the reserve loses most of the traffic, a steady main member takes the LAN now (see py)
+      local x=(s.stats or {})[m] or {}
+      local ok0=num(x.ok_since) and math.max(x.ok_since,since()) or nil
+      if contains(c.members,m) and not Ctl._held_out(c,m) and ok_now(pp,s,m) and M._fresh_active(pp,m) and Ctl._fresh_yes(pp[m]) and ok0~=nil and now-ok0>=ccfg.bridge_confirm then
+        local a=tier_act(c,m,'primary','OWN-PROVIDER-RETURN','loss',{seconds_on_reserve=trunc(now-since()),stable_s=trunc(now-ok0)})
+        a.from=ra;a.signal='OWN-QUALITY-FAIL'
+        local r0=type(prov.ret)=='table' and prov.ret or {}
+        to_primary(prov,now)
+        prov.ret={after=(num(r0.after) and r0.after>0) and r0.after or pc.provider_return_after,back=now}
+        return a,s
+      end
+    end
+  end
   if prov.mode=='bridge' then
     for _,m in ipairs(prim_first(c)) do
       local x=(s.stats or {})[m] or {}
@@ -920,8 +970,9 @@ local function on_reserve(model,c,r,s,prov,act,P,pa,pp,rp,rst,rcfg,fp,fr,now,ccf
   if now-since()>=ccfg.hold then
     for _,m in ipairs(prim_first(c)) do
       local x=(s.stats or {})[m] or {}
-      if contains(c.members,m) and not Ctl._held_out(c,m) and ok_now(pp,s,m) and M._fresh_active(pp,m) and num(x.ok_since) and now-x.ok_since>=after then
-        local a=tier_act(c,m,'primary','OWN-PROVIDER-RETURN','steady',{seconds_on_reserve=trunc(now-since()),stable_s=trunc(now-x.ok_since)})
+      local ok0=num(x.ok_since) and math.max(x.ok_since,since()) or nil  -- a13-155: from the LAN's leave on (see py)
+      if contains(c.members,m) and not Ctl._held_out(c,m) and ok_now(pp,s,m) and M._fresh_active(pp,m) and ok0~=nil and now-ok0>=after then
+        local a=tier_act(c,m,'primary','OWN-PROVIDER-RETURN','steady',{seconds_on_reserve=trunc(now-since()),stable_s=trunc(now-ok0)})
         to_primary(prov,now)
         prov.ret={after=after,back=now}
         return a,s
@@ -987,6 +1038,20 @@ function M.decide_providers(model,st,probes,now,cfg,wan,facts)
   elseif on=='reserve' and contains(rmem,c.active) then  -- a13-148 (Codex 148 r1 #2): the move committed (see py)
     prov.dark0=nil;prov.bfail=nil;prov.try_to=nil
   end
+  if on=='reserve' and contains(rmem,c.active) and
+    (tonumber(((type(prov.rst)=='table' and type(prov.rst.fails)=='table') and prov.rst.fails or {})[c.active]) or 0)<need then
+    local p2={}  -- a13-155 (Codex 155-01): while the reserve carries, a member that needs a lane's session is no way (see py)
+    for k,v in pairs(probes) do
+      if contains(pmem,k) and type(v)=='table' and v.held==true then
+        local x={}
+        for k2,v2 in pairs(v) do x[k2]=v2 end
+        x.ok=false
+        v=x
+      end
+      p2[k]=v
+    end
+    probes=p2
+  end
   local pa
   if on=='reserve' and contains(pmem,prov.pa) then pa=prov.pa
   elseif contains(pmem,c.active) then pa=c.active
@@ -995,6 +1060,11 @@ function M.decide_providers(model,st,probes,now,cfg,wan,facts)
   local pp={}
   for k,v in pairs(probes) do if contains(pmem,k) then pp[k]=v end end
   local fp=facts_tier(f,pmem,rmem)
+  if on=='primary' and r~=nil and pc.provider_failover==1 and pc.provider_bridge==1 and pc.provider_bridge_silent==1 and ccfg.bridge=='on' and wan~=false then
+    local rq={}  -- a13-154 (see py)
+    for k,v in pairs(probes) do if contains(rmem,k) then rq[k]=v end end
+    fp.reserve_live=reserve_live(model,c,r,prov,rq,prov.rst or {},st0,now)~=nil
+  end
   local pall={}  -- every probe but the reserve's: decide() counts the lane tunnels too (see py)
   for k,v in pairs(probes) do if not contains(rmem,k) then pall[k]=v end end
   local act,s=Ctl.decide(P,st0,pall,now,cfgd,wan,fp)

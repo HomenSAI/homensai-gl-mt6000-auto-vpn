@@ -7297,14 +7297,40 @@ class App:
                 self._ovcheck[tid] = {'dev': None, 'verdict': 'held', 'code': C('OWN-OVPN-ACCT-SESSIONS'), 'connecting': False}
                 self.say(C('OWN-OVPN-ACCT-SESSIONS'), [['tunnel', tid], ['step', 'release'], ['rank', self._ovrank.get(tid)]])
 
-    def ovpn_claim(self, tid, st, cfg, model, now):
+    @staticmethod
+    def tier_fails(st, model):
+        """The misses of every carrier: the main tier's (st.fails); the pair's carrier on the reserve = its own (prov.rst.fails, a13-155 Codex
+        155 r3 #2: a claim made while the reserve was dead ends when it answers again; r4 #2: by the tier of NOW, never an old count of a
+        member the owner moved to the main tier). Lua: App.tier_fails."""
+        st = st if isinstance(st, dict) else {}
+        out = dict(st['fails']) if isinstance(st.get('fails'), dict) else {}
+        pv = st['prov'] if isinstance(st.get('prov'), dict) else {}
+        rst = pv['rst'] if isinstance(pv.get('rst'), dict) else {}
+        rf = rst['fails'] if isinstance(rst.get('fails'), dict) else {}
+        for c in (model or {}).get('channels') or []:
+            a = c.get('active')
+            if c.get('role') == 'pair' and a is not None and a not in (c.get('members') or []):
+                out.pop(a, None)
+                if a in rf:
+                    out[a] = rf[a]
+        return out
+
+    def ovpn_claim(self, tid, st, cfg, model, now, dry=False):
         """The controller starts member tid: when the carrier of one of its channels is dead it must carry there - it claims that channel's
         rank for CLAIM_TTL s (the plan then gives it the account's session; the lower member gives its own back first)."""
         need = (cfg or {}).get('fails_needed') if isinstance((cfg or {}).get('fails_needed'), int) else 2
         fails = st.get('fails') if isinstance(st, dict) and isinstance(st.get('fails'), dict) else {}
+        pv = st.get('prov') if isinstance(st, dict) and isinstance(st.get('prov'), dict) else {}
         for c in (model or {}).get('channels') or []:
-            if tid in (c.get('members') or []) and c.get('active') != tid and int(fails.get(c.get('active')) or 0) >= need:
-                self._ovclaim[tid] = [now, c.get('id')]
+            a, ms = c.get('active'), c.get('members') or []
+            fl = fails
+            if a not in ms and c.get('role') == 'pair':
+                # a13-155 (Codex 155-01): on the reserve its own misses count (prov.rst): a dead one = the claim, one that carries = no lane
+                # loses its session for a spare way
+                fl = pv['rst'].get('fails') if isinstance(pv.get('rst'), dict) and isinstance(pv['rst'].get('fails'), dict) else {}
+            if tid in ms and a != tid and int(fl.get(a) or 0) >= need:
+                if not dry:
+                    self._ovclaim[tid] = [now, c.get('id')]
                 return True
         return False
 
@@ -10135,7 +10161,7 @@ class App:
                 if t['dev'] in devs:
                     items.append((tid, t['dev'], ov_ctl.probe_timeout(st, tid), self.settings['probe_targets']))
         got = self.probe_many(items)
-        self._ovfails = dict(st.get('fails') or {}) if isinstance(st.get('fails'), dict) else {}  # walkfix R1: ovpn_slots ends a claim
+        self._ovfails = self.tier_fails(st, model)  # walkfix R1: ovpn_slots ends a claim
         got.update(self.ovpn_probe(model, now))
         st = self.ovpn_settle(st, now, cfg, model)  # stage B part 2: before decide() judges the pending actions
         self.ovpn_dev_follow(full)  # Nano a116 X1: the kernel plan takes the full copy; a12-115 (incident 03.12 09:23): the carrier route follows a new OpenVPN device
@@ -10301,6 +10327,8 @@ class App:
         st = self.walk_wan(raw, st, act, now)  # a12-96: failures just before the WAN-down verdict are not the servers'
         st['_note'] = raw.get('_note')  # decide() keeps only its own keys
         st['_lnote'] = raw.get('_lnote') if isinstance(raw.get('_lnote'), dict) else {}
+        if act.get('carry') is not True or not self.ovpn_claim(act['tunnel'], st, cfg, model, now, True):
+            ov_provctl._unclaim(st)  # a13-155 (Codex 155-07, r3 #3): 583 step=claim only when this tick's login really gets the claim
         self.flush_ev(st)  # a12-72e Ф6: the controller's events (the end of a walk, VPN-OWN-159) BEFORE the action they lead to
         for d in act.get('dead_now') or []:
             p = probes.get(d['tunnel']) or {}
@@ -10361,6 +10389,8 @@ class App:
                      + ([['claim', True]] if slotless else []))
         elif act['do'] in ('tier', 'keep'):  # a12-111 item 31: the provider move (one route replace) / the reserve's kept tunnel
             st = self.prov_move(full, act, st, now, cfg)
+            if act.get('signal') and self._prov_ok and act.get('from') in (self.__dict__.get('_sigsite') or {}):
+                self._sigsite[act['from']] = True  # a13-154: the signal was acted on (the hour's budget)
             self.dns_follow(st, lanes)
         elif act['do'] == 'switch' and act.get('tier') == 'reserve':  # a12-111: the LAN moves inside the reserve
             st = self.prov_move(full, dict(act, do='tier'), st, now, cfg)
@@ -10627,7 +10657,7 @@ class App:
             return st
         if real or self.settings['warm'] != 'on':
             return st
-        cand = ov_ctl.warm_pick(model, st, now, cfg, facts)
+        cand = ov_ctl.warm_pick(ov_provctl.lanes_view(model, st), st, now, cfg, facts)  # a13-155 (Codex 155-03): a lane on the reserve: its own tunnel
         if cand is None:
             return st
         srv = next((x for x in model['servers'] if x['id'] == cand['server']), None)
@@ -10978,7 +11008,7 @@ class App:
                 continue  # a13-151 (Codex 151 r3 #8): one signal per tunnel and tick - a second one took a second place in the budget
             if (probes.get(tid) or {}).get('ok') is not True:
                 continue  # already failing this tick: the usual machinery has it
-            if ov_ctl.signal_target(model, st, tid, now, ctl) is None and not (['why', 'sites'] in f and ov_ctl.signal_other(model, st, tid, probes)):
+            if ov_ctl.signal_target(model, st, tid, now, ctl) is None and not (['why', 'sites'] in f and ov_ctl.signal_other(model, st, tid, probes, self.settings.get('provider_failover') == 1)):
                 # a12-110 golden3 H-2: nothing to change to - no signal (never a verdict, never a bridge, never «all dead»), only the report
                 self.say(C(key), f + [['signal', 'none']])
                 continue
@@ -11596,6 +11626,8 @@ class App:
             self._sigsite[tid] = True
         dev = next(x['dev'] for x in model['tunnels'] if x['id'] == tid)
         fields = [['tunnel', tid]] + ([['lane', act['channel']]] if act.get('lane') else [])
+        if self._warm is not None and act.get('server') is not None and self._warm.get('server') == act['server']:
+            self.warm_stop()  # a13-155 (Codex 155-05): never two interfaces with one key on one server
         if self._test is not None and self._test.get('batch'):
             # a12-110: the continuous test's interface goes BEFORE a real WireGuard change (one key on two endpoints of one server breaks
             # both: its re-initiation could take the new peer's session during the handshake wait) - abandoned without a verdict.

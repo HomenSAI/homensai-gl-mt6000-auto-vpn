@@ -100,6 +100,7 @@ function M.note(m,key,tid,sid,idn,kind,sites,rx10,at,proven)  -- (see py)
   if num(e.at) and at<e.at then return e.state end
   e.at=at;e.kind=kind;e.ok=math.floor(sites.ok);e.asked=math.floor(sites.asked)
   if num(sites.net) then e.net=math.floor(sites.net) else e.net=nil end
+  e.anet=num(sites.addr) and sites.addr>=Judge.ADDR_MIN and sites.addr_net==sites.addr  -- a13-154 (see py)
   if kind=='light' then
     if sites.ok>=1 then
       e.state='yes';e.why='site';e.fails=0;e.full=false;e.urgent=false
@@ -135,16 +136,16 @@ function M._nos(e,at,dns,addr,addr_ok)  -- a13-145; a13-150: the share of the op
   local tried=math.max(ok,(num(e.asked) and e.asked or 0)-(num(dns) and math.floor(dns) or 0))
   local row={}  -- a13-153: the longest run of the last checks that satisfies the shares (see py)
   if num(e.nos) and type(e.row)=='table' then
-    for _,x in ipairs(e.row) do if type(x)=='table' and #x==5 then row[#row+1]=x end end
+    for _,x in ipairs(e.row) do if type(x)=='table' and #x==6 then row[#row+1]=x end end
     while #row>M.ROW_KEEP-1 do table.remove(row,1) end
   end
-  row[#row+1]={at,ok,tried,num(addr) and math.floor(addr) or 0,num(addr_ok) and math.floor(addr_ok) or 0}
+  row[#row+1]={at,ok,tried,num(addr) and math.floor(addr) or 0,num(addr_ok) and math.floor(addr_ok) or 0,math.max(tried,num(e.asked) and math.floor(e.asked) or 0)}
   e.nos=at
-  local o,t,w,a,r=0,0,0,0,0
+  local o,t,w,a,r,q=0,0,0,0,0,0
   for i=#row,1,-1 do
     local x=row[i]
-    o,t,w,a,r=o+x[2],t+x[3],w+(x[2]>=1 and 1 or 0),a+x[4],r+x[5]
-    if o==0 or (o*M.ROW_SHARE<=t and w*3<=#row-i+2) or (a>0 and r*M.ROW_SHARE<=a and o*M.PAGE_SHARE<=t) then e.nos=x[1] end
+    o,t,w,a,r,q=o+x[2],t+x[3],w+(x[2]>=1 and 1 or 0),a+x[4],r+x[5],q+x[6]
+    if o==0 or (o*M.ROW_SHARE<=t and w*3<=#row-i+2) or (a>0 and r*M.ROW_SHARE<=a and o*M.PAGE_SHARE<=q) then e.nos=x[1] end
   end
   e.row=row
   return e.state
@@ -202,7 +203,9 @@ function M.stamp(probes,m,idns,now,c)  -- (see py)
       local ny=nil
       if idn~=nil then ny=M.noyes(m,tid,idn,now) end
       local le=ny~=nil and get(m,tid,idn) or nil
-      if le==nil or not num(le.net) or le.net<1 or not num(le.at) or now-le.at<0 or now-le.at>M.NOYES_FRESH then ny=nil end  -- the last check failed on the NETWORK (see py)
+      local lost=le~=nil and num(le.net) and le.net>=1  -- a13-154: + both addresses silent while names were found now and then in this row (see py)
+      if le~=nil and not lost and le.anet==true then for _,x in ipairs(le.row or {}) do if x[3]>0 then lost=true end end end
+      if le==nil or not lost or not num(le.at) or now-le.at<0 or now-le.at>M.NOYES_FRESH then ny=nil end  -- the last check failed on the NETWORK (see py)
       q.noyes=ny  -- a13-145: s without a site «yes» (see py)
       local dd=idn~=nil and M.dead(m,tid,idn) and M._recent(m,tid,idn,now,c)
       if dd then q.dead=true end  -- a13-137 (Nano X1): the map's confirmed death (see py)

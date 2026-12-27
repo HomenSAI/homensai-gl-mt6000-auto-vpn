@@ -51,6 +51,7 @@ M.WARM_GAP=V('warm_gap')  -- s between two background probe starts (storm guard)
 -- a12-72e FIX Н7: the background probe's wait before «dead» = two dead thresholds (see py/ov_ctl.warm_wait); defined after cfg_of
 function M.warm_wait(cfg) local c=M._cfg_of(cfg);return math.max(c.pending_wait,2*c.dead_wait) end
 M.HS_FRESH=V('hs_fresh')
+M.LOSS_MUTE=60  -- a13-154 (see py)
 M.FORCE_KEYS={['OWN-TUNNEL-SLOW']=true,['OWN-QUALITY-FAIL']=true}  -- a12-110: the daemon's failure signals on a probe (see py FORCE_KEYS)
 local function C(key) return codes.code(key) end
 local function num(v) return type(v)=='number' end
@@ -1376,25 +1377,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
     end
     return a
   end
-  local function recover_live(tid)  -- a13-148 (Codex 147 r1 #5): a BLOCKED server of dead WireGuard member tid answered again (see py)
-    local t=by_id(model.tunnels or {},tid)
-    local ok=(s.warm or {}).ok or {}
-    if t==nil or (t.kind or 'wg')~='wg' or s.pending[tid]~=nil or next(ok)==nil then return nil end
-    local r=(s.rcv or {})[tid]
-    if num(r) and now-r>=0 and now-r<M.RECOVER_EVERY then return nil end
-    local fa=(s.failed_at or {})[tid] or {}
-    local tv=s.tvoid or {}
-    for _,x in ipairs(Mo.ranked(model,tid,{now=now,blocked={},avoid_hosts=M.walk_avoid(model,tid)})) do
-      local o,b=ok[x],s.blocked[x]
-      if x~=t.active and num(o) and now-o>=0 and now-o<cfg.walk_fresh and num(b) and b>now then
-        local st_=s.strikes[x]
-        local last=num(fa[x]) and fa[x] or 0
-        if type(st_)=='table' and num(st_[2]) and st_[2]>last then last=st_[2] end
-        if o>last and warm_state(s,x,now,cfg)=='live' and not (tv[x]~=nil and tv[x][2]>now) then return x end
-      end
-    end
-    return nil
-  end
+  local function recover_live(tid) return M.recover_live(model,s,tid,now,cfg) end  -- a13-155: shared with the lanes
   local function budget(tid)  -- Ф3: per tunnel; a12-73: the rule budget_optional (see py)
     local wait=M.budget_of(s,tid,now,cfg,cfg.budget_optional)
     if wait~=nil and (S.decide('budget_optional',{wait=wait,ev=s.ev,extra={tunnel=tid}},cfg)) then return nil end
@@ -1417,7 +1400,8 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
   end
   local function switch_ok(m)  -- Nano F2-X3: a switch that just failed is not repeated before `hold`
     local u=s.switch_fail[m]
-    return not (num(u) and u>now) or not S.active('switch_hold',cfg)  -- a12-73: the rule switch_hold
+    if num(u) and u>now and S.active('switch_hold',cfg) then return false end  -- a12-73: the rule switch_hold
+    return not M._login_waits(model,c,m,s,probes,now,cfg,facts)
   end
   local carrier=c.active
   local function ov_epkey(tid)  -- a12-110 (see py)
@@ -1568,6 +1552,11 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
           if owner_held then act.owner_from=true end
           return act,s
         end
+        if a~=nil and facts.reserve_live==true and forced[carrier]=='OWN-QUALITY-FAIL' and s.bridge==nil then  -- a13-154: one silent server is enough (see py)
+          for _,t in pairs(type(s.mute)=='table' and type(s.mute[carrier])=='table' and s.mute[carrier] or {}) do
+            if num(t) and now-t>=0 and now-t<=M.LOSS_MUTE then act.lossy=carrier;return act,s end
+          end
+        end
         if a~=nil then
           mark_failed(s,carrier,by_id(model.tunnels,carrier).active,now)
           launch(a)
@@ -1580,7 +1569,11 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
               return act,s
             end
           end
+          if to==nil then act.lossy=carrier;return act,s end  -- a13-154 (see py)
         end
+      elseif forced[carrier]=='OWN-QUALITY-FAIL' and s.bridge==nil and facts.reserve_live==true then
+        act.lossy=carrier  -- a13-156: a guard holds the change - the live reserve needs no login (see py)
+        return act,s
       end
     end
     -- owner 25.11 (the bridge): the walked channel is searched behind the live member; back at once / ends (see py decide)
@@ -2043,6 +2036,16 @@ local function carry_held(model,act,s,probes,now,cfg,facts)
   s.ev[#s.ev+1]=e
   return out
 end
+-- a13-156: member m answers only the probe without a login and no login of it may start now -> no target of the LAN yet (see py)
+function M._login_waits(model,c,m,s,probes,now,cfg,facts)
+  local p=type(probes)=='table' and probes[m] or nil
+  if type(p)~='table' or p.held~=true or s.pending[m]~=nil then return false end
+  local s2={}
+  for k,v in pairs(s) do s2[k]=v end
+  s2.ev={}
+  local a=carry_held(model,{['do']='switch',code=C('OWN-CHANNEL-SWITCH'),channel=c.id,tunnel=m},s2,probes,now,cfg,facts)
+  return a['do']=='none'
+end
 function M.online_now(model,st,probes,cfg)  -- a13-137 stage 5 (owner 13.12): the bridge rules for a fresh site «yes» (see py online_now)
   local c=cfg_of(cfg)
   if c.bridge=='on' or c.online_strict==1 or c.server_first=='off' then return false end
@@ -2064,6 +2067,26 @@ function M.switch_held(st,tid,now,cfg)  -- a13-137 (Nano X1): the recent failed 
   local sf=type(st)=='table' and type(st.switch_fail)=='table' and st.switch_fail or {}
   local u=sf[tid]
   return (num(u) and u>now and S.active('switch_hold',cfg)) and true or false
+end
+
+function M.recover_live(model,s,tid,now,cfg)  -- a13-155: shared with the lanes; a13-148 (Codex 147 r1 #5): a BLOCKED server of dead WireGuard member tid answered again (see py)
+  local t=by_id(model.tunnels or {},tid)
+  local ok=(s.warm or {}).ok or {}
+  if t==nil or (t.kind or 'wg')~='wg' or s.pending[tid]~=nil or next(ok)==nil then return nil end
+  local r=(s.rcv or {})[tid]
+  if num(r) and now-r>=0 and now-r<M.RECOVER_EVERY then return nil end
+  local fa=(s.failed_at or {})[tid] or {}
+  local tv=s.tvoid or {}
+  for _,x in ipairs(Mo.ranked(model,tid,{now=now,blocked={},avoid_hosts=M.walk_avoid(model,tid)})) do
+    local o,b=ok[x],s.blocked[x]
+    if x~=t.active and num(o) and now-o>=0 and now-o<cfg.walk_fresh and num(b) and b>now then
+      local st_=s.strikes[x]
+      local last=num(fa[x]) and fa[x] or 0
+      if type(st_)=='table' and num(st_[2]) and st_[2]>last then last=st_[2] end
+      if o>last and warm_state(s,x,now,cfg)=='live' and not (tv[x]~=nil and tv[x][2]>now) then return x end
+    end
+  end
+  return nil
 end
 
 function M.decide(model,st,probes,now,cfg,wan,facts)  -- the pair's decision + walkfix R1 (see py decide); a13-137: online_now
@@ -2566,11 +2589,14 @@ end
 
 -- a12-110 golden3 H-2: the server a slow / bad-quality signal on WireGuard tunnel tid changes to -> sid | nil (see py signal_target)
 function M._fresh_yes(p) return type(p)=='table' and num(p.ready) end  -- a13-153 (see py)
-function M.signal_other(model,st,tid,probes)  -- a13-153 (see py)
+function M.signal_other(model,st,tid,probes,reserve)  -- a13-153; a13-154: + the reserve provider (see py)
   local s=st_of(st)
   for _,c in ipairs(model.channels or {}) do
     if c.role=='pair' and c.active==tid then
-      for _,m in ipairs(c.members or {}) do
+      local mem={}
+      for _,m in ipairs(c.members or {}) do mem[#mem+1]=m end
+      if reserve and type(c.reserve)=='table' then for _,m in ipairs(c.reserve.members or {}) do mem[#mem+1]=m end end
+      for _,m in ipairs(mem) do
         local p=probes[m]
         if m~=tid and s.pending[m]==nil and type(p)=='table' and p.ok==true and M._fresh_yes(p) then return true end
       end
@@ -2711,6 +2737,14 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
             if sel.code==C('OWN-SERVER-CHANGE') then
               server={['do']='server',code=sel.other_country and C('OWN-LANE-OTHER-COUNTRY') or C('OWN-SERVER-CHANGE'),
                 server=sel.to,async=true,other_country=sel.other_country==true}
+            else  -- a13-155: every server failed in this episode, one of them answered the background check since (see py)
+              local rx=M.recover_live(model,s,tid,now,cfg)
+              -- a recovery a guard holds never keeps the lane from its other protocol below (Codex 155-02, see py)
+              local wt=M.budget_of(s,tid,now,cfg,cfg.budget_lane)
+              -- the same «untried» as the guards below (Codex 155 r3 #4, see py)
+              local lw=rx~=nil and (tonumber(s.fails[tid]) or 0)>=need and walk_tried(s,tid,now,cfg)[rx]==nil
+              if rx~=nil and (wt==nil or (S.decide('budget_lane',{untried=lw,wait=wt,ev={}},cfg))) and M.gate(setmetatable({ev={}},{__index=s}),
+                {['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=tid,server=rx},now,cfg,facts,lw and 'lane' or false,false,model,tid)~=nil then server={['do']='server',code=C('OWN-SERVER-CHANGE'),server=rx,async=true,other_country=false,recover=true} end
             end
           end
           -- the golden rule (23.11): every server of the lane's channel before a restart of the failed one
@@ -2805,6 +2839,10 @@ function M.decide_lanes(model,st,probes,now,cfg,lanes_cfg,wan,facts)
             else
               for k,v in pairs(a) do act[k]=v end
               act.channel=c.id;act.tunnel=tid;act.optional=true
+              if a.recover==true then  -- a13-155: paced and voided like the pair's
+                s.rcv=s.rcv or {};s.rcv[tid]=now
+                s.ttake=s.ttake or {};s.ttake[a.server]=now
+              end
               if a.spare_fix then  -- a12-111 lanespare: the next repair waits the next step of ovpn_self_retry (see py)
                 local r=(s.sprep or {})[tid]
                 s.sprep=s.sprep or {};s.sprep[tid]={(r and r[1] or 0)+1,now}
@@ -2850,20 +2888,23 @@ end
 M.RECOVER_PROBE_EVERY=60  -- a13-148 (see py)
 local function recover_pick(model,s,now,cfg,w)  -- a13-148 (Codex 148 r1 #1): a blocked server of a dead WireGuard member behind a carrier (see py _recover_pick)
   local need=cfg.fails_needed
+  local pair={}  -- a13-155: their search is the pair's own
+  for _,c in ipairs(model.channels or {}) do if c.role=='pair' then for _,m in ipairs(c.members or {}) do pair[m]=true end end end
   local best,bk=nil,nil  -- Codex 148 r2 #2: the least recently checked eligible server (see py)
   local function less(k1,k2)
     for i=1,4 do if k1[i]~=k2[i] then return k1[i]<k2[i] end end
     return false
   end
   for _,c in ipairs(model.channels or {}) do
-    local a=c.active
-    if c.role=='pair' and type(a)=='string' and (tonumber(s.fails[a]) or 0)<need then
-      for mi,m in ipairs(c.members or {}) do
+    local a,lane=c.active,c.role=='lane'  -- a13-155: a dead lane's own active tunnel too (see py)
+    if ((lane and not pair[a]) or c.role=='pair') and type(a)=='string' and ((tonumber(s.fails[a]) or 0)>=need)==lane then
+      for mi,m in ipairs(lane and {a} or c.members or {}) do
         local t=by_id(model.tunnels or {},m)
-        if m~=a and t~=nil and (t.kind or 'wg')=='wg' and (tonumber(s.fails[m]) or 0)>=need then
+        if (m~=a or lane) and t~=nil and (t.kind or 'wg')=='wg' and (tonumber(s.fails[m]) or 0)>=need then
           for ri,x in ipairs(Mo.ranked(model,m,{now=now,blocked={},avoid_hosts=M.walk_avoid(model,m)})) do
             local b=s.blocked[x]
-            if x~=t.active and num(b) and b>now then
+            local tv=(s.tvoid or {})[x]
+            if x~=t.active and num(b) and b>now and not (tv~=nil and tv[2]>now) then  -- a13-155 (Codex 155-04, see py)
               local last
               for _,v in ipairs({(w.ok or {})[x] or false,(w.fail or {})[x] or false,(w.try or {})[x] or false}) do
                 if num(v) and (last==nil or v>last) then last=v end
@@ -3317,5 +3358,6 @@ function M.decide_leave(model,st,probes,now,cfg,lanes_cfg,wan,facts,gone)
   return act,s
 end
 
+M._carry_held=carry_held  -- a13-155: ov_provctl (a dead reserve, the main carrier without its session)
 M._st,M._walk_tried=st_of,walk_tried  -- a12-111: ov_provctl (exhausted)
 return M

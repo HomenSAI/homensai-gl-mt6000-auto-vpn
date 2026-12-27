@@ -418,7 +418,12 @@ function M.cause(ep)
   local cz=type(ep.cz)=='table' and ep.cz or {}
   local ds=int(ep.ds) and ep.ds or 0
   if ep['end']=='gl' then return 'gl',cz.gl end
-  if cz.wan~=nil or (ds>0 and (ep.wan_s or 0)*20>=ds) then return 'wan',cz.wan or C('OWN-WAN-DOWN') end
+  local short=false  -- a13-155: under a tenth of a drop of a minute or more, and another cause is known (see py)
+  if ds>=600 and (ep.wan_s or 0)*100<ds then
+    short=(ep.gap_s or 0)*20>=ds
+    for i=3,#M.PRECEDENCE do if cz[M.PRECEDENCE[i]]~=nil then short=true;break end end
+  end
+  if (cz.wan~=nil and not short) or (ds>0 and (ep.wan_s or 0)*20>=ds) then return 'wan',cz.wan or C('OWN-WAN-DOWN') end
   for i=3,#M.PRECEDENCE do
     local cl=M.PRECEDENCE[i]
     if cl=='restart' and ds>0 and (ep.gap_s or 0)*20>=ds then return 'restart',cz.restart end

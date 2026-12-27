@@ -24643,9 +24643,9 @@ USB-флешка перестала отвечать, журналы пишут�
 
 **База ошибок / Error database:** [VPN-OWN-560](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-560) · Цифровой код / Numeric code 005-015-560
 
-**RU:** Сеть перешла на резервного провайдера. У основного не ответил ни один сервер. Когда он снова заработает устойчиво, сеть вернётся сама.
+**RU:** Сеть перешла на резервного провайдера. У основного не ответил ни один сервер или через него почти ничего не открывалось. Когда он снова заработает устойчиво, сеть вернётся сама.
 
-**EN:** The network moved to the reserve provider. No server of the main one answered. When it works steadily again, the network goes back by itself.
+**EN:** The network moved to the reserve provider. No server of the main one answered, or almost nothing opened through it. When it works steadily again, the network goes back by itself.
 
 **Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
 

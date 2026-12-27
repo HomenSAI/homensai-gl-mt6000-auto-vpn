@@ -817,7 +817,7 @@ class PV3Decide(unittest.TestCase):
         # #11: no silent / timed bridge while the WAN is down, the tick late or in a clock-jump window; a13-152 (audit LA-1): a cold WAN no longer (python; Lua by source)
         py = (PKG / 'py' / 'ov_provctl.py').read_text(encoding='utf-8')
         lua = (PKG / 'lua' / 'ov_provctl.lua').read_text(encoding='utf-8')
-        self.assertIn("all(_dead(s, m, need) for m in c.get('members') or []) and _auto_ok(dict(s, wan_up=None), fp, now, ccfg):", py)
+        self.assertIn("_auto_ok(dict(s, wan_up=None), fp, now, ccfg):  # a13-149 r3 (Codex golden #11)", py)
         self.assertIn("num(prov.dark) and auto_ok(s,fp,now,ccfg,true) then", lua)
         # A1 (Codex #6): a reserve that answers now holds the GL hand-over (both twins by source; behaviour in the agent's s05b)
         self.assertIn("act.get('do') == 'gl-restore' and dark and any(_rans(rp, rst, m) and _hold_ok(model, s, c, m) for m in r['members'])", py)

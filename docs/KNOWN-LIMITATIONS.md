@@ -509,3 +509,10 @@ VPN module that runs all tunnels itself after boot (nothing is handed to GL).
 - **Why it is not fixed now:** (a) to (e) were found by reading the code, no router has shown them, and a fix changes the order of the core's steps; (f) is a threshold the owner set.
 - **What the product does now:** on none of these paths does the network leave outside the VPN.
 - **★ For developers:** `py/ov_provctl.py` (_session_guard, decide_lane_reserve), `py/ov_ctl.py` (warm_pick), `py/ov_main.py` (lock_break), `py/ov_servers.py` (alive_n), `py/ov_online.py` (_nos).
+
+## L-32 · Findings of the review of 155, left in 155 (25.12)
+- **Codes:** VPN-OWN-098 (005-015-098, too many attempts in a short time), VPN-OWN-073 (005-015-073, a line has no working server).
+- **What happens:** (a) An attempt of a line counts twice against the limit of attempts per minute, so after three silent servers the next step waits up to about 30 s longer. (b) A successful change of a line's server starts the count of the main channel's silent servers anew. (c) A line that has moved to its other protocol checks the blocked servers of the first one only when their block ends (about 30 minutes); its sites work meanwhile. (d) When every server of the main provider is silent, the continuous test can ask a server again whose last answer proved useless; this can delay another server by one round.
+- **Why it is not fixed now:** (a) and (b) are older than 155 and change how attempts are counted for every channel; in (c) the line works; (d) was found by reading the code, no router has shown it.
+- **What the product does now:** on none of these paths does the network leave outside the VPN.
+- **★ For developers:** `py/ov_ctl.py` (after, start_pending, _async_action, _recover_pick, decide_lanes / lmove).

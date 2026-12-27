@@ -457,6 +457,7 @@ class Run:
         if key == 'OWN-PROVIDER-BRIDGE':
             # a13-146 (owner 20.12): why=silent - earlier than the timer, but only with the rule on and >= SILENT_N silent servers (a13-149: 1)
             early = why == 'silent' and cfg.get('provider_bridge_silent', 1) == 1 and (act.get('silent') or 0) >= PC.SILENT_N  # a13-149: 1 (owner 21.12)
+            early = early or why == 'login' and cfg.get('provider_bridge_silent', 1) == 1  # a13-155: instead of a login that takes a lane's session
             if cfg.get('bridge') != 'on' or cfg.get('provider_bridge') != 1 or dark_since is None or (now_abs - dark_since < 180 - 1 and not early):
                 self.problems.append(('I-PROV-BRIDGE', now_abs, '562 bridge=%s provider_bridge=%s dark=%s' % (
                     cfg.get('bridge'), cfg.get('provider_bridge'), None if dark_since is None else now_abs - dark_since)))

@@ -143,6 +143,7 @@ def note(m, key, tid, sid, idn, kind, sites, rx10, at, proven=False):
         return e['state']
     e.update({'at': at, 'kind': kind, 'ok': int(sites['ok']), 'asked': int(sites['asked']),
               'net': int(sites['net']) if _num(sites.get('net')) else None})
+    e['anet'] = _num(sites.get('addr')) and sites['addr'] >= ov_judge.ADDR_MIN and sites.get('addr_net') == sites['addr']
     if kind == 'light':
         if sites['ok'] >= 1:
             e.update({'state': 'yes', 'why': 'site', 'fails': 0, 'full': False, 'urgent': False})
@@ -201,16 +202,18 @@ def _nos(e, at, dns=None, addr=0, addr_ok=0):
     tried = max(ok, (int(e['asked']) if _num(e.get('asked')) else 0) - (int(dns) if _num(dns) else 0))
     # a13-153 (MT6000 night 24.12: 70 % loss, the LAN dark 144 s): one opened site threw the whole row away and the 30 s began anew. The
     # checks are kept and the row is the LONGEST run of the last ones that satisfies the same two shares; a check that opened a site never
-    # erases the misses before it. e['row'] = [[at, opened, tried, addresses asked, addresses that replied], ...] (the last ROW_KEEP, since the
+    # erases the misses before it. e['row'] = [[at, opened, tried, addresses asked, addresses that replied, pages asked], ...] (the last ROW_KEEP, since the
     # last «yes»). The journal of that night showed the rest: at 70 % loss one of the six tiny HTTP pages opened in every second check, so the
     # share of the CHECKS never held, while no real page (TLS) opened at home for 144 s. The two known addresses are asked over HTTPS in the same
-    # check: while they stay silent too, one opened page in PAGE_SHARE tried is no internet
+    # check: while they stay silent too, one opened page in PAGE_SHARE asked is no internet (a13-154: asked, not tried - when the names go
+    # through the same lossy tunnel most of the six have no address, and one page of the two left looked like half of the internet)
     old = e['row'] if _num(e.get('nos')) and isinstance(e.get('row'), list) else []
-    row = [x for x in old if isinstance(x, list) and len(x) == 5][-(ROW_KEEP - 1):] + [[at, ok, tried, int(addr or 0), int(addr_ok or 0)]]
-    e['nos'], o, t, w, a, r = at, 0, 0, 0, 0, 0
+    row = [x for x in old if isinstance(x, list) and len(x) == 6][-(ROW_KEEP - 1):] \
+        + [[at, ok, tried, int(addr or 0), int(addr_ok or 0), max(tried, int(e['asked']) if _num(e.get('asked')) else 0)]]
+    e['nos'], o, t, w, a, r, q = at, 0, 0, 0, 0, 0, 0
     for n, x in enumerate(reversed(row)):
-        o, t, w, a, r = o + x[1], t + x[2], w + (1 if x[1] >= 1 else 0), a + x[3], r + x[4]
-        if o == 0 or (o * ROW_SHARE <= t and w * 3 <= n + 2) or (a > 0 and r * ROW_SHARE <= a and o * PAGE_SHARE <= t):
+        o, t, w, a, r, q = o + x[1], t + x[2], w + (1 if x[1] >= 1 else 0), a + x[3], r + x[4], q + x[5]
+        if o == 0 or (o * ROW_SHARE <= t and w * 3 <= n + 2) or (a > 0 and r * ROW_SHARE <= a and o * PAGE_SHARE <= q):
             e['nos'] = x[0]
     e['row'] = row
     return e['state']
@@ -292,7 +295,10 @@ def stamp(probes, m, idns, now, c):
         q['ready'] = (math.floor(age * 10 + 0.5) / 10.0) if age is not None else False
         ny = noyes(m, tid, idn, now) if idn is not None else None
         le = _get(m, tid, idn) if ny is not None else None
-        if ny is not None and _num(le.get('net')) and le['net'] >= 1 and _num(le.get('at')) and 0 <= now - le['at'] <= NOYES_FRESH:
+        # a13-154: a check where no name was found says nothing about the network - unless both known addresses stayed silent in it and names
+        # were found now and then in this very row (heavy loss). Checks that are blocked altogether never leave a tunnel the LAN works through
+        lost = ny is not None and (_num(le.get('net')) and le['net'] >= 1 or le.get('anet') is True and any(x[2] > 0 for x in le.get('row') or []))
+        if lost and _num(le.get('at')) and 0 <= now - le['at'] <= NOYES_FRESH:
             # the last check failed on the NETWORK (not DNS / the check) and is recent (Codex 145 M2: a stalled check proves nothing new)
             q['noyes'] = ny  # a13-145: s without a site «yes» (ov_health.site_due: a carrier leaves after Q_SITE s)
         else:

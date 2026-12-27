@@ -537,7 +537,9 @@ def cause(ep):
     ds = ep.get('ds') if _int(ep.get('ds')) else 0
     if ep.get('end') == 'gl':
         return 'gl', cz.get('gl')
-    if 'wan' in cz or (ds > 0 and (ep.get('wan_s') or 0) * 20 >= ds):
+    # a13-155: 4 s of the line in 776 s name nothing when another cause is known
+    short = ds >= 600 and (ep.get('wan_s') or 0) * 100 < ds and (any(k in cz for k in PRECEDENCE[2:]) or (ep.get('gap_s') or 0) * 20 >= ds)
+    if ('wan' in cz and not short) or (ds > 0 and (ep.get('wan_s') or 0) * 20 >= ds):
         return 'wan', cz.get('wan') or C('OWN-WAN-DOWN')
     for cl in PRECEDENCE[2:]:
         if cl == 'restart' and ds > 0 and (ep.get('gap_s') or 0) * 20 >= ds:

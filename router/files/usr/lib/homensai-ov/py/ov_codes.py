@@ -1076,8 +1076,8 @@ ROWS = (
      'Интернета не было слишком долго, модуль берёт сервер, который недавно отвечал. Поиск на основном туннеле продолжается. Если повторяется часто, проверьте список серверов и аккаунт.',
      'There was no internet for too long, the module takes a server that answered recently. The search on the main tunnel goes on. If it repeats often, check the server list and the account.'),  # a12-112 outage (owner 30.11 ~18:55)
     ('VPN-OWN-560', 'OWN-PROVIDER-FAILOVER', 'temp',  # a12-111 failover
-     'Сеть перешла на резервного провайдера. У основного не ответил ни один сервер. Когда он снова заработает устойчиво, сеть вернётся сама.',
-     'The network moved to the reserve provider. No server of the main one answered. When it works steadily again, the network goes back by itself.'),
+     'Сеть перешла на резервного провайдера. У основного не ответил ни один сервер или через него почти ничего не открывалось. Когда он снова заработает устойчиво, сеть вернётся сама.',
+     'The network moved to the reserve provider. No server of the main one answered, or almost nothing opened through it. When it works steadily again, the network goes back by itself.'),
     ('VPN-OWN-561', 'OWN-PROVIDER-EXHAUSTED', 'temp',  # a12-111 failover
      'У основного провайдера не ответил ни один сервер. Если есть резервный провайдер, сеть перейдёт на него. Модуль продолжает проверять основного.',
      'No server of the main provider answered. If there is a reserve provider, the network moves to it. The module goes on checking the main one.'),
