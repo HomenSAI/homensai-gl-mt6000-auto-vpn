@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-23T10:56:00Z",
+ "updated": "2026-12-24T11:53:00Z",
  "channels": {
   "stable": {
    "version": "2.0.0-beta5",
@@ -11,13 +11,13 @@
    "sig": null
   },
   "alpha": {
-   "version": "2.1.0-alpha13-150",
-   "tag": "v2.1.0-alpha13-150",
-   "date": "2026-12-23",
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-150",
-   "sha256": "2f8cb737930071359346a6f374874bf67f84c4748623573b6080d3a33555a3f4",
-   "sig": "RWRwHN8Jig+EnyzYwhAEbDRnKv3fGr3smROl04+cbneyBlUsqTin3e8hRjz25FseRXSmIegP6HRrUFdpzyCMTC0GamFHgY5Bngs=",
-   "size": 6612356
+   "version": "2.1.0-alpha13-153",
+   "tag": "v2.1.0-alpha13-153",
+   "date": "2026-12-24",
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-153",
+   "sha256": "648afcf8a4efba31a53e969ac5f512044c05cadcd5e86e5357911155ac5def22",
+   "sig": "RWRwHN8Jig+En4HC6aEu7nLqm7VyysB/u2P5LpLtb2APGqSFBrGUCsXUUTz0vSAhJLaQ9LmYTMniEQCa+FMh4XNizryegxNHagc=",
+   "size": 6636044
   }
  }
 }
