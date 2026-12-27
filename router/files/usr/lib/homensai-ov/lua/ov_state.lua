@@ -899,10 +899,16 @@ function M.build(inp)
       if prov then  -- a13-143 A (review): the reserve PROVIDER carries (see py)
         ru,en='VPN работает через резервного провайдера','VPN works via the backup provider'
         if reserve.state=='dead' then ru,en=ru..' · основной недоступен',en..' · primary unavailable' end
-      elseif reserve.state=='dead' then ru,en=ru..' · резерв недоступен',en..' · backup unavailable' end
+      elseif reserve.state=='dead' then
+        ru,en=ru..' · резерв недоступен',en..' · backup unavailable'
+        if num(reserve.auth_wait_s) and reserve.auth_wait_s>0 then  -- a13-157 (see py)
+          local m=string.format('%d',math.ceil(reserve.auth_wait_s/60))
+          ru,en=ru..', вход через '..m..' мин',en..', next login in '..m..' min'
+        end
+      end
       if lost>0 then ru,en=ru..' · недоступно линий: '..lost,en..' · lines down: '..lost end
       if off then ru,en=ru..OFF_RU,en..OFF_EN end
-      head.level,head.text,head.text_en='warn',ru,en
+      head.level,head.text,head.text_en=(lost>0 or prov or off) and 'warn' or 'ok',ru,en  -- a13-157 (see py)
     end
   end
   local t0=out.journal.tail[1]

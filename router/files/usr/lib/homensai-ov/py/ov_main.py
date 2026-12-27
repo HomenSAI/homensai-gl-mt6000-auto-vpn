@@ -948,7 +948,7 @@ class App:
                 f.write('%.3f %s\n' % (self.ctx.clock(), line))
         except OSError:
             pass
-        if self._usb is not None and self._usb.get('target') == 'usb':  # a12-107 usb: the mirror (wall + uptime: it spans boots)
+        if self.usb_takes():  # a12-107 usb: the mirror (wall + uptime: it spans boots)
             try:
                 w = self.ctx.wall()
                 ov_usb.buf_add(self._usb_buf, '%d %.3f %s\n' % (int(w) if isinstance(w, (int, float)) and w > 0 else 0, self.ctx.clock(), line))
@@ -962,7 +962,7 @@ class App:
         self.glog_put('E', line)  # a12-111 glog: every line of every process into the state journal (RAM; the copiers take it)
         # a12-111 stick week: a step of the open internet-loss episodes; a13-143: + a PRE line while a channel has no answer and its
         # episode is not open yet (ov_netlog.PRE_MAX)
-        if self._nl is not None and (self._nl['open'] or ov_netlog.pending(self._nl)):
+        if self._nl is not None and ov_netlog.wants(self._nl, code):  # a13-157: + the line «no WAN» at any time
             try:
                 ov_netlog.feed(self._nl, self.ctx.clock(), code, fields)
                 self._nl_dirty = True
@@ -1852,7 +1852,8 @@ class App:
                     os.replace(a, b, src_dir_fd=dfd, dst_dir_fd=dfd)
         fd = self._usb_open(dfd, name, dev, os.O_WRONLY | os.O_CREAT | os.O_APPEND)
         try:
-            os.write(fd, data)
+            while data:  # a13-157: a short write goes on where it stopped (as the Lua twin)
+                data = data[os.write(fd, data):]
             os.fsync(fd)
         finally:
             os.close(fd)
@@ -2061,10 +2062,12 @@ class App:
                 if self._usb_ver_take != self._usb_take:  # a13-137 (owner 14.12): once per take of a stick (a restart / an upgrade = a take)
                     self._usb_version(dfd, dev)
                     self._usb_ver_take = self._usb_take
-                if isinstance(b.get('ev'), str) and b['ev']:
-                    self._usb_append(dfd, dev, ov_usb.EVENTS, b['ev'], ov_usb.EVENTS_SIZE, ov_usb.EVENTS_KEEP)
-                if isinstance(b.get('hist'), str) and b['hist']:
-                    self._usb_append(dfd, dev, ov_usb.HIST, b['hist'], ov_usb.HIST_SIZE, 2)
+                for k, name, size, keep in (('ev', ov_usb.EVENTS, ov_usb.EVENTS_SIZE, ov_usb.EVENTS_KEEP), ('hist', ov_usb.HIST, ov_usb.HIST_SIZE, 2)):
+                    if isinstance(b.get(k), str) and b[k]:
+                        text = b[k]
+                        b[k] = '\n' + text.lstrip('\n')  # a13-157: until it is written; a retry starts on a line of its own (a torn one before it)
+                        self._usb_append(dfd, dev, name, text, size, keep)
+                        b[k] = ''
                 cp = b.get('copies') if isinstance(b.get('copies'), dict) else {}
                 for name in sorted(n for n in cp if ov_usb.allowed(n) and isinstance(cp[n], str)):  # never a name outside ov_usb.ALLOW
                     self._usb_copy(dfd, dev, name, cp[name])
@@ -2074,7 +2077,8 @@ class App:
                 if mir:
                     self._usb_mirror_write(cur, dev, mir)
                 if isinstance(b.get('state'), str) and b['state']:
-                    self._usb_states(cur, dev, b['state'])
+                    text, b['state'] = b['state'], ''  # a13-157: never written twice
+                    self._usb_states(cur, dev, text)
             finally:
                 os.close(dfd)
         except (OSError, ov_usb.Unsafe, ValueError, TypeError) as e:
@@ -2094,6 +2098,17 @@ class App:
         elif dt <= ov_usb.FLUSH_SLOW and self._usb_tt is not None and now - self._usb_tt >= ov_usb.GOOD_AFTER:
             self._usb_badn.pop(key, None)  # good for GOOD_AFTER s since the take: the next hold starts from 5 minutes again
         return True
+
+    def usb_rest(self, b):
+        """a13-157 (Codex round 2): what a failed batch did not write yet (events, history, 1-second states; the copies come again with
+        every take) while its stick is only held - at most REST_TRIES writes, a batch is never the reason of holds without an end."""
+        if not self.usb_waits() or not isinstance(b, dict):
+            return None
+        rest = {k: b[k] for k in ('ev', 'hist', 'state') if isinstance(b.get(k), str) and b[k]}
+        n = b.get('try') if isinstance(b.get('try'), int) else 0
+        if not rest or n + 1 >= ov_usb.REST_TRIES:
+            return None
+        return dict(rest, **{'try': n + 1})
 
     def usb_tools(self):
         """a12-108: the tools of «Подготовить флешку» present on the router."""
@@ -3004,9 +3019,15 @@ class App:
             if not checking:
                 ov_stick.swap(self, now)  # a12-111: another stick in the same place = nothing more is written to it (before the batches)
             for n, b in batches:
+                if self.usb_waits() and isinstance(b, dict) and 'kinds' not in b:
+                    continue  # a13-157: a batch spooled while the stick was being left waits for the next take (SPOOL_MAX)
                 ok = self.usb_write_batch(b, now)
                 written = ok if written is None else (written and ok)
+                rest = self.usb_rest(b) if not ok else None
                 try:
+                    if rest is not None:
+                        ov_exec.write_json(os.path.join(sp, n), rest, sync=False)
+                        continue
                     os.remove(os.path.join(sp, n))
                 except OSError:
                     pass
@@ -3906,8 +3927,17 @@ class App:
         ov_exec.write_json(self.r(self.USB_PREP), {'name': name, 'word': word, 't': self.ctx.clock(), 'size': size, 'disk': disk}, sync=False)
         return self.say(C('OWN-USB-PREPARE-STARTED'), [['dev', name]])
 
+    def usb_waits(self):
+        """a13-157 (field 27.12: events.log on the stick had no lines for the 5..20 min of every hold): the stick is only held - the
+        lines and the history are kept (BUF_MAX, the oldest go and are counted) and written when a stick is taken again."""
+        u = self._usb
+        return isinstance(u, dict) and u.get('target') != 'usb' and u.get('why') in ov_usb.KEEP_WHY
+
+    def usb_takes(self):
+        return isinstance(self._usb, dict) and (self._usb.get('target') == 'usb' or self.usb_waits())
+
     def usb_hist(self, rec, wall):
-        if self._usb is not None and self._usb.get('target') == 'usb':
+        if self.usb_takes():
             try:
                 ov_usb.buf_add(self._usb_hist, ov_usb.hist_line(rec, wall))
             except (ValueError, TypeError):
@@ -4023,8 +4053,9 @@ class App:
                 self.usb_mirror(now)
                 self.usb_flush(now)
             else:
-                self._usb_buf['lines'], self._usb_buf['n'] = [], 0
-                self._usb_hist['lines'], self._usb_hist['n'] = [], 0
+                if not self.usb_waits():
+                    self._usb_buf['lines'], self._usb_buf['n'] = [], 0
+                    self._usb_hist['lines'], self._usb_hist['n'] = [], 0
                 self._usb_pend, self._usb_stl = {}, []
             self.usb_absent(now, sett)
             ov_stick.answers(self)  # a12-111: the owner's Telegram answers about a waiting stick
@@ -11850,7 +11881,10 @@ class App:
     def ovpn_dns_devs(self):
         """a12-72e Ф6 (Nano p3 D4): {OpenVPN member id: its current device} while its process holds a device - not only after a
         passing check (one failed probe of a live carrier must not drop it from the module DNS and HUP dnsmasq twice)."""
-        return {tid: t.dev for tid, t in sorted(self._ov.items()) if t.dev is not None}
+        # a13-157 (MT6000 27.12 12:31: NordVPN refused the hourly login of ovo1, its process ended; the module DNS asked through the gone device
+        # for 10 min, until the next login - 520 «failed to bind» lines pushed the system log out): an ENDED process holds no device
+        return {tid: t.dev for tid, t in sorted(self._ov.items())
+                if t.dev is not None and not getattr(t, 'gone', False)}
 
     def dns_stop(self):
         self.lanedns_stop()

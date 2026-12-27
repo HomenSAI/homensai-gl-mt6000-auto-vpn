@@ -63,6 +63,7 @@ local STEPS=set(M.STEP_EXTRA)
 for k in pairs(CLASS_OF) do STEPS[k]=true end
 local TRY=set({'OWN-SERVER-CHANGE','OWN-LANE-OTHER-COUNTRY','OWN-OVPN-HOST-TRY'})
 local OWN=set({'OWN-NET-LOST','OWN-NET-BACK','OWN-NET-DAY','OWN-NET-FOLDED','OWN-SYSLOG','OWN-BOOT-PREV','OWN-NET-BLIP'})
+local WAN_SAID=C('OWN-WAN-DOWN')  -- a13-157 (see py)
 M.STEP_FIELDS={'kind','channel','tunnel','server','from','to','from_server','to_server','proto','seconds','tried','phase',
   'why','reason','provider','country','live','async','again','bridge','wan','leave','n','alive','dead','refused','line'}
 local STEP_FIELD={};for _,k in ipairs(M.STEP_FIELDS) do STEP_FIELD[k]=true end
@@ -227,13 +228,23 @@ function M.pending(s)  -- a13-143: a channel without an answer whose episode is 
   for _,t in pairs(s.trk or {}) do if type(t)=='table' and t.f==true then return true end end
   return false
 end
+function M.wants(s,code)  -- a13-157: does feed() need this journal line now? (see py)
+  return next(s.open)~=nil or code==WAN_SAID or M.pending(s)
+end
 local function pre_take(s,ep,t,tw,tg)  -- a13-143: the episode that opens now takes its PRE facts (see py _pre)
   ep.wan_s=ep.wan_s+(t.pw or 0)+tw
   ep.gap_s=ep.gap_s+(t.pg or 0)+tg
   t.pw,t.pg=nil,nil
+  local w,late=s.wl,false
+  if type(w)=='table' and num(w.u) and w.u>ep.u0 then late=true end  -- a13-157: the same tenth = the answer won
+  for _,x in ipairs(s.pre or {}) do if x==w then late=false end end
   for _,x in ipairs(s.pre or {}) do
-    if type(x)=='table' and num(x.u) and x.u>=ep.u0 then step_of(ep,x) end
+    if type(x)=='table' and num(x.u) then
+      if late and w.u<=x.u then step_of(ep,w);late=false end
+      if x.u>=ep.u0 then step_of(ep,x) end
+    end
   end
+  if late then step_of(ep,w) end
 end
 
 function M.step(s,now,wall,obs,cfg)
@@ -374,7 +385,10 @@ local function line(now,code,fields)  -- a13-143: a journal line -> the facts of
   local f={}
   for _,p in ipairs(fields or {}) do if type(p)=='table' and p[1]~=nil then f[p[1]]=p[2] end end
   local cl=CLASS_OF[code]
-  if code==C('OWN-KLOG') then cl=M.KLOG_CLASS[f.kind] end
+  if code==C('OWN-KLOG') then
+    cl=M.KLOG_CLASS[f.kind]
+    if f.kind=='link' and type(f.line)=='string' and string.find(string.lower(f.line),'lan%d') then cl=nil end  -- a13-157 (see py)
+  end
   local x={u=tenths(now)/10,c=code,x=txt(fields),cl=cl}
   if TRY[code] and f.to==nil and f.ovpn~=true then x.try=1 end
   if code==C('OWN-TRANSITION') and int(f.tried) then x.n=f.tried end
@@ -401,15 +415,16 @@ step_of=function(ep,x)
 end
 function M.feed(s,now,code,fields)
   if OWN[code] or not STEPS[code] or not num(now) then return false end
+  local x=line(now,code,fields)
+  if code==WAN_SAID then s.wl=x end  -- a13-157
   if next(s.open)==nil then  -- a13-143: a PRE line while a channel is pending (see py)
     if M.pending(s) then
       local p=last(s.pre or {},M.PRE_MAX-1)
-      p[#p+1]=line(now,code,fields)
+      p[#p+1]=x
       s.pre=p
     end
     return false
   end
-  local x=line(now,code,fields)
   for _,ch in ipairs(keys(s.open)) do step_of(s.open[ch],x) end
   return true
 end
@@ -466,7 +481,9 @@ end
 
 function M.blip_fields(ep)
   local f=ep.from or {}
-  return {{'channel',ep.ch},{'id',ep.id},{'seconds',secs(ep.ds)},{'carrier',f.t},{'server',f.s}}
+  local r={{'channel',ep.ch},{'id',ep.id},{'seconds',secs(ep.ds)},{'carrier',f.t},{'server',f.s}}
+  if type(ep.cz)=='table' and ep.cz.wan~=nil then r[#r+1]={'cause','wan'} end  -- a13-157 (see py)
+  return r
 end
 
 function M.day_fields(d_,ch,d)

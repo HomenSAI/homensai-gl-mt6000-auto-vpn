@@ -25,7 +25,7 @@ app.root=case.root
 app.ctx.clock=function() return 0 end
 app.ctx.run=run
 if case.op=='dnsdevs' then  -- Nano p3 D1/D4: the module DNS follows the device of every OpenVPN member holding one
-  app.ov={v3={dev='ovo53'},v1={dev=nil},v2={dev='ovo2'}}
+  app.ov={v3={dev='ovo53'},v1={dev=nil},v2={dev='ovo2',dead_at=5},v4={dev='ovo4',gone=true}}  -- a13-157: v4 ended, v2 only silent
   print(json.encode({devs=app:ovpn_dns_devs(),key=A.App.devs_key(app:ovpn_dns_devs())}))
   return
 end

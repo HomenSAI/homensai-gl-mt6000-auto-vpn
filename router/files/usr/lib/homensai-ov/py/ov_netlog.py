@@ -64,6 +64,10 @@ OBS_GAP = 30  # s
 # the episode: kept as PRE facts (the tracker's 'pw' / 'pg' seconds, the recorder's 'pre' lines, at most PRE_MAX) and given to the episode
 # when it opens; the opening tick's own WAN verdict counts too (its interval lies inside the episode). Never a new episode, never a decision.
 PRE_MAX = 12
+# a13-157 (MT6000 field log 22, 24, 26 and 27.12.2026 ~05:45: the uplink was gone for 9..25 s): the line went during a slow tick whose
+# channels had answered at its start, so VPN-OWN-060 was said 5..8 s after the last answer while no channel was pending yet - dropped, and
+# VPN-OWN-670 said cause=unknown / server. The last line «no WAN» is remembered (s['wl'], wants() lets it through) and belongs to the episode
+# whose last answer is not younger than the line. An answer after the line = that outage is over: a later loss never takes it.
 TG_WIN = 3600
 HIST_DAYS, HIST_MAX, HIST_WRITES = 8, 600, 12
 KLOG_WIN, KLOG_MAX = 600, 5
@@ -123,6 +127,7 @@ STEP_EXTRA = ('OWN-SERVER-CHANGE', 'OWN-LANE-OTHER-COUNTRY', 'OWN-CHANNEL-SWITCH
 STEPS = frozenset(_CLASS_OF) | _keys(STEP_EXTRA)
 TRY = _keys(('OWN-SERVER-CHANGE', 'OWN-LANE-OTHER-COUNTRY', 'OWN-OVPN-HOST-TRY'))
 OWN = _keys(('OWN-NET-LOST', 'OWN-NET-BACK', 'OWN-NET-DAY', 'OWN-NET-FOLDED', 'OWN-SYSLOG', 'OWN-BOOT-PREV', 'OWN-NET-BLIP'))
+WAN_SAID = C('OWN-WAN-DOWN')  # a13-157: the module's own verdict «no WAN» (never a kernel line: a LAN port's link is no WAN; never WAN-WAIT)
 STEP_FIELDS = ('kind', 'channel', 'tunnel', 'server', 'from', 'to', 'from_server', 'to_server', 'proto', 'seconds', 'tried', 'phase',
                'why', 'reason', 'provider', 'country', 'live', 'async', 'again', 'bridge', 'wan', 'leave', 'n', 'alive', 'dead', 'refused',
                'line')
@@ -277,7 +282,11 @@ def _pre(s, ep, t, tw, tg):
     answer) and of this tick, the journal lines said since its start"""
     ep['wan_s'] += (t.pop('pw', None) or 0) + tw
     ep['gap_s'] += (t.pop('pg', None) or 0) + tg
-    for x in s.get('pre') or []:
+    pre = s.get('pre') or []
+    w = s.get('wl')
+    if isinstance(w, dict) and _num(w.get('u')) and w['u'] > ep['u0'] and not any(x is w for x in pre):  # the same tenth = the answer won
+        pre = sorted([w] + [x for x in pre if isinstance(x, dict) and _num(x.get('u'))], key=lambda x: x['u'])
+    for x in pre:
         if isinstance(x, dict) and _num(x.get('u')) and x['u'] >= ep['u0']:
             _step_of(ep, x)
 
@@ -477,12 +486,19 @@ def pending(s):
     return any(isinstance(t, dict) and t.get('f') is True for t in (s.get('trk') or {}).values())
 
 
+def wants(s, code):
+    """a13-157: does feed() need this journal line now? (the daemon asks before every line)"""
+    return bool(s['open']) or code == WAN_SAID or pending(s)
+
+
 def _line(now, code, fields):
     """a journal line -> the facts of one step (also kept as a PRE line: only the step text, never a secret-like field)"""
     f = {p[0]: p[1] for p in fields or () if isinstance(p, (list, tuple)) and len(p) == 2}
     cl = _CLASS_OF.get(code)
     if code == C('OWN-KLOG'):
         cl = KLOG_CLASS.get(f.get('kind'))
+        if f.get('kind') == 'link' and isinstance(f.get('line'), str) and re.search('lan[0-9]', f['line'], re.I):
+            cl = None  # a13-157 (Codex round 2): a LAN port is a step, never the cause; an uplink on a LAN port has its VPN-OWN-060
     x = {'u': tenths(now) / 10.0, 'c': code, 'x': _txt(fields)}
     if cl is not None:
         x['cl'] = cl
@@ -521,11 +537,13 @@ def feed(s, now, code, fields):
     open yet) the line is kept as a PRE line (at most PRE_MAX) - the episode takes it when it opens (-> False: no step yet)."""
     if code in OWN or code not in STEPS or not _num(now):
         return False
+    x = _line(now, code, fields)
+    if code == WAN_SAID:
+        s['wl'] = x
     if not s['open']:
         if pending(s):
-            s['pre'] = (s.get('pre') or [])[-(PRE_MAX - 1):] + [_line(now, code, fields)]
+            s['pre'] = (s.get('pre') or [])[-(PRE_MAX - 1):] + [x]
         return False
-    x = _line(now, code, fields)
     for ch in sorted(s['open']):
         _step_of(s['open'][ch], x)
     return True
@@ -586,7 +604,8 @@ def back_fields(ep, tell_id=None):
 
 def blip_fields(ep):
     f = ep['from']
-    return [['channel', ep['ch']], ['id', ep['id']], ['seconds', secs(ep['ds'])], ['carrier', f.get('t')], ['server', f.get('s')]]
+    r = [['channel', ep['ch']], ['id', ep['id']], ['seconds', secs(ep['ds'])], ['carrier', f.get('t')], ['server', f.get('s')]]
+    return r + [['cause', 'wan']] if 'wan' in (ep.get('cz') or {}) else r  # a13-157: the uplink's own short drop is told apart
 
 
 def day_fields(day, ch, d):

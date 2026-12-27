@@ -16,7 +16,7 @@ function page(answer){
   let base='/ubus',stored=null;
   const p=load({answers:{inventory:()=>answer(base)}});
   p.c.L.url=x=>'/cgi-bin/luci/'+x;
-  p.c.L.Session={setLocalData:(k,v)=>{stored=[k,v];}};
+  p.c.L.require=n=>n==='session'?Promise.resolve({setLocalData:(k,v)=>{stored=[k,v];}}):Promise.reject(new Error(n));  // a13-157: as LuCI gives it (L.Session does not exist)
   p.c.rpc.getBaseURL=()=>base;
   p.c.rpc.setBaseURL=u=>{base=u;};
   p.T.ERRDB(ERRDB);

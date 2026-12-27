@@ -761,6 +761,7 @@ class Tunnel:
         # a12-108 (stand -106 restart82: ovo3 adopted, 15 s later VPN-OWN-244 why=dead without a reason): adopted = [dev, when] of the
         # adopted carrier; dead_by = the code of the verdict that judged the carrier dead (VPN-OWN-125 probes, 121 tx without rx, 120 gone)
         self.adopted, self.dead_by = None, None
+        self.gone = False  # a13-157: the carrier's PROCESS ended by itself (whatever verdict came first): its device is not there any more
         self.words = None  # a12-111 lanespare: the process whose last words were written (once per process)
         # a12-98 X2: the external-death retry - 'pending' until _reap marks the unclean end, then that mark (exempt for ONE start)
         self.ext_free = None
@@ -981,6 +982,7 @@ class Tunnel:
                 self.fails = 0  # a13-153: the misses of the host before it - one lost answer of the new one was called its death
                 self.ok_at = now  # a12-98 O-1: the probe of the plan answered
                 self.dead_at = self.again = self.said = self.ext_free = self.dead_by = self.adopted = None  # a12-82: a new live carrier; a12-98 X2; a12-108
+                self.gone = False
                 res['code'] = plan['code']
             elif d == 'stop':
                 old = self.procs.pop(step['dev'], None)
@@ -1186,7 +1188,7 @@ class Tunnel:
         for a in pr['del'] if pr else []:
             self.io.cmd(a)
         by, ad = self.dead_by, self.adopted
-        self.dev, self.dead_at, self.dead_by = None, None, None
+        self.dev, self.dead_at, self.dead_by, self.gone = None, None, None, False
         # a12-108: by = the verdict that judged it dead; adopted_s = seconds since its adoption (an adopted process only)
         more = {'by': by} if by is not None else {}
         if isinstance(ad, list) and ad[0] == dev and isinstance(ad[1], (int, float)):
@@ -1239,9 +1241,11 @@ class Tunnel:
                 self.words = proc
                 self._last_words(proc)
             self._dead(now, C('OWN-OVPN-FATAL'))
+            self.gone = True
             if first and not refused:
                 self._ext_death(proc, now)
             return 'dead', C('OWN-OVPN-FATAL')
+        self.gone = False
         self.fails, verdict, code = P.live(self.fails, info, self.io.probe(self.dev, self.target, 1))
         if verdict == 'dead':
             self._dead(now, code)
@@ -1336,7 +1340,7 @@ class Tunnel:
             if ok and self.io.probe(dev, self.target, PROBE_TRIES):
                 for a in (P.route_steps(dev, self.table) or []) if self.table is not None else []:
                     self.io.cmd(a)
-                self.dev, self.idx, self.ok_at = dev, idx, now  # a12-98 O-1: its probe answered
+                self.dev, self.idx, self.ok_at, self.gone = dev, idx, now, False  # a12-98 O-1: its probe answered
                 self.adopted = [dev, now]  # a12-108: a later death of this process says how long after its adoption (VPN-OWN-244 adopted_s)
                 f = {'tunnel': tid, 'dev': dev, 'host': self.hosts[dev], 'idx': idx}
                 if not P.host_ok(self.entry, self.entry['servers'][idx]):
@@ -1375,6 +1379,7 @@ class Tunnel:
             for a in pr['del'] if pr else []:
                 self.io.cmd(a)
         self.dev = self.idx = None
+        self.gone = False
         self.dead_at = self.again = self.blamed = self.dead_by = self.adopted = None  # a12-82: nothing of the stopped processes is remembered (a12-108)
         if self.job is not None:  # stage B part 2: a pending start is cancelled; a late answer = an older generation
             self.job = None

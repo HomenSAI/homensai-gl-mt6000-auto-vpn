@@ -988,6 +988,7 @@ function Tunnel:run(job,now,mode)
       self.ok_at=now  -- a12-98 O-1
       self.dead_at,self.again,self.said,self.ext_free=nil,nil,nil,nil  -- a12-82: a new live carrier; a12-98 X2
       self.dead_by,self.adopted=nil,nil  -- a12-108
+      self.gone=false
       res.code=plan.code
     elseif d=='stop' then
       local old=self.procs[step.dev]
@@ -1171,7 +1172,7 @@ function Tunnel:reap(now)
   local pr=P.probe_steps(dev)
   for _,a in ipairs(pr and pr.del or {}) do self.io:cmd(a) end
   local by,ad=self.dead_by,self.adopted
-  self.dev,self.dead_at,self.dead_by=nil,nil,nil
+  self.dev,self.dead_at,self.dead_by,self.gone=nil,nil,nil,false
   local more={by=by}  -- a12-108: the verdict that judged it dead; seconds since its adoption (see py _reap)
   if type(ad)=='table' and ad[1]==dev and type(ad[2])=='number' then
     more.adopted_s=math.floor(math.max(0,now-ad[2]))
@@ -1217,9 +1218,11 @@ function Tunnel:check(now)
     local first=self.dead_at==nil
     if self.words~=proc then self.words=proc;self:last_words(proc) end  -- a12-111 lanespare (see py)
     self:mark_dead(now,C('OWN-OVPN-FATAL'))
+    self.gone=true  -- a13-157: the process ended by itself (see py)
     if first and not refused then self:ext_death(proc,now) end  -- a12-98 O-1 (see py)
     return 'dead',C('OWN-OVPN-FATAL')
   end
+  self.gone=false
   local verdict,code
   self.fails,verdict,code=P.live(self.fails,info,self.io:probe(self.dev,self.target,1))
   if verdict=='dead' then self:mark_dead(now,code) elseif verdict=='alive' then self.dead_at=nil;self.dead_by=nil;self.ok_at=now end
@@ -1304,7 +1307,7 @@ function Tunnel:adopt(dev,now)
     self.io:rp(dev)
     if ok and self.io:probe(dev,self.target,M.PROBE_TRIES) then
       if self.table~=nil then for _,a in ipairs(P.route_steps(dev,self.table) or {}) do self.io:cmd(a) end end
-      self.dev,self.idx,self.ok_at=dev,idx,now  -- a12-98 O-1 (see py)
+      self.dev,self.idx,self.ok_at,self.gone=dev,idx,now,false  -- a12-98 O-1 (see py)
       self.adopted={dev,now}  -- a12-108 (see py)
       local f={tunnel=tid,dev=dev,host=self.hosts[dev],idx=idx}
       if not P.host_ok(self.entry,self.entry.servers[idx+1]) then f.leave=true end  -- a12-108: kept until the normal change (see py)
@@ -1350,7 +1353,7 @@ function Tunnel:down(now)  -- a12-111 sessgap: now = the daemon's clock (see py)
     local pr=P.probe_steps(d)
     for _,a in ipairs(pr and pr.del or {}) do self.io:cmd(a) end
   end
-  self.dev=nil;self.idx=nil
+  self.dev=nil;self.idx=nil;self.gone=false
   self.dead_at,self.again,self.blamed,self.ext_free=nil,nil,nil,nil  -- a12-82 (see py); a12-98 X2
   self.dead_by,self.adopted=nil,nil  -- a12-108
   if self.job~=nil then self.job=nil;self.gen=self.gen+1 end  -- stage B part 2: a pending start is cancelled

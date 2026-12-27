@@ -65,6 +65,7 @@
     return r || 'internet';
   }
   function kindOf(route) { return VPN_ROUTES[route] ? 'vpn' : (DASH_ROUTES[route] ? 'dash' : null); }
+  function portOf(v) { return typeof v === 'number' && v >= 1 && v <= 65535 && v % 1 === 0 ? v : null; }
   function langOf(v) { return /^ru/i.test(String(v || '')) ? 'ru' : 'en'; }
 
   function closest(el, sel) {
@@ -107,8 +108,12 @@
   }
 
   function start(win, doc) {
-    var st = { status: null, failed: 0, dialog: null, banner: null, timer: null, poll: null, lang: langOf(doc.documentElement && doc.documentElement.lang) };
+    var st = { status: null, failed: 0, dialog: null, banner: null, timer: null, poll: null, port: null, lang: langOf(doc.documentElement && doc.documentElement.lang) };
     var api = { state: st };
+    try {
+      var tag = doc.querySelector('script[data-luci-port]');
+      st.port = portOf(Number(tag && tag.getAttribute('data-luci-port')));
+    } catch (e) { st.port = null; }
     function owned() { return !st.status || st.status.mode !== 'off'; }
     function lang() { return st.status && st.status.lang ? langOf(st.status.lang) : st.lang; }
     function route() { return routeOf(win.location && win.location.hash); }
@@ -121,11 +126,14 @@
     function page() {
       var p = st.status && typeof st.status.page === 'string' && /^\/cgi-bin\/luci\//.test(st.status.page) ? st.status.page : PAGE;
       // a12-114 (owner 03.12): LuCI listens on its own port (uhttpd, 8080 on GL) - GL's admin on 80 would open GL's nginx instead
-      var lp = st.status && typeof st.status.luci_port === 'number' && st.status.luci_port >= 1 && st.status.luci_port <= 65535 ? st.status.luci_port : null;
+      // a13-157 (owner 27.12): the port comes with the page (serve.lua) and stays known when an answer of /rpc has none: a click before the
+      // first answer, or after a failed one, opened port 80 and the page said VPN-RPC-040
+      var lp = st.port;
       try {
         var loc = win.location;
-        if (lp && loc && /^https?:$/.test(loc.protocol) && String(loc.port || (loc.protocol === 'https:' ? 443 : 80)) !== String(lp)) {
-          return loc.protocol + '//' + loc.hostname + ':' + lp + p;
+        if (lp && loc && /^https?:$/.test(loc.protocol) && (loc.protocol !== 'http:' || String(loc.port || 80) !== String(lp))) {
+          return 'http://' +  // a13-157: the port is uhttpd's `listen_http` - never https, also when GL's page is on https
+            loc.hostname + ':' + lp + p;
         }
       } catch (e) { /* the plain path */ }
       return p;
@@ -165,7 +173,7 @@
         var kind = kindOf(route());
         if (!kind || !owned() || !doc.body) { removeBanner(); return; }
         var anchor = kind === 'vpn' ? doc.querySelector(ANCHORS) : null;
-        var key = kind + '|' + (anchor ? 'in' : 'fixed') + '|' + JSON.stringify(describe(st.status, lang()));
+        var key = kind + '|' + (anchor ? 'in' : 'fixed') + '|' + page() + '|' + JSON.stringify(describe(st.status, lang()));
         if (st.banner && st.banner.parentNode && st.banner.getAttribute('data-key') === key &&
             (anchor ? st.banner.nextSibling === anchor : st.banner.parentNode === doc.body)) { return; }
         removeBanner();
@@ -235,6 +243,7 @@
 
     function apply(status) {
       st.status = status;
+      st.port = portOf(status && status.luci_port) || st.port;
       if (!owned()) { closeDialog(); removeBanner(); }
       ensure();
     }

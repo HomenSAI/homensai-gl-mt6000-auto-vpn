@@ -972,11 +972,16 @@ def build(inp):
                     ru, en = ru + ' · основной недоступен', en + ' · primary unavailable'
             elif reserve['state'] == 'dead':
                 ru, en = ru + ' · резерв недоступен', en + ' · backup unavailable'
+                w = reserve.get('auth_wait_s')
+                if isinstance(w, (int, float)) and not isinstance(w, bool) and w > 0:  # a13-157: the login waits - said when it comes
+                    m = str(int(-(-w // 60)))
+                    ru, en = ru + ', вход через ' + m + ' мин', en + ', next login in ' + m + ' min'
             if lost:
                 ru, en = ru + ' · недоступно линий: ' + str(lost), en + ' · lines down: ' + str(lost)
             if off:
                 ru, en = ru + OFF_RU, en + OFF_EN
-            head.update(level='warn', text=ru, text_en=en)
+            # a13-157 (owner 27.12): the internet works through the primary VPN = green; only the reserve's own card is red
+            head.update(level='warn' if lost or prov or off else 'ok', text=ru, text_en=en)
     tail = out['journal']['tail']
     out['last_event'] = {'code': tail[0]['code'], 'numeric': tail[0]['numeric'], 't': tail[0]['t'], 'id': tail[0]['id']} if tail else None
     bad = audit(out)

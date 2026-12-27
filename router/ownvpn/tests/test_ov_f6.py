@@ -346,7 +346,9 @@ class AppImport(unittest.TestCase):
         ram = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, ram, True)
         app = ov_main.App('/nonexistent-c', ram, out=lambda l: None)
-        app._ov = {'v3': T('ovo53'), 'v1': T(None), 'v2': T('ovo2')}
+        app._ov = {'v3': T('ovo53'), 'v1': T(None), 'v2': T('ovo2'), 'v4': T('ovo4')}
+        app._ov['v4'].gone = True  # a13-157: its process ended - no device to ask through
+        app._ov['v2'].dead_at = 5.0  # silent, still there: kept
         self.assertEqual(app.ovpn_dns_devs(), {'v2': 'ovo2', 'v3': 'ovo53'})  # a holder of a device, not only a passing check
         if LUA:
             got = self.lua_case({'op': 'dnsdevs', 'conf': '/nonexistent-c', 'ram': ram, 'root': '', 'uci': {}})

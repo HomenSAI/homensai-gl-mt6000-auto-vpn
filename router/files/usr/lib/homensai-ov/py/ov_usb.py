@@ -86,7 +86,9 @@ GONE = ('ENOENT', 'ENODEV', 'ENXIO', 'EIO', 'EROFS', 'ENOTDIR', 'EACCES', 'EPERM
 FULL = ('ENOSPC', 'EDQUOT', 'EFBIG')
 VALUES = (0, 1, 2)
 KEPT = ('target', 'why', 'sub', 'free_mb', 'fs', 'code', 'lost', 'take', 'errs', 'disks', 'kit', 'kitgen', 'rec', 'unk')  # a12-110: + unk  # <ram>/usb.json (never the mount path; + 'hb', the writer's heartbeat)
+KEEP_WHY = ('slow', 'held', 'write')  # a13-157: the stick is left for a while only (5..20 min): the lines wait in the RAM buffer (BUF_MAX)
 SPOOL_MAX = 1024 * 1024  # bytes of batches waiting in <ram>/usb-spool (over it a batch is dropped and counted)
+REST_TRIES = 3  # a13-157: writes of one batch before it is given up
 WRITER_STALE = 30  # s without a heartbeat of the writer = a hung stick (the daemon falls back, VPN-OWN-405 where=hung)
 NOTE_CODES = frozenset(['VPN-OWN-%03d' % n for n in range(396, 410)] + ['VPN-OWN-436', 'VPN-OWN-437', 'VPN-OWN-461', 'VPN-OWN-462',
                                                                         'VPN-OWN-426', 'VPN-OWN-427', 'VPN-OWN-442', 'VPN-OWN-429',

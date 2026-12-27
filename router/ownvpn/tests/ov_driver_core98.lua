@@ -192,13 +192,15 @@ if case.op=='again_ok' then  -- a12-98 X2 (see py again_py)
   local t=R.Tunnel(case.entry,case.table,nil,case.run,case.target,function() end,io_,nil)
   t:connect(0,1000)
   t:check(1195)
-  local out={t:again_ok(1196)}
+  local out={}
+  local function add(x) out[#out+1]=x;out[#out+1]=t.gone==true end  -- a13-157
+  add(t:again_ok(1196))
   t:check(1200)
-  out[#out+1]=t:again_ok(1201)
+  add(t:again_ok(1201))
   t:reap(1201)
-  out[#out+1]=t:again_ok(1201)
+  add(t:again_ok(1201))
   t:switch(1201)
-  out[#out+1]=t:again_ok(1202)
+  add(t:again_ok(1202))
   print(enc(out))
   return
 end

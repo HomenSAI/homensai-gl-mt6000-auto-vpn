@@ -7,6 +7,8 @@ local P = {
   page = '/www/gl_home.html',
   mode = '/etc/homensai-ov/mode.json',
   js = '/usr/lib/homensai-ov/glui/glui.js',
+  status = '/usr/lib/homensai-ov/glui/glui_status.lua',
+  uhttpd = '/etc/config/uhttpd',
 }
 
 local function rd(p)
@@ -31,8 +33,14 @@ local ok, out = pcall(function()
   if not at then return page end
   local v = ngx.var.homensai_glui_v
   if type(v) ~= 'string' or not string.match(v, '^[0-9a-f]+$') then v = '0' end
+  -- a13-157 (owner 27.12): the port of LuCI goes with the page - the link is right before the first answer of /rpc too
+  local port = ''
+  pcall(function()
+    local n = dofile(P.status).luci_port(rd(P.uhttpd))
+    if type(n) == 'number' and n >= 1 and n <= 65535 then port = string.format(' data-luci-port="%d"', n) end
+  end)
   return string.sub(page, 1, at - 1) .. '<link rel="stylesheet" href="/homensai-glui.css?v=' .. v ..
-    '"><script src="/homensai-glui.js?v=' .. v .. '" defer></script>' .. string.sub(page, at)
+    '"><script src="/homensai-glui.js?v=' .. v .. '"' .. port .. ' defer></script>' .. string.sub(page, at)
 end)
 ngx.header['Content-Type'] = 'text/html'
 if ok and type(out) == 'string' then ngx.print(out) else ngx.print(page) end

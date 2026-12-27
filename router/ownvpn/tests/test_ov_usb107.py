@@ -633,8 +633,8 @@ def app_py(case):
             elif op == 'setting_cmd':
                 r = d.cmd_setting(s['action'], s['value'])
             elif op == 'eio':  # a12-109: every new file on the stick refused with EIO (a stick that does not take writes yet)
-                def eio(p, flags, *x, **k):
-                    if flags & os.O_CREAT and k.get('dir_fd') is not None:
+                def eio(p, flags, *x, only=s.get('name'), **k):
+                    if flags & os.O_CREAT and only in (None, p) and k.get('dir_fd') is not None:
                         raise OSError(errno.EIO, 'Input/output error')
                     return orig_open(p, flags, *x, **k)
                 os.open = eio
@@ -1104,7 +1104,7 @@ class Us5Failures(unittest.TestCase):
         out['slowf'] = dict(e, now=100.0, wall=W0, free=900, steps=[
             {'op': 'tick'}, {'op': 'event', 'line': 'x', 'n': 3}, {'op': 'timer', 'step': 6.0}, {'op': 'flush', 'force': True, 'now': 110.0},
             {'op': 'event', 'line': 'x', 'n': 3}, {'op': 'flush', 'force': True, 'now': 120.0},
-            {'op': 'why'}, {'op': 'event', 'line': 'y'}])  # 405 at the 2nd slow write of 3 (M-060): left, nothing buffered any more
+            {'op': 'why'}, {'op': 'event', 'line': 'y'}])  # 405 at the 2nd slow write of 3 (M-060): left; a13-157: the lines wait
         e = env('chg')
         out['chg'] = dict(e, now=100.0, wall=W0, free=900, total=14800, steps=[
             {'op': 'tick'}, {'op': 'mounts', 'text': bare, 'now': 120.0}, {'op': 'tick'},
@@ -1136,7 +1136,7 @@ class Us5Failures(unittest.TestCase):
         self.assertEqual(cs['slowf'], [C('OWN-USB-USED'), C('OWN-USB-SLOW')])
         self.assertTrue(a['slowf'][3])  # one slow batch keeps the stick (M-060)
         self.assertEqual(a['slowf'][6], 'slow')
-        self.assertEqual(a['slowf'][7], 0)
+        self.assertGreater(a['slowf'][7], 0)  # a13-157: kept in RAM for the next take
         self.assertEqual(cs['chg'], [C('OWN-USB-USED'), C('OWN-USB-LOST'), C('OWN-USB-USED'), C('OWN-USB-CHANGED'), C('OWN-USB-BACK')])  # a12-109: + back
         self.assertEqual(cs['ntfs'], [C('OWN-USB-USED'), C('OWN-USB-NTFS-FUSE')])
         self.assertEqual(cs['off'], [])  # off: no look, no stick findings
@@ -1393,6 +1393,21 @@ class Us7Matrix(unittest.TestCase):
             {'op': 'tick', 'now': 400.0}, {'op': 'labels', 'text': ''}, {'op': 'free', 'free': 50}, {'op': 'tick', 'now': 800.0}]), e)
         e = env('slow1')
         out['slow1'] = (dict(e, now=100.0, wall=W0, free=900, steps=[{'op': 'timer_seq', 'seq': [0, 2.5]}, {'op': 'tick'}]), e)
+        slow = [{'op': 'tick'}, {'op': 'event', 'line': 'before'}, {'op': 'timer', 'step': 6.0}, {'op': 'flush', 'force': True, 'now': 110.0},
+                {'op': 'event', 'line': 'second'}, {'op': 'flush', 'force': True, 'now': 120.0}, {'op': 'timer', 'step': 0.0},
+                {'op': 'event', 'line': 'while-held', 'n': 3}, {'op': 'tick', 'now': 300.0}, {'op': 'event', 'line': 'later'}]
+        e = env('waits')  # a13-157: slow twice = held 5 min; its lines are written when the stick is taken again
+        out['waits'] = (dict(e, now=100.0, wall=W0, free=900, steps=slow + [
+            {'op': 'tick', 'now': 730.0}, {'op': 'flush', 'force': True, 'now': 740.0}]), e)
+        for key, name in (('eiobatch', None), ('eiohist', U.HIST)):  # Codex round 2: a batch whose write failed waits too, no part written twice
+            e = env(key)
+            out[key] = (dict(e, now=100.0, wall=W0, free=900, steps=[
+                {'op': 'tick'}, {'op': 'event', 'line': 'one', 'n': 2}, {'op': 'hist', 'rec': REC}, dict({'op': 'eio'}, **({'name': name} if name else {})),
+                {'op': 'flush', 'force': True, 'now': 110.0}, {'op': 'eio_off'}, {'op': 'event', 'line': 'two'}, {'op': 'tick', 'now': 730.0},
+                {'op': 'flush', 'force': True, 'now': 740.0}]), e)
+        e = env('waitgone')  # the stick is pulled out while held: nothing is kept
+        out['waitgone'] = (dict(e, now=100.0, wall=W0, free=900, steps=slow + [
+            {'op': 'mounts', 'text': bare, 'now': 310.0}, {'op': 'tick', 'now': 700.0}, {'op': 'event', 'line': 'z'}]), e)
         e = env('replug')
         with open(e['mounts'], 'w') as f:
             f.write(two % (e['stick'], e['stick2']))
@@ -1443,6 +1458,16 @@ class Us7Matrix(unittest.TestCase):
         self.assertEqual(cs['replug'], [C('OWN-USB-USED'), C('OWN-USB-IO'), C('OWN-USB-USED')])
         self.assertEqual(a['replug'][5], 'held')  # another stick pulled: the hold of sda1 stays (M-033)
         self.assertEqual(a['replug'][9], 'usb')  # sda1 plugged in again: a new chance
+        self.assertEqual([a['waits'][i] for i in (0, 8, 10)], ['usb', 'internal', 'usb'])
+        lines = [x.split(' ', 2)[2] for x in Path(res['waits'][1]['stick'], 'HomenSAI', 'GL-MT3000', 'events.log').read_text().splitlines()]
+        mine = [x for x in lines if x.split(' ')[0] in ('before', 'second', 'while-held', 'later')]
+        self.assertEqual(mine, ['before 1', 'second 1', 'while-held 1', 'while-held 2', 'while-held 3', 'later 1'])  # all, once, in order
+        for key in ('eiobatch', 'eiohist'):
+            d = Path(res[key][1]['stick'], 'HomenSAI', 'GL-MT3000')
+            mine = [x.split(' ', 2)[2] for x in (d / 'events.log').read_text().splitlines() if x]
+            self.assertEqual([x for x in mine if x.split(' ')[0] in ('one', 'two')], ['one 1', 'one 2', 'two 1'], key)
+            self.assertEqual(len([x for x in (d / U.HIST).read_text().splitlines() if x]), 1, key)
+        self.assertEqual(a['waitgone'][12], 0)
         self.assertGreaterEqual(a['spool'][4]['lost'], 4)  # M-029: the 4 lines counted
         self.assertEqual(a['raise'][4]['errs'], 2)  # M-032: counted every time
         self.assertEqual(cs['raise'], [C('OWN-USB-USED'), C('OWN-USB-INTERNAL')])  # said once per hour

@@ -61,10 +61,21 @@ function rpcHtmlReply(e){return /Unexpected token '?<|<!DOCTYPE|<html|HTTP error
 function rpcUseAdmin(){var fb=rpcAdminURL();if(!fb||typeof rpc.setBaseURL!=='function')return false;
   if(rpcBaseNow()===fb)return false;
   rpc.setBaseURL(fb);RPC_PATH.state='switched';
-  try{var S=typeof L!=='undefined'&&L?(L.Session||L.session):null;if(S&&typeof S.setLocalData==='function')S.setLocalData('rpcBaseURL',fb);}catch(e){}
+  rpcKeepAdmin(fb);
   return true;}
-function rpcCall(method,params){var f=rpc.declare({object:'homensai-vpn',reject:true,method:method,params:params||[],expect:{},nobatch:method==='advisor'});
-  function send(a){try{return Promise.resolve(f.apply(null,a));}catch(e){return Promise.reject(e);}}  // the call leaves at once (the batch of this frame), as before
+/* a13-157 (owner 27.12, MT3000 on port 80): LuCI's probe takes GL's redirect of /ubus/ for an answer and keeps '/ubus/' for the session. The
+   choice is stored where LuCI reads it (its session class), and the page is opened anew ONCE, only right after opening: then LuCI's own calls
+   work too (the red «No related RPC reply» is one of them). */
+function rpcKeepAdmin(fb){try{if(typeof L==='undefined'||!L||typeof L.require!=='function')return;
+  Promise.resolve(L.require('session')).then(function(S){if(!S||typeof S.setLocalData!=='function')return;
+    S.setLocalData('rpcBaseURL',fb);
+    if(typeof S.getLocalData!=='function'||S.getLocalData('rpcBaseURL')!==fb||S.getLocalData('hsRpcReload'))return;
+    if(typeof performance==='undefined'||performance.now()>15000||typeof window==='undefined'||!window.location)return;
+    S.setLocalData('hsRpcReload',1);window.location.reload();}).catch(function(){});}catch(e){}}
+function rpcCall(method,params){function decl(nb){return rpc.declare({object:'homensai-vpn',reject:true,method:method,params:params||[],expect:{},nobatch:nb});}
+  var f=decl(method==='advisor'),g=null;
+  // a13-157: LuCI sends a batch to the path of ITS probe, never to rpc.setBaseURL - after the move every call goes by itself
+  function send(a){try{var x=f;var fb=rpcAdminURL();if(fb&&rpcBaseNow()===fb)x=g=g||decl(true);return Promise.resolve(x.apply(null,a));}catch(e){return Promise.reject(e);}}  // the call leaves at once (the batch of this frame), as before
   return function(){var a=arguments,sent=rpcBaseNow();  // B-02: the base URL this call is sent to
     // one step as before (the page's timing around the answer is unchanged); the repeat on the other path is the only extra step
     return send(a).then(function(r){if(RPC_PATH.state==='closed')RPC_PATH.state=sent===rpcAdminURL()?'switched':'auto';return rpcBridgeLost(r);},function(e){

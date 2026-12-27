@@ -184,7 +184,8 @@ def run_py(sc):
 
 
 AGAIN_SCRIPT = {'wait': [UP, UP], 'probe': [True, True, True], 'tick': [{'alive': True}], 'dead': [False, True]}
-AGAIN_WANT = [False, True, True, False]  # before the death / after it (not reaped yet) / after the reap (the mark is exempt) / started
+# a13-157: `gone` beside each - the process ended by itself (its device is no way for the DNS), also after a verdict «probes failed»; then a new carrier
+AGAIN_WANT = [False, False, True, True, True, False, False, False]  # before the death / after it (not reaped yet) / after the reap (the mark is exempt) / started
 
 
 def again_py():
@@ -192,13 +193,13 @@ def again_py():
     t = R.Tunnel(TL.entry(3), TL.TABLE, None, TL.RUN, TL.TARGET, io=io)
     t.connect(0, 1000)
     t.check(1195)
-    out = [t.again_ok(1196)]
+    out = [t.again_ok(1196), t.gone]
     t.check(1200)
-    out.append(t.again_ok(1201))
+    out += [t.again_ok(1201), t.gone]
     t._reap(1201)
-    out.append(t.again_ok(1201))
+    out += [t.again_ok(1201), t.gone]
     t.switch(1201)
-    out.append(t.again_ok(1202))
+    out += [t.again_ok(1202), t.gone]
     return out
 
 
@@ -257,6 +258,18 @@ class TunnelScenarios(unittest.TestCase):
         self.assertFalse(O.may_try(st, '10.8.0.2', 1201, None, {'ext_unclean': 1200, 'ext_host': '10.8.0.1'})[0])
         gap = O.started({}, 1150)  # the login gap still holds the retry
         self.assertFalse(O.may_login(O.unclean_end(gap, 1200), 1201, None, {'ext_unclean': 1200})[0])
+
+    def test_a_process_that_ends_after_failed_probes_is_gone_too(self):  # a13-157: the first verdict (VPN-OWN-125) stays, the device does not
+        io = R.FakeIO({'wait': [UP], 'probe': [True] + [False] * 9, 'tick': [{'alive': False}] * 9, 'dead': [False] * 6 + [True]})
+        t = R.Tunnel(TL.entry(3), TL.TABLE, None, TL.RUN, TL.TARGET, io=io)
+        t.connect(0, 1000)
+        for i in range(6):
+            t.check(1005 + 5 * i)
+        self.assertEqual((t.dead_at is not None, t.dead_by != C('OWN-OVPN-FATAL'), t.gone, t.dev), (True, True, False, 'ovo1'))
+        t.check(1040)
+        self.assertEqual((t.dead_by != C('OWN-OVPN-FATAL'), t.gone), (True, True))
+        t.down(1041)
+        self.assertFalse(t.gone)  # Codex round 2: never taken over by the next carrier
 
     def test_again_ok_tells_the_daemon(self):
         self.assertEqual(again_py(), AGAIN_WANT)

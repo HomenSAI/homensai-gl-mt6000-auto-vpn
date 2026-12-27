@@ -233,7 +233,9 @@ class Serve(unittest.TestCase):
         (self.tmp / 'www/gl_home.html').write_bytes(self.page)
         (self.tmp / 'usr/lib/homensai-ov/glui/glui.js').write_text('// js\n')
         self.src = (GLUI / 'serve.lua').read_text(encoding='utf-8')
-        for a in ("'/www/gl_home.html'", "'/etc/homensai-ov/mode.json'", "'/usr/lib/homensai-ov/glui/glui.js'"):
+        (self.tmp / 'etc/config').mkdir()
+        for a in ("'/www/gl_home.html'", "'/etc/homensai-ov/mode.json'", "'/usr/lib/homensai-ov/glui/glui.js'",
+                  "'/usr/lib/homensai-ov/glui/glui_status.lua'", "'/etc/config/uhttpd'"):
             self.assertIn(a, self.src)
             self.src = self.src.replace(a, "'" + str(self.tmp).replace('\\', '/') + a[1:])
 
@@ -260,6 +262,20 @@ class Serve(unittest.TestCase):
             self.assertEqual(body.replace(tag, '').encode('utf-8'), self.page, 'only the pair is added')
             self.assertLess(body.index(tag), body.index('</head>'))
             self.assertEqual(body.index(tag) + len(tag), body.index('</head>'))
+
+    def test_the_port_of_luci_goes_with_the_page(self):  # a13-157 (owner 27.12): the link is right before the first answer of /rpc
+        self.mode('{"mode":"on"}')
+        shutil.copy(GLUI / 'glui_status.lua', self.tmp / 'usr/lib/homensai-ov/glui/glui_status.lua')
+        cfg = self.tmp / 'etc/config/uhttpd'
+        for text, port in (("config uhttpd 'main'\n\tlist listen_http '0.0.0.0:8080'\n\tlist listen_http '[::]:8080'\n", '8080'),
+                           ("config uhttpd 'main'\n\tlist listen_http '0.0.0.0:80'\n", '80'),
+                           ("config uhttpd 'main'\n\tlist listen_http '\"><script>:x'\n", None), (None, None)):
+            if text is None:
+                cfg.unlink()
+            else:
+                cfg.write_text(text)
+            mark = '' if port is None else ' data-luci-port="%s"' % port
+            self.assertIn('<script src="/homensai-glui.js?v=0123456789ab"%s defer></script></head>' % mark, self.serve()['body'], text)
 
     def test_page_as_is_otherwise(self):
         cases = [('off', '{"mode":"off"}', {}), ('missing', None, {}), ('garbage', 'xx{', {}), ('empty', '', {}),

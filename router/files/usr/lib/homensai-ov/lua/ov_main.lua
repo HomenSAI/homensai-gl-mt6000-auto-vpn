@@ -611,7 +611,7 @@ function App:event(line)
   end
   f=io.open(path,'ab')
   if f then f:write(string.format('%.3f %s\n',self.ctx:clock(),line));f:close() end
-  if self.usb~=nil and self.usb.target=='usb' then  -- a12-107 usb: the mirror (wall + uptime, see py)
+  if self:usb_takes() then  -- a12-107 usb: the mirror (wall + uptime, see py)
     pcall(function()
       local w=self.ctx:wall()
       UB.buf_add(self.usb_buf,string.format('%d %.3f %s\n',(type(w)=='number' and w>0) and math.floor(w) or 0,self.ctx:clock(),line))
@@ -624,7 +624,7 @@ function App:say(code,fields)
   local line=J.line(code,fields or {})
   self:event(line)
   self:glog_put('E',line)  -- a12-111 glog: every line of every process into the state journal (see py)
-  if self.nl~=nil and (next(self.nl.open)~=nil or NL.pending(self.nl)) then  -- a12-111 stick week: a step of the open loss episodes; a13-143: + a PRE line (see py)
+  if self.nl~=nil and NL.wants(self.nl,code) then  -- a12-111 stick week: a step of the open loss episodes; a13-143: + a PRE line (see py)
     if pcall(NL.feed,self.nl,self.ctx:clock(),code,fields or {}) then self.nl_dirty=true end
   end
   if self.trans~=nil then pcall(App.trans_feed,self,code,fields or {}) end  -- a12-82: the statistics never break the module
@@ -1337,8 +1337,14 @@ function App:usb_write_batch(b,now)  -- see py usb_write_batch (M-060: 2 of the 
       self:usb_version(base,dev)
       self.usb_ver_take=self.usb_take
     end
-    if type(b.ev)=='string' and b.ev~='' then self:usb_append(base,dev,UB.EVENTS,b.ev,UB.EVENTS_SIZE,UB.EVENTS_KEEP) end
-    if type(b.hist)=='string' and b.hist~='' then self:usb_append(base,dev,UB.HIST,b.hist,UB.HIST_SIZE,2) end
+    for _,p in ipairs({{'ev',UB.EVENTS,UB.EVENTS_SIZE,UB.EVENTS_KEEP},{'hist',UB.HIST,UB.HIST_SIZE,2}}) do
+      local text=b[p[1]]
+      if type(text)=='string' and text~='' then
+        b[p[1]]='\n'..(string.gsub(text,'^\n+',''))  -- a13-157: until it is written (see py)
+        self:usb_append(base,dev,p[2],text,p[3],p[4])
+        b[p[1]]=''
+      end
+    end
     local cp=type(b.copies)=='table' and b.copies or {}
     local names={}
     for k,v in pairs(cp) do if UB.allowed(k) and type(v)=='string' then names[#names+1]=k end end  -- never a name outside ov_usb.ALLOW
@@ -1350,7 +1356,11 @@ function App:usb_write_batch(b,now)  -- see py usb_write_batch (M-060: 2 of the 
       if n and type(v)=='string' and UB.mirror_ok(n) and UB.mirror_hist_stem(n)==nil then mir[n]=v;any=true end
     end
     if any then self:usb_mirror_write(cur,dev,mir) end
-    if type(b.state)=='string' and b.state~='' then self:usb_states(cur,dev,b.state) end
+    if type(b.state)=='string' and b.state~='' then
+      local text=b.state
+      b.state=''  -- a13-157: never written twice
+      self:usb_states(cur,dev,text)
+    end
   end)
   if not ok then
     pcall(App.usb_fail,self,usb_ename(e),'write')
@@ -1373,6 +1383,14 @@ function App:usb_write_batch(b,now)  -- see py usb_write_batch (M-060: 2 of the 
     self.usb_badn[key]=nil  -- good for GOOD_AFTER s since the take (see py)
   end
   return true
+end
+function App:usb_rest(b)  -- a13-157: what a failed batch did not write yet, while its stick is only held (see py)
+  if not self:usb_waits() or type(b)~='table' then return nil end
+  local n=type(b['try'])=='number' and b['try'] or 0
+  local rest,any={['try']=n+1},false
+  for _,k in ipairs({'ev','hist','state'}) do if type(b[k])=='string' and b[k]~='' then rest[k]=b[k];any=true end end
+  if not any or n+1>=UB.REST_TRIES then return nil end
+  return rest
 end
 function App:usb_tools()  -- a12-108 (see py)
   local out={}
@@ -2111,9 +2129,12 @@ function App:usb_writer_step(now)  -- see py usb_writer_step
     end
     if not checking then SK.swap(self,now) end  -- a12-111: another stick in the same place = nothing more written to it (see py)
     for _,nb in ipairs(batches) do
-      local okb=self:usb_write_batch(nb[2],now)
-      if written==nil then written=okb else written=written and okb end
-      os.remove(sp..'/'..nb[1])
+      if not (self:usb_waits() and type(nb[2])=='table' and nb[2].kinds==nil) then  -- a13-157: a batch waits for the next take (see py)
+        local okb=self:usb_write_batch(nb[2],now)
+        if written==nil then written=okb else written=written and okb end
+        local rest=(not okb) and self:usb_rest(nb[2]) or nil  -- a13-157 (see py)
+        if rest~=nil then E.write_json(sp..'/'..nb[1],rest,false) else os.remove(sp..'/'..nb[1]) end
+      end
     end
     if not checking then
       SK.eject(self,now)  -- a12-111: «Безопасно извлечь» (see py)
@@ -2891,8 +2912,13 @@ function App:usb_notes_take()
     end
   end
 end
+function App:usb_waits()  -- a13-157: the stick is only held: the lines wait in RAM (see py)
+  local u=self.usb
+  return type(u)=='table' and u.target~='usb' and UB.KEEP_WHY[u.why or '']==true
+end
+function App:usb_takes() return type(self.usb)=='table' and (self.usb.target=='usb' or self:usb_waits()) end
 function App:usb_hist(rec,wall)
-  if self.usb~=nil and self.usb.target=='usb' then pcall(function() UB.buf_add(self.usb_hbuf,UB.hist_line(rec,wall)) end) end
+  if self:usb_takes() then pcall(function() UB.buf_add(self.usb_hbuf,UB.hist_line(rec,wall)) end) end
 end
 function App:usb_klog(lines)
   if UB.setting(self.settings.usb_logs)==0 then return end
@@ -2997,8 +3023,10 @@ function App:usb_tick(now)  -- the daemon (RAM only), see py usb_tick
       self:usb_mirror(now)
       self:usb_flush(now)
     else
-      self.usb_buf.lines,self.usb_buf.n={},0
-      self.usb_hbuf.lines,self.usb_hbuf.n={},0
+      if not self:usb_waits() then
+        self.usb_buf.lines,self.usb_buf.n={},0
+        self.usb_hbuf.lines,self.usb_hbuf.n={},0
+      end
       self.usb_pend,self.usb_stl={},{}
     end
     self:usb_absent(now,sett)
@@ -10300,7 +10328,9 @@ end
 -- a12-72e Ф6 (Nano p3 D4): {OpenVPN member id=its current device} while its process holds one (see py ovpn_dns_devs)
 function App:ovpn_dns_devs()
   local out={}
-  for tid,t in pairs(self.ov) do if t.dev~=nil then out[tid]=t.dev end end
+  for tid,t in pairs(self.ov) do  -- a13-157: a process that ended holds no device (see py)
+    if t.dev~=nil and not t.gone then out[tid]=t.dev end
+  end
   return out
 end
 function App.devs_key(t)

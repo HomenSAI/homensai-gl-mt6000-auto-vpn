@@ -89,6 +89,24 @@ async function boot(P,data){
     assert.deepStrictEqual(P.sent.filter(x=>x[1]==='/ubus').map(x=>x[0]).sort(),['inventory','ownvpn_status','status']);
     assert.deepStrictEqual(P.sent.filter(x=>x[1]===ADMIN).map(x=>x[0]).sort(),['inventory','ownvpn_status','status']);
   }
+  // ---------- a13-157 (owner 27.12, port 80): LuCI's batch keeps the path of its own probe whatever rpc.setBaseURL says ----------
+  for(const reload of [true,false]){
+    const P=page((m,b,real)=>real()),c=P.c,inner=c.rpc.declare,store={},went=[];let loads=0;
+    c.rpc.declare=spec=>{const f=inner(spec);return (...a)=>{const to=spec.nobatch?c.rpc.getBaseURL():'/ubus/';went.push([spec.method,to]);
+      return to===ADMIN?f(...a):Promise.reject(new Error('No related RPC reply'));};};
+    c.L.require=n=>Promise.resolve(n==='session'?{setLocalData:(k,v)=>{store[k]=v;},getLocalData:k=>store[k]===undefined?null:store[k]}:null);
+    c.performance={now:()=>reload?900:60000};
+    c.window.location.reload=()=>{loads++;};
+    assert.equal((await P.T.rpcCall('ownvpn_status')()).mode,'off','157: the repeat goes by itself to admin/ubus');
+    await Promise.all([P.T.rpcCall('status')(),P.T.rpcCall('inventory')()]);
+    await flush();
+    assert.deepStrictEqual(went.map(x=>x[1]),['/ubus/',ADMIN,ADMIN,ADMIN],'157: one failed call, later ones never in the batch');
+    assert.equal(P.T.rpcPath().state,'switched','157: never RPC-PATH-CLOSED');
+    assert.equal(store.rpcBaseURL,ADMIN,'157: LuCI finds the path after a reload');
+    assert.equal(loads,reload?1:0,'157: opened anew once right after opening, never under the owner\'s hands');
+    c.rpc.setBaseURL('/ubus/');await P.T.rpcCall('status')().catch(()=>{});await flush();
+    assert.equal(loads,reload?1:0,'157: never a second reload');
+  }
   // ---------- B-03: a JSON-RPC error of rpcd is not a closed path ----------
   {
     const P=page((m)=>JSONRPC(m));

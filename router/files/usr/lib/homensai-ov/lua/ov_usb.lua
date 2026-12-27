@@ -39,7 +39,9 @@ M.GONE={'ENOENT','ENODEV','ENXIO','EIO','EROFS','ENOTDIR','EACCES','EPERM','ESTA
 M.FULL={'ENOSPC','EDQUOT','EFBIG'}
 M.DEFAULT=0  -- owner 29.11 13:58: off until the owner chooses the stick (see py)
 M.KEPT={'target','why','sub','free_mb','fs','code','lost','take','errs','disks','kit','kitgen','rec','unk'}  -- a12-110: + unk  -- <ram>/usb.json (see py)
+M.KEEP_WHY={slow=true,held=true,write=true}  -- a13-157 (see py)
 M.SPOOL_MAX=1024*1024
+M.REST_TRIES=3  -- a13-157 (see py)
 M.WRITER_STALE=30
 M.NOTE_CODES={}
 for n=396,409 do M.NOTE_CODES[string.format('VPN-OWN-%03d',n)]=true end

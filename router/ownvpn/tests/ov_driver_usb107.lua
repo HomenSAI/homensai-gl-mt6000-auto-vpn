@@ -143,7 +143,7 @@ if case.op=='app' then
   shim.open_flags=function(...) local o={};for _,f in ipairs({...}) do o[f]=true end;return o end
   shim.open=function(p,flags,mode)
     nxmode(mode,'3')
-    if shim.eio and type(flags)=='table' and flags.creat then return nil,5,'Input/output error' end  -- a12-109 op eio
+    if shim.eio and (shim.eio==true or string.sub(p,-#shim.eio)==shim.eio) and type(flags)=='table' and flags.creat then return nil,5,'Input/output error' end  -- a12-109 op eio
     local m
     if type(flags)=='table' then
       if flags.excl and shim.fs.lstat(p)~=nil then return nil,17,'File exists' end
@@ -335,7 +335,7 @@ if case.op=='app' then
     elseif s.op=='conf' then local f=io.open(case.conf..'/'..s.name,'wb');f:write(s.text);f:close();r=true
     elseif s.op=='view' then r=d:usb_view()
     elseif s.op=='setting_cmd' then r=d:cmd_setting(s.action,s.value)
-    elseif s.op=='eio' then shim.eio=true;r=true  -- a12-109 (see py)
+    elseif s.op=='eio' then shim.eio=s.name or true;r=true  -- a12-109 (see py)
     elseif s.op=='eio_off' then shim.eio=nil;r=true
     elseif s.op=='sysrm' then os.remove(s.path);r=true
     elseif s.op=='sysln' then os.execute("ln -s '"..s.to.."' '"..s.path.."'");r=true

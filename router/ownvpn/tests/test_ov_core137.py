@@ -270,6 +270,8 @@ class Ready(unittest.TestCase):
         self.assertEqual((x['headline']['level'], x['internet']['lan']), ('warn', 'up'))
         self.assertIn('backup unavailable', x['headline']['text_en'])
         self.assertIn('lines down: 1', x['headline']['text_en'])
+        self.assertIn('next login in 15 min', x['headline']['text_en'])
+        self.assertIn('резерв недоступен, вход через 15 мин', x['headline']['text'])
         self.assertEqual(by_id(x['lanes'], 'c6')['auth_wait_s'], 900)
         self.assertEqual(x['stats24']['switch_kinds'], [{'kind': 'wg', 'n': 11}])
         x = variant('ovcarrier')

@@ -114,6 +114,25 @@ test('vpndashboard: the power button is caught in the capture phase, GL handler 
   assert.deepStrictEqual(p.calls, ['handleApply', 'killswitch']);
 });
 
+test('a13-157: the link names LuCI\'s port before the first answer and after a failed one', () => {
+  const w = makeWindow(fx('vpndashboard.html'), '#/vpndashboard');
+  const s = w.document.createElement('script');
+  s.setAttribute('data-luci-port', '8080');
+  w.document.body.appendChild(s);
+  w.location.protocol = 'http:'; w.location.hostname = '192.168.12.1'; w.location.port = '';
+  const api = G.start(w, w.document);
+  const want = 'http://192.168.12.1:8080/cgi-bin/luci/admin/services/homensai-vpn';
+  const href = () => banner(w.document).querySelector('a').getAttribute('href');
+  assert.strictEqual(href(), want, 'no answer yet');
+  w.location.protocol = 'https:'; api.apply(Object.assign({}, ON, { luci_port: 8080 }));
+  assert.strictEqual(href(), want, 'GL on https: the port of listen_http is plain http');
+  w.location.protocol = 'http:';
+  api.apply(Object.assign({}, ON, { luci_port: 8081 }));
+  assert.strictEqual(href(), want.replace('8080', '8081'), 'the answer wins');
+  api.apply({ mode: 'unknown', state: 'unknown', code: 'VPN-OWN-604', channels: [] });
+  assert.strictEqual(href(), want.replace('8080', '8081'), 'a failed answer keeps the port');
+});
+
 test('the rpc request: GL session from the cookie, object homensai_ov, never anything else', () => {
   const p = page('vpndashboard.html', '#/vpndashboard');
   assert.strictEqual(p.log.length, 1);
