@@ -224,7 +224,7 @@ if case.op=='enable_walk' then
     return {phase='ROLLED-BACK',waited={{t.dev,hs,false}}}
   end
   a.save_model=function(_,m) for _,x in ipairs(m.tunnels) do if x.id=='t1' then saved[#saved+1]=x.active end end end
-  a.lanes_sync=function() end
+  a.lanes_sync=function() return true end
   local ok=a:bring_up(deep(case.model))
   local act
   for _,x in ipairs(a.enable_model.tunnels) do if x.id=='t1' then act=x.active end end

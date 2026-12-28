@@ -30,7 +30,7 @@ function page(lang,base,ms){const P=load({lang});const s=JSON.parse(JSON.stringi
     assert.deepStrictEqual(items,['home','panel','stats','servers','settings','log','help'],lang+' the menu of 7 (a12-112: + «Статистика»), the panel second');
     assert(new RegExp('data-p="panel" aria-current="page" class="pmenu"><span data-b="sh.pmenu"></span>'+W('Панель состояния','Status panel')+'<').test(hdr),lang+' the item is current on its page, with the lamp slot');
     const ml=P.T.B['sh.pmenu']();assert(/data-ind-menu="(r|y|g|n)"/.test(ml),lang+' the menu lamp');
-    assert(/data-ind-menu="r"/.test(ml),lang+' lanes8 has a blocked lane: the menu lamp is red');
+    assert(/data-ind-menu="g"/.test(ml),lang+' the internet works: the menu lamp is the band lamp, green (a13-159); the blocked lane is red on its own row');
     // ---------- the page ----------
     const pg=P.T.pages.panel();
     for(const b of ['sh.nodata','sh.psum','sh.pch','sh.pcodes','sh.ploss','sh.ind'])assert(pg.includes('data-b="'+b+'"'),lang+' panel binding '+b);

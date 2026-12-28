@@ -155,7 +155,7 @@ if case.op=='app' then
     local dv,ino=string.match(s,'^(%d+)|(%d+)')
     return {write=function(_,d) local ok,e=f:write(d);if not ok then return nil,5,e end;return #d end,
             read=function(_,n) return f:read(n) end,stat=function() return {dev=tonumber(dv),ino=tonumber(ino)} end,
-            sync=function() end,close=function() f:close() end}
+            sync=function() return true end,close=function() f:close() end}
   end
   shim.fs.realpath=function(p)  -- critic 108 H-2 / M-4: nixio.fs.realpath
     local h=io.popen("readlink -f '"..p.."' 2>/dev/null");local s=h:read('*l');h:close()
@@ -229,6 +229,8 @@ if case.op=='app' then
   if case.board then A.App.KIT_SRC=case.kitsrc;A.App.USB_BOARD=case.board;A.App.USB_GLVER=case.glver end
   if case.ipkdir then A.App.IPK_DIR=case.ipkdir;A.App.OPKG_CONTROL=case.control end
   if case.events_size then U.EVENTS_SIZE=case.events_size end
+  if type(case.state_part)=='number' then U.STATE_PART=case.state_part end
+  if type(case.state_keep)=='number' then U.STATE_KEEP=case.state_keep end
   local function round()
     if w.usb~=nil then w:usb_beat() end  -- the writer beats every second meanwhile (see py)
     d:usb_tick(case.now)

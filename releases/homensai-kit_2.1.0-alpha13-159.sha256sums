@@ -1,7 +1,7 @@
 467ac770a10eebf5a30e308875856e026b97b12d22148216134bee0e021b49b6  router-test-kit/00-prerequisites.sh
 9153d72f21067f2b9145aba641c5a3e6deef01f86fc9ea801d2500687c806f8a  router-test-kit/01-preflight.sh
-e751a5d906e319efea649b0762399d8fe0869b730c62672451999a42f6e020b1  router-test-kit/02-install.sh
-bd1ce0632d815cf983454fc896bdc27ad1dec18a1e7567c102c9a87ecdf6684f  router-test-kit/03-verify.sh
+ed27a6dc3d5f406da0dbda608b53a2f267cfcdbb92064a3aa4dc17652ba7f6dd  router-test-kit/02-install.sh
+e66791f6a696c237407ce405396462833e81ab060c57bbdbe1defc39abad704a  router-test-kit/03-verify.sh
 53395dfd0a8c0cce50b0b291f0b45725fa6522e5c3ce7463ada16bb864a806d3  router-test-kit/04-uninstall.sh
 18f6cccced42c125be2e50ecd4e9eda229bc4631400f8c293091e5246f2ea394  router-test-kit/install-all.sh
 57c7b7595a3e556bdb176ca6762fb6ff524feeb08e0e75a6ed8736392e8e1620  router-test-kit/install-all.ps1

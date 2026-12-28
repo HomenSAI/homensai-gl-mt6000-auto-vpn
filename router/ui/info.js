@@ -377,7 +377,7 @@ function infoFromState(o,x){
     if(m.authWait){card.pick=null;card.sw=null;}
     card.lamp=m.connecting?'y':m.ok===false?'r':m.ok===true?'g':'n';
     card.rows=card.rows.map(function(rw){var k=rw[0];
-      if(k===t('Задержка','Latency'))return [k,m.rtt!=null?Math.round(m.rtt)+' '+t('мс','ms'):t('нет замера','not measured')];
+      if(k===t('Задержка','Latency'))return [k,m.ok===false?'—':m.rtt!=null?Math.round(m.rtt)+' '+t('мс','ms'):t('нет замера','not measured')];
       if(k===t('Потери','Loss'))return [k,m.loss!=null?m.loss+' %':t('нет замера','not measured')];
       if(k===t('Серверов','Servers'))return [k,m.count+' · '+t('рабочих ','working ')+m.working+(m.unchecked>0?' · '+t('не проверено ','not checked ')+m.unchecked:'')];
       if(k===t('Страна','Country'))return [k,infoCountry(m.country)||'—'];
@@ -523,10 +523,10 @@ function infoOwnLayout(o,core){
   o.primary=c?{role:'carrier',label:br?t('Мост · несёт трафик','Bridge · carries traffic'):pvc?t('Резервный провайдер · несёт трафик','Reserve provider · carries traffic'):t('Основной · несёт трафик','Primary · carries traffic'),title:c.proto,icons:(br?['bridge']:[]).concat(pvc?['reserve']:[],[c.proto==='OpenVPN'?'ovpn':'wg']),host:c.server||c.host,lamp:c.lamp,active:true,
     rows:[[t('Провайдер','Provider'),infoProvider(s,c)||'—'],[t('Протокол','Protocol'),infoProtoName(c)],[t('IP-адрес','IP address'),String(c.host||'').replace(/^.*?(\d+\.\d+\.\d+\.\d+(:\d+)?).*$/,'$1')||'—'],[t('Страна','Country'),infoCountry(c.country)||'—'],[t('Задержка','Latency'),c.rtt!=null?Math.round(c.rtt)+' '+t('мс','ms'):t('нет замера','not measured')],[t('Потери','Loss'),c.loss!=null?c.loss+' %':t('нет замера','not measured')],
       [t('Серверов','Servers'),c.count+' · '+t('рабочих ','working ')+c.working+(c.unchecked>0?' · '+t('не проверено ','not checked ')+c.unchecked:'')]],code:c.ok===false?c.code:null,pick:{tunnel:c.tunnel,proto:c.proto}}:null;
-  o.reserve=r?{role:'reserve',label:(pvc?t('Основной провайдер · возврат · ','Main provider · return · '):t('Резерв · ','Reserve · '))+(r.connecting?t('подключается','connecting'):r.ok===true?t('готов','ready'):r.down?t('поднимается','coming up'):r.ok===false?t('не готов','not ready'):t('нет данных','no data')),
+  o.reserve=r?{role:'reserve',label:(pvc?t('Основной провайдер · возврат · ','Main provider · return · '):br&&br.from===r.tunnel?t('Основной · ','Primary · '):t('Резерв · ','Reserve · '))+(r.connecting?t('подключается','connecting'):r.ok===true?t('готов','ready'):r.down?t('поднимается','coming up'):r.ok===false?(br&&br.from===r.tunnel?t('не отвечает','not answering'):t('не готов','not ready')):t('нет данных','no data')),
     title:r.proto,host:r.server||r.host,lamp:r.lamp,active:false,
     rows:[[t('Провайдер','Provider'),infoProvider(s,r)||'—'],[t('Протокол','Protocol'),infoProtoName(r)],[t('IP-адрес','IP address'),r.host?String(r.host):'—'],[t('Страна','Country'),infoCountry(r.country)||'—'],[t('Состояние','State'),r.down?t('не поднят','not up'):r.ok===true?t('в горячем резерве','in hot reserve'):r.connecting?t('подключается','connecting'):r.ok===false?t('не работает','failed'):t('нет данных','no data')],
-      [t('Задержка','Latency'),r.rtt!=null?Math.round(r.rtt)+' '+t('мс','ms'):t('нет замера','not measured')],[t('Потери','Loss'),r.loss!=null?r.loss+' %':t('нет замера','not measured')],
+      [t('Задержка','Latency'),r.ok===false?'—':r.rtt!=null?Math.round(r.rtt)+' '+t('мс','ms'):t('нет замера','not measured')],[t('Потери','Loss'),r.loss!=null?r.loss+' %':t('нет замера','not measured')],
       [t('Серверов','Servers'),r.count+' · '+t('рабочих ','working ')+r.working+(r.unchecked>0?' · '+t('не проверено ','not checked ')+r.unchecked:'')]],code:r.ok===false?r.code:null,own:true,pick:{tunnel:r.tunnel,proto:r.proto},sw:{ok:false,why:codeText('VPN-OWN-328')}}:null;
   /* a13-119 (owner 03.12 «вариант = провайдер + протокол»): every variant the module can walk, in the order it walks them - the primary provider
      (the protocol of the carrier first), then the reserve provider, then the other providers; the two on the cards are marked, the rest is

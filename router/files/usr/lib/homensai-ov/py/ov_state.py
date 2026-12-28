@@ -661,6 +661,13 @@ def _budget(st):
     return False
 
 
+def _bypass(inp, st):
+    """VPN-OWN-049 said in the last 120 s: the gate still sees GL's acceleration and the mode could not end (the page's own rule)"""
+    now = inp.get('wall')
+    return _num(now) and any(isinstance(e, list) and len(e) > 1 and e[1] == 'VPN-OWN-049' and _num(e[0]) and 0 <= now - e[0] <= 120
+                             for e in _l(st.get('events')))
+
+
 def _headline(inp, pair, carrier, reserve):
     st = _d(inp.get('st'))
     mode = st.get('mode')
@@ -709,7 +716,7 @@ def _headline(inp, pair, carrier, reserve):
     else:
         key = 'unchecked'
     lv, c0, ru, en = HEAD[key]
-    guard_ok = _d(st.get('guard')).get('ok') is True
+    guard_ok = _d(st.get('guard')).get('ok') is True and not _bypass(inp, st)  # a13-159 (Codex): acceleration goes past the firewall
     if st.get('mode') == 'on' and not guard_ok:
         lv = 'bad' if isinstance(st.get('guard'), dict) or lv == 'bad' else 'warn'
         if key in ('ok', 'bridge'):
@@ -945,7 +952,7 @@ def build(inp):
         'internet': _internet(inp, head, carrier),
         'protection': _protection(st),
         'pair': {'channel': pair['channel'], 'carrier': carrier, 'reserve': reserve,
-                 'bridge': {'on': _d(st.get('settings')).get('bridge') not in ('off', 0, '0'), 'active': bool(br),
+                 'bridge': {'on': _d(st.get('settings')).get('bridge') not in ('off', 0, '0'), 'active': isinstance(st.get('bridge'), dict),
                             'via': carrier['tunnel'] if br else None, 'from': br.get('from') if isinstance(br.get('from'), str) else None,
                             'since': _wall(inp, br.get('since')) if br else None, 'budget_spent': bool(br) and _budget(st)}},
         'lanes': _lanes(inp, servers),
@@ -961,6 +968,18 @@ def build(inp):
     off = main_wg_off(inp, pair)
     if head['key'] == 'all-dead' and off:
         head.update(text=head['text'] + OFF_RU, text_en=head['text_en'] + OFF_EN)
+    names = {'wg': 'WireGuard', 'ovpn': 'OpenVPN'}
+    if head['key'] == 'bridge' and head['level'] == 'ok' and carrier['proto'] in names:  # a13-159 (owner 27.12): say WHAT carries and WHAT is silent
+        ru = 'Мост: трафик идёт через ' + names[carrier['proto']]
+        en = 'Bridge: traffic goes through ' + names[carrier['proto']]
+        if reserve['state'] == 'dead' and reserve['proto'] in names and reserve['proto'] != carrier['proto']:
+            ru, en = ru + ', ' + names[reserve['proto']] + ' не отвечает', en + ', ' + names[reserve['proto']] + ' does not answer'
+        head.update(text=ru, text_en=en)
+    # a13-159 (Codex): ONE missed check under the threshold, no move under way, the channel answered before: the internet is not lost = green
+    if head['key'] == 'connecting' and head['level'] == 'warn' and carrier['state'] == 'checking' and str(carrier['why']).startswith('fails ') \
+            and st.get('mode') == 'on' and _d(st.get('guard')).get('ok') is True and not _bypass(inp, st) \
+            and _num(_ok_since(st, carrier['tunnel'])):
+        head.update(level='ok', text='VPN работает · идёт перепроверка', text_en='VPN works · checking again')
     if head['key'] == 'ok' and head['level'] == 'ok':
         lost = sum(1 for lane in out['lanes'] if lane['state'] == 'dead')
         prov = _d(st.get('providers')).get('state') == 'carrying'
@@ -980,8 +999,9 @@ def build(inp):
                 ru, en = ru + ' · недоступно линий: ' + str(lost), en + ' · lines down: ' + str(lost)
             if off:
                 ru, en = ru + OFF_RU, en + OFF_EN
-            # a13-157 (owner 27.12): the internet works through the primary VPN = green; only the reserve's own card is red
-            head.update(level='warn' if lost or prov or off else 'ok', text=ru, text_en=en)
+            # a13-159 (owner 27.12 «когда есть инет - лампа зеленая»): the internet works = green, whatever else is down; the text and the
+            # card of the dead part say what is wrong
+            head.update(level='ok', text=ru, text_en=en)
     tail = out['journal']['tail']
     out['last_event'] = {'code': tail[0]['code'], 'numeric': tail[0]['numeric'], 't': tail[0]['t'], 'id': tail[0]['id']} if tail else None
     bad = audit(out)

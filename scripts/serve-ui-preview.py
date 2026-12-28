@@ -22,6 +22,8 @@ def resolve_public(path):
     if path in ('/','/qa/ui-preview/index.html'):return FIXTURE/'index.html'
     if path=='/qa/ui-preview/stub.js':return FIXTURE/'stub.js'
     if path=='/qa/ui-preview/fixture-pair.js':return FIXTURE/'fixture-pair.js'
+    if path=='/qa/ui-preview/fixture-neuro.js':return FIXTURE/'fixture-neuro.js'
+    if path=='/qa/ui-preview/fixture-state.js':return FIXTURE/'fixture-state.js'
     if path=='/qa/ui-preview/fixture-own.js':return FIXTURE/'fixture-own.js'
     if path.startswith(LAZY_PREFIX):
         target=(LAZY/path[len(LAZY_PREFIX):]).resolve()

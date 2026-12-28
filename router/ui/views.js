@@ -278,6 +278,7 @@ function render(){
   if(HV.wiz)main='<main><div class="wrap">'+wizard()+'</div></main>';
   else if(HV.help)main=helpHost();
   else main='<main><div class="wrap">'+pageMain()+'</div></main>';
+  if(!HV.wiz)hdr+='<div data-b="neuro.panel" id="nrpanel"></div>';  // a13-158: the panel «Нейро» (ui/neuro.js; empty = closed)
   if(!HV.wiz)hdr+='<div data-b="news.line"></div>';  // a12-110: the news line right under the header (ui/news.js; empty = no line)
   HV.root.innerHTML=hdr+main+footerHTML()+topHTML();
   if(!HV.wiz&&(HV.page==='settings'||HV.page==='exp')&&HV.open['fold-exp'])expMount();
@@ -340,7 +341,7 @@ function onClick(e){var a=e.target.closest('[data-act]');if(!a||!HV.root.contain
     sset:function(){e.preventDefault();go(function(){HV.page='settings';HV.sset=a.dataset.v;});setHash();},setlang:function(){var v=a.dataset.v==='en'?'en':'ru';if(v!==locale){locale=v;store.set(LANG_KEY,locale);appearanceLanguage(locale);render();}},
     setsave:function(){setSave(a.dataset.id);},setundo:function(){setUndo(a.dataset.id);},sethelp:function(){var k='sh-'+a.dataset.id;HV.open[k]=!HV.open[k];var h=$('[data-help-of="'+a.dataset.id+'"]',HV.root);if(h)h.hidden=!HV.open[k];a.setAttribute('aria-expanded',String(!!HV.open[k]));},
     lhview:function(){lhSetView(a.dataset.v);},lhgo:function(){lhGo(a.dataset.l);},lhonoff:function(){lhOnOff(a.dataset.l,a.dataset.on==='1');},  // a12-107: the lanes card of «Главная» (ui/lanes_home.js)
-    setgo:function(){var n=$('[data-sec="'+a.dataset.sec+'"]',HV.root);if(n&&n.scrollIntoView)n.scrollIntoView({block:'start'});},holdrelease:function(){ovHoldRelease();},fwcheck:function(){fwRecheck();},news:function(){newsAct(a,e);},shadow:function(){shadowAct(a,e);},usbprep:function(){usbPrepare();},usbstick:function(){stickAsk(a.dataset.do,a.dataset.token);},stick:function(){stkAct(a,e);},usbforget:function(){usbForget();},  // 30.11 a12-110
+    setgo:function(){var n=$('[data-sec="'+a.dataset.sec+'"]',HV.root);if(n&&n.scrollIntoView)n.scrollIntoView({block:'start'});},holdrelease:function(){ovHoldRelease();},fwcheck:function(){fwRecheck();},news:function(){newsAct(a,e);},shadow:function(){shadowAct(a,e);},neuro:function(){nrAct(a);},usbprep:function(){usbPrepare();},usbstick:function(){stickAsk(a.dataset.do,a.dataset.token);},stick:function(){stkAct(a,e);},usbforget:function(){usbForget();},  // 30.11 a12-110
     usbkit:function(){usbKitCheck();},usbkey:function(){usbKeygen();},  // a12-108 «Подготовить флешку», the kit check  // a12-97 B-05: the a95 F94-10 «autoafteroff» (cancel the Auto-after-return promise) is gone with the promise
     go:function(){go(function(){HV.page=a.dataset.p;});setHash();},tab:function(){go(function(){HV.tab=a.dataset.t;});setHash();},
     top:toTop,helpall:function(){openHelp('');},helpold:helpModal,hq:function(){e.preventDefault();helpDo('topic',a.dataset.h,a);},gohelp:function(){go(function(){HV.page='help';HV.open['sec-help']=true;});},

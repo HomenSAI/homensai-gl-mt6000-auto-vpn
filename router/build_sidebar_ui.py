@@ -17,9 +17,9 @@ import json
 import re
 import sys
 
-UI_MODULE='dashboard368'
-STYLESHEET='ui334.css'
-LEGACY_STYLESHEET='ui334.css'  # the in-memory legacy pipeline names the same file (scripts/bump-version.py renames both)
+UI_MODULE='dashboard370'
+STYLESHEET='ui336.css'
+LEGACY_STYLESHEET='ui336.css'  # the in-memory legacy pipeline names the same file (scripts/bump-version.py renames both)
 HERE=Path(__file__).resolve().parent
 VIEW=HERE/'files/www/luci-static/resources/view/homensai-vpn'
 LAZY=HERE/'files/www/luci-static/resources/homensai-vpn'
@@ -29,7 +29,7 @@ sys.path.insert(0,str(HERE))
 from ui_extract import closure, statements, referenced, squeeze_indent, strip_comments  # noqa: E402
 
 # a12-82 (owner 26.11, decision 26): info.js = the ONE information module, settings_table.js = the ONE settings data table, shell.js = the pages
-UI_FILES=('core.js','actions.js','error_db.js','settings.js','ext_causes.js','advisor.js','views.js','info.js','settings_table.js','stops_data.js','shell.js','news.js','stick.js','shadow.js','lanes_home.js','indicators.js','stats24.js','exp_hook.js','restore_hook.js')
+UI_FILES=('core.js','actions.js','error_db.js','settings.js','ext_causes.js','advisor.js','views.js','info.js','settings_table.js','stops_data.js','shell.js','news.js','stick.js','shadow.js','neuro.js','lanes_home.js','indicators.js','stats24.js','exp_hook.js','restore_hook.js')
 # Names the page provides itself at module level (the legacy versions navigated the old menu).
 BRIDGED=('showErrorCode','pageKeyNow','activeTab','openHelpTopic')
 EXTRA_ROOTS=('TERMS_FULL_EN','TERMS_FULL_RU','TERMS_POINTS','TERMS_CHECKS','TERMS_VERSION','RECOVERY_PRESETS','TG_PRESETS','ERROR_ROWS',
@@ -105,7 +105,7 @@ def stylesheet():
     # a12-82: the approved views Ф-5 / Ф-1 (ui/shell.css, scoped like app.css); IBM Plex from the style files the package carries
     fonts=''.join('@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:%s;font-display:swap;src:url(style/fonts/ibm-plex/IBMPlexSans-%s.woff2) format("woff2")}\n'%(w,n) for w,n in (('400','Regular'),('500 600','SemiBold'),('700','Bold')))
     fonts+='@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(style/fonts/ibm-plex/IBMPlexMono-Regular.woff2) format("woff2")}\n'
-    return (head+fonts+'\n'.join([core,base,d,(UI/'app.css').read_text(encoding='utf8'),(UI/'experiment.css').read_text(encoding='utf8'),(UI/'ovservers.css').read_text(encoding='utf8'),(UI/'shell.css').read_text(encoding='utf8'),(UI/'lanes_home.css').read_text(encoding='utf8'),(UI/'indicators.css').read_text(encoding='utf8'),(UI/'stats24.css').read_text(encoding='utf8')])).rstrip('\r\n')+'\n'
+    return (head+fonts+'\n'.join([core,base,d,(UI/'app.css').read_text(encoding='utf8'),(UI/'experiment.css').read_text(encoding='utf8'),(UI/'ovservers.css').read_text(encoding='utf8'),(UI/'shell.css').read_text(encoding='utf8'),(UI/'neuro.css').read_text(encoding='utf8'),(UI/'lanes_home.css').read_text(encoding='utf8'),(UI/'indicators.css').read_text(encoding='utf8'),(UI/'stats24.css').read_text(encoding='utf8')])).rstrip('\r\n')+'\n'
 
 
 def file_doc_out(text):

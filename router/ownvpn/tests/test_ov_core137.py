@@ -267,7 +267,7 @@ class Ready(unittest.TestCase):
     def test_core141(self):
         x = S.build(variant('auth141'))
         self.assertEqual(x['pair']['reserve']['auth_wait_s'], 900)
-        self.assertEqual((x['headline']['level'], x['internet']['lan']), ('warn', 'up'))
+        self.assertEqual((x['headline']['level'], x['internet']['lan']), ('ok', 'up'))
         self.assertIn('backup unavailable', x['headline']['text_en'])
         self.assertIn('lines down: 1', x['headline']['text_en'])
         self.assertIn('next login in 15 min', x['headline']['text_en'])
@@ -366,7 +366,7 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(S.build(variant('judged143r'))['pair']['carrier']['state'], 'dead')
         self.assertEqual(S.build(variant('judged143p'))['pair']['carrier']['state'], 'checking')
         h = S.build(variant('judged143c'))['headline']
-        self.assertEqual(h['level'], 'warn')
+        self.assertEqual(h['level'], 'ok')
         self.assertTrue(h['text'].startswith('VPN работает через резервного провайдера · основной недоступен'), h['text'])
 
     def test_reserve_tier_window144(self):
@@ -383,7 +383,7 @@ class Verdicts(unittest.TestCase):
         """a13-144 E: the main member's WireGuard servers all switched off - said in the headline, the rows say off, the one that still
         holds the tunnel keeps its real verdict"""
         s = S.build(variant('wgoff144'))
-        self.assertEqual(s['headline']['level'], 'warn')
+        self.assertEqual(s['headline']['level'], 'ok')
         self.assertEqual(s['headline']['text'], 'Основной VPN работает · серверы WireGuard основного выключены в настройках')
         self.assertEqual((by_id(s['servers'], 's1')['state'], by_id(s['servers'], 's1')['why']), ('alive', 'disabled'))
         self.assertEqual(by_id(s['servers'], 's2')['state'], 'off')
@@ -398,7 +398,7 @@ class Verdicts(unittest.TestCase):
     def test_one_failure_is_checking_not_red(self):
         s = S.build(variant('onefail'))
         self.assertEqual(s['pair']['carrier']['state'], 'checking')
-        self.assertEqual(s['headline']['level'], 'warn')
+        self.assertEqual(s['headline']['level'], 'ok')  # a13-159 (owner 27.12): one missed check, the internet is not lost = green
         self.assertNotEqual(s['headline']['key'], 'all-dead')
 
     def test_threshold_dead(self):

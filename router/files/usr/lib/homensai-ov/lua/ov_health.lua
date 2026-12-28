@@ -325,6 +325,17 @@ function M.site_uncount(memo,tid)  -- a13-145 (Codex 145 r2 H2, see py)
 end
 M.AGAIN_MAX=30
 M.AGAIN_TRIES=5
+M.SPENT_GAP=300
+local function sp_fit(sp) return type(sp)=='table' and #sp==2 and type(sp[1])=='number' and type(sp[2])=='number' end
+function M.spent_ok(sp,now)  -- a13-158 (see py)
+  if not sp_fit(sp) then return true end
+  local d=now-sp[1]
+  return not (d>=0 and d<M.SPENT_GAP*2^math.min(3,math.max(0,math.floor(sp[2])-1)))
+end
+function M.spent_note(sp,now)
+  local row=sp_fit(sp) and now-sp[1]>=0 and now-sp[1]<3600
+  return {now,row and math.floor(sp[2])+1 or 1}
+end
 function M.signal_unused(hf,tid)  -- a13-151 (see py)
   if type(hf.sig)=='table' and #hf.sig>0 then
     local s={}

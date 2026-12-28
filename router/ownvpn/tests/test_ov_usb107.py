@@ -1098,11 +1098,11 @@ class Us5Failures(unittest.TestCase):
             {'op': 'tick', 'now': 101.0}, {'op': 'why'}])  # 402 + at once a look: read-only (401)
         e = env('slow')
         out['slow'] = dict(e, now=100.0, wall=W0, free=900, steps=[
-            {'op': 'timer', 'step': 3.0}, {'op': 'tick'}, {'op': 'why'}, {'op': 'timer', 'step': 0.0}, {'op': 'tick', 'now': 300.0},
+            {'op': 'timer', 'step': 11.0}, {'op': 'tick'}, {'op': 'why'}, {'op': 'timer', 'step': 0.0}, {'op': 'tick', 'now': 300.0},
             {'op': 'why'}])  # 405 at the test (slow twice, M-059), then held (5 min)
         e = env('slowf')
         out['slowf'] = dict(e, now=100.0, wall=W0, free=900, steps=[
-            {'op': 'tick'}, {'op': 'event', 'line': 'x', 'n': 3}, {'op': 'timer', 'step': 6.0}, {'op': 'flush', 'force': True, 'now': 110.0},
+            {'op': 'tick'}, {'op': 'event', 'line': 'x', 'n': 3}, {'op': 'timer', 'step': 26.0}, {'op': 'flush', 'force': True, 'now': 110.0},
             {'op': 'event', 'line': 'x', 'n': 3}, {'op': 'flush', 'force': True, 'now': 120.0},
             {'op': 'why'}, {'op': 'event', 'line': 'y'}])  # 405 at the 2nd slow write of 3 (M-060): left; a13-157: the lines wait
         e = env('chg')
@@ -1392,8 +1392,8 @@ class Us7Matrix(unittest.TestCase):
             {'op': 'tick'}, {'op': 'why'}, {'op': 'labels', 'text': '/dev/sdb1: UUID="1" LABEL="HSLOGS" TYPE="exfat"\n'},
             {'op': 'tick', 'now': 400.0}, {'op': 'labels', 'text': ''}, {'op': 'free', 'free': 50}, {'op': 'tick', 'now': 800.0}]), e)
         e = env('slow1')
-        out['slow1'] = (dict(e, now=100.0, wall=W0, free=900, steps=[{'op': 'timer_seq', 'seq': [0, 2.5]}, {'op': 'tick'}]), e)
-        slow = [{'op': 'tick'}, {'op': 'event', 'line': 'before'}, {'op': 'timer', 'step': 6.0}, {'op': 'flush', 'force': True, 'now': 110.0},
+        out['slow1'] = (dict(e, now=100.0, wall=W0, free=900, steps=[{'op': 'timer_seq', 'seq': [0, 10.5]}, {'op': 'tick'}]), e)
+        slow = [{'op': 'tick'}, {'op': 'event', 'line': 'before'}, {'op': 'timer', 'step': 26.0}, {'op': 'flush', 'force': True, 'now': 110.0},
                 {'op': 'event', 'line': 'second'}, {'op': 'flush', 'force': True, 'now': 120.0}, {'op': 'timer', 'step': 0.0},
                 {'op': 'event', 'line': 'while-held', 'n': 3}, {'op': 'tick', 'now': 300.0}, {'op': 'event', 'line': 'later'}]
         e = env('waits')  # a13-157: slow twice = held 5 min; its lines are written when the stick is taken again
@@ -1453,7 +1453,7 @@ class Us7Matrix(unittest.TestCase):
         self.assertEqual(a['many'][1], 'many')
         self.assertEqual(a['many'][3], 'usb')  # the labelled stick (HSLOGS)
         self.assertEqual(a['many'][6], 'usb')  # sticky: it stays (and holds our folder now)
-        self.assertEqual(a['slow1'], [True, 'usb'])  # one slow test (2.5 s) is repeated and passes: no hold (M-059)
+        self.assertEqual(a['slow1'], [True, 'usb'])  # one slow test (10.5 s) is repeated and passes: no hold (M-059)
         self.assertEqual(cs['slow1'], [C('OWN-USB-USED')])
         self.assertEqual(cs['replug'], [C('OWN-USB-USED'), C('OWN-USB-IO'), C('OWN-USB-USED')])
         self.assertEqual(a['replug'][5], 'held')  # another stick pulled: the hold of sda1 stays (M-033)
@@ -1556,6 +1556,25 @@ class Us8Core(unittest.TestCase):
     def test_lua_twin(self):
         c, e = self.case('lua')
         self.check(lua(dict(c, op='app')), e)
+
+    def test_slow_stick_loses_nothing(self):
+        """a13-158 (the stand 27.12): batches of 15 s keep the stick; two of 26 s let it rest, the 1-second states of that time wait."""
+        for twin in ('py', 'lua') if LUA else ('py',):
+            c, e = self.case('slow-' + twin)
+            t = [{'op': 'tick'}, {'op': 'timer', 'step': 15.0}]
+            for k in range(4):
+                t += [{'op': 'publish', 'now': 110.0 + 10 * k}, {'op': 'flush', 'force': True, 'now': 111.0 + 10 * k}]
+            t += [{'op': 'why'}, {'op': 'timer', 'step': 26.0}]
+            for k in range(2):
+                t += [{'op': 'publish', 'now': 150.0 + 10 * k}, {'op': 'flush', 'force': True, 'now': 151.0 + 10 * k}]
+            t += [{'op': 'why'}, {'op': 'timer', 'step': 0.0}, {'op': 'publish', 'now': 200.0}, {'op': 'publish', 'now': 201.0},
+                  {'op': 'tick', 'now': 300.0}, {'op': 'publish', 'now': 301.0}, {'op': 'tick', 'now': 730.0},
+                  {'op': 'flush', 'force': True, 'now': 740.0}, {'op': 'why'}]
+            c = dict(c, steps=t)
+            r = app_py(c) if twin == 'py' else lua(dict(c, op='app'))
+            self.assertNotIn(r['answers'][10], ('slow', 'held', 'write'), twin)
+            self.assertIn(r['answers'][16], ('slow', 'held'), twin)
+            self.assertEqual(sorted(self.stick_lines(e)), list(range(1, 10)), twin)  # every second is there
 
     def test_status_reads_the_core(self):
         py = (PKG / 'py' / 'ov_main.py').read_text(encoding='utf-8')

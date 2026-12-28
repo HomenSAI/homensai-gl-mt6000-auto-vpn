@@ -96,6 +96,8 @@ import ov_stick  # noqa: E402  # a12-111: the stick trust, the PIN, the Telegram
 import ov_news  # noqa: E402  (a12-110: the news line and the update check)
 import ov_nordkeys  # noqa: E402  (a12-111 nordkeys F3: the NordVPN servers GL keeps without a key)
 import ov_uci  # noqa: E402
+import ov_neurod  # noqa: E402  (a13-158: the net watches the background checks and learns; it decides nothing)
+import ov_neurostick  # a13-158 neuro: its records and its brain on the USB stick
 
 SETTINGS = {'probe_targets': ['1.1.1.1', '9.9.9.9'], 'fails_needed': S.val('fails_needed'), 'all_dead': 'killswitch',
             'all_dead_gl_after': S.val('all_dead_gl_after'), 'wan_wait': S.val('wan_wait'), 'handshake_wait': S.val('handshake_wait'), 'tick': 1.0,
@@ -1858,11 +1860,12 @@ class App:
         finally:
             os.close(fd)
 
-    def _usb_states(self, cur, dev, text):
+    def _usb_states(self, cur, dev, b):
         """a12-108 (e): the 1-second core snapshots into <host>/days/<YYYY-MM-DD>/state-1s/<HH>.jsonl (UTC of each line's wall clock), one
         append + fsync per touched hour file per batch (the daemon hands a batch about every FLUSH_GAP s: a power cut loses at most that
-        much); then the oldest hours go while all of them hold more than STATE_MAX; the writer's 'rec' {mb, since} for the page."""
-        groups = {}
+        much); then the oldest hours go while all of them hold more than STATE_MAX; the writer's 'rec' {mb, since} for the page.
+        a13-158 (Codex): b['state'] keeps the hours not written yet - a stick error leaves them for the retry (usb_rest)."""
+        groups, text = {}, b['state']
         first = None
         for line in text.splitlines(True):
             try:
@@ -1871,7 +1874,8 @@ class App:
                 continue
             first = t if first is None and isinstance(t, int) and not isinstance(t, bool) else first
             groups.setdefault(ov_usb.rec_where(t), []).append(line)
-        for day, name in sorted(groups):
+        keys = sorted(groups)
+        for i, (day, name) in enumerate(keys):
             if not ov_usb.day_ok(day) or not ov_usb.rec_ok(name):
                 raise ov_usb.Unsafe('name:' + name)
             sfd, sdev = self.usb_base(cur['dir'], '/'.join((cur['sub'], ov_usb.STATE_DAYS, day, ov_usb.STATE_SUB)))
@@ -1880,12 +1884,16 @@ class App:
                     raise ov_usb.Unsafe('dev:' + day)
                 fd = self._usb_open(sfd, name, dev, os.O_WRONLY | os.O_CREAT | os.O_APPEND)
                 try:
-                    os.write(fd, ''.join(groups[(day, name)]).encode('utf-8'))
+                    data = (('\n' if b.get('try') else '') + ''.join(groups[(day, name)])).encode('utf-8')  # a retry starts on a line of its own
+                    while data:
+                        data = data[os.write(fd, data):]
                     os.fsync(fd)
                 finally:
                     os.close(fd)
             finally:
                 os.close(sfd)
+            b['state'] = ''.join(x for k in keys[i + 1:] for x in groups[k])  # written: never twice
+        b['state'] = ''
         total = self._usb_rec_trim(cur, dev)
         if self._usb_rec_take != self._usb_take or self._usb_rec_since is None:
             self._usb_rec_take, self._usb_rec_since = self._usb_take, first
@@ -2077,8 +2085,7 @@ class App:
                 if mir:
                     self._usb_mirror_write(cur, dev, mir)
                 if isinstance(b.get('state'), str) and b['state']:
-                    text, b['state'] = b['state'], ''  # a13-157: never written twice
-                    self._usb_states(cur, dev, text)
+                    self._usb_states(cur, dev, b)
             finally:
                 os.close(dfd)
         except (OSError, ov_usb.Unsafe, ValueError, TypeError) as e:
@@ -3024,6 +3031,8 @@ class App:
                 ok = self.usb_write_batch(b, now)
                 written = ok if written is None else (written and ok)
                 rest = self.usb_rest(b) if not ok else None
+                if not ok and rest is None and isinstance(b, dict) and isinstance(b.get('state'), str):
+                    self._usb_lostn += b['state'].count('\n')  # a13-158: seconds that will not be written are counted
                 try:
                     if rest is not None:
                         ov_exec.write_json(os.path.join(sp, n), rest, sync=False)
@@ -3967,11 +3976,20 @@ class App:
             except OSError:
                 pass
         if total > ov_usb.SPOOL_MAX:
-            self._usb_buf['lost'] += max(1, batch.get('ev', '').count('\n') + batch.get('hist', '').count('\n'))  # M-029
+            n = batch.get('ev', '').count('\n') + batch.get('hist', '').count('\n')  # M-029 (a13-158: the 1-second states stay with the daemon)
+            self._usb_buf['lost'] += n if batch.get('state') else max(1, n)
             return False
         self._usb_bseq += 1
         ov_exec.write_json(os.path.join(sp, ov_usb.batch_name(self.ctx.clock(), self._usb_bseq)), batch, sync=False)
         return True
+
+    def usb_flush_all(self, now):
+        """a13-158: the daemon ends - every part of the kept seconds into the spool while it takes them; the rest is counted"""
+        for _ in range(16):
+            if not self.usb_flush(now, True) or not self._usb_stl:
+                break
+            self._usb_last = None
+        self._usb_buf['lost'] += len(self._usb_stl)
 
     def usb_flush(self, now, force=False):
         """The daemon's batch (the event lines, the history records, the changed copies) into the RAM spool for the writer - never the
@@ -3982,15 +4000,19 @@ class App:
         if not ov_usb.flush_due(n, self._usb_last, now, force):
             return False
         self._usb_last = now
+        k, size = 0, 0  # a13-158 (Codex): the seconds kept while the stick was held go in parts, and only what is in the spool leaves the daemon
+        while k < len(self._usb_stl) and (k == 0 or size + len(self._usb_stl[k]) <= ov_usb.STATE_PART):
+            size += len(self._usb_stl[k])
+            k += 1
         batch = {'ev': ''.join(self._usb_buf['lines']), 'hist': ''.join(self._usb_hist['lines']),
-                 'copies': {k: v for k, v in self._usb_pend.items()}, 'state': ''.join(self._usb_stl)}
-        self._usb_stl = []
+                 'copies': {k: v for k, v in self._usb_pend.items()}, 'state': ''.join(self._usb_stl[:k])}
         try:
             ok = self._usb_spool(batch)
         except (OSError, ValueError, TypeError):  # matrix M-029: a full tmpfs - the lines are counted as lost, never silently
             ok = False
             self._usb_buf['lost'] += max(1, len(self._usb_buf['lines']) + len(self._usb_hist['lines']))
         if ok:
+            self._usb_stl = self._usb_stl[k:]
             self._usb_copied.update(self._usb_pend)
         self._usb_buf['lines'], self._usb_buf['n'] = [], 0
         self._usb_hist['lines'], self._usb_hist['n'] = [], 0
@@ -4056,7 +4078,8 @@ class App:
                 if not self.usb_waits():
                     self._usb_buf['lines'], self._usb_buf['n'] = [], 0
                     self._usb_hist['lines'], self._usb_hist['n'] = [], 0
-                self._usb_pend, self._usb_stl = {}, []
+                    self._usb_stl = []
+                self._usb_pend = {}
             self.usb_absent(now, sett)
             ov_stick.answers(self)  # a12-111: the owner's Telegram answers about a waiting stick
             self.usb_dsave()
@@ -4153,8 +4176,12 @@ class App:
             ov_exec.write_json(self.r(ov_usb.CORE), core, sync=False)
             self.glog_state(core, now)  # a12-111 glog: the snapshot of every server when it changed (never raises)
             self.nl_loop(now)  # a12-111 stick week: the loss recorder's loop part (no observation, Telegram fold, syslog, files)
-            if isinstance(self._usb, dict) and self._usb.get('target') == 'usb' and ov_usb.rec_setting(self.settings.get('usb_state')) == 1:
-                self._usb_stl = (self._usb_stl + [ov_usb.core_line(core)])[-900:]  # at most 15 min while the writer catches up
+            if self.usb_takes() and ov_usb.rec_setting(self.settings.get('usb_state')) == 1:  # a13-158: also while the stick is only held
+                self._usb_stl.append(ov_usb.core_line(core))
+                over = len(self._usb_stl) - ov_usb.STATE_KEEP
+                if over > 0:
+                    del self._usb_stl[:over]
+                    self._usb_buf['lost'] += over
             return core
         except Exception as e:  # noqa: BLE001 - the snapshot never breaks the daemon (counted, M-032)
             self.usb_internal('core', e)
@@ -10520,6 +10547,8 @@ class App:
         st['_note'], st['_lnote'] = keep
         ov_ovprobed.step(self, model, facts, wan, now)  # a12-111 ovprobe: the requests + the next batch of the helper (never raises)
         ov_lossd.step(self, model, st, wan, now)  # a12-112 loss: the background loss round (never while a walk runs; never raises)
+        ov_neurod.watch(self, model, st, act, probes, h['peers'], wan, now)  # a13-158: records only (never raises)
+        ov_neurostick.step(self, now)  # a13-158: the records and the brain to the stick (its own process, never waits)
         if self.ovpn_dns_devs() != getattr(self, '_dnsov', None):
             # a12-72e Ф6 (Nano p3 D1): an OpenVPN member got another device in THIS tick (make-before-break, a first start):
             # the module DNS follows now, not one tick later with a dead name
@@ -10542,11 +10571,16 @@ class App:
         if self.__dict__.get('_sigback') is not None:  # a13-151: the change after a site signal was rolled back in this tick
             ov_health.signal_back(hf, *self._sigback, self.ctx.clock())
             self._sigback = None
-        for x in sorted(t for t, ran in (self.__dict__.get('_sigsite') or {}).items() if not ran):
+        for x in sorted(t for t, ran in (self.__dict__.get('_sigsite') or {}).items() if ran is False):
             ov_health.signal_unused(hf, x)
+        if self.__dict__.get('_spent') is not None and (self.__dict__.get('_sigsite') or {}).get(self._spent) is True:
+            hf['sp'] = ov_health.spent_note(hf.get('sp'), self.ctx.clock())  # the LAN left over the limit: the next time not soon
+        self._spent = None
+        for x in sorted(t for t, ran in (self.__dict__.get('_sigsite') or {}).items() if ran == 'spent'):
+            hf['qs'] = ov_health.site_uncount(hf.get('qs'), x)  # a13-158: over the limit it took no place in the hour: only its try comes back
         self._sigsite = {}
         hw = {'h': ov_health.tick_end(h, self.ctx.clock()), 'notes': notes}
-        for x in ('q', 'qs', 'tp', 'sig', 'once', 'again', 'back'):  # a13-145 (Codex 145 H1): + qs, the site-signal memo; a12-110: the quality windows, the throughput memory, the signal budget, the hourly codes (RAM)
+        for x in ('q', 'qs', 'tp', 'sig', 'sp', 'once', 'again', 'back'):  # a13-145 (Codex 145 H1): + qs, the site-signal memo; a12-110: the quality windows, the throughput memory, the signal budget, the hourly codes (RAM)
             if hf.get(x) is not None:
                 hw[x] = hf[x]
         ov_exec.write_json(self.r('health.json'), hw, sync=False)
@@ -10661,6 +10695,7 @@ class App:
     def warm_stop(self):
         """Remove the background check's interface (a restore, a finished or abandoned probe, a stray one of a dead daemon)."""
         self._warm = None
+        ov_neurod.probe_end(self, None, True)  # a13-158: a check still open here was cut: no answer, nothing learned
         self.ctx.run(ov_plan.warm_down(ov_plan.WARM_DEV))
 
     def warm_step(self, model, st, act, wan, facts, now, cfg):
@@ -10675,10 +10710,13 @@ class App:
             if real:
                 self.warm_stop()
                 return st
+            t1 = self.ctx.clock()
             hs = ov_exec._handshake(self.ctx, w['dev'], w['pub'])
             live = hs is not None and hs > 0
+            ov_neurod.heard(self, hs, self.ctx.clock() if live else t1)  # a handshake: the time AFTER the read (a slow tick is no fast answer)
             if not live and now - w['t0'] < ov_ctl.warm_wait(cfg):  # a12-72e FIX Н7: 22 s, not 11 s, before «dead»
                 return st
+            ov_neurod.probe_end(self, self.ctx.clock())
             self.warm_stop()
             keep = (st.get('_note'), st.get('_lnote'))
             st = ov_ctl.warm_note(st, w['server'], live, now, cfg)
@@ -10699,6 +10737,7 @@ class App:
             return st
         self.ctx.run(ov_plan.warm_down(ov_plan.WARM_DEV))  # a stray interface of a dead daemon
         plan = ov_plan.warm_steps(ov_plan.WARM_DEV, srv)
+        t1 = self.ctx.clock()  # the handshake may begin inside the steps: the net's ten seconds count from here
         if ov_plan.check_secrets(plan, self.ctx.secrets) is not None:
             self.say(C('OWN-SECRET-IN-ARGV'))
             return st
@@ -10709,6 +10748,7 @@ class App:
                 self.warm_stop()
                 return st
         self._warm = {'dev': ov_plan.WARM_DEV, 'tunnel': cand['tunnel'], 'server': cand['server'], 'pub': srv['pub'], 't0': now}
+        ov_neurod.probe_start(self, st, cand['server'], t1, '%s@%s' % (srv['pub'], srv.get('host')))
         return st
 
     def test_stop(self, why=None, now=None):
@@ -11039,7 +11079,8 @@ class App:
                 continue  # a13-151 (Codex 151 r3 #8): one signal per tunnel and tick - a second one took a second place in the budget
             if (probes.get(tid) or {}).get('ok') is not True:
                 continue  # already failing this tick: the usual machinery has it
-            if ov_ctl.signal_target(model, st, tid, now, ctl) is None and not (['why', 'sites'] in f and ov_ctl.signal_other(model, st, tid, probes, self.settings.get('provider_failover') == 1)):
+            other = ['why', 'sites'] in f and ov_ctl.signal_other(model, st, tid, probes, self.settings.get('provider_failover') == 1)
+            if ov_ctl.signal_target(model, st, tid, now, ctl) is None and not other:
                 # a12-110 golden3 H-2: nothing to change to - no signal (never a verdict, never a bridge, never «all dead»), only the report
                 self.say(C(key), f + [['signal', 'none']])
                 continue
@@ -11053,12 +11094,16 @@ class App:
             else:
                 self.say_hourly(hf, 'signal-held', C('OWN-SIGNAL-HELD'), [['tunnel', tid], ['why', key], ['used', len(sig)],
                                                                          ['limit', int(cfg['signal_max'])]], now)
+                if other and ov_health.spent_ok(hf.get('sp'), now):  # a13-158 (matrix 157: 170 s on a lossy server beside a live reserve): the limit holds the server change, never the way out
+                    probes[tid] = dict(probes[tid], force=key, spent=True)
         self._sigsite, self._sigback = {}, None  # a13-151: of this tick only (Codex 151 r1 #4); {tunnel: its change ran} (r2 #5)
         for tid, key, f in signals:  # a13-145 (Codex 145 r2 H2): a site signal not issued gives its try back
             if ['why', 'sites'] in f and not (isinstance(probes.get(tid), dict) and probes[tid].get('force') == key):
                 hf['qs'] = ov_health.site_uncount(hf.get('qs'), tid)
             elif ['why', 'sites'] in f:
-                self._sigsite[tid] = False
+                self._sigsite[tid] = 'spent' if probes[tid].get('spent') is True else False
+                if probes[tid].get('spent') is True:
+                    self._spent = tid
         return probes
 
     # a13-130 judge of a tunnel's liveness (owner 07.12: one function in its own file, one call; design reviewed with Codex) ------------
@@ -12378,7 +12423,7 @@ class App:
         self.ovpn_down()  # Nano 5199b7f6 X1: the mode went off elsewhere (restore command): our children go with us
         try:  # a12-107 usb: the last batch into the RAM spool (the writer drains it; never the stick here, never a delay - critic H-1)
             self._usb_last = None
-            self.usb_flush(self.ctx.clock(), True)
+            self.usb_flush_all(self.ctx.clock())
         except Exception:  # noqa: BLE001
             pass
         self.daemon_retire()  # a12-105 G-07: the return to GL completed - the service leaves procd with the daemon
@@ -12970,6 +13015,7 @@ class App:
         if reason == 'watchdog-crashloop':  # a12-97 R2: the watchdog found the daemon in a crash loop (procd stopped its respawn)
             self.say(C('OWN-DAEMON-CRASHLOOP'), [['reason', reason], ['starts', self.starts_recent(int(self.ctx.clock()))]])
         self.warm_stop()  # the background check's interface never outlives the mode
+        ov_neurod.flush(self)  # a13-158: what is learned goes to flash
         self.test_stop('off')  # a12-110: nor does the continuous test's
         ov_ovprobed.stop(self)  # a12-111 ovprobe: nor does the probe helper
         ov_lossd.stop(self)  # a12-112 loss: nor does a loss round (it ends before its next batch)
@@ -14465,6 +14511,8 @@ class App:
                     return ov_shadowd.request(self, req.get('version'), action == 'shadow_stop')
                 if action == 'news_check':  # a12-110 news: «Проверить сейчас» (owner, rate-limited) / the page open (page, only when due)
                     return self.news_check(req.get('by'))
+                if action == 'neuro_put':  # a13-158: the owner's copy of the net comes back
+                    return ov_neurod.copy_put(self, req.get('doc'), self.state_daemon_alive())
                 if action == 'trans_reset':  # a12-119: «Сбросить» in the transitions section (a request for the daemon)
                     return self.trans_reset_request()
                 if action == 'servers_get':  # a12-81: the page «Servers and lines»
@@ -15696,6 +15744,10 @@ class App:
             return {'done': True, 'code': None, 'why': None, 'news': self.news_view()}
         if part == 'shadow':
             return ov_shadowd.get(self)
+        if part == 'neuro':
+            return ov_neurod.view(self)
+        if part == 'neuro-copy':
+            return ov_neurod.copy_get(self)
         if part.startswith('lane:'):
             v = self.lane_view(part[5:])
             if v is None:
@@ -16135,6 +16187,8 @@ def main(argv):
              'news-fetch': lambda *a: app.cmd_news_fetch(a[0] if a else 'tick'),  # a12-110 news: the fetch process (no lock: RAM + its own files)
              'tput-fetch': lambda *a: app.cmd_tput_fetch(a[0] if a else None),  # critic -110 H-1: the throughput probe (no lock: RAM only)
              'loss-probe': lambda *a: app.cmd_loss_probe(a[0] if a else None),  # a12-112 loss: one background loss round (no lock: RAM only)
+             'neuro-save': lambda *a: ov_neurod.save_run(app) or C('OWN-PLAN-NOOP'),  # a13-158: the net to the router's flash (no lock: its own files)
+             'neuro-put': lambda *a: ov_neurostick.put(app) or C('OWN-PLAN-NOOP'),  # a13-158: one batch to the stick (no lock: RAM + the stick)
              'glog-writer': app.cmd_glog_writer,  # a12-111 glog: the flash writer of the state journal (no lock: RAM + its folder only)
              'glog-at': app.cmd_glog_at,  # a12-111 glog: the reader (no lock: it only reads)
              'fwcheck': lambda *a: app.cmd_fwcheck(a[0] if a else 'boot'),  # a12-108 fw: the firmware check (no lock: it writes only its record)
@@ -16151,7 +16205,7 @@ def main(argv):
     elif cmd == 'news-fetch':  # a12-110 news: no lock (RAM + its own files only)
         app._news_proc = True  # critic -110 M-6: its codes go to the daemon as notes (one writer of notices.json)
         code = table[cmd](*rest)
-    elif cmd in ('tput-fetch', 'loss-probe'):  # critic -110 H-1: no lock (RAM only); a12-112 loss: the same
+    elif cmd in ('tput-fetch', 'loss-probe', 'neuro-put', 'neuro-save'):  # critic -110 H-1: no lock (RAM only); a12-112 loss: the same
         code = table[cmd](*rest)
     elif not app.lock(5 if cmd == 'early' else 60):
         # Opus 22.11 OP-L2: `early` never reports success without proving both kill switches: busy = VPN-OWN-136 (the init

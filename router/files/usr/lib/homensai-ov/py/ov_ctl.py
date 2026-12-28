@@ -2099,7 +2099,8 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
             # a13-153 (Astra 24.12): ... unless another protocol answers NOW: with no other WireGuard server left, or on an OpenVPN carrier (its
             # hosts take logins and pauses), the LAN stayed on the lossy tunnel beside a live one for as long as the loss went on
             ovc = ovpn_known(carrier)
-            to = None if ovc else signal_target(model, s, carrier, now, cfg)
+            spent = (probes.get(carrier) or {}).get('spent') is True  # a13-158: the hourly limit of server changes is used up: only a live member / the reserve
+            to = None if ovc or spent else signal_target(model, s, carrier, now, cfg)
             a = None
             if to is not None:
                 a, _h = gate(s, {'do': 'server', 'code': C('OWN-SERVER-CHANGE'), 'tunnel': carrier, 'server': to, 'signal': forced[carrier]},
@@ -2108,7 +2109,7 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                 def fine(x):
                     return (parsed.get(x, (False,))[0] and not dead(x) and switch_ok(x) and not _held_out(c, x) and not _gone(model, facts, x)
                             and _fresh_answer(probes, x))
-                m = None if ovc else leave_by(c, s, cfg, now, carrier, primary, others, owner_held, forced[carrier], fine)
+                m = None if ovc or spent else leave_by(c, s, cfg, now, carrier, primary, others, owner_held, forced[carrier], fine)
                 if m is not None:
                     lv = _by_id(model.get('tunnels', []), carrier).get('active') or ''
                     act.update({'do': 'switch', 'code': C('OWN-BRIDGE'), 'tunnel': m, 'from': carrier, 'from_primary': carrier == primary,
@@ -2130,6 +2131,8 @@ def _decide(model, st, probes, now, cfg=None, wan=None, facts=None):
                         s['last_switch'] is None or now - s['last_switch'] >= cfg['hold'] or not S.active('switch_hold', cfg)):
                     m = next((x for x in others if x not in s['pending'] and fine(x)), None)
                     if m is not None:
+                        if carrier in s['stats']:
+                            s['stats'][carrier]['ok_since'] = None  # a13-158 (Codex): the answers before the loss are no reason to go back
                         act.update({'do': 'switch', 'code': C('OWN-CHANNEL-SWITCH'), 'tunnel': m, 'from': carrier,
                                     'from_primary': carrier == primary, 'signal': forced[carrier]})
                         return act, s

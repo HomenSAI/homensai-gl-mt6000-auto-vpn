@@ -1,0 +1,40 @@
+/* a13-158 (owner 27.12.2026, the mockup private/neuro-158/design, variant «Б» + «А» and «В» as buttons): the brain in the header and the panel
+   «Нейро» (ui/neuro.js). The picture is dark in both themes; everything around it uses the tokens of core.css. */
+.hvx .nr-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:#0d1a28;color:#fff;font:inherit;font-size:13px;font-weight:600;padding:2px 10px 2px 6px;min-height:36px;cursor:pointer}
+.hvx .nr-btn:hover,.hvx .nr-btn[aria-expanded="true"]{border-color:var(--acc)}
+.hvx .nr-btn canvas{width:42px;height:31px;display:block}
+.hvx .nr-panel{max-width:1089px;margin:13px auto 0;padding:13px}
+.hvx .nr-top{display:flex;flex-wrap:wrap;gap:8px 13px;align-items:center;margin-bottom:13px}
+.hvx .nr-top h2{font-size:21px;margin:0 auto 0 0}
+.hvx .nr-top .seg button{min-height:36px}
+.hvx .nr-pic{background:#0d1a28;border-radius:13px;overflow:hidden}
+.hvx .nr-pic canvas{display:block;width:100%;height:430px}
+.hvx .nr-now{min-height:48px;padding:8px 2px;margin:0;font-weight:600}
+.hvx .nr-side{display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);gap:21px;align-items:start}
+.hvx .nr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 34px;margin-top:13px}
+.hvx .nr-side+.nr-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.hvx .nr-nw{white-space:nowrap}
+.hvx .nr-wide{grid-column:1/-1}
+.hvx .nr-panel h3{font-size:17px;margin:0 0 8px}
+.hvx .nr-facts{display:flex;flex-wrap:wrap;gap:8px 21px;margin-bottom:13px}
+.hvx .nr-facts div{flex:1 1 118px}
+.hvx .nr-side .nr-facts div{flex-basis:40%}
+.hvx .nr-facts b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.hvx .nr-facts span{font-size:13px;color:var(--mute)}
+.hvx .nr-panel table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.hvx .nr-panel th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:3px 8px 3px 0;vertical-align:bottom}
+.hvx .nr-panel td{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.hvx .nr-panel .n{text-align:right;padding-right:13px;white-space:nowrap}
+.hvx .nr-win td{font-weight:700}
+.hvx .nr-win small{display:block;color:var(--ok);font-size:12px}
+.hvx .nr-y{color:var(--ok);font-weight:600}
+.hvx .nr-x{color:var(--bad);font-weight:600}
+.hvx .nr-sig{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:5px 10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.hvx .nr-bar{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.hvx .nr-bar i{position:absolute;top:2px;bottom:2px;border-radius:3px}
+.hvx .nr-yes{background:#1b74d1}
+.hvx .nr-no{background:#d9660b}
+.hvx .nr-key{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.hvx .nr-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
+@media(max-width:900px){.hvx .nr-panel{margin:13px 13px 0}.hvx .nr-side,.hvx .nr-grid,.hvx .nr-side+.nr-grid{grid-template-columns:minmax(0,1fr)}.hvx .nr-side .nr-facts div{flex-basis:118px}}
+@media(max-width:480px){.hvx .nr-top .seg{width:100%}.hvx .nr-top .seg button{flex:1 1 0;padding:5px 6px}.hvx .nr-btn span{display:none}.hvx .nr-btn{padding:2px 6px}.hvx .nr-time{display:none}}

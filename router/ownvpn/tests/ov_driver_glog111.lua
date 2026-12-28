@@ -131,7 +131,7 @@ if case.op=='app' then
       local dv,ino=string.match(s,'^(%d+)|(%d+)')
       return {write=function(_,d) local ok,e=f:write(d);if not ok then return nil,5,e end;return #d end,
               read=function(_,n) return f:read(n) end,stat=function() return {dev=tonumber(dv),ino=tonumber(ino)} end,
-              sync=function() end,close=function() f:close() end}
+              sync=function() return true end,close=function() f:close() end}
     end
     A.App.usb_nixio=shim
   end

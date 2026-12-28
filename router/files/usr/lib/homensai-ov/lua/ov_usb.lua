@@ -39,7 +39,7 @@ M.GONE={'ENOENT','ENODEV','ENXIO','EIO','EROFS','ENOTDIR','EACCES','EPERM','ESTA
 M.FULL={'ENOSPC','EDQUOT','EFBIG'}
 M.DEFAULT=0  -- owner 29.11 13:58: off until the owner chooses the stick (see py)
 M.KEPT={'target','why','sub','free_mb','fs','code','lost','take','errs','disks','kit','kitgen','rec','unk'}  -- a12-110: + unk  -- <ram>/usb.json (see py)
-M.KEEP_WHY={slow=true,held=true,write=true}  -- a13-157 (see py)
+M.KEEP_WHY={slow=true,held=true,write=true,hung=true}  -- a13-157, a13-158 (see py)
 M.SPOOL_MAX=1024*1024
 M.REST_TRIES=3  -- a13-157 (see py)
 M.WRITER_STALE=30
@@ -270,8 +270,10 @@ function M.view(state,sett)
 end
 
 -- a12-107 usb, the real failure modes (see py; sources: the internal design notes)
-M.PROBE_SLOW=2.0
-M.FLUSH_SLOW=5.0
+M.PROBE_SLOW=10.0  -- a13-158 (see py)
+M.FLUSH_SLOW=25.0
+M.STATE_PART=256*1024
+M.STATE_KEEP=1500
 M.BAD_HOLD=1200
 M.KMSG_GAP=3600
 M.KMSG={{'power',{'over-current','device descriptor read','unable to enumerate usb device','device not accepting address',
@@ -691,7 +693,7 @@ end
 M.MIRROR_DIR='mirror'
 M.MIRROR_HIST='history'
 M.MIRROR_FILES={'settings.json','mode.json','manual.json','model.json','rank.json'}
-M.MIRROR_DENY={'secrets.json','ovpn-logins.json','ovpn-acct.json','gl-backup.json','gl-before.json','gl-journal.json','usb-key.pem','kit-pub.pem','kit-auth.key','usb-pin.json','usb-stick-key.json'}  -- a12-111: + the PIN hash, the mark key
+M.MIRROR_DENY={'secrets.json','neuro-salt','ovpn-logins.json','ovpn-acct.json','gl-backup.json','gl-before.json','gl-journal.json','usb-key.pem','kit-pub.pem','kit-auth.key','usb-pin.json','usb-stick-key.json'}  -- a12-111: + the PIN hash, the mark key
 M.MIRROR_EVERY=60
 M.MIRROR_KEEP=20
 M.MIRROR_DUP={['model.json']='model-prev.json'}  -- owner 01.12 «только с дублем»: the server list = the current + one previous (see py)

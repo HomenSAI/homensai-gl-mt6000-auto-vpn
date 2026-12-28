@@ -600,6 +600,14 @@ local function budget(st)
   return false
 end
 
+local function bypass(inp,st)  -- a13-159 (see py)
+  if not num(inp.wall) then return false end
+  for _,e in ipairs(l(st.events)) do
+    if type(e)=='table' and e[2]=='VPN-OWN-049' and num(e[1]) and inp.wall-e[1]>=0 and inp.wall-e[1]<=120 then return true end
+  end
+  return false
+end
+
 local function headline(inp,pair,carrier,reserve)
   local st=d(inp.st)
   local mode=st.mode
@@ -634,7 +642,7 @@ local function headline(inp,pair,carrier,reserve)
   else key='unchecked' end
   local h=HEAD[key]
   local lv,ru,en=h[1],h[3],h[4]
-  local guard_ok=d(st.guard).ok==true
+  local guard_ok=d(st.guard).ok==true and not bypass(inp,st)
   if st.mode=='on' and not guard_ok then
     lv=((type(st.guard)=='table' and not isnull(st.guard)) or lv=='bad') and 'bad' or 'warn'
     if key=='ok' or key=='bridge' then ru,en='Защита VPN не подтверждена','VPN protection unconfirmed' end
@@ -890,6 +898,18 @@ function M.build(inp)
   }
   local off=M.main_wg_off(inp,pair)  -- a13-144 E (see py)
   if head.key=='all-dead' and off then head.text,head.text_en=head.text..OFF_RU,head.text_en..OFF_EN end
+  local names={wg='WireGuard',ovpn='OpenVPN'}
+  if head.key=='bridge' and head.level=='ok' and names[carrier.proto] then  -- a13-159 (see py)
+    local ru,en='Мост: трафик идёт через '..names[carrier.proto],'Bridge: traffic goes through '..names[carrier.proto]
+    if reserve.state=='dead' and names[reserve.proto] and reserve.proto~=carrier.proto then
+      ru,en=ru..', '..names[reserve.proto]..' не отвечает',en..', '..names[reserve.proto]..' does not answer'
+    end
+    head.text,head.text_en=ru,en
+  end
+  if head.key=='connecting' and head.level=='warn' and carrier.state=='checking' and tostring(carrier.why):sub(1,6)=='fails '
+      and d(inp.st).mode=='on' and d(d(inp.st).guard).ok==true and not bypass(inp,d(inp.st)) and num(ok_since(d(inp.st),carrier.tunnel)) then
+    head.level,head.text,head.text_en='ok','VPN работает · идёт перепроверка','VPN works · checking again'
+  end
   if head.key=='ok' and head.level=='ok' then
     local lost=0
     for _,lane in ipairs(out.lanes) do if lane.state=='dead' then lost=lost+1 end end
@@ -908,7 +928,7 @@ function M.build(inp)
       end
       if lost>0 then ru,en=ru..' · недоступно линий: '..lost,en..' · lines down: '..lost end
       if off then ru,en=ru..OFF_RU,en..OFF_EN end
-      head.level,head.text,head.text_en=(lost>0 or prov or off) and 'warn' or 'ok',ru,en  -- a13-157 (see py)
+      head.level,head.text,head.text_en='ok',ru,en  -- a13-159: the internet works = green (see py)
     end
   end
   local t0=out.journal.tail[1]

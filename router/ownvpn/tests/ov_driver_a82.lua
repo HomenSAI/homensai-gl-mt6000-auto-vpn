@@ -83,7 +83,7 @@ app.ctx.sleep=function() end
 app.mode=function() return 'on' end
 app.mode_allowed=function() return {ok=true,bad=false} end
 app.model=function() return copy(case.model) end
-app.own_sync=function() end
+app.own_sync=function() return true end
 app.own_purge=function(_,m) return m end
 app.fw_backend=function() return case.fw end
 app.committed=function() return copy(case.committed) end

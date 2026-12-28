@@ -239,11 +239,9 @@ function indWorst(n){return n.bad?'r':n.warn?'y':n.on?'g':'n';}
 /* the lamp inside the menu item (a live part: data-b="sh.pmenu") */
 function indMenuLamp(){var n,s;try{n=indCount(indItems());s=S0();}catch(e){return '';}if(s&&s.nodata&&s.nodata.reason==='stale')return lampI('n');
   var l=indWorst(n),b=s&&s.src==='own'&&!s.nodata&&s.band?s.band:null;
-  /* a12-112 (owner 02.12): the dot follows the ONE colour rule - the state band of «Свой VPN» counts too (no internet = red even with calm
-     settings; the bridge / the reserve / a transition with the internet = green), the settings add their attention; the band's icons go with it */
-  var bl=b&&ST_RANK[b.lamp]!=null?b.lamp:'n';if(ST_RANK[bl]>ST_RANK[l]||(bl==='g'&&l!=='r'))l=bl;
-  /* a13-126 (owner 05.12 «VPN работает — лампочка панели состояния зелёная, не жёлтая»): a working VPN makes the dot green; a settings «attention»
-     (amber) stays on the panel itself, only a red problem of the settings keeps the dot red */
+  /* a13-159 (owner 27.12 «когда есть инет - лампа зеленая», «ядро данных - должно быть одно»): in «Свой VPN» the dot IS the state band's
+     lamp - one source, so the menu and the big lamp never differ; the settings' problems stay on the panel itself (words in the label) */
+  var bl=b&&ST_RANK[b.lamp]!=null?b.lamp:'n';if(b&&(bl!=='n'||l==='g'))l=bl;
   var why=bl==='r'||bl==='y'?b.title:n.bad?lhPl(n.bad,'проблема','проблемы','проблем','problem','problems'):n.warn?n.warn+' '+t('внимание','attention'):t('без проблем','no problems');
   return '<i class="lamp '+l+' indml" role="img" aria-label="'+esc(why)+'" data-ind-menu="'+l+'"></i>'+(b?stIcons((b.icons||[]).filter(function(k){return k==='bridge'||k==='nobridge'||k==='reserve'||k==='switch'||k==='lock';}),'sm'):'');}
 function pSum(){

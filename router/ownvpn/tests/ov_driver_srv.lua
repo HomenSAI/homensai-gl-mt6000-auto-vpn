@@ -41,7 +41,7 @@ if arg[2]=='killswitch' then  -- OV_MAIN_LIB=1, review 26.11: the routing kill s
   a.want=function() return {} end
   a.gate=function() return {ok=true,reasons={},unread={}} end
   a.boot_notes=function() end
-  a.own_sync=function() end
+  a.own_sync=function() return true end
   a.own_purge=function(_,m) return m end
   a.tick_gate=function() return nil end
   if c.cmd=='cmd_tick' then

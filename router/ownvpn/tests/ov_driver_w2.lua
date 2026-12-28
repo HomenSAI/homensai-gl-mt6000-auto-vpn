@@ -18,6 +18,7 @@ local function strip(v)
 end
 local Ctl=require('ov_ctl')
 local A=dofile(dir..'/ov_main.lua')
+require('ov_neurod').START=nil  -- the counts of the test are its own checks
 
 local model=strip(case.model)
 local calls,said={},{}
@@ -40,11 +41,17 @@ local st={}
 local out={steps={}}
 for i,s in ipairs(case.steps) do
   hs=s.hs or 0
+  if s.clock then app.ctx.clock=function() return s.clock end end
   calls={};said={}
   local act={['do']=s.act or 'none'}
   local ok,res=pcall(app.warm_step,app,model,st,act,nn(s.wan),strip(s.facts) or {},s.now,cfg)
   if ok then st=res end
   local w=st.warm
   out.steps[i]={ok=ok,cmds=calls,said=said,warm=w or NULL,flying=app.warm~=nil}
+end
+if case.neuro then  -- a13-158: what the net got from the real hooks
+  local rows={}
+  for i,l in ipairs(app.neuro and app.neuro.q or {}) do local r=json.decode(l);rows[i]={sid=r.sid,y=r.y,n=r.n} end
+  out.neuro={rows=rows,learned=app.neuro and app.neuro.brain.learned or 0,pend=app.neuro~=nil and app.neuro.pend~=nil}
 end
 print(json.encode(out))

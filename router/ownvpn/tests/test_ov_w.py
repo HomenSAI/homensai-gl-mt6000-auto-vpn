@@ -211,14 +211,22 @@ def run_py(case):
         app.settings.update(case.get('settings') or {})
         cfg = app.ctl_cfg()
         st, out = {}, {'steps': []}
+        ov_main.ov_neurod.START = None  # the counts below are its own checks
         for s in case['steps']:
             hs[0] = s.get('hs') or 0
+            if s.get('clock'):
+                app.ctx.clock = lambda v=s['clock']: v
             calls.clear()
             said.clear()
             st = app.warm_step(case['model'], st, {'do': s.get('act') or 'none'}, s.get('wan'), s.get('facts') or {},
                                s['now'], cfg)
             out['steps'].append({'ok': True, 'cmds': list(calls), 'said': list(said), 'warm': st.get('warm'),
                                  'flying': app._warm is not None})
+        if case.get('neuro'):  # a13-158: what the net got from the real hooks
+            m = getattr(app, '_neuro', None)
+            rows = [json.loads(q) for q in m['q']] if m else []
+            out['neuro'] = {'rows': [{k: r[k] for k in ('sid', 'y', 'n')} for r in rows], 'learned': m['brain']['learned'] if m else 0,
+                            'pend': bool(m and m['pend'])}
         return out
 
 
@@ -311,6 +319,23 @@ class Mixin:
             self.assertFalse(any('v1' in c or 'ovo' in c for c in s['cmds']), s['cmds'])
 
 
+    def test_the_net_hears_the_real_checks(self):
+        """a13-158: start, polls and end reach ov_neurod; a cut check teaches nothing; the commands are the same as without it."""
+        def net(*steps_):
+            c = self.case(W.PAIR, [{'now': 1000, 'facts': F2, 'clock': 1000.2}] + [dict({'facts': F2, 'clock': s['now'] + 0.2}, **s) for s in steps_])
+            r = self.drive(dict(c, neuro=True))
+            self.assertTrue(all(s['ok'] for s in r['steps']))
+            n = r['neuro']
+            return [(x['sid'], x['y']) for x in n['rows'] or []], n['learned'], n['pend']
+        hs = 1700000000
+        self.assertEqual(net({'now': 1003}, {'now': 1005, 'hs': hs}), ([('s2', 1)], 1, False))
+        self.assertEqual(net({'now': 1005}, {'now': 1012}, {'now': 1023}), ([('s2', 0)], 1, False))
+        self.assertEqual(net({'now': 1005}), ([], 0, True))
+        self.assertEqual(net({'now': 1002, 'act': 'server'}), ([('s2', None)], 0, False))
+        self.assertEqual(net({'now': 1002, 'wan': False}), ([('s2', None)], 0, False))
+        self.assertEqual(net({'now': 1009, 'hs': hs, 'clock': 1014}), ([('s2', None)], 0, False))  # read 14 s after the start: not «within 10 s»
+
+
 class Python(Mixin, unittest.TestCase):
     drive = staticmethod(run_py)
 
@@ -326,6 +351,12 @@ class LuaWiring(Mixin, unittest.TestCase):
 
 
 class SettingsWiring(unittest.TestCase):
+    def test_a_restore_keeps_what_is_learned(self):
+        for f, call in (('py/ov_main.py', r'self\.warm_stop\(\)[^\n]*never outlives the mode\n\s*ov_neurod\.flush\(self\)'),
+                        ('lua/ov_main.lua', r'self:warm_stop\(\)[^\n]*never outlives the mode\n\s*ND\.flush\(self\)')):
+            text = (ROOT / '../files/usr/lib/homensai-ov' / f).read_text(encoding='utf-8')
+            self.assertEqual(len(re.findall(call, text)), 1, f)
+
     def test_defaults_and_reach_the_controller(self):
         import ov_main
         self.assertEqual((ov_main.SETTINGS['warm'], ov_main.SETTINGS['warm_every'], ov_main.SETTINGS['warm_fresh'],

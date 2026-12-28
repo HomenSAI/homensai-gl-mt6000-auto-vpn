@@ -86,7 +86,7 @@ GONE = ('ENOENT', 'ENODEV', 'ENXIO', 'EIO', 'EROFS', 'ENOTDIR', 'EACCES', 'EPERM
 FULL = ('ENOSPC', 'EDQUOT', 'EFBIG')
 VALUES = (0, 1, 2)
 KEPT = ('target', 'why', 'sub', 'free_mb', 'fs', 'code', 'lost', 'take', 'errs', 'disks', 'kit', 'kitgen', 'rec', 'unk')  # a12-110: + unk  # <ram>/usb.json (never the mount path; + 'hb', the writer's heartbeat)
-KEEP_WHY = ('slow', 'held', 'write')  # a13-157: the stick is left for a while only (5..20 min): the lines wait in the RAM buffer (BUF_MAX)
+KEEP_WHY = ('slow', 'held', 'write', 'hung')  # a13-157: the stick is left for a while only (5..20 min): the lines wait in the RAM buffer (BUF_MAX)
 SPOOL_MAX = 1024 * 1024  # bytes of batches waiting in <ram>/usb-spool (over it a batch is dropped and counted)
 REST_TRIES = 3  # a13-157: writes of one batch before it is given up
 WRITER_STALE = 30  # s without a heartbeat of the writer = a hung stick (the daemon falls back, VPN-OWN-405 where=hung)
@@ -331,8 +331,12 @@ def view(state, sett):
 
 
 # a12-107 usb, the real failure modes (owner 29.11 13:05; sources: the internal design notes) -------------------------
-PROBE_SLOW = 2.0  # s: a write test slower than this = a slow stick / NTFS through FUSE (VPN-OWN-405): not used
-FLUSH_SLOW = 5.0  # s: a batch slower than this = the same: the stick is left
+# a13-158 (owner 27.12 «он должен обязательно писать всю стату постоянно»; the stand: a stick with stalls of 4..15 s was left for 20 min after every
+# take, 95 % of the 1-second states were lost): slowness costs the VPN nothing (a separate process writes), so a stick is left only near WRITER_STALE
+PROBE_SLOW = 10.0  # s: a write test slower than this twice = not used now (VPN-OWN-405)
+FLUSH_SLOW = 25.0  # s: 2 of the last 3 batches slower than this = the stick is left
+STATE_PART = 256 * 1024  # bytes of 1-second states in one batch
+STATE_KEEP = 1500  # 1-second states waiting in RAM: longer than the longest hold (BAD_HOLD)
 BAD_HOLD = 1200  # s: a stick left for I/O errors, USB resets or slowness is not taken again (unless it is plugged in again) - the longest hold (HOLD_STEPS[-1], owner 01.12)
 KMSG_GAP = 3600  # s: one kernel-log finding of a kind is said at most once per this
 SDDEV = re.compile(r'\bsd[a-z]+[0-9]*\b')  # a USB disk in a kernel line (these routers have no SATA: the internal storage is mtd / ubi / mmc)
@@ -823,7 +827,7 @@ def kit_plan(sa, sb, want, meta, now, t1):
 MIRROR_DIR = 'mirror'
 MIRROR_HIST = 'history'
 MIRROR_FILES = ('settings.json', 'mode.json', 'manual.json', 'model.json', 'rank.json')
-MIRROR_DENY = ('secrets.json', 'ovpn-logins.json', 'ovpn-acct.json', 'gl-backup.json', 'gl-before.json', 'gl-journal.json', 'usb-key.pem',
+MIRROR_DENY = ('secrets.json', 'neuro-salt', 'ovpn-logins.json', 'ovpn-acct.json', 'gl-backup.json', 'gl-before.json', 'gl-journal.json', 'usb-key.pem',
                'kit-pub.pem', 'kit-auth.key', 'usb-pin.json', 'usb-stick-key.json')  # a12-111: + the PIN hash, the mark key; never mirrored (documentation + the test; the allow list above is what counts)
 MIRROR_EVERY = 60  # s: the settings files are looked at this often (copied only when the cleaned text changed)
 MIRROR_KEEP = 20  # versions of each file in mirror/history

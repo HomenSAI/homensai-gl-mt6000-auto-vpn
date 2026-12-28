@@ -413,6 +413,22 @@ def signal_back(hf, tid, sid, now):
     hf['again'] = [tid, sid, now]
 
 
+SPENT_GAP = 300  # s
+
+
+def spent_ok(sp, now):
+    """a13-158 (Opus review): may the LAN leave a lossy server over the hourly limit now? sp = [the last such move, how many in a row]: 5 minutes
+    after it, then 10, 20, 40 - when the loss follows the LAN from server to server (a bad uplink), moving helps nobody and breaks connections"""
+    if not (isinstance(sp, list) and len(sp) == 2 and _fin(sp[0]) and _fin(sp[1])):
+        return True
+    return not 0 <= now - sp[0] < SPENT_GAP * 2 ** min(3, max(0, int(sp[1]) - 1))
+
+
+def spent_note(sp, now):
+    row = isinstance(sp, list) and len(sp) == 2 and _fin(sp[0]) and _fin(sp[1]) and 0 <= now - sp[0] < 3600
+    return [now, int(sp[1]) + 1 if row else 1]
+
+
 def signal_unused(hf, tid):
     """a13-151 (Codex 151 r2 #5): a site signal of this tick whose server change never ran (the pair's action came first) costs nothing"""
     if isinstance(hf.get('sig'), list) and hf['sig']:

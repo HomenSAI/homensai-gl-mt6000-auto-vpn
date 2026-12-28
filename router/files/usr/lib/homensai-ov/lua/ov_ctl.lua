@@ -1534,7 +1534,8 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
       -- a12-110 golden3 H-2: a slow / bad-quality signal on the working carrier = its normal server change (see py)
       local ovc=ovpn_known(carrier)  -- a13-153: ... unless another protocol answers NOW (see py)
       local to=nil
-      if not ovc then to=M.signal_target(model,s,carrier,now,cfg) end
+      local spent=type(probes[carrier])=='table' and probes[carrier].spent==true  -- a13-158: the hourly limit of server changes is used up (see py)
+      if not ovc and not spent then to=M.signal_target(model,s,carrier,now,cfg) end
       local a=nil
       if to~=nil then
         a=M.gate(s,{['do']='server',code=C('OWN-SERVER-CHANGE'),tunnel=carrier,server=to,signal=forced[carrier]},now,cfg,facts,false,false,model)
@@ -1545,7 +1546,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
             and M._fresh_answer(probes,x)
         end
         local m=nil
-        if not ovc then m=M.leave_by(c,s,cfg,now,carrier,primary,others,owner_held,forced[carrier],fine) end  -- a13-152: behind the bridge (see py)
+        if not ovc and not spent then m=M.leave_by(c,s,cfg,now,carrier,primary,others,owner_held,forced[carrier],fine) end  -- a13-152: behind the bridge (see py)
         if m~=nil then
           local lv=by_id(model.tunnels,carrier).active or ''
           merge({['do']='switch',code=C('OWN-BRIDGE'),tunnel=m,from=carrier,from_primary=carrier==primary,bridge='start',from_server=lv,leave=lv})
@@ -1565,6 +1566,7 @@ local function decide_core(model,st,probes,now,cfg,wan,facts)  -- the pair's dec
         if forced[carrier]=='OWN-QUALITY-FAIL' and s.bridge==nil and (s.last_switch==nil or now-s.last_switch>=cfg.hold or not S.active('switch_hold',cfg)) then
           for _,x in ipairs(others) do
             if s.pending[x]==nil and fine(x) then
+              if s.stats[carrier] then s.stats[carrier].ok_since=nil end  -- a13-158 (see py)
               merge({['do']='switch',code=C('OWN-CHANNEL-SWITCH'),tunnel=x,from=carrier,from_primary=carrier==primary,signal=forced[carrier]})
               return act,s
             end

@@ -134,6 +134,7 @@ local ANALOG_KEYS={'probe_need','q_fail_loss','q_fail_rtt','q_rec_loss','q_rec_r
   'tput_every','tput_bytes','tput_timeout','signal_max','tg_max_hour','ovpn_walk_cap','net_min_s'}  -- a12-110 golden3: + ovpn_walk_cap; a12-111 stick week: + net_min_s
 local TEST_KEYS={'test_window','test_batch'}  -- a12-110 integ (see py)
 local PV=require('ov_prov')  -- a12-111 item 31: the providers, the reserve's settings (see py PROV_KEYS)
+local ND=require('ov_neurod')  -- a13-158: the net watches the background checks and learns; it decides nothing (see py)
 local PC=require('ov_provctl')  -- a12-111 item 31 stage D: the decision of the provider level
 local PROV_KEYS=PV.KEYS
 for k,v in pairs(PV.SETTINGS) do SETTINGS[k]=v end
@@ -809,8 +810,9 @@ function App:usb_write_file(path,dev,mode,data)  -- a regular file on the stick,
     if not n then fh:close();error(nx_err(c1,c2),0) end
     pos=pos+n
   end
-  fh:sync()
+  local sok,s1,s2=fh:sync()  -- a13-158 (Codex): a failed sync is a failed write
   fh:close()
+  if not sok then error(nx_err(s1,s2),0) end
   self:usb_node(path,'reg',dev,false)
 end
 function App:usb_probe(base,dev)
@@ -1192,10 +1194,15 @@ function App:usb_copy(base,dev,name,text,ok)  -- M-022: <name>.tmp written, sync
   self:usb_write_file(tmp,dev,'wb',text)
   self:usb_node(base..'/'..name,'reg',dev)
   usb_try(os.rename(tmp,base..'/'..name))
+  local h,o1,o2=App.usb_nixio.open(base,'r')  -- a13-158 (Codex): the name is on the stick too before anybody says «written» (as py)
+  if not h then error(nx_err(o1,o2),0) end
+  local sok,s1,s2=h:sync()
+  h:close()
+  if not sok then error(nx_err(s1,s2),0) end
 end
-function App:usb_states(cur,dev,text)  -- a12-108 (e): see py _usb_states (days/<YYYY-MM-DD>/state-1s/<HH>.jsonl)
+function App:usb_states(cur,dev,b)  -- a12-108 (e): see py _usb_states (days/<YYYY-MM-DD>/state-1s/<HH>.jsonl)
   local groups,keys,first={},{},nil
-  for line in string.gmatch(text,'[^\n]+\n?') do
+  for line in string.gmatch(b.state,'[^\n]+\n?') do
     local ok,x=pcall(json.decode,line)
     if ok and type(x)=='table' then
       if first==nil and type(x.t)=='number' then first=x.t end
@@ -1207,13 +1214,17 @@ function App:usb_states(cur,dev,text)  -- a12-108 (e): see py _usb_states (days/
     end
   end
   table.sort(keys)
-  for _,k in ipairs(keys) do
+  for i,k in ipairs(keys) do
     local day,name=string.match(k,'^([^/]+)/([^/]+)$')
     if not UB.day_ok(day) or not UB.rec_ok(name) then error(usb_unsafe('name'),0) end
     local base,sdev=self:usb_base(cur.dir,cur.sub..'/'..UB.STATE_DAYS..'/'..day..'/'..UB.STATE_SUB)
     if sdev~=dev then error(usb_unsafe('dev'),0) end
-    self:usb_write_file(base..'/'..name,dev,'ab',table.concat(groups[k]))
+    self:usb_write_file(base..'/'..name,dev,'ab',(b['try'] and '\n' or '')..table.concat(groups[k]))
+    local rest={}
+    for j=i+1,#keys do rest[#rest+1]=table.concat(groups[keys[j]]) end
+    b.state=table.concat(rest)  -- written: never twice; a stick error leaves the rest for usb_rest (see py)
   end
+  b.state=''
   local total=self:usb_rec_trim(cur,dev)
   if self.usb_rec_take~=self.usb_take or self.usb_rec_since==nil then self.usb_rec_take,self.usb_rec_since=self.usb_take,first end
   if type(self.usb)=='table' and self.usb.target=='usb' then
@@ -1357,9 +1368,7 @@ function App:usb_write_batch(b,now)  -- see py usb_write_batch (M-060: 2 of the 
     end
     if any then self:usb_mirror_write(cur,dev,mir) end
     if type(b.state)=='string' and b.state~='' then
-      local text=b.state
-      b.state=''  -- a13-157: never written twice
-      self:usb_states(cur,dev,text)
+      self:usb_states(cur,dev,b)
     end
   end)
   if not ok then
@@ -2133,6 +2142,9 @@ function App:usb_writer_step(now)  -- see py usb_writer_step
         local okb=self:usb_write_batch(nb[2],now)
         if written==nil then written=okb else written=written and okb end
         local rest=(not okb) and self:usb_rest(nb[2]) or nil  -- a13-157 (see py)
+        if not okb and rest==nil and type(nb[2])=='table' and type(nb[2].state)=='string' then  -- a13-158 (see py)
+          self.usb_lostn=self.usb_lostn+select(2,string.gsub(nb[2].state,'\n',''))
+        end
         if rest~=nil then E.write_json(sp..'/'..nb[1],rest,false) else os.remove(sp..'/'..nb[1]) end
       end
     end
@@ -2944,11 +2956,18 @@ function App:usb_spool(batch)
   end
   if total>UB.SPOOL_MAX then  -- M-029: the lines are counted as lost (see py)
     local _,ne=string.gsub(batch.ev or '','\n','');local _,nh=string.gsub(batch.hist or '','\n','')
-    self.usb_buf.lost=self.usb_buf.lost+math.max(1,ne+nh);return false
+    self.usb_buf.lost=self.usb_buf.lost+((batch.state or '')~='' and ne+nh or math.max(1,ne+nh));return false
   end
   self.usb_bseq=self.usb_bseq+1
   E.write_json(sp..'/'..UB.batch_name(self.ctx:clock(),self.usb_bseq),batch,false)
   return true
+end
+function App:usb_flush_all(now)  -- a13-158: the daemon ends (see py)
+  for _=1,16 do
+    if not self:usb_flush(now,true) or #self.usb_stl==0 then break end
+    self.usb_last=nil
+  end
+  self.usb_buf.lost=self.usb_buf.lost+#self.usb_stl
 end
 function App:usb_flush(now,force)  -- the daemon's batch into the RAM spool (never the stick), see py
   if self.usb==nil or self.usb.target~='usb' then return false end
@@ -2959,12 +2978,18 @@ function App:usb_flush(now,force)  -- the daemon's batch into the RAM spool (nev
   self.usb_last=now
   local cp={}
   for k,v in pairs(self.usb_pend) do cp[k]=v end
-  local stl=table.concat(self.usb_stl)
-  self.usb_stl={}
+  local k,size=0,0  -- a13-158 (Codex): in parts, and only what is in the spool leaves the daemon (see py)
+  while k<#self.usb_stl and (k==0 or size+#self.usb_stl[k+1]<=UB.STATE_PART) do k=k+1;size=size+#self.usb_stl[k] end
+  local stl=table.concat(self.usb_stl,'',1,k)
   local ok,r=pcall(App.usb_spool,self,{ev=table.concat(self.usb_buf.lines),hist=table.concat(self.usb_hbuf.lines),copies=cp,state=stl})
   if not ok then self.usb_buf.lost=self.usb_buf.lost+math.max(1,#self.usb_buf.lines+#self.usb_hbuf.lines) end  -- M-029 (see py)
   ok=ok and r==true
-  if ok then for k,v in pairs(self.usb_pend) do self.usb_copied[k]=v end end
+  if ok then
+    local left={}
+    for i=k+1,#self.usb_stl do left[#left+1]=self.usb_stl[i] end
+    self.usb_stl=left
+    for n2,v in pairs(self.usb_pend) do self.usb_copied[n2]=v end
+  end
   self.usb_buf.lines,self.usb_buf.n={},0
   self.usb_hbuf.lines,self.usb_hbuf.n={},0
   self.usb_pend={}
@@ -3026,8 +3051,9 @@ function App:usb_tick(now)  -- the daemon (RAM only), see py usb_tick
       if not self:usb_waits() then
         self.usb_buf.lines,self.usb_buf.n={},0
         self.usb_hbuf.lines,self.usb_hbuf.n={},0
+        self.usb_stl={}
       end
-      self.usb_pend,self.usb_stl={},{}
+      self.usb_pend={}
     end
     self:usb_absent(now,sett)
     SK.answers(self)  -- a12-111: the owner's Telegram answers about a waiting stick (see py)
@@ -3112,9 +3138,9 @@ function App:core_publish(now)
     E.write_json(self:r(UB.CORE),core,false)
     self:glog_state(core,now)  -- a12-111 glog (see py)
     self:nl_loop(now)  -- a12-111 stick week (see py)
-    if type(self.usb)=='table' and self.usb.target=='usb' and UB.rec_setting(self.settings.usb_state)==1 then
+    if self:usb_takes() and UB.rec_setting(self.settings.usb_state)==1 then  -- a13-158: also while the stick is only held (see py)
       self.usb_stl[#self.usb_stl+1]=json.encode(core)..'\n'
-      while #self.usb_stl>900 do table.remove(self.usb_stl,1) end
+      while #self.usb_stl>UB.STATE_KEEP do table.remove(self.usb_stl,1);self.usb_buf.lost=self.usb_buf.lost+1 end
     end
     return core
   end)
@@ -6792,6 +6818,12 @@ function App:analog_step(model,probes,st,now,hf)
       else
         self:say_hourly(hf,'signal-held',C('OWN-SIGNAL-HELD'),{{'tunnel',tid},{'why',key},{'used',#sig},
           {'limit',math.floor(cfg.signal_max)}},now)
+        if sites and H.spent_ok(hf.sp,now) and Ctl.signal_other(model,st,tid,probes,self.settings.provider_failover==1) then  -- a13-158: the limit never holds the way out (see py)
+          local p={}
+          for k,v in pairs(probes[tid]) do p[k]=v end
+          p.force,p.spent=key,true
+          probes[tid]=p
+        end
       end
     end
   end
@@ -6800,7 +6832,7 @@ function App:analog_step(model,probes,st,now,hf)
     local site=false
     for _,v in ipairs(sg[3]) do if v[1]=='why' and v[2]=='sites' then site=true end end
     local p=probes[sg[1]]
-    if site and not (type(p)=='table' and p.force==sg[2]) then hf.qs=H.site_uncount(hf.qs,sg[1]) elseif site then self.sigsite[sg[1]]=false end
+    if site and not (type(p)=='table' and p.force==sg[2]) then hf.qs=H.site_uncount(hf.qs,sg[1]) elseif site then self.sigsite[sg[1]]=p.spent==true and 'spent' or false;if p.spent==true then self.spent=sg[1] end end
   end
   return probes
 end
@@ -10142,6 +10174,7 @@ function App:cmd_tick()
   end
   OPD.step(self,model,facts,wan,now)  -- a12-111 ovprobe: the requests + the next batch of the helper (never raises, see py)
   LD.step(self,model,st,wan,now)  -- a12-112 loss: the background loss round (never while a walk runs; never raises, see py)
+  self:neuro_watch(model,st,act,probes,h.peers,wan,now)  -- a13-158: records only (never raises, see py)
   -- a12-72e Ф6 (Nano p3 D1): an OpenVPN member got another device in THIS tick: the module DNS follows now (see py)
   if App.devs_key(self:ovpn_dns_devs())~=App.devs_key(self.dnsov) then self:dns_ensure(model,lanes) end
   self:flush_ev(st)
@@ -10156,10 +10189,14 @@ function App:cmd_tick()
   end
   -- stage A (№2): the next tick's lateness is measured from the END of this one
   if self.sigback~=nil then H.signal_back(hf,self.sigback[1],self.sigback[2],self.ctx:clock());self.sigback=nil end  -- a13-151 (see py)
-  for x,ran in pairs(self.sigsite or {}) do if not ran then H.signal_unused(hf,x) end end
+  if self.spent~=nil and (self.sigsite or {})[self.spent]==true then hf.sp=H.spent_note(hf.sp,self.ctx:clock()) end  -- a13-158 (see py)
+  self.spent=nil
+  for x,ran in pairs(self.sigsite or {}) do
+    if ran==false then H.signal_unused(hf,x) elseif ran=='spent' then hf.qs=H.site_uncount(hf.qs,x) end  -- a13-158 (see py)
+  end
   self.sigsite={}
   local hw={h=H.tick_end(h,self.ctx:clock()),notes=notes}
-  for _,x in ipairs({'q','qs','tp','sig','once','again','back'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
+  for _,x in ipairs({'q','qs','tp','sig','sp','once','again','back'}) do if hf[x]~=nil then hw[x]=hf[x] end end  -- a12-110 (see py)
   E.write_json(self:r('health.json'),hw,false)
   return code
 end
@@ -10700,9 +10737,12 @@ function App:lane_switch(model,act,st,now,cfg)
   return st
 end
 
+function App:neuro_watch(...) ND.watch(self,...);require('ov_neurostick').step(self,(select(7,...))) end  -- a method: the tick function is at Lua's limit of outer names
+
 -- remove the background check's interface (see py warm_stop)
 function App:warm_stop()
   self.warm=nil
+  ND.probe_end(self,nil,true)  -- a13-158: a check still open here was cut (see py)
   self.ctx:run(P.warm_down(P.WARM_DEV))
 end
 
@@ -10712,9 +10752,12 @@ function App:warm_step(model,st,act,wan,facts,now,cfg)
   local real=act['do']~='none' or wan==false or facts.late==true
   if w~=nil then
     if real then self:warm_stop();return st end
+    local t1=self.ctx:clock()
     local hs=E.handshake(self.ctx,w.dev,w.pub)
     local live=hs~=nil and hs>0
+    ND.heard(self,hs,live and self.ctx:clock() or t1)  -- a handshake: the time AFTER the read (see py)
     if not live and now-w.t0<Ctl.warm_wait(cfg) then return st end  -- a12-72e FIX Н7: 22 s, not 11 s, before «dead»
+    ND.probe_end(self,self.ctx:clock())
     self:warm_stop()
     local keep_n,keep_l=st._note,st._lnote
     st=Ctl.warm_note(st,w.server,live,now,cfg)
@@ -10734,6 +10777,7 @@ function App:warm_step(model,st,act,wan,facts,now,cfg)
   self.ctx:run(P.warm_down(P.WARM_DEV))  -- a stray interface of a dead daemon
   local plan=P.warm_steps(P.WARM_DEV,srv)
   if P.check_secrets(plan,self.ctx.secrets)~=nil then self:say(C('OWN-SECRET-IN-ARGV'));return st end
+  local t1=self.ctx:clock()  -- the net's ten seconds count from here (see py)
   for _,s in ipairs(plan.steps) do
     local data,have=E.stdin_of(self.ctx,plan,s.stdin)
     local rc=1
@@ -10741,6 +10785,7 @@ function App:warm_step(model,st,act,wan,facts,now,cfg)
     if rc~=0 then self:warm_stop();return st end  -- our own failure is no evidence about the server
   end
   self.warm={dev=P.WARM_DEV,tunnel=cand.tunnel,server=cand.server,pub=srv.pub,t0=now}
+  ND.probe_start(self,st,cand.server,t1,tostring(srv.pub)..'@'..tostring(srv.host))
   return st
 end
 
@@ -11017,7 +11062,7 @@ function App:cmd_daemon()
   self:core_publish()  -- a12-111 stick week 2: the last snapshot - the loss recorder closes its episodes (see py)
   self:ovpn_down()  -- Nano 5199b7f6 X1: the mode went off elsewhere: our children go with us
   self.usb_last=nil  -- a12-107 usb: the last batch into the RAM spool (the writer drains it; never the stick here - critic H-1)
-  pcall(App.usb_flush,self,self.ctx:clock(),true)
+  pcall(App.usb_flush_all,self,self.ctx:clock())
   self:daemon_retire()  -- a12-105 G-07: the return to GL completed - the service leaves procd with the daemon (see py)
   return C('OWN-OFF')
 end
@@ -11511,6 +11556,7 @@ function App:restore0(reason)
     self:say(C('OWN-DAEMON-CRASHLOOP'),{{'reason',reason},{'starts',self:starts_recent(math.floor(self.ctx:clock()))}})
   end
   self:warm_stop()  -- the background check's interface never outlives the mode
+  ND.flush(self)  -- a13-158: what is learned goes to flash (see py)
   self:test_stop('off')  -- a12-110: nor does the continuous test's
   OPD.stop(self)  -- a12-111 ovprobe: nor does the probe helper
   LD.stop(self)  -- a12-112 loss: nor does a loss round (see py)
@@ -13261,6 +13307,7 @@ function App:rpc(method,text)
       end
       if action=='shadow_run' or action=='shadow_stop' then return json.encode(SHD.request(self,req.version,action=='shadow_stop')) end  -- a12-111 shadow (see py)
       if action=='news_check' then return json.encode(self:news_check(req.by)) end  -- a12-110 news (see py)
+      if action=='neuro_put' then return json.encode(ND.copy_put(self,req.doc,self:state_daemon_alive())) end  -- a13-158 (see py)
       if action=='trans_reset' then return json.encode(self:trans_reset_request()) end  -- a12-119 (see py)
       if action=='servers_get' then return json.encode(self:servers_view()) end  -- a12-81: the page «Servers and lines»
       if action=='edit' then return json.encode(self:cmd_edit(req)) end
@@ -13841,7 +13888,7 @@ end
 function App:state_daemon_alive()  -- the pid the daemon wrote is a live module daemon (daemon_alive: its cmdline, never a reused pid)
   return self:daemon_alive(E.read_json(self:r('daemon.pid')))
 end
--- the rpc method ownvpn_state (read ACL): the written state + age_s (ST.serve); part = journal | servers | lane:<set> | news | shadow: the
+-- the rpc method ownvpn_state (read ACL): the written state + age_s (ST.serve); part = journal | servers | lane:<set> | news | shadow | neuro: the
 -- longer reads of the same module (read only). Nothing is written here: the mode off (no daemon) answers a state built now, read only.
 function App:state_rpc(req)
   req=type(req)=='table' and req or {}
@@ -13858,6 +13905,8 @@ function App:_state_rpc(req)
   if part=='servers' then return self:servers_view() end
   if part=='news' then return {done=true,code=json.null,why=json.null,news=self:news_view()} end
   if part=='shadow' then return SHD.get(self) end
+  if part=='neuro' then return ND.view(self) end
+  if part=='neuro-copy' then return ND.copy_get(self) end
   local lset=string.match(part,'^lane:(.*)$')
   if lset then
     local view=self:lane_view(lset)
@@ -14136,6 +14185,8 @@ local function main(args)
     refresh=App.cmd_refresh,sync=function(self) return self:gl_sync(true) or C('OWN-PLAN-NOOP') end,
     ['news-fetch']=function(self,by) return self:cmd_news_fetch(by or 'tick') end,  -- a12-110 news: the fetch process (no lock, see py)
     ['tput-fetch']=function(self,dev) return self:cmd_tput_fetch(dev) end,  -- critic -110 H-1: the throughput probe (no lock, see py)
+    ['neuro-save']=function(self) ND.save_run(self);return C('OWN-PLAN-NOOP') end,  -- a13-158: the net to the router's flash (no lock)
+    ['neuro-put']=function(self) require('ov_neurostick').put(self);return C('OWN-PLAN-NOOP') end,  -- a13-158: one batch to the stick (no lock)
     ['loss-probe']=function(self,token) return self:cmd_loss_probe(token) end,  -- a12-112 loss: one background loss round (no lock, see py)
     fwcheck=function(self,by) return self:cmd_fwcheck(by or 'boot') end,  -- a12-108 fw (no lock: it writes only its record, see py)
     replace=function(self,base) return self:cmd_replace(base or '') end}  -- a12-86 «Заменить копию из GL» (rpc action 'replace')
@@ -14146,7 +14197,7 @@ local function main(args)
   elseif cmd=='status' or cmd=='daemon' or cmd=='gl-settle' or cmd=='gl-lan-watch' or cmd=='usb-writer' or cmd=='fwcheck' then code=fn(app,rest[1],rest[2])
   elseif cmd=='prove-bg' or cmd=='autopool-bg' then code=fn(app,rest[1],rest[2])  -- a12-111 mt6000fit: the lock for its write only (see py)
   elseif cmd=='news-fetch' then app.news_proc=true;code=fn(app,rest[1],rest[2])  -- a12-110 news: no lock; critic -110 M-6: notes (see py)
-  elseif cmd=='tput-fetch' or cmd=='loss-probe' then code=fn(app,rest[1],rest[2])  -- critic -110 H-1: no lock; a12-112 loss: the same (see py)
+  elseif cmd=='tput-fetch' or cmd=='loss-probe' or cmd=='neuro-put' or cmd=='neuro-save' then code=fn(app,rest[1],rest[2])  -- critic -110 H-1: no lock; a12-112 loss: the same (see py)
   elseif not app:lock(cmd=='early' and 5 or 60) then
     -- Opus 22.11 OP-L2: `early` never reports success without proving both kill switches: busy = VPN-OWN-136 (the init sets
     -- its independent block); the wait is short (S19 must not stall the boot for a minute)

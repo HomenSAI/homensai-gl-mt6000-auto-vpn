@@ -25,7 +25,7 @@
     "router/fault_panel.inc.js": "ff77300b9440e6bc8067a0e388cc9872d273886523b18b27f705b4e8ba2fb433",
     "router/files/usr/lib/homensai-vpn/agent.py": "032b2ae90e964430db267a00c6b7e10bfbfd659c9e4b925480a1ad51c8395afb",
     "router/fool_guard.inc.js": "8860a8d15cfeaa6b0e71317c0a6bcdb149d73e1b944d59cdf3d00f2d6babd63f",
-    "router/help_panel.inc.js": "718845224bfd8b62b430554d40d6a0849dc55245e5ef0286ba2ec4c9c656aefd",
+    "router/help_panel.inc.js": "2843a3102a355482218f23e7467ca03a20299fe4c13af51be7b3c0b454201b9d",
     "router/identity_panel.inc.js": "181254517816e76324ef86fa43c4668657920c25c801e362c2ff79da8c3ebd58",
     "router/incident_panel.inc.js": "97ce2d447f29077905837d37d409c3ce66245d70d9cf7209ea6348fb12f001f1",
     "router/inventory_reliable.inc.js": "623182ae1e535e2fc5e17ff32a402abe2111b6d7b3be27c6afd0dc9ceaf06f5f",
@@ -85,12 +85,12 @@
     "docs/AI-INSTALL.en.md": "c920b1b3d887dc4531d97a15bb77810538216c068b261103f2f029879b17f297",
     "docs/AI-LAN.en.md": "231f5beac19d0fb9076fe88e911e6deeb0f86aa69112bac3e700c4cfaf53e1fc",
     "docs/INSTALL.en.md": "f14faa8171c0425d44bafab02443ad0e5f7a299d7d08131d4b97fee3949ef622",
-    "docs/BUILTIN-HELP.en.md": "09869139fb4078c003b9e419281cbf48c41451e2aff7be770de08e14aff7f5aa",
+    "docs/BUILTIN-HELP.en.md": "642db96a1835c93b01a664311fa5b4160607328b1987fa1ce39ef6d92eb14e56",
     "docs/TRAINING.ru.md": "bbeb01f516785e4ce1bb25b51cde9bad1b8654dd01e8861df0fa6a446944b42e",
     "docs/AI-INSTALL.ru.md": "51d1c3e29863bf14a60216917bd688b08c54952abd115bb4c2791a11fe1f8e85",
     "docs/AI-LAN.ru.md": "6c9b42872e2c7aeefb8175073ded17acf330bd18f331f0694a535fe15825d2f7",
     "docs/INSTALL.ru.md": "551283288ab1c10df006eab6c4cb9b0fa0394bae7ec622a659c65d4c3438a38b",
-    "docs/BUILTIN-HELP.ru.md": "d1fdd4368200ae431a9f0a8e03529a886d5f0fd0eb149558d4f0abd524dd55b0",
+    "docs/BUILTIN-HELP.ru.md": "9bf0d80e2baa58eda9128afc453417173bc526e730d251e50b4a1960e36f75ed",
     "docs/ERROR_CODES.md": "3ddb3d5462b616e6f651a76ed615b28ce31f45e545011071c63f7e92508b6110"
   }
 }

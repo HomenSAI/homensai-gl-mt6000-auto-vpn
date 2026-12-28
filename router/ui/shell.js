@@ -26,7 +26,7 @@ function viewSwitchHTML(){
 /* the header tools: Ф-1 carries the view switch in its header; Ф-5 keeps the mockup's header (language, theme) and the view is chosen in
    Settings -> 7 Система -> «Вид» (the same switch) */
 function toolsHTML(){
-  return (HV.view==='f1'||HV.wiz?viewSwitchHTML():'')+'<span class="seg" role="group" aria-label="'+t('Язык','Language')+'"><button type="button" data-act="setlang" data-v="ru" aria-pressed="'+(locale==='ru')+'">RU</button><button type="button" data-act="setlang" data-v="en" aria-pressed="'+(locale==='en')+'">EN</button></span>'+
+  return (HV.wiz?'':nrButtonHTML())+(HV.view==='f1'||HV.wiz?viewSwitchHTML():'')+'<span class="seg" role="group" aria-label="'+t('Язык','Language')+'"><button type="button" data-act="setlang" data-v="ru" aria-pressed="'+(locale==='ru')+'">RU</button><button type="button" data-act="setlang" data-v="en" aria-pressed="'+(locale==='en')+'">EN</button></span>'+
     '<button class="iconbtn" data-act="theme" title="'+t('Тема','Theme')+'" aria-label="'+t('Переключить тему','Switch theme')+'">'+({system:'◐',light:'☀',dark:'☾'}[HV.theme])+'</button>';}
 function brandHTML(){return '<a class="brand" href="https://homensai.com" target="_blank" rel="noopener noreferrer" title="homensai.com"><span class="logo">HS</span></a><div class="shb"><b>HomenS<span class="ai">.AI</span> Auto VPN</b><div class="tiny mute shver" data-ver>'+verLine()+'</div></div>';}
 function shellHeader(){
