@@ -107,7 +107,8 @@ class Probe(Twin):
         st['warm'] = {'try': {'s2': NOW - 10}}
         self.assertEqual(self.pick(st)['server'], 's3')
         st['warm'] = {'try': {'s2': NOW - 10, 's3': NOW - 10, 's7': NOW - 10}}
-        self.assertIsNone(self.pick(st))
+        # a13-160: no dead server again yet; the ordinary check of the live carrier's spare goes on
+        self.assertEqual(self.pick(st), {'tunnel': 't2', 'server': 's5'})
         st['warm'] = {'try': {'s2': NOW - 60, 's3': NOW - 10, 's7': NOW - 10}}
         self.assertEqual(self.pick(st)['server'], 's2')
         # Codex 148 r2 #2: the least recently checked first - a never checked one before all, then the oldest check (no s2/s3 cycle)

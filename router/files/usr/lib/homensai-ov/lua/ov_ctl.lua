@@ -2936,7 +2936,20 @@ function M.warm_pick(model,st,now,cfg,facts)
   if not num(sessions) or cfg.account_sessions-cfg.sessions_others-sessions<2 then return nil end
   local rec=recover_pick(model,s,now,cfg,w)  -- a13-148 (Codex 148 r1 #1, see py)
   if rec~=nil then return rec end
-  for _,v in pairs(s.fails) do if (tonumber(v) or 0)>0 then return nil end end
+  local tiers={}  -- a13-160: the reserve provider's own counters (see py _warm_busy)
+  for _,x in pairs(type(st)=='table' and type(st.prov)=='table' and st.prov or {}) do
+    if type(x)=='table' and type(x.fails)=='table' then
+      tiers[#tiers+1]=x
+      if type(x.pending)=='table' and next(x.pending)~=nil then return nil end
+    end
+  end
+  for _,c in ipairs(model.channels or {}) do  -- a13-160: only a repair of what carries waits (see py _warm_busy)
+    local n=c.active~=nil and tonumber(s.fails[c.active]) or 0
+    for _,x in ipairs(tiers) do n=math.max(n,c.active~=nil and tonumber(x.fails[c.active]) or 0) end
+    if n>0 and c.role=='pair' then return nil end
+    local t=c.active~=nil and by_id(model.tunnels,c.active) or nil
+    if t~=nil and (t.kind or 'wg')=='wg' and n>0 and n<=cfg.fails_needed then return nil end
+  end
   for _,t in ipairs(s.att) do if now-t<60 then return nil end end
   local _,every=wcfg(cfg)
   local skip=skip_of(s,now,cfg)

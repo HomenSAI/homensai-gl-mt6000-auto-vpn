@@ -3541,6 +3541,26 @@ def _recover_pick(model, s, now, cfg, w):
     return best[1] if best else None
 
 
+def _warm_busy(model, s, need, prov=None):
+    """a13-160: is a repair of what carries under way? Only the pair's carrier, and a WireGuard lane not yet declared dead (a dead
+    one is _recover_pick's). A tunnel that carries nothing never stops the checks: a13-159 stand 28.12, an OpenVPN lane refused
+    at login counted 16855 failures and no spare WireGuard server was checked for 7 hours.
+    A reserve provider's tier keeps its own counters (st['prov']): its pending restart waits too (a check of another port of the
+    same peer would take the server's replies away). A lane is declared dead up to one failure later (a «stable» one)."""
+    tiers = [x for x in (prov.values() if isinstance(prov, dict) else ()) if isinstance(x, dict) and isinstance(x.get('fails'), dict)]
+    if any(x.get('pending') for x in tiers):
+        return True
+    for c in model.get('channels', []):
+        tid = c.get('active')
+        n = max([int(s['fails'].get(tid) or 0)] + [int(x['fails'].get(tid) or 0) for x in tiers])
+        if n and c.get('role') == 'pair':
+            return True
+        t = _by_id(model.get('tunnels', []), tid)
+        if t is not None and t.get('kind', 'wg') == 'wg' and 0 < n <= need:
+            return True
+    return False
+
+
 def warm_pick(model, st, now, cfg=None, facts=None):
     """The next spare server to probe in the background -> {'tunnel', 'server'} | None (see the header). One at a time: the
     caller probes it (a throw-away interface, a handshake) and answers warm_note. Only WireGuard carriers (model tunnels): an
@@ -3561,7 +3581,7 @@ def warm_pick(model, st, now, cfg=None, facts=None):
     rec = _recover_pick(model, s, now, cfg, w)  # a13-148 (Codex 148 r1 #1): the dead WireGuard member's blocked servers, behind a carrier
     if rec is not None:
         return rec
-    if any(int(v or 0) > 0 for v in s['fails'].values()) or any(now - t < 60 for t in s['att']):
+    if _warm_busy(model, s, cfg['fails_needed'], (st or {}).get('prov')) or any(now - t < 60 for t in s['att']):
         return None
     every = _wcfg(cfg)[1]
     skip = _skip(s, now, cfg)

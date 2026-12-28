@@ -89,6 +89,9 @@ SEQS = [
          tick(OK2, 5, facts={'sessions': 2, 'late': True}, pick=True),        # a late tick
          tick(OK2, 6, facts={'sessions': 2, 'no_penalty': True}, pick=True),  # clock not trusted
          tick(OK2, 7, wan=False, facts=FACT, pick=True)]),                     # WAN down
+    # a13-160: a silent OpenVPN lane carries nothing that a WireGuard check could disturb - the spare servers are still checked
+    seq('warm-pick-dead-ovpn-lane', 'ovlane', BASE,
+        [tick({'t1': T, 'v1': F}, 100 + 100 * i, ok=F, facts={'sessions': 2, 'ovpn_next': {'v1': F}}, pick=True) for i in range(4)]),
     seq('warm-pick-off', 'pair', dict(BASE, warm='off'), [tick(OK2, 1, facts=FACT, pick=True)]),
     seq('warm-pick-needs-server-first', 'pair', dict(BASE, server_first='off'), [tick(OK2, 1, facts=FACT, pick=True)]),
     # an OpenVPN tunnel is never probed in the background: only the WireGuard carrier is offered, then nothing

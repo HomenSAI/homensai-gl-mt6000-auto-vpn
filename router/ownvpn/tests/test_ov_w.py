@@ -92,6 +92,21 @@ class BackgroundCheck(unittest.TestCase):
         self.assertEqual(picks('warm-pick-off'), [None])
         self.assertEqual(picks('warm-pick-needs-server-first'), [None])
 
+    def test_a_dead_openvpn_lane_does_not_stop_the_checks(self):
+        p = picks('warm-pick-dead-ovpn-lane')
+        self.assertEqual(p[-1]['tunnel'], 't1')                            # a13-159: nothing, for as long as the lane was silent
+
+    def test_the_reserve_tier_repair_and_a_lane_at_the_threshold_wait(self):
+        import ov_ctl
+        model = {'tunnels': [{'id': 't1', 'kind': 'wg'}, {'id': 't5', 'kind': 'wg'}],
+                 'channels': [{'role': 'pair', 'active': 't5'}, {'role': 'lane', 'active': 't1'}]}
+        s = {'fails': {'t1': 0, 't5': 0, 'v3': 99}}
+        self.assertFalse(ov_ctl._warm_busy(model, s, 2, {'rst': {'fails': {'t5': 0}, 'pending': {}}}))
+        self.assertTrue(ov_ctl._warm_busy(model, s, 2, {'rst': {'fails': {'t5': 1}}}))          # the reserve carrier fails
+        self.assertTrue(ov_ctl._warm_busy(model, s, 2, {'rst': {'fails': {}, 'pending': {'t5': 1}}}))
+        self.assertTrue(ov_ctl._warm_busy(model, {'fails': {'t1': 2}}, 2))                       # a «stable» lane still carries
+        self.assertFalse(ov_ctl._warm_busy(model, {'fails': {'t1': 3}}, 2))                      # dead: the recovery's
+
     def test_openvpn_is_never_probed_in_the_background(self):
         for p in picks('warm-pick-ovpn-never'):
             self.assertNotEqual((p or {}).get('tunnel'), 'v1')

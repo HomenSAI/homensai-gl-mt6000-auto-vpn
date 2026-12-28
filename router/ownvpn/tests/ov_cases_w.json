@@ -1332,6 +1332,388 @@
     ],
     "check_after": 99,
     "jitter": 0,
+    "restart_every": 300
+   },
+   "lcfg": {
+    "dst_net7749": {
+     "character": "normal",
+     "other_country": false,
+     "other_protocol": false,
+     "return_after": 0
+    }
+   },
+   "model": "ovlane",
+   "name": "warm-pick-dead-ovpn-lane",
+   "out": [
+    {
+     "act": {
+      "all_dead": false,
+      "channel": "c1",
+      "code": "VPN-OWN-015",
+      "do": "none"
+     },
+     "lane": {
+      "code": "VPN-OWN-015",
+      "do": "none",
+      "lane": true,
+      "notes": []
+     },
+     "pick": {
+      "server": "s2",
+      "tunnel": "t1"
+     },
+     "st": {
+      "att": [],
+      "blocked": {},
+      "cdead": {},
+      "check": null,
+      "cool": {},
+      "dead_since": null,
+      "ev": [],
+      "fails": {
+       "t1": 0,
+       "v1": 1
+      },
+      "gen": 0,
+      "good": {},
+      "last_switch": null,
+      "nopen": false,
+      "opt": {},
+      "pending": {},
+      "prob": {},
+      "restarts": {},
+      "ret": {
+       "after": null,
+       "back": null
+      },
+      "run": [],
+      "silent": {},
+      "stats": {
+       "t1": {
+        "ok_since": 100,
+        "ring": "1",
+        "rtt": null
+       },
+       "v1": {
+        "ok_since": null,
+        "ring": "0",
+        "rtt": null
+       }
+      },
+      "strikes": {},
+      "switch_fail": {},
+      "wan": "up"
+     }
+    },
+    {
+     "act": {
+      "all_dead": false,
+      "channel": "c1",
+      "code": "VPN-OWN-015",
+      "dead_now": [
+       {
+        "code": "VPN-OWN-054",
+        "tunnel": "v1"
+       }
+      ],
+      "do": "none"
+     },
+     "lane": {
+      "async": true,
+      "channel": "c2",
+      "code": "VPN-OWN-065",
+      "do": "restart",
+      "lane": true,
+      "notes": [],
+      "optional": true,
+      "tunnel": "v1"
+     },
+     "pick": null,
+     "st": {
+      "att": [
+       200
+      ],
+      "blocked": {},
+      "cdead": {},
+      "check": null,
+      "cool": {},
+      "dead_since": null,
+      "ev": [],
+      "fails": {
+       "t1": 0,
+       "v1": 2
+      },
+      "gen": 1,
+      "good": {},
+      "last_switch": null,
+      "nopen": false,
+      "opt": {
+       "v1": [
+        200
+       ]
+      },
+      "pending": {},
+      "prob": {},
+      "restarts": {
+       "v1": 200
+      },
+      "ret": {
+       "after": null,
+       "back": null
+      },
+      "run": [],
+      "silent": {},
+      "stats": {
+       "t1": {
+        "ok_since": 100,
+        "ring": "11",
+        "rtt": null
+       },
+       "v1": {
+        "ok_since": null,
+        "ring": "00",
+        "rtt": null
+       }
+      },
+      "strikes": {},
+      "switch_fail": {},
+      "walk_ep": {
+       "v1": 200
+      },
+      "wan": "up"
+     }
+    },
+    {
+     "act": {
+      "all_dead": false,
+      "channel": "c1",
+      "code": "VPN-OWN-015",
+      "do": "none"
+     },
+     "lane": {
+      "code": "VPN-OWN-015",
+      "do": "none",
+      "lane": true,
+      "notes": [
+       {
+        "channel": "c2",
+        "code": "VPN-OWN-073",
+        "retry_at": null,
+        "tunnel": "v1"
+       }
+      ]
+     },
+     "pick": {
+      "server": "s2",
+      "tunnel": "t1"
+     },
+     "st": {
+      "att": [],
+      "blocked": {},
+      "cdead": {},
+      "check": null,
+      "cool": {},
+      "dead_since": null,
+      "ev": [],
+      "fails": {
+       "t1": 0,
+       "v1": 3
+      },
+      "gen": 1,
+      "good": {},
+      "last_switch": null,
+      "nopen": false,
+      "opt": {
+       "v1": [
+        200
+       ]
+      },
+      "pending": {},
+      "prob": {},
+      "restarts": {
+       "v1": 200
+      },
+      "ret": {
+       "after": null,
+       "back": null
+      },
+      "run": [],
+      "silent": {},
+      "stats": {
+       "t1": {
+        "ok_since": 100,
+        "ring": "111",
+        "rtt": null
+       },
+       "v1": {
+        "ok_since": null,
+        "ring": "000",
+        "rtt": null
+       }
+      },
+      "strikes": {},
+      "switch_fail": {},
+      "walk_ep": {
+       "v1": 200
+      },
+      "wan": "up"
+     }
+    },
+    {
+     "act": {
+      "all_dead": false,
+      "channel": "c1",
+      "code": "VPN-OWN-015",
+      "do": "none"
+     },
+     "lane": {
+      "code": "VPN-OWN-015",
+      "do": "none",
+      "lane": true,
+      "notes": [
+       {
+        "channel": "c2",
+        "code": "VPN-OWN-073",
+        "retry_at": null,
+        "tunnel": "v1"
+       }
+      ]
+     },
+     "pick": {
+      "server": "s2",
+      "tunnel": "t1"
+     },
+     "st": {
+      "att": [],
+      "blocked": {},
+      "cdead": {},
+      "check": null,
+      "cool": {},
+      "dead_since": null,
+      "ev": [],
+      "fails": {
+       "t1": 0,
+       "v1": 4
+      },
+      "gen": 1,
+      "good": {},
+      "last_switch": null,
+      "nopen": false,
+      "opt": {
+       "v1": [
+        200
+       ]
+      },
+      "pending": {},
+      "prob": {},
+      "restarts": {
+       "v1": 200
+      },
+      "ret": {
+       "after": null,
+       "back": null
+      },
+      "run": [],
+      "silent": {},
+      "stats": {
+       "t1": {
+        "ok_since": 100,
+        "ring": "1111",
+        "rtt": null
+       },
+       "v1": {
+        "ok_since": null,
+        "ring": "0000",
+        "rtt": null
+       }
+      },
+      "strikes": {},
+      "switch_fail": {},
+      "walk_ep": {
+       "v1": 200
+      },
+      "wan": "up"
+     }
+    }
+   ],
+   "ticks": [
+    {
+     "facts": {
+      "ovpn_next": {
+       "v1": false
+      },
+      "sessions": 2
+     },
+     "now": 100,
+     "ok": false,
+     "pick": true,
+     "pre": [],
+     "probes": {
+      "t1": true,
+      "v1": false
+     },
+     "wan": true
+    },
+    {
+     "facts": {
+      "ovpn_next": {
+       "v1": false
+      },
+      "sessions": 2
+     },
+     "now": 200,
+     "ok": false,
+     "pick": true,
+     "pre": [],
+     "probes": {
+      "t1": true,
+      "v1": false
+     },
+     "wan": true
+    },
+    {
+     "facts": {
+      "ovpn_next": {
+       "v1": false
+      },
+      "sessions": 2
+     },
+     "now": 300,
+     "ok": false,
+     "pick": true,
+     "pre": [],
+     "probes": {
+      "t1": true,
+      "v1": false
+     },
+     "wan": true
+    },
+    {
+     "facts": {
+      "ovpn_next": {
+       "v1": false
+      },
+      "sessions": 2
+     },
+     "now": 400,
+     "ok": false,
+     "pick": true,
+     "pre": [],
+     "probes": {
+      "t1": true,
+      "v1": false
+     },
+     "wan": true
+    }
+   ]
+  },
+  {
+   "cfg": {
+    "block_steps": [
+     600
+    ],
+    "check_after": 99,
+    "jitter": 0,
     "restart_every": 300,
     "warm": "off"
    },

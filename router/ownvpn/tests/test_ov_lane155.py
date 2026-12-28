@@ -58,7 +58,8 @@ class Lane(Twin):
         st['warm'] = {'try': {'s5': NOW - 10}}
         self.assertEqual(self.pick(st)['server'], 's6')
         st['warm'] = {'try': {'s5': NOW - 10, 's6': NOW - 10, 's8': NOW - 10}}
-        self.assertIsNone(self.pick(st))
+        # a13-160: no dead server again yet; the ordinary check of the live tunnel's spare goes on
+        self.assertEqual(self.pick(st), {'tunnel': 't1', 'server': 's2'})
         st['warm'] = {'try': {'s5': NOW - 90, 's6': NOW - 61, 's8': NOW - 10}}
         self.assertEqual(self.pick(st)['server'], 's5')
 
