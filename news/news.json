@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-27T21:06:00Z",
+ "updated": "2026-12-28T10:03:00Z",
  "items": [
+  {
+   "id": "2026-12-28-a159-ready",
+   "kind": "ready",
+   "date": "2026-12-28T10:03:00Z",
+   "version": "2.1.0-alpha13-159",
+   "for": "<2.1.0-alpha13-159",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-159: Версия 159: на роутере появилась маленькая нейросеть (пока только наблюдает и учится), страница «Нейро», зелёная лампа при работающем интернете. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-159 is ready: Version 159: a small neural net on the router (it only watches and learns for now), the Neuro page, a green lamp while the internet works. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-159",
+   "until": "2027-01-11"
+  },
+  {
+   "id": "2026-12-28-a159-new",
+   "kind": "info",
+   "date": "2026-12-28T10:03:00Z",
+   "version": "2.1.0-alpha13-159",
+   "channel": "alpha",
+   "text": {
+    "ru": "Версия 159: на роутере появилась маленькая нейросеть (пока только наблюдает и учится), страница «Нейро», зелёная лампа при работающем интернете.",
+    "en": "Version 159: a small neural net on the router (it only watches and learns for now), the Neuro page, a green lamp while the internet works."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-159",
+   "until": "2027-01-11"
+  },
   {
    "id": "2026-12-27-a157-ready",
    "kind": "ready",
@@ -244,32 +271,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-142",
    "until": "2027-01-01"
-  },
-  {
-   "id": "2026-12-17-a138-test",
-   "kind": "info",
-   "date": "2026-12-17T12:00:00Z",
-   "version": "2.1.0-alpha13-138",
-   "channel": "alpha",
-   "text": {
-    "ru": "На MT3000 протестировали сборку 138. Исправили очередь проверок резервного туннеля при высокой нагрузке. При потере связи с модулем страница помечает устаревшие данные. В карточках серверов снова видны страны.",
-    "en": "We tested build 138 on MT3000. Backup tunnel checks now get a turn under heavy load. The dashboard flags stale data when it loses contact with the module. Server cards show countries again."
-   },
-   "until": "2026-12-31"
-  },
-  {
-   "id": "2026-12-14-a137-ready",
-   "kind": "ready",
-   "date": "2026-12-14T17:15:00Z",
-   "version": "2.1.0-alpha13-137",
-   "for": "<2.1.0-alpha13-137",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-137: Проверка сайтами и быстрый переезд. Известно: если сервер пары или DNS в туннеле заблокирован, интернет может пропасть на 2–5 минут. Пакет подписан. Установка — только по вашему подтверждению",
-    "en": "2.1.0-alpha13-137 is ready: Site checks and faster moves. Known: if a pair server or DNS inside the tunnel is blocked, internet can stop for 2–5 minutes. Signed package. Installing needs your confirmation"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-137",
-   "until": "2026-12-28"
   }
  ]
 }
