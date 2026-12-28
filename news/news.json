@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-28T10:03:00Z",
+ "updated": "2026-12-28T13:20:00Z",
  "items": [
+  {
+   "id": "2026-12-28-a160-ready",
+   "kind": "ready",
+   "date": "2026-12-28T13:20:00Z",
+   "version": "2.1.0-alpha13-160",
+   "for": "<2.1.0-alpha13-160",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-160: Отказывающее резервное OpenVPN-подключение больше не останавливает фоновые проверки запасных серверов, и нейросеть продолжает учиться. Пакет подписан. Установка — только по вашему подтверждению",
+    "en": "2.1.0-alpha13-160 is ready: A refusing backup OpenVPN connection no longer stops the background checks of the spare servers, so the net keeps learning. Signed package. Installing needs your confirmation"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-160",
+   "until": "2027-01-11"
+  },
+  {
+   "id": "2026-12-28-a160-new",
+   "kind": "info",
+   "date": "2026-12-28T13:20:00Z",
+   "version": "2.1.0-alpha13-160",
+   "channel": "alpha",
+   "text": {
+    "ru": "Отказывающее резервное OpenVPN-подключение больше не останавливает фоновые проверки запасных серверов, и нейросеть продолжает учиться.",
+    "en": "A refusing backup OpenVPN connection no longer stops the background checks of the spare servers, so the net keeps learning."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-160",
+   "until": "2027-01-11"
+  },
   {
    "id": "2026-12-28-a159-ready",
    "kind": "ready",
@@ -244,33 +271,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-143",
    "until": "2027-01-02"
-  },
-  {
-   "id": "2026-12-18-a142-ready",
-   "kind": "ready",
-   "date": "2026-12-18T22:20:00Z",
-   "version": "2.1.0-alpha13-142",
-   "for": "<2.1.0-alpha13-142",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-142: Вышла 2.1.0-alpha13-142: резерв остаётся рабочим при сбое DNS основного туннеля, точные коды в журнале, страница не показывает устаревшее состояние, PIN флешки исправлен. Подписана, проверена на стенде MT3000.…",
-    "en": "2.1.0-alpha13-142 is ready: 2.1.0-alpha13-142 is out: the standby stays usable when the primary tunnel loses DNS, exact journal codes, the page never shows a stale state, stick PIN fix. Signed, checked on the MT3000 stand. Signed package.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-142",
-   "until": "2027-01-01"
-  },
-  {
-   "id": "2026-12-18-a142-new",
-   "kind": "info",
-   "date": "2026-12-18T22:20:00Z",
-   "version": "2.1.0-alpha13-142",
-   "channel": "alpha",
-   "text": {
-    "ru": "Вышла 2.1.0-alpha13-142: резерв остаётся рабочим при сбое DNS основного туннеля, точные коды в журнале, страница не показывает устаревшее состояние, PIN флешки исправлен. Подписана, проверена на стенде MT3000.",
-    "en": "2.1.0-alpha13-142 is out: the standby stays usable when the primary tunnel loses DNS, exact journal codes, the page never shows a stale state, stick PIN fix. Signed, checked on the MT3000 stand."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-142",
-   "until": "2027-01-01"
   }
  ]
 }
