@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-28T13:20:00Z",
+ "updated": "2026-12-28T17:44:00Z",
  "items": [
+  {
+   "id": "2026-12-28-a161-ready",
+   "kind": "ready",
+   "date": "2026-12-28T17:44:00Z",
+   "version": "2.1.0-alpha13-161",
+   "for": "<2.1.0-alpha13-161",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-161: Научные методы голосуют за порядок запасных серверов, сеть из 12 нейронов прогнозирует обрыв (пока только показывает), а вторая команда сама подбирает параметры методов. Пакет подписан.…",
+    "en": "2.1.0-alpha13-161 is ready: Scientific methods vote on the order of the spare servers, a net of 12 neurons forecasts outages (shown only for now), and a second team tunes the methods' parameters by itself. Signed package.…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-161",
+   "until": "2027-01-11"
+  },
+  {
+   "id": "2026-12-28-a161-new",
+   "kind": "info",
+   "date": "2026-12-28T17:44:00Z",
+   "version": "2.1.0-alpha13-161",
+   "channel": "alpha",
+   "text": {
+    "ru": "Научные методы голосуют за порядок запасных серверов, сеть из 12 нейронов прогнозирует обрыв (пока только показывает), а вторая команда сама подбирает параметры методов.",
+    "en": "Scientific methods vote on the order of the spare servers, a net of 12 neurons forecasts outages (shown only for now), and a second team tunes the methods' parameters by itself."
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-161",
+   "until": "2027-01-11"
+  },
   {
    "id": "2026-12-28-a160-ready",
    "kind": "ready",
@@ -244,33 +271,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-144",
    "until": "2027-01-03"
-  },
-  {
-   "id": "2026-12-19-a143-ready",
-   "kind": "ready",
-   "date": "2026-12-19T15:10:00Z",
-   "version": "2.1.0-alpha13-143",
-   "for": "<2.1.0-alpha13-143",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-143: Выпуск 2.1.0-alpha13-143 (подписан): честный статус при резервном провайдере, нет ложного «без интернета», меньше шума в журнале линий, правильная причина короткого обрыва WAN. Пакет подписан.…",
-    "en": "2.1.0-alpha13-143 is ready: Release 2.1.0-alpha13-143 (signed): honest status while the backup provider carries, no false «no internet», less lane journal noise, right cause for a short WAN drop. Signed package.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-143",
-   "until": "2027-01-02"
-  },
-  {
-   "id": "2026-12-19-a143-new",
-   "kind": "info",
-   "date": "2026-12-19T15:10:00Z",
-   "version": "2.1.0-alpha13-143",
-   "channel": "alpha",
-   "text": {
-    "ru": "Выпуск 2.1.0-alpha13-143 (подписан): честный статус при резервном провайдере, нет ложного «без интернета», меньше шума в журнале линий, правильная причина короткого обрыва WAN.",
-    "en": "Release 2.1.0-alpha13-143 (signed): honest status while the backup provider carries, no false «no internet», less lane journal noise, right cause for a short WAN drop."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-143",
-   "until": "2027-01-02"
   }
  ]
 }
