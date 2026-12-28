@@ -21,7 +21,11 @@ const reads=p=>p.calls.filter(c=>c.method==='ownvpn_state'&&c.args[0]==='neuro')
     const o=T.nrParts(),all=h+Object.values(o).join('');
     assert(!/style="/.test(all),'no inline style (CSP)');if(!ru)assert(!/[Ѐ-ӿ]/.test(all),'EN is clean');
     assert(o.facts.includes('<b>6</b>')&&o.facts.includes('<b>54</b>')&&o.facts.includes('<b>61</b>')&&o.facts.includes(ru?'здесь: 100':'here: 100'),'the facts');
-    assert(o.note.includes(ru?'серверы выбирает правило':'the rule picks the servers'),'it says who decides');
+    assert(o.note.includes(ru?'задаёт совет методов':'council of methods sets'),'it says who decides');
+    assert.strictEqual((o.meth.match(/<tr>/g)||[]).length,13,'12 methods of the alarm and the head');assert(o.meth.includes(ru?'шаг рейтинга Эло':'Elo rating'));assert(o.team.includes(ru?'Прогноз сбоя ничего не переключает':'switches nothing'));
+    {const c=JSON.parse(JSON.stringify(T.NR.v)),j=c.council.rival.jc,has=x=>assert(T.nrTeamHTML(c).includes(x),x);j.n=300;j.d=9;j.v=4;has(ru?'впереди Б':'B leads');has(ru?'4,5':'4.5');j.d=-9;has(ru?'−4,5':'−4.5');j.v=0;has(ru?'поровну':'even');
+      j.on=true;has('<b>'+(ru?'Б':'B')+'</b>');c.council.on=false;has(ru?'Совет выключен':'council is off');c.council.log=[{t:1,s:'<i>',p:0.8,r:0.7,y:1,o:[]},5,null];assert(!T.nrTeamHTML(c).includes('<i>'));has('80 %');c.council.log={};has(ru?'ещё не было':'yet');
+      for(const bad of [undefined,5,{},Object.assign({},c.council,{w:[1]}),Object.assign({},c.council,{rival:{}})]){c.council=bad;assert(T.nrTeamHTML(c).includes('small mute')&&!T.nrTeamHTML(c).includes('<table'));assert(!T.nrMethHTML(c).includes('<table'));}}
     // the numbers of the table = the plain sums over the kept checks
     const log=T.NR.v.log,err=k=>log.reduce((s,r)=>s+Math.abs(r.p[k]-r.y),0)/log.length;
     for(const k of [0,1,2])assert(o.duel.includes((err(k)*100).toFixed(1).replace('.',ru?',':'.')+' %'),'the error of '+k);
@@ -29,7 +33,7 @@ const reads=p=>p.calls.filter(c=>c.method==='ownvpn_state'&&c.args[0]==='neuro')
     // the net of the page = the net of the router: its forecast from the signs (2 decimals) is the kept one
     const r=log[log.length-1];if(T.NR.v.champ)assert(Math.abs(T.nrFwd(T.NR.v.w,r.x).p-r.p[2])<0.03,'the same formulas');
     assert(Math.max(...T.nrFwd(T.NR.v.w,r.x).hs.map((x,i)=>Math.abs(x-r.h[i])))<0.05,'the same neurons');
-    for(const k of ['a','c','b']){T.nrAct(btn(k));h=T.B['neuro.panel']();assert(h.includes('data-nr-panel="'+k+'"')&&h.includes('data-n="'+k+'" aria-pressed="true"'));for(const s of ['facts','duel','sig','rec','note'])assert(h.includes('data-nr="'+s+'"'),k+' keeps '+s);}
+    for(const k of ['a','c','b']){T.nrAct(btn(k));h=T.B['neuro.panel']();assert(h.includes('data-nr-panel="'+k+'"')&&h.includes('data-n="'+k+'" aria-pressed="true"'));for(const s of ['facts','duel','sig','rec','team','meth','note'])assert(h.includes('data-nr="'+s+'"'),k+' keeps '+s);}
     const say=[0.1,0.5,0.65,0.9].map(x=>{T.NR.ph=x;return T.nrNow();});assert.strictEqual(new Set(say).size,4,'the sentence follows the picture');
     // a new check waits for the next turn of the picture
     const last=T.NR.last;T.nrTake(VIEW({log:VIEW().neuro.log.concat([Object.assign({},r,{t:r.t+300,s:'s9'})])}).neuro);assert.strictEqual(T.NR.last,last);assert.strictEqual(T.NR.next.s,'s9');

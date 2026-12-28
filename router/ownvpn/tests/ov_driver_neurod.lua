@@ -7,7 +7,7 @@ local D=require('ov_neurod')
 local wall,boot=1798000000,'abcdef12-3456'
 local START,view=D.START,nil
 D.START=nil
-local App={ctx={boot_id=function() return boot end,wall=function() return wall end}};App.__index=App
+local App={settings={},ctx={boot_id=function() return boot end,wall=function() return wall end}};App.__index=App
 function App:p(n) return arg[2]..'/'..n end
 function App:r(n) return arg[3]..'/'..n end
 function App:self_argv() return {'me'} end

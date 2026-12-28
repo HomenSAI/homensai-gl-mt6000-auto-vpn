@@ -1,6 +1,7 @@
 # HomenS.AI / Serhii Khomenko / https://homensai.com -- see LICENSE
 """Own VPN module, a13-158 neuro: the DAEMON side (ov_neuro = the pure part). Lua twin: lua/ov_neurod.lua. It only watches the
-background checks of the spare WireGuard servers and learns from them; it changes nothing the VPN does, and no function raises.
+background checks of the spare WireGuard servers and learns from them; no function raises. The net changes nothing the VPN does; the votes
+of the methods (a13-161, facts -> ov_councild) give the controller the order of servers that are otherwise equal.
   probe_start(app, st, sid, now, who)   a check was started (who = the server's key and host: an id reused by an import is another server): the forecasts are taken NOW, before its answer
   heard(app, hs, now)              one poll of its handshake (None = our command failed: no evidence); now = before the read for an empty
                                    one, after it for a handshake
@@ -19,6 +20,7 @@ import math
 import os
 import subprocess
 
+import ov_councild as K
 import ov_exec
 import ov_neuro as N
 
@@ -118,7 +120,7 @@ def load(app):
 
 
 def doc_of(app, m, now):
-    return dict(packed(m['brain']), v=1, m=now, w=app.ctx.wall(), boot=app.ctx.boot_id(), all=m['all'], srv=m['srv'], recent=m['recent'], log=m['log'])
+    return dict(packed(m['brain']), **K.extra(m), v=1, m=now, w=app.ctx.wall(), boot=app.ctx.boot_id(), all=m['all'], srv=m['srv'], recent=m['recent'], log=m['log'])
 
 
 def publish(app, m, now):
@@ -197,6 +199,7 @@ def _m(app, now):
         m = app._neuro = {'brain': got['brain'] or N.brain_new(1), 'all': N.cnt_new(now), 'srv': {}, 'recent': [], 'log': [], 'pend': None, 'q': [],
                           'bytes': 0, 'lost': 0, 'saved': now - SAVE_EVERY + SAVE_SOON, 'kept': got['kept'], 'fly': None,
                           'seq': 0, 'run': '%s-%d' % (app.ctx.boot_id()[:8], now)}  # run = this life of the daemon
+        K.setup(m, got['doc'])
         if got['doc'] is not None:
             m['log'] = log_read(got['doc'].get('log'))
             m.update(state_read(got['doc'], now, app.ctx.wall(), app.ctx.boot_id()) or {})
@@ -390,13 +393,38 @@ def _pair_seen(app):
     return None
 
 
+def facts(app, st, now):
+    """Before the controller: the votes of the methods for the order of the servers (ov_councild.facts)."""
+    try:
+        K.facts(app, _m(app, now), st)
+    except Exception:  # noqa: BLE001 - see probe_start
+        st.pop('votes', None)
+
+
+def _alarm(app, act, probes, wan, now):
+    """The net «alarm»: it forecasts and learns, nothing is switched by it."""
+    try:
+        m = _m(app, now)
+        recs = K.watch(app, m, act, probes, wan, now, os.path.exists(app.r(LAB)))
+        for r in recs:
+            queue(m, r)
+        if any(not r['lab'] for r in recs):
+            publish(app, m, now)
+    except Exception:  # noqa: BLE001 - see probe_start
+        m = getattr(app, '_neuro', None)
+        if isinstance(m, dict):
+            m['car'] = {}
+
+
 def watch(app, model, st, act, probes, peers, wan, now):
     """The records «out» and «late». Everything comes from what this tick already read; nothing is asked, changed or said."""
+    _alarm(app, act, probes, wan, now)
     try:
         m = _m(app, now)
         if len(m['srv']) > len(model['servers']):
             ids = {x['id'] for x in model['servers']}
             m['srv'] = {k: v for k, v in m['srv'].items() if k in ids}
+            K.prune(m, ids)
         got = _pair_seen(app)
         if got is None:
             m['out'] = m['late'] = m['key'] = None
@@ -458,6 +486,7 @@ def probe_end(app, now, cut=False):
             N.cnt_add(s['h24'], y)
             N.cnt_add(m['all'], y)
             s['ok' if y else 'bad'] = now
+            K.checked(app, m, p['sid'], p['who'] or '', y, now)
             m['recent'].append([now, p['sid'], y])
             del m['recent'][:-RECENT]
             if row is not None:
@@ -487,4 +516,4 @@ def view(app):
         'start': b.get('base') or 0,
         'w': b['champ'] if champ else N.whole(b['student']), 'duel': [b['duel']['n0'], b['duel']['n1'], N.DUEL_NEED],
         'saved': math.floor(saved) if N.num(saved, 0) else None, 'now': math.floor(app.ctx.wall()), 'lab': os.path.exists(app.r(LAB)),
-        'log': log_read(got['doc'].get('log')) if got['doc'] is not None else []}}
+        'log': log_read(got['doc'].get('log')) if got['doc'] is not None else [], 'council': K.view(got['doc'], app.settings.get('council') != 0)}}

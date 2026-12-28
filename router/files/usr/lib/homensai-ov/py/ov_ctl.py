@@ -76,6 +76,7 @@ after(st, action, ok, now, cfg, model) -> st2 (a12-88: model scopes the key/acco
   alive under load: never a strike); no_penalty / a suspect account = never a strike (only `cool`)."""
 import math
 import ov_codes
+import ov_council
 import ov_health
 import ov_import
 import ov_judge
@@ -355,6 +356,9 @@ def _st(st):
             lo[k] = [v[0], v[1]]
     if lo:
         out['loss'] = lo
+    vo = {k: v for k, v in d('votes').items() if isinstance(k, str) and _num(v)}  # a13-161: the votes of the methods (ov_councild.facts, set every tick)
+    if vo:
+        out['votes'] = vo
     # a12-72e merge (Ф6 + FIX): the ONE walk memory is failed_at; walk_done is only the latch of the walk-end event VPN-OWN-159
     # (the carrier tunnel whose channel has no untried server left; dropped when the carrier answers or an untried one is taken)
     if _num(st.get('bridge_end')):  # a12-95: when a bridge ended because its walk was over (ov_ctl.decide new_failure)
@@ -623,25 +627,39 @@ def _rank_note(s, sid, ok, secs):
     s['rank'][sid] = [r[0] + (1 if ok else 0), r[1] + (0 if ok else 1), math.floor(v * 100 + 0.5) / 100.0]  # X1: = Lua
 
 
+LOSS_VOTE = 0.02  # a13-161: one lost % weighs this much of a vote (15 % = 0.3: more than two usual servers differ by)
+
+
+def vote_of(s, x):
+    """a13-161 council: the vote of server x (ov_council.vote: how likely it answers beside the others), less its fresh loss, in steps of 1/20;
+    0 = nothing known."""
+    m = (s.get('loss') or {}).get(x)
+    return ov_council.vote_round((s.get('votes') or {}).get(x, 0) - (LOSS_VOTE * m[0] if m else 0))
+
+
 def rank_order(s, cands, bad=None):
     """a12-73: the candidates sorted by the learned speed (fast first, never measured in the middle, slow last); equal scores keep
     the list order. Used by the walk when server_order is 'fastest' (the product default).
     a12-112 loss (owner 02.12 15:10 «тестировать на потери и выбирать лучший»): with a fresh WAN loss measurement (s['loss'], ov_loss):
     a server losing >= `bad` % (setting loss_bad) goes below every one that loses less; below that bar every lost % adds
     ov_loss.LOSS_S_PER_PCT s to its learned score; equal scores go by the measured rtt (no measurement last), then the list order.
-    Without s['loss'] the order is exactly the a12-73 one."""
+    Without s['loss'] the order is exactly the a12-73 one.
+    a13-161 council: with s['votes'] the servers under the bar go by the vote first (vote_of), equal votes by the learned speed as before:
+    the speed table alone put the server that answers first in 0.50 of the cases, the votes in 0.58 (MT6000, 18-28.12)"""
     rk = s.get('rank') or {}
     lo = s.get('loss') or {}
+    votes = bool(s.get('votes'))
     bad = bad if _num(bad) else CFG['loss_bad']
 
     def key(x):
         r = rk.get(x)
         sc = r[2] if r else RANK_UNKNOWN_S
         m = lo.get(x)
+        vt = -vote_of(s, x) if votes else 0
         if not m:
-            return (0, sc, ov_loss.RTT_NONE, cands.index(x))
+            return (0, vt, sc, ov_loss.RTT_NONE, cands.index(x))
         b = 1 if m[0] >= bad else 0
-        return (b, sc if b else sc + ov_loss.LOSS_S_PER_PCT * m[0], m[1] if m[1] >= 0 else ov_loss.RTT_NONE, cands.index(x))
+        return (b, vt, sc if b else sc + ov_loss.LOSS_S_PER_PCT * m[0], m[1] if m[1] >= 0 else ov_loss.RTT_NONE, cands.index(x))
     return sorted(cands, key=key)
 
 
@@ -1105,10 +1123,12 @@ def warm_state(s, sid, now, cfg):
 
 
 def _fresh_live(s, now, cfg):
-    """Servers the background check found alive within the window, the freshest first."""
+    """Servers the background check found alive within the window, the freshest first; a13-161: by the votes of the methods first (the freshest
+    alone was right in 0.47 of the cases)."""
     w = s.get('warm') or {}
     ids = [k for k in (w.get('ok') or {}) if warm_state(s, k, now, cfg) == 'live']
-    return sorted(ids, key=lambda k: (-w['ok'][k], k))
+    votes = bool(s.get('votes'))
+    return sorted(ids, key=lambda k: (-vote_of(s, k) if votes else 0, -w['ok'][k], k))
 
 
 def _skip(s, now, cfg=None):

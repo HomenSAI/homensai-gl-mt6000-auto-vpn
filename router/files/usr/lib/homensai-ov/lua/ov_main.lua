@@ -9979,6 +9979,7 @@ function App:cmd_tick()
     end
   end
   self.ovprobe_seen=facts.ovprobe  -- a12-111 onesession: the probe without a login judges a spare without a session next tick (see py)
+  self:neuro_facts(st,now)  -- a13-161 council (see py)
   st=LD.facts(self,model,st,now)  -- a12-112 loss: the fresh WAN loss / rtt for the walk's order (never raises, see py)
   act,st=PC.decide_providers(model,st,probes,now,cfg,wan,facts)
   pcall(App.egress_write,self,model,probes,devs,now)  -- a12-97 T1: the carriers for the product's Telegram (never breaks the tick)
@@ -10737,6 +10738,7 @@ function App:lane_switch(model,act,st,now,cfg)
   return st
 end
 
+function App:neuro_facts(st,now) ND.facts(self,st,now) end
 function App:neuro_watch(...) ND.watch(self,...);require('ov_neurostick').step(self,(select(7,...))) end  -- a method: the tick function is at Lua's limit of outer names
 
 -- remove the background check's interface (see py warm_stop)
@@ -12810,6 +12812,10 @@ for k,v in pairs(AP.SETTINGS) do SETTINGS[k]=v end
 for k,v in pairs(AP.MIN) do MIN_SETTING[k]=v end
 for k,v in pairs(AP.MAX) do MAX_SETTING[k]=v end
 for _,k in ipairs(AP.KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k;App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end
+-- a13-161 council: the votes of the methods order the servers (1) or only learn (0) (see py)
+for k,v in pairs(require('ov_councild').SETTINGS) do SETTINGS[k]=v end
+for k,v in pairs(require('ov_councild').MAX) do MAX_SETTING[k]=v end
+for _,k in ipairs(require('ov_councild').KEYS) do App.PAGE_SAVE[#App.PAGE_SAVE+1]=k;App.RELOAD_KEYS[#App.RELOAD_KEYS+1]=k end
 -- a12-111 rc4: the DNS watchdog switch (see py)
 for k,v in pairs(DW.SETTINGS) do SETTINGS[k]=v end
 for k,v in pairs(DW.MIN) do MIN_SETTING[k]=v end
@@ -13746,7 +13752,7 @@ function App:status_table()
   TLN.status(self,st)  -- a12-112 stats: st.timeline (see py)
   TRF.status(self,st)  -- a12-117 stats: st.traffic (see py)
   AP.status(self,st,model)  -- a12-111 nordpool (see py)
-  if type(st.settings)=='table' then st.settings.dns_watch=self.settings.dns_watch==0 and 0 or 1 end  -- a12-111 rc4 (see py)
+  if type(st.settings)=='table' then st.settings.dns_watch=self.settings.dns_watch==0 and 0 or 1;st.settings.council=self.settings.council==0 and 0 or 1 end  -- a12-111 rc4, a13-161 (see py)
   local okn,nl=pcall(function() return NL.status_view(E.read_json(self:r(NL.FILE)),E.read_json(self:p(NL.HIST_FILE)),self.ctx:wall(),App.pair_id(model),self.settings.net_min_s) end)
   if okn and nl~=nil then st.netloss=nl end  -- integ -111: the internet-loss recorder (see py)
   return st

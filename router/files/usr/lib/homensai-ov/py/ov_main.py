@@ -96,6 +96,7 @@ import ov_stick  # noqa: E402  # a12-111: the stick trust, the PIN, the Telegram
 import ov_news  # noqa: E402  (a12-110: the news line and the update check)
 import ov_nordkeys  # noqa: E402  (a12-111 nordkeys F3: the NordVPN servers GL keeps without a key)
 import ov_uci  # noqa: E402
+import ov_councild  # noqa: E402  (a13-161: the scientific methods as neurons; its hooks are in ov_neurod)
 import ov_neurod  # noqa: E402  (a13-158: the net watches the background checks and learns; it decides nothing)
 import ov_neurostick  # a13-158 neuro: its records and its brain on the USB stick
 
@@ -10362,6 +10363,7 @@ class App:
             facts['reserve'] = {x: facts[x] for x in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_busy', 'ovpn_tried', 'ovpn_silent', 'ovpn_host')
                                 if x in facts}
         self._ovprobe_seen = facts.get('ovprobe')  # a12-111 onesession: the probe without a login judges a spare without a session next tick
+        ov_neurod.facts(self, st, now)  # a13-161 council: the votes of the methods for the order of the servers (never raises)
         st = ov_lossd.facts(self, model, st, now)  # a12-112 loss: the fresh WAN loss / rtt of the servers for the walk's order (never raises)
         act, st = ov_provctl.decide_providers(model, st, probes, now, cfg, wan, facts)
         try:  # a12-97 T1: the carriers for the product's Telegram (never breaks the tick)
@@ -15557,6 +15559,7 @@ class App:
         ov_autopool.status(self, st, model)  # a12-111 nordpool: st['autopool'] {on, n_by_proto_city, last_refresh_ago, last_error_code} + rows
         if isinstance(st.get('settings'), dict):  # a12-111 rc4: the DNS watchdog switch (the page «DNS-сторож»)
             st['settings']['dns_watch'] = 0 if self.settings.get('dns_watch') == 0 else 1
+            st['settings']['council'] = 0 if self.settings.get('council') == 0 else 1  # a13-161
         try:  # integ -111: st['netloss'] {day, week, last} of the internet-loss recorder (absent = no file: «нет данных»)
             nl = ov_netlog.status_view(ov_exec.read_json(self.r(ov_netlog.FILE)), ov_exec.read_json(self.p(ov_netlog.HIST_FILE)),
                                        self.ctx.wall(), self.pair_id(model), self.settings.get('net_min_s'))
@@ -16141,6 +16144,11 @@ MIN_SETTING.update(ov_autopool.MIN)
 MAX_SETTING.update(ov_autopool.MAX)
 App.PAGE_SAVE = App.PAGE_SAVE + ov_autopool.KEYS
 App.RELOAD_KEYS = App.RELOAD_KEYS + ov_autopool.KEYS
+# a13-161 council: the votes of the methods order the servers (council 1, the default) or only learn (0)
+SETTINGS.update(ov_councild.SETTINGS)
+MAX_SETTING.update(ov_councild.MAX)
+App.PAGE_SAVE = App.PAGE_SAVE + ov_councild.KEYS
+App.RELOAD_KEYS = App.RELOAD_KEYS + ov_councild.KEYS
 # a12-111 rc4: the DNS watchdog switch (dns_watch 0 / 1, on by default)
 SETTINGS.update(ov_dnswd.SETTINGS)
 MIN_SETTING.update(ov_dnswd.MIN)

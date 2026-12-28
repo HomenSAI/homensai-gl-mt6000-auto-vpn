@@ -25,6 +25,7 @@
 .hvx .nr-panel th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:3px 8px 3px 0;vertical-align:bottom}
 .hvx .nr-panel td{padding:6px 8px 6px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .hvx .nr-panel .n{text-align:right;padding-right:13px;white-space:nowrap}
+.hvx .nr-panel td.n small{display:block;font-size:12px;color:var(--mute)}
 .hvx .nr-win td{font-weight:700}
 .hvx .nr-win small{display:block;color:var(--ok);font-size:12px}
 .hvx .nr-y{color:var(--ok);font-weight:600}
@@ -37,4 +38,4 @@
 .hvx .nr-key{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:13px;color:var(--mute);margin-top:8px}
 .hvx .nr-key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px}
 @media(max-width:900px){.hvx .nr-panel{margin:13px 13px 0}.hvx .nr-side,.hvx .nr-grid,.hvx .nr-side+.nr-grid{grid-template-columns:minmax(0,1fr)}.hvx .nr-side .nr-facts div{flex-basis:118px}}
-@media(max-width:480px){.hvx .nr-top .seg{width:100%}.hvx .nr-top .seg button{flex:1 1 0;padding:5px 6px}.hvx .nr-btn span{display:none}.hvx .nr-btn{padding:2px 6px}.hvx .nr-time{display:none}}
+@media(max-width:480px){.hvx .nr-panel th.n{white-space:normal}.hvx .nr-panel .n{padding-right:8px}.hvx .nr-top .seg{width:100%}.hvx .nr-top .seg button{flex:1 1 0;padding:5px 6px}.hvx .nr-btn span{display:none}.hvx .nr-btn{padding:2px 6px}.hvx .nr-time{display:none}}

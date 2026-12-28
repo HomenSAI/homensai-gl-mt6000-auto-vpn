@@ -4,6 +4,7 @@
 --   M.flush(app) M.save_run(app) M.publish(app,m,now) M.adopt(app,m,brain,now) M.probe_start(app,st,sid,now,who) M.heard(app,hs,now) M.probe_end(app,now,cut) M.watch(app,model,st,act,probes,peers,wan,now) M.load(app) M.view(app) M.packed(b) M.unpacked(doc)
 local N=require('ov_neuro')
 local E=require('ov_exec')
+local K=require('ov_councild')
 local json=require('cjson')
 local M={}
 local floor=math.floor
@@ -113,6 +114,7 @@ end
 function M.doc_of(app,m,now)
   local d=M.packed(m.brain)
   d.v,d.m,d.w,d.boot,d.all,d.srv,d.recent,d.log=1,now,app.ctx:wall(),app.ctx:boot_id(),m.all,m.srv,m.recent,m.log
+  for k,v in pairs(K.extra(m)) do d[k]=v end
   return d
 end
 
@@ -184,6 +186,7 @@ local function mem(app,now)
     local got=M.load(app)
     m={brain=got.brain or N.brain_new(1),all=N.cnt_new(now),srv={},recent={},log={},q={},bytes=0,lost=0,saved=now-M.SAVE_EVERY+M.SAVE_SOON,
        kept=got.kept,seq=0,run=string.format('%s-%d',string.sub(app.ctx:boot_id(),1,8),floor(now))}
+    K.setup(m,got.doc)
     if got.doc then
       m.log=log_read(got.doc.log)
       local old=M.state_read(got.doc,now,app.ctx:wall(),app.ctx:boot_id())
@@ -354,8 +357,26 @@ local function pair_seen(app)
   if ids[1]~=nil then return ids[1],chans[ids[1]] end
 end
 
+-- the votes of the methods, before the controller (see py facts)
+function M.facts(app,st,now)
+  if not pcall(function() K.facts(app,mem(app,now),st) end) then st.votes=nil end
+end
+
+local function alarm(app,act,probes,wan,now)  -- the net «alarm» forecasts and learns, nothing is switched by it (see py)
+  if not pcall(function()
+    local m=mem(app,now)
+    local recs,real=K.watch(app,m,act,probes,wan,now,exists(app:r(M.LAB))),false
+    for _,r in ipairs(recs) do
+      M.queue(m,r)
+      if not r.lab then real=true end
+    end
+    if real then M.publish(app,m,now) end
+  end) and type(app.neuro)=='table' then app.neuro.car={} end
+end
+
 -- the records «out» and «late»: from what this tick already read; nothing is asked, changed or said (see py watch)
 function M.watch(app,model,st,act,probes,peers,wan,now)
+  alarm(app,act,probes,wan,now)
   if not pcall(function()
     local m=mem(app,now)
     local n,ids=0,{}
@@ -363,6 +384,7 @@ function M.watch(app,model,st,act,probes,peers,wan,now)
     if n>#model.servers then
       for _,x in ipairs(model.servers) do ids[x.id]=true end
       for k in pairs(m.srv) do if not ids[k] then m.srv[k]=nil end end
+      K.prune(m,ids)
     end
     local ch,c=pair_seen(app)
     if ch==nil then m.out,m.late,m.key=nil,nil,nil;return end
@@ -423,6 +445,7 @@ function M.probe_end(app,now,cut)
       m.brain,event=N.brain_check(m.brain,p.x,y,p.p.rule)
       N.cnt_add(s.h6,y);N.cnt_add(s.h24,y);N.cnt_add(m.all,y)
       if y==1 then s.ok=now else s.bad=now end
+      K.checked(app,m,p.sid,p.who or '',y,now)
       m.recent[#m.recent+1]={now,p.sid,y}
       while #m.recent>M.RECENT do table.remove(m.recent,1) end
       if row then
@@ -449,6 +472,6 @@ function M.view(app)
   local saved=N.num(w,0) and floor(w) or nil
   return {done=true,code=json.null,why=json.null,neuro={v=1,nsign=N.NSIGN,nhid=N.NHID,nw=N.NW,gen=b.gen,learned=b.learned,champ=b.champ~=nil,start=b.base or 0,
     w=b.champ or N.whole(b.student),duel={b.duel.n0,b.duel.n1,N.DUEL_NEED},saved=nul(saved),now=floor(app.ctx:wall()),
-    lab=exists(app:r(M.LAB)),log=got.doc and log_read(got.doc.log) or {}}}
+    lab=exists(app:r(M.LAB)),log=got.doc and log_read(got.doc.log) or {},council=K.view(got.doc,app.settings.council~=0)}}
 end
 return M

@@ -101,6 +101,7 @@ class PageSettings(unittest.TestCase):
                                                    'nord_keys': 1,  # a12-111 nordkeys (F3): the keyless NordVPN peers completed (on by default)
                                                    'autopool': 1, 'autopool_max': 10, 'autopool_every': 86400,  # a12-111 nordpool: the provider auto-pool
                                                    'dns_watch': 1,  # a12-111 rc4: the DNS watchdog (on by default)
+                                                   'council': 1,  # a13-161: the council of methods orders equal servers (on by default)
                                                    'test': 'on', 'test_window': ov_main.SETTINGS['test_window'],  # a12-110 integ: the
                                                    'test_batch': ov_main.SETTINGS['test_batch'],  # continuous test (page rows)
                                                    # a12-111 glog: the state journal (on), its flash copy (at once), the size caps

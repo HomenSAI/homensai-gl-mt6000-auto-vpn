@@ -22,6 +22,8 @@ ENV = {}
 
 
 class App:
+    settings = {}
+
     def __init__(self, conf, ram):
         self.conf, self.ram = conf, ram
         self.ctx = type('Ctx', (), {'boot_id': staticmethod(lambda: ENV['boot']), 'wall': staticmethod(lambda: ENV['wall'])})
@@ -164,6 +166,8 @@ class Neurod(unittest.TestCase):
                     got = json.loads(x.stdout)
                     if (got.get('view') or {}).get('neuro') and got['view']['neuro']['log'] == {}:  # an empty list of the Lua twin
                         got['view']['neuro']['log'] = []
+                    for k in ('log', 'votes') if (got.get('view') or {}).get('neuro') else ():
+                        got['view']['neuro']['council'][k] = got['view']['neuro']['council'][k] or []
                 else:
                     got = play(steps, c, r)
                 got['files'] = sorted(os.listdir(os.path.join(c, D.DIR))) if os.path.isdir(os.path.join(c, D.DIR)) else []
@@ -179,6 +183,7 @@ class Neurod(unittest.TestCase):
             self.assertEqual(x['student'], res[0]['student'])
             self.assertEqual(flat(x), flat(res[0]))
             self.assertEqual([nulls(r) for r in x['rows']], [nulls(r) for r in res[0]['rows']])
+        res[0]['rows'] = [r for r in res[0]['rows'] if r['k'] != 'alarm']  # the net of a13-161: test_ov_council161
         return res[0]
 
     def test_answers_and_learning(self):

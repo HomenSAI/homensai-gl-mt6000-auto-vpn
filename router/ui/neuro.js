@@ -3,7 +3,8 @@
    «Живая сеть» and «Самописец». Data: RPC ownvpn_state {part:'neuro'} -> {neuro:{w: the 61 numbers of the net in use, log: the last checks it
    learned from {t,s,y,by,p:[rule,counter,net,student],h: the outputs of the 6 neurons,x: the 8 signs,ev}, learned, start, gen, champ, duel,
    saved, now, lab}} (py/ov_neurod.py view). It is read only while the panel is open. The picture replays the last REAL check: nothing is
-   invented; the sentence under it says when it was. In this version the net decides nothing: the plain rule picks the servers. */
+   invented; the sentence under it says when it was. This net decides nothing. a13-161: neuro.council = the two teams of nets whose neurons are
+   the scientific methods (py/ov_councild.py view): team A orders the equal spare servers, team B tunes its parameters and takes over by its judge. */
 var NR={open:null,view:null,v:null,t:0,busy:false,fail:false,ph:0,was:0,raf:0,pause:false,g:null,last:null,rest:0,hgt:{},cells:null};
 var NR_OPEN='homensai-vpn-neuro-open',NR_VIEW='homensai-vpn-neuro-view',NR_EVERY=20000;
 var NR_VIEWS=[['b','Мозг и серверы','Brain and servers'],['a','Живая сеть','Live net'],['c','Самописец','Recorder']];
@@ -60,7 +61,30 @@ function nrSigHTML(v){var S=nrSigns(v);if(S[0]===null)return '<p class="small mu
 function nrRecHTML(v){var l=v.log.slice(-6).reverse();if(!l.length)return '<p class="small mute">'+t('Проверок ещё не было.','No checks yet.')+'</p>';
   return '<table><thead><tr><th class="nr-time">'+t('Время','Time')+'</th><th>'+t('Сервер','Server')+'</th><th class="n">'+t('Правило','Rule')+'</th><th class="n">'+t('Сеть','Net')+'</th><th>'+t('На деле','In fact')+'</th><th>'+t('Точнее','Closer')+'</th></tr></thead><tbody>'+l.map(function(r){
     var d=Math.abs(r.p[2]-r.y)-Math.abs(r.p[0]-r.y);return '<tr><td class="nr-time">'+nrWhen(r.t)+'</td><td>'+esc(evSrvName(r.s))+'</td><td class="n">'+nrPc(r.p[0])+'</td><td class="n">'+nrPc(r.p[2])+'</td><td class="'+(r.y?'nr-y':'nr-x')+'">'+(r.y?t('ответил','answered'):t('нет ответа','no answer'))+'</td><td class="nr-nw">'+(d<-0.005?t('сеть','net'):d>0.005?t('правило','rule'):t('поровну','level'))+'</td></tr>';}).join('')+'</tbody></table>';}
-function nrNoteHTML(v){var s=typeof ovSt==='function'&&ovSt()||{},off=s.mode&&s.mode!=='on',o=[t('В этой версии серверы выбирает правило, сеть только учится.','In this version the rule picks the servers, the net only learns.')];
+/* a13-161: the two teams. A judge j = {n events, d the lead of B, v its spread, on}: B gets the word at d > 3 sqrt(v) */
+var NR_METH=[['Возраст линии','Age of the line'],['Память сервера','Memory of the server'],['Память туннеля','Memory of the tunnel'],['Потери за час','Losses in an hour'],['Повторный толчок','Aftershock'],['Доля потерь','Share of losses'],
+  ['Рост отклика','Rise of the delay'],['Молчат соседи','Silent neighbours'],['Час суток','Hour of the day'],['Протокол','Protocol'],['Две прошлые тревоги','The last two alarms'],['Обычный отклик','Usual delay']];
+function nrDec(x,n){return x.toFixed(n).replace('.',locale==='en'?'.':',').replace('-','−');}
+function nrCouncil(v){var c=v&&v.council,b=c&&c.rival,j=function(x){return !!x&&nrNum(x.n)&&nrNum(x.d)&&nrNum(x.v);},l=function(x,n){return nrArr(x).length===n&&x.every(nrNum);};
+  return c&&b&&l(c.w,12)&&nrNum(c.n)&&nrNum(c.hit)&&j(b.jc)&&j(b.ja)&&l(b.mem,2)&&l(b.elo,2)&&nrArr(b.al).length===12&&b.al.every(function(x){return l(x,3);})?c:null;}
+function nrJudge(name,j,acts){var z=j.v>0?j.d/Math.sqrt(j.v):0,lead=j.n<20?t('мало событий','few events'):Math.abs(z)<1?t('поровну','even'):z>0?t('впереди Б','B leads'):t('впереди А','A leads');
+  return '<tr><td>'+name+'</td><td class="n">'+j.n+'</td><td class="n">'+nrDec(z,1)+'<small>'+lead+'</small></td><td><b>'+(!acts?'—':j.on?t('Б','B'):t('А','A'))+'</b></td></tr>';}
+function nrTeamHTML(v){var c=nrCouncil(v);if(!c)return '<p class="small mute">'+t('Данных ещё нет.','No data yet.')+'</p>';var b=c.rival;
+  return '<table><thead><tr><th>'+t('Вопрос','Question')+'</th><th class="n">'+t('Событий','Events')+'</th><th class="n">'+t('Перевес Б','Lead of B')+'</th><th>'+t('Решает','Decides')+'</th></tr></thead><tbody>'+
+    nrJudge(t('Какой сервер ответит','Which server answers'),b.jc,true)+nrJudge(t('Начинается ли сбой','Does an outage begin'),b.ja,false)+'</tbody></table>'+
+    '<p class="small mute mt8">'+t('А: настройки методов постоянные. Б: подбирает их сама. Б начнёт выбирать порядок серверов при перевесе больше 3 и не раньше 100 событий.','A: the parameters of the methods are constant. B tunes them itself. B starts to order the servers at a lead above 3 and not before 100 events.')+'</p>'+
+    '<p class="small mute">'+(c.on?t('Порядок запасных серверов: по оценке совета.','The order of the spare servers: by the score of the council.'):t('Совет выключен в настройках: порядок по скорости ответа, сети только учатся.','The council is off in the settings: the order by the speed of the answer, the nets only learn.'))+
+    ' '+t('Прогноз сбоя ничего не переключает.','The outage forecast switches nothing.')+'</p>'+nrAlarmHTML(c);}
+function nrAlarmHTML(c){var l=nrArr(c.log).filter(function(r){return !!r&&nrNum(r.t)&&typeof r.s==='string'&&nrNum(r.p)&&nrNum(r.r)&&(r.y===0||r.y===1);}).slice(-5).reverse();
+  if(!l.length)return '<p class="small mute">'+t('Потерянных проб на рабочих линиях ещё не было.','No lost probes on the working lines yet.')+'</p>';
+  return '<table><thead><tr><th>'+t('Потеряна проба','A lost probe')+'</th><th class="n">'+t('А: сбой','A: outage')+'</th><th class="n">'+t('Б: сбой','B: outage')+'</th><th>'+t('На деле','In fact')+'</th></tr></thead><tbody>'+l.map(function(r){
+    return '<tr><td>'+nrWhen(r.t)+' '+esc(evSrvName(r.s))+'</td><td class="n">'+nrPc(r.p)+'</td><td class="n">'+nrPc(r.r)+'</td><td class="'+(r.y?'nr-x':'nr-y')+'">'+(r.y?t('сбой','outage'):t('нет сбоя','no outage'))+'</td></tr>';}).join('')+'</tbody></table>';}
+function nrMethHTML(v){var c=nrCouncil(v);if(!c)return '<p class="small mute">'+t('Данных ещё нет.','No data yet.')+'</p>';var b=c.rival,row=function(n,w,m,k,mv){return '<tr><td>'+n+'</td><td class="n">'+w+'</td><td class="n">'+m+'</td><td class="n">'+k+'</td><td class="n nr-time">'+mv+'</td></tr>';};
+  return '<table><thead><tr><th>'+t('Метод = нейрон','Method = neuron')+'</th><th class="n">'+t('Вес А','Weight, A')+'</th><th class="n">'+t('Память Б','Memory, B')+'</th><th class="n">'+t('Доверие Б','Trust, B')+'</th><th class="n nr-time">'+t('Смен','Moves')+'</th></tr></thead><tbody>'+
+    NR_METH.map(function(n,i){var x=b.al[i];return row(t(n[0],n[1]),nrDec(c.w[i],2),nrDec(x[0],0)+t(' сл.',' ev.'),nrDec(x[1],1),x[2]);}).join('')+
+    '</tbody></table><p class="small mt8">'+t('Выбор сервера: помнит ответы около ','The choice of a server: remembers the answers for about ')+nrDec(b.mem[0],0)+t(' ч, шаг рейтинга Эло ',' h, the step of the Elo rating is ')+nrDec(b.elo[0],3)+t('. Настройки менялись ','. The parameters moved ')+(b.mem[1]+b.elo[1])+t(' раз.',' times.')+'</p>'+
+    '<p class="small mute">'+t('Память: на сколько прошлых случаев метод опирается. Доверие: сколько случаев нужно, чтобы метод поверил себе.','Memory: how many past events the method relies on. Trust: how many events it needs before it believes itself.')+'</p>';}
+function nrNoteHTML(v){var s=typeof ovSt==='function'&&ovSt()||{},off=s.mode&&s.mode!=='on',o=[t('Сеть из 6 нейронов только учится. Порядок запасных серверов задаёт совет методов.','The net of 6 neurons only learns. The council of methods sets the order of the spare servers.')];
   if(off)o.push(t('Сейчас «Свой VPN» не включён, поэтому сеть не учится.','«Own VPN» is not on now, so the net does not learn.'));
   if(v&&v.lab)o.push(t('Идёт испытание со сбоями: такие проверки в обучение не идут.','A fault test is running: such checks teach nothing.'));
   if(NR.fail)o.push(t('Роутер не ответил, повтор через 20 секунд.','The router did not answer, trying again in 20 seconds.'));return o.join(' ');}
@@ -71,7 +95,7 @@ function nrNow(){var r=NR.last,ph=NR.ph;if(!NR.v)return NR.fail?t('Данных 
   if(nrCalm())return nrSum(r);
   return w+(ph<0.28?t('Берёт 8 признаков сервера ','Takes 8 signs of the server ')+n+'.':ph<0.62?t('Прогноз: ответит с вероятностью ','Forecast: it answers with probability ')+nrPc(r.p[2])+t('. Правило считает ','. The rule says ')+nrPc(r.p[0])+'.':
     ph<0.72?n+(r.y?t(' ответил.',' answered.'):t(' не ответил.',' did not answer.')):r.ev==='promote'?t('Ученик оказался точнее и стал новой сетью.','The student proved more exact and became the new net.'):r.ev==='drop'||r.ev==='back'?t('Сеть уступила в сравнении, её заменили.','The net lost the comparison and was replaced.'):t('Учится: поправляет свои 61 число по этому ответу.','Learns: corrects its 61 numbers by this answer.'));}
-function nrParts(){var v=NR.v,o={note:nrNoteHTML(v)};if(v){o.facts=nrFactsHTML(v);o.duel=nrDuelHTML(v);o.sig=nrSigHTML(v);o.rec=nrRecHTML(v);}return o;}
+function nrParts(){var v=NR.v,o={note:nrNoteHTML(v)};if(v){o.facts=nrFactsHTML(v);o.duel=nrDuelHTML(v);o.sig=nrSigHTML(v);o.rec=nrRecHTML(v);o.team=nrTeamHTML(v);o.meth=nrMethHTML(v);}return o;}
 function nrSec(k,ru,en,wide){return '<section'+(wide?' class="nr-wide"':'')+'><h3>'+t(ru,en)+'</h3><div data-nr="'+k+'"></div></section>';}
 function nrPanelHTML(){nrPoll();if(!nrIsOpen())return '';var k=nrView(),facts='<div class="nr-facts" data-nr="facts"></div>',
     duel=nrSec('duel','Кто угадывает лучше','Who guesses better'),sig=nrSec('sig','Чему научилась','What it has learned'),rec=nrSec('rec','Последние проверки','The last checks',k!=='b'),
@@ -81,7 +105,7 @@ function nrPanelHTML(){nrPoll();if(!nrIsOpen())return '';var k=nrView(),facts='<
     NR_VIEWS.map(function(x){return '<button type="button" data-act="neuro" data-n="'+x[0]+'" aria-pressed="'+(x[0]===k)+'">'+t(x[1],x[2])+'</button>';}).join('')+'</span>'+
     '<button type="button" class="iconbtn" data-act="neuro" data-n="pause" aria-pressed="'+NR.pause+'">'+(NR.pause?t('Продолжить','Resume'):t('Пауза','Pause'))+'</button></div>'+
     (k==='b'?'<div class="nr-side">'+pic+'<div>'+facts+duel+'</div></div><div class="nr-grid">'+sig+rec+'</div>':(k==='c'?facts+pic:pic+facts)+'<div class="nr-grid">'+duel+sig+rec+'</div>')+
-    '<p class="small mute mt13" data-nr="note"></p>'+nrCopyHTML()+'</section>';}
+    '<div class="nr-grid">'+nrSec('team','Две команды сетей','Two teams of nets')+nrSec('meth','Что подобрала команда Б','What team B has tuned')+'</div><p class="small mute mt13" data-nr="note"></p>'+nrCopyHTML()+'</section>';}
 var NR_COPY='homensai-neuro';
 function nrCopyHTML(){return '<p class="small"><button type="button" class="btn sm" data-act="neuro" data-n="get">'+t('Скачать копию сети','Download a copy of the net')+'</button> <button type="button" class="btn sm" data-act="neuro" data-n="put">'+t('Загрузить копию','Load a copy')+'</button> <span class="mute">'+
   t('В файле только числа сети, без серверов и ключей.','The file holds only the numbers of the net, no servers, no keys.')+'</span></p>';}

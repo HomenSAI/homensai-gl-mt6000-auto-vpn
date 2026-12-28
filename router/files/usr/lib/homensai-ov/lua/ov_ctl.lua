@@ -7,6 +7,7 @@
 --   M.decide(model,st,probes,now,cfg,wan,facts) -> action, st2     M.after(st,action,ok,now,cfg,model) -> st2
 --   M.prune(st,now,cfg)  M.probe_timeout(st,tid)  M.loss(st,tid)  M.blocked_for(st,sid,now)  M.gate(s,a,now,cfg,facts,walk,later,model,tid)  M.account_of(model,tid)
 local codes=require('ov_codes')
+local Council=require('ov_council')
 local J=require('ov_judge')  -- a13-130 judge (see py)
 local H=require('ov_health')
 local I=require('ov_import')
@@ -238,6 +239,9 @@ local function st_of(st)
     if type(k)=='string' and type(v)=='table' and #v==2 and num(v[1]) and num(v[2]) then lo[k]={v[1],v[2]} end
   end
   if next(lo)~=nil then out.loss=lo end
+  local vo={}  -- a13-161: the votes of the methods (see py _st)
+  for k,v in pairs(type(st.votes)=='table' and st.votes or {}) do if type(k)=='string' and num(v) then vo[k]=v end end
+  if next(vo)~=nil then out.votes=vo end
   -- a12-72e merge: the ONE walk memory is failed_at; walk_done = only the latch of the walk-end event 159 (see py _st)
   if num(st.bridge_end) then out.bridge_end=st.bridge_end end  -- a12-95 (see py)
   if type(st.walk_done)=='string' then out.walk_done=st.walk_done end
@@ -419,10 +423,16 @@ local function rank_note(s,sid,ok,secs)  -- a12-73: after every real attempt the
   local v=seen==0 and x or (r[3]+x)/2
   s.rank[sid]={r[1]+(ok and 1 or 0),r[2]+(ok and 0 or 1),math.floor(v*100+0.5)/100}
 end
+M.LOSS_VOTE=0.02  -- a13-161 (see py)
+function M.vote_of(s,x)
+  local m,v=(s.loss or {})[x],(s.votes or {})[x] or 0
+  return Council.vote_round(v-(m and M.LOSS_VOTE*m[1] or 0))
+end
 function M.rank_order(s,cands,bad)  -- a12-73: fast first, never measured in the middle, slow last; ties keep the list order (see py)
   -- a12-112 loss: + the fresh WAN loss s.loss (>= bad % below every lesser one, LOSS_S_PER_PCT s per lost %, ties by rtt), see py
   local rk=s.rank or {}
   local lo=s.loss or {}
+  local votes=s.votes~=nil and next(s.votes)~=nil  -- a13-161 (see py)
   if not num(bad) then bad=M.CFG.loss_bad end
   local idx={}
   for i,x in ipairs(cands) do idx[x]=i end
@@ -431,17 +441,18 @@ function M.rank_order(s,cands,bad)  -- a12-73: fast first, never measured in the
     local r=rk[x]
     local sc=r and r[3] or M.RANK_UNKNOWN_S
     local m=lo[x]
-    if not m then key[x]={0,sc,L.RTT_NONE}
+    local vt=votes and -M.vote_of(s,x) or 0
+    if not m then key[x]={0,vt,sc,L.RTT_NONE}
     else
       local b=m[1]>=bad and 1 or 0
-      key[x]={b,b==1 and sc or sc+L.LOSS_S_PER_PCT*m[1],m[2]>=0 and m[2] or L.RTT_NONE}
+      key[x]={b,vt,b==1 and sc or sc+L.LOSS_S_PER_PCT*m[1],m[2]>=0 and m[2] or L.RTT_NONE}
     end
   end
   local out={}
   for i,x in ipairs(cands) do out[i]=x end
   table.sort(out,function(a,b)
     local ka,kb=key[a],key[b]
-    for j=1,3 do if ka[j]~=kb[j] then return ka[j]<kb[j] end end
+    for j=1,4 do if ka[j]~=kb[j] then return ka[j]<kb[j] end end
     return idx[a]<idx[b]
   end)
   return out
@@ -692,7 +703,13 @@ local function fresh_live(s,now,cfg)
   local w=s.warm or {}
   local ids={}
   for k in pairs(w.ok or {}) do if warm_state(s,k,now,cfg)=='live' then ids[#ids+1]=k end end
-  table.sort(ids,function(a,b) if w.ok[a]~=w.ok[b] then return w.ok[a]>w.ok[b] end return a<b end)
+  local vt={}  -- a13-161: by the votes of the methods first (see py)
+  for _,k in ipairs(ids) do vt[k]=s.votes~=nil and next(s.votes)~=nil and M.vote_of(s,k) or 0 end
+  table.sort(ids,function(a,b)
+    if vt[a]~=vt[b] then return vt[a]>vt[b] end
+    if w.ok[a]~=w.ok[b] then return w.ok[a]>w.ok[b] end
+    return a<b
+  end)
   return ids
 end
 -- blocked or cooling servers -> {sid: until}; a server the background check found dead within the window is skipped too
@@ -3374,5 +3391,6 @@ function M.decide_leave(model,st,probes,now,cfg,lanes_cfg,wan,facts,gone)
 end
 
 M._carry_held=carry_held  -- a13-155: ov_provctl (a dead reserve, the main carrier without its session)
+M._fresh_live=fresh_live
 M._st,M._walk_tried=st_of,walk_tried  -- a12-111: ov_provctl (exhausted)
 return M
