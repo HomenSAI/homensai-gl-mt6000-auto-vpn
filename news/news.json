@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-28T17:44:00Z",
+ "updated": "2026-12-29T20:21:00Z",
  "items": [
+  {
+   "id": "2026-12-29-a163-ready",
+   "kind": "ready",
+   "date": "2026-12-29T20:21:00Z",
+   "version": "2.1.0-alpha13-163",
+   "for": "<2.1.0-alpha13-163",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-163: Туннели проверяются ещё и большими пакетами (сайты не открываются, а короткая проверка проходит — теперь замечается), роутер считает пакеты мимо VPN…",
+    "en": "2.1.0-alpha13-163 is ready: Tunnels are now also checked with large packets (sites not opening while the short check passes is now noticed), the router counts packets past the VPN…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-163",
+   "until": "2027-01-12"
+  },
+  {
+   "id": "2026-12-29-a163-new",
+   "kind": "info",
+   "date": "2026-12-29T20:21:00Z",
+   "version": "2.1.0-alpha13-163",
+   "channel": "alpha",
+   "text": {
+    "ru": "Туннели проверяются ещё и большими пакетами (сайты не открываются, а короткая проверка проходит — теперь замечается), роутер считает пакеты мимо VPN, журнал на флешке больше не останавливается после 25 дней работы.…",
+    "en": "Tunnels are now also checked with large packets (sites not opening while the short check passes is now noticed), the router counts packets past the VPN, and the USB journal no longer stops after 25 days of uptime.…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-163",
+   "until": "2027-01-12"
+  },
   {
    "id": "2026-12-28-a161-ready",
    "kind": "ready",
@@ -243,33 +270,6 @@
     "en": "Release 2.1.0-alpha13-145 (signed): when no site opens through the tunnel for 30 seconds (e.g. 70 % loss) the router moves to the next live server by itself; fixed the return to a live main server after the backup provider died.…"
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-145",
-   "until": "2027-01-03"
-  },
-  {
-   "id": "2026-12-20-a144-ready",
-   "kind": "ready",
-   "date": "2026-12-20T11:56:00Z",
-   "version": "2.1.0-alpha13-144",
-   "for": "<2.1.0-alpha13-144",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-144: Выпуск 2.1.0-alpha13-144 (подписан): честный статус резервного провайдера при потерях, выключенные серверы WireGuard видны как выключенные, переключение владельцем при блокировке за 4–5 с…",
-    "en": "2.1.0-alpha13-144 is ready: Release 2.1.0-alpha13-144 (signed): honest backup-provider status under loss, switched-off WireGuard servers shown as switched off, owner switch while blocked in 4–5 s, pair server block about 45 s.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-144",
-   "until": "2027-01-03"
-  },
-  {
-   "id": "2026-12-20-a144-new",
-   "kind": "info",
-   "date": "2026-12-20T11:56:00Z",
-   "version": "2.1.0-alpha13-144",
-   "channel": "alpha",
-   "text": {
-    "ru": "Выпуск 2.1.0-alpha13-144 (подписан): честный статус резервного провайдера при потерях, выключенные серверы WireGuard видны как выключенные, переключение владельцем при блокировке за 4–5 с, блок сервера пары около 45 с. Подписанный пакет.",
-    "en": "Release 2.1.0-alpha13-144 (signed): honest backup-provider status under loss, switched-off WireGuard servers shown as switched off, owner switch while blocked in 4–5 s, pair server block about 45 s. Signed package."
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-144",
    "until": "2027-01-03"
   }
  ]
