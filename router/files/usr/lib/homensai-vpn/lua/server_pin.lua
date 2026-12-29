@@ -20,6 +20,7 @@
 -- run as a command (/usr/sbin/homensai-vpn-server-key), not when required by a test or a module
 local MAIN=arg and type(arg[0])=='string' and (arg[0]=='server_pin.lua' or string.find(arg[0],'/server_pin%.lua$')~=nil)
 if MAIN then package.path=(string.match(arg[0],'^(.*)/[^/]*$') or '.')..'/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local NULL=canon.null
 

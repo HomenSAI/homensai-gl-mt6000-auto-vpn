@@ -12,6 +12,7 @@
 -- lock(fn, directory) (blocking control lock of a directory), send(config, text) (raises a delivery error),
 -- sha256(text), uuid(), allow(key, interval, now).
 if arg and arg[0] and string.find(arg[0],'telegram%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 
 local M={}

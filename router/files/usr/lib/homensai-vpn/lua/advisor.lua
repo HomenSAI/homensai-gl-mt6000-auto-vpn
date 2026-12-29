@@ -5,6 +5,7 @@
 -- docs/architecture/NETWORK-ADVISOR-2026-11-04.ru.md.
 -- `lua advisor.lua run` is the nightly job the monitor starts under nice -n 19.
 if arg and arg[0] and string.find(arg[0],'advisor%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local CM=require('channel_model')
 local J=require('netjournal')

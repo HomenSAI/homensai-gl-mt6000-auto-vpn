@@ -16,6 +16,7 @@
 -- route_binding(logical), route_get(address,mark)->decoded json, curl_start(argv)->handle,
 -- curl_poll(handle)->nil|{exit=,out=}, curl_kill(handle), zero_file(size)->path, hires().
 if arg and arg[0] and string.find(arg[0],'speed%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local pause=require('speed_pause')
 

@@ -9,6 +9,7 @@
 -- compare histories, reliability, scan_control. server_endpoint: server_endpoint.lua (cached per tunnel epoch). system_readiness: readiness.lua (refreshed every READINESS_REFRESH s).
 -- Speed test and Telegram reports (plan item 7): speed.lua, speed_pause.lua, telegram.lua (see their headers).
 if arg and arg[0] and string.find(arg[0],'monitor%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local probe=require('probe')
 local accounting=require('accounting')

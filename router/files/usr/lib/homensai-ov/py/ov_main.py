@@ -70,6 +70,7 @@ import ov_health  # noqa: E402
 import ov_import  # noqa: E402
 import ov_journal  # noqa: E402
 import ov_judge  # noqa: E402  (a13-130 judge)
+import ov_watch  # noqa: E402  (a13-162: the big packet check, the LAN past the tunnels)
 import ov_online  # noqa: E402  (a13-137 stage 5: the readiness map «интернет всегда»)
 import ov_kernel  # noqa: E402
 import ov_lanes  # noqa: E402
@@ -4009,9 +4010,10 @@ class App:
                  'copies': {k: v for k, v in self._usb_pend.items()}, 'state': ''.join(self._usb_stl[:k])}
         try:
             ok = self._usb_spool(batch)
-        except (OSError, ValueError, TypeError):  # matrix M-029: a full tmpfs - the lines are counted as lost, never silently
+        except (OSError, ValueError, TypeError) as e:  # matrix M-029: a full tmpfs - the lines are counted as lost, never silently
             ok = False
             self._usb_buf['lost'] += max(1, len(self._usb_buf['lines']) + len(self._usb_hist['lines']))
+            self.usb_internal('flush', e)  # a13-162: never silent
         if ok:
             self._usb_stl = self._usb_stl[k:]
             self._usb_copied.update(self._usb_pend)
@@ -4150,6 +4152,13 @@ class App:
         # own probes: the EWMA RTT in whole ms, the share of failed probes in its window in %) - Telegram's report reads them here
         if isinstance(self._bt, dict):
             core['bt'] = self._bt
+        core['bypass'] = self.__dict__.get('_wbp_n')  # a13-162: LAN packets past the tunnels (None = not counted)
+        if core['bypass'] is None:
+            del core['bypass']
+        wb = self.__dict__.get('_wb')
+        ex = ov_watch.exits(wb['book']) if wb else {}
+        if ex:
+            core['exit'] = ex  # a13-162: the country each carrier leaves from, as the site itself saw it
         q = {}
         stats = ctl.get('stats') if isinstance(ctl.get('stats'), dict) else {}
         for tid in sorted(k for k in stats if isinstance(k, str)):
@@ -10266,6 +10275,21 @@ class App:
                                      {c.get('active') for c in model['channels']}, pair_reserves)
         except Exception as e:  # noqa: BLE001 - trio R4 (Nano D2): like the Lua pcall, the judge never breaks the tick
             self._event('judge %s' % type(e).__name__)
+        try:  # a13-162: a carrier that loses large packets is dead, whatever its ping says; never breaks the tick
+            srv = {t['id']: t.get('active') for t in model.get('tunnels') or [] if isinstance(t, dict) and t.get('id')}
+            scope = {}  # tunnel -> its channel (the pair's before a lane's)
+            for c in sorted(model['channels'], key=lambda c: c['role'] != 'pair'):
+                for tid in list(c.get('members') or []) + list(ov_model.reserve_up(c)):
+                    scope.setdefault(tid, c['id'])
+            witems, seen = list(items), {x[0] for x in items}
+            for tid, dev in sorted(ov_mode.alive_devs(self._ovcheck).items()):  # the OpenVPN members with a live device too
+                if tid not in seen:
+                    witems.append((tid, dev, None, None))
+                    srv[tid] = self.online_ovpn_idn(tid, dev)
+            probes = self.watch_big(probes, witems, {c.get('active') for c in model['channels']}, srv, scope, now,
+                                    raw.get('wan') == 'down')
+        except Exception as e:  # noqa: BLE001
+            self._event('watch %s' % type(e).__name__)
         try:  # a13-137 stage 5: the readiness map - every probe stamped (a LAN move only onto a fresh «yes»); never breaks the tick
             probes = self.online_tick(probes, items, kpeers, now, raw.get('wan') == 'down', {c.get('active') for c in model['channels']},
                                       ov_mode.alive_devs(self._ovcheck), model, st)
@@ -11273,6 +11297,106 @@ class App:
         if not isinstance(kp, dict):
             return None
         return kp.get('idn') if kp.get('idn') is not None else kp.get('pub')
+
+    def watch_big(self, probes, items, carriers, srv, scope, now, wan_down):
+        """a13-162: the big packet check (ov_watch) of every carrier whose ping answers, and of every tunnel already found losing large
+        packets (else a tunnel the LAN left would look healthy again at once); a confirmed loss turns its probe into a dead one.
+        -> the probes (a copy when changed)"""
+        wb = self.__dict__.get('_wb')
+        if wb is None or wan_down:  # a check across a WAN outage proves nothing
+            for job in ((wb or {}).get('job') or {}).values():
+                self._watch_drop(job['path'])
+            wb = self._wb = {'book': {}, 'job': {}}
+            if wan_down:
+                return probes
+        book, job = wb['book'], wb['job']
+        for tid, j in sorted(job.items()):  # in the Lua twin's order
+            try:
+                with open(j['path']) as f:
+                    text = f.read()
+            except OSError:
+                if now - j['start'] > ov_watch.BIG_TMO + 12 or now < j['start']:
+                    self._watch_drop(j['path'])
+                    del job[tid]
+                continue
+            self._watch_drop(j['path'])
+            del job[tid]
+            if j['key'] == srv.get(tid):
+                act = ov_watch.step(book, scope.get(tid, tid), tid, j['key'], ov_watch.parse(text), now)
+                if act == 'lost':
+                    self.probe_note(C('OWN-BIG-PACKET-LOST'), [['tunnel', tid], ['server', j['key']]])
+                elif act == 'path':
+                    self.probe_note(C('OWN-BIG-PACKET-PATH'), [['tunnel', tid], ['minutes', ov_watch.SUSPEND // 60]])
+        out = dict(probes)
+        for tid, dev, _tmo, targets in items:
+            p, key, sc = out.get(tid), srv.get(tid), scope.get(tid, tid)
+            if not isinstance(key, str) or not isinstance(p, dict) or p.get('ok') is not True:
+                continue
+            st = book.setdefault('tun', {}).get(tid)
+            wanted = bool(st and (st.get('bad') or st.get('watch')))  # found losing large packets, or the server after such a one
+            if st and st.get('key') != key:
+                st['loc'] = None  # the country of another server says nothing now
+            if (tid in carriers or wanted) and tid not in job and not ov_watch.suspended(book, sc, now) and ov_watch.due(st, key, now):
+                if not st or st.get('key') != key:
+                    st = book['tun'][tid] = ov_watch.fresh(st, key)
+                st['turn'] = st.get('turn', 0) + 1
+                path = self.judge_spawn('big-' + tid, ov_watch.script(dev, targets, st.get('ask') or 1, st['turn'] - 1))
+                if path is not None:
+                    st['t'] = now
+                    job[tid] = {'key': key, 'start': now, 'path': path}
+            if ov_watch.lost(book, sc, tid, key, now):
+                q = dict(p, ok=False, judged='dead')
+                q.pop('passive', None)
+                q.pop('nocap', None)
+                out[tid] = q
+        return out
+
+    def _watch_drop(self, path):
+        """the files of a finished or abandoned check; a result that is not there yet is swept by judge_collect (_jlate)"""
+        gone = True
+        try:
+            os.remove(path)
+        except OSError:
+            gone = False
+        if gone:
+            try:
+                os.remove(path + '.tmp')
+            except OSError:
+                pass
+        else:  # the child may still run: its .tmp stays, so that the result appears and the sweep removes it
+            self.__dict__.setdefault('_jlate', []).append(path)
+
+    def watch_table_drop(self):
+        self.ctx.run(['nft', 'delete', 'table', 'inet', ov_watch.NFT_TABLE], timeout=5)
+        self._wbp_n = self._wbp_last = self._wbp_txt = None
+
+    def watch_bypass(self, now):
+        """a13-162: the LAN packets that leave past the tunnels: the counting table while the mode is on, removed when it is not"""
+        last_t = self.__dict__.get('_wbp_t')
+        if last_t is not None and 0 <= now - last_t < ov_watch.BYPASS_EVERY:
+            return
+        self._wbp_t = now
+        rc, out, _e = self.ctx.run(['nft', 'list', 'table', 'inet', ov_watch.NFT_TABLE], timeout=5)
+        if self.mode() != 'on':
+            if rc == 0:
+                self.watch_table_drop()
+            return
+        pl = self.net_plan()  # the LAN-side networks routed into the tunnels; a local / direct device is a way out the owner chose
+        text = ov_watch.nft_setup([ov_import.LAN] + list(pl['carry']),
+                                  list(pl['direct']) + list(self.settings.get('local_ifaces') or []))
+        n = ov_watch.nft_count(out) if rc == 0 and self.__dict__.get('_wbp_txt') == text else None
+        if n is None:  # no table, a changed set of networks, or a table left by an earlier process
+            ok = self.ctx.run(['nft', '-f', '/dev/stdin'], stdin=text, timeout=5)[0] == 0
+            self._wbp_n = None
+            self._wbp_last = 0 if ok else None  # a new table counts from zero: its first reading is news too
+            self._wbp_txt = text if ok else None
+            return
+        self._wbp_n = n
+        last, said = self.__dict__.get('_wbp_last'), self.__dict__.get('_wbp_said')
+        if last is not None and n > last and (said is None or now - said >= ov_watch.BYPASS_SAY or now < said):
+            self._wbp_said = now
+            self.probe_note(C('OWN-BYPASS-SEEN'), [['packets', n - last]])
+        self._wbp_last = n
 
     def judge_start(self, tid, dev, key, now, slot='main', targets=None):
         """the six-site check of one tunnel in the background: <ram>/judge.<tid> when done (sh -s: the script on stdin)"""
@@ -12403,6 +12527,10 @@ class App:
             self.usb_tick()  # a12-107 usb: outside the lock; never raises
             self.glog_tick()  # a12-111 glog: the flash writer of the state journal (started / watched; never raises)
             self.wear_tick()  # a12-111 wear: the flash wear counters, at most once per hour (never raises)
+            try:
+                self.watch_bypass(self.ctx.clock())  # a13-162
+            except Exception as e:  # noqa: BLE001 - counting never breaks the daemon
+                self._event('watch-bypass %s' % type(e).__name__)
             if self.ctx.clock() - (self._nrel_t if self._nrel_t is not None else -1e9) >= 30:  # a12-110: the held Telegram notices
                 self._nrel_t = self.ctx.clock()
                 try:
@@ -12423,6 +12551,7 @@ class App:
             self.ctx.sleep(max(rest, 0.5))
         self.core_publish()  # a12-111 stick week 2: the last snapshot - the loss recorder closes its episodes (the LAN went to GL)
         self.ovpn_down()  # Nano 5199b7f6 X1: the mode went off elsewhere (restore command): our children go with us
+        self.watch_table_drop()  # a13-162
         try:  # a12-107 usb: the last batch into the RAM spool (the writer drains it; never the stick here, never a delay - critic H-1)
             self._usb_last = None
             self.usb_flush_all(self.ctx.clock())
@@ -13466,7 +13595,8 @@ class App:
         """Every object of ours, blind (any may be gone already: errors are ignored): the nft table, the nat chains, our rules,
         tables and links."""
         # a12-105 (Nano -104 HIGH): every rule with its full spec (ov_plan.rule_del) - a foreign rule at the same priority is never touched
-        cmds = [['nft', 'delete', 'table', 'inet', ov_plan.NFT_TABLE], list(ov_plan.IPT_REMOVE),  # a72c B7: also the nat chains
+        cmds = [['nft', 'delete', 'table', 'inet', ov_plan.NFT_TABLE], ['nft', 'delete', 'table', 'inet', ov_watch.NFT_TABLE],
+                list(ov_plan.IPT_REMOVE),  # a72c B7: also the nat chains
                 ov_plan.suppress_rule_del()]
         for c in model.get('channels', []):
             cmds += [ov_plan.channel_rule_del(c), ['ip', 'route', 'flush', 'table', str(c['table'])]]

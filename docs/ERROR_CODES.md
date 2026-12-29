@@ -26130,3 +26130,45 @@ DNS роутера снова отвечает после перезапуска
 **Что делать:** Ничего делать не нужно, это обычное событие.
 
 **Action:** Nothing to do, this is a normal event.
+
+## OWN-BIG-PACKET-LOST
+
+Через этот сервер не проходят большие пакеты / Large packets do not pass through this server
+
+**База ошибок / Error database:** [VPN-OWN-717](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-717) · Цифровой код / Numeric code 005-015-717
+
+**RU:** Через этот сервер не проходят большие пакеты: короткие проверки проходят, а сайты у вас не открываются. Модуль считает сервер нерабочим и переходит на другой.
+
+**EN:** Large packets do not pass through this server: short checks pass while your sites do not open. The module treats the server as not working and moves to another one.
+
+**Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
+
+**Action:** Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».
+
+## OWN-BIG-PACKET-PATH
+
+Большие пакеты не проходят уже и через другой сервер / Large packets do not pass through a second server either
+
+**База ошибок / Error database:** [VPN-OWN-718](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-718) · Цифровой код / Numeric code 005-015-718
+
+**RU:** Большие пакеты не проходят уже и через другой сервер: похоже, дело в линии провайдера, а не в сервере. Проверка приостановлена на полчаса, серверы из-за этого не меняются.
+
+**EN:** Large packets do not pass through a second server either: the line of the provider looks to be the cause, not the server. The check pauses for half an hour and no server is changed for it.
+
+**Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
+
+**Action:** Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».
+
+## OWN-BYPASS-SEEN
+
+Пакеты из вашей сети вышли напрямую к провайдеру, мимо туннелей «Своего VPN» / Packets of your network left straight to the provider, past the tunnels of «Own VPN»
+
+**База ошибок / Error database:** [VPN-OWN-719](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-719) · Цифровой код / Numeric code 005-015-719
+
+**RU:** Пакеты из вашей сети вышли напрямую к провайдеру, мимо туннелей «Своего VPN» (поле packets - сколько). Это бывает при устройствах, исключённых из VPN. Если таких нет, сообщите разработчику и пришлите журнал.
+
+**EN:** Packets of your network left straight to the provider, past the tunnels of «Own VPN» (the field packets says how many). It happens with devices excluded from the VPN. If you have none, tell the developer and send the journal.
+
+**Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
+
+**Action:** Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».

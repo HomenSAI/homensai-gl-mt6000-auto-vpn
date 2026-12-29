@@ -1376,6 +1376,15 @@ M.ROWS={
 {"VPN-OWN-716","OWN-CORE-CHECK","info",  -- a13-152 (owner 23.12; see py)
   "Две строки состояния противоречат друг другу (поле rules называет какие). VPN работает как прежде: ошибка в показе, не в защите. Если запись повторяется, пришлите файл журнала.",
   "Two lines of the state contradict each other (the field rules names them). The VPN works as before: the fault is in what is shown, not in the protection. If the record repeats, send the journal file."},
+ {"VPN-OWN-717","OWN-BIG-PACKET-LOST","temp",
+  "Через этот сервер не проходят большие пакеты: короткие проверки проходят, а сайты у вас не открываются. Модуль считает сервер нерабочим и переходит на другой.",
+  "Large packets do not pass through this server: short checks pass while your sites do not open. The module treats the server as not working and moves to another one."},
+ {"VPN-OWN-718","OWN-BIG-PACKET-PATH","temp",
+  "Большие пакеты не проходят уже и через другой сервер: похоже, дело в линии провайдера, а не в сервере. Проверка приостановлена на полчаса, серверы из-за этого не меняются.",
+  "Large packets do not pass through a second server either: the line of the provider looks to be the cause, not the server. The check pauses for half an hour and no server is changed for it."},
+ {"VPN-OWN-719","OWN-BYPASS-SEEN","temp",
+  "Пакеты из вашей сети вышли напрямую к провайдеру, мимо туннелей «Своего VPN» (поле packets - сколько). Это бывает при устройствах, исключённых из VPN. Если таких нет, сообщите разработчику и пришлите журнал.",
+  "Packets of your network left straight to the provider, past the tunnels of «Own VPN» (the field packets says how many). It happens with devices excluded from the VPN. If you have none, tell the developer and send the journal."},
 }
 M.CODES={}
 M.BY_KEY={}

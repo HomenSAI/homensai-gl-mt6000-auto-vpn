@@ -4,6 +4,7 @@
 -- same codes:  lua ov_main.lua --conf DIR --ram DIR <import|enable|early|boot|daemon|tick|server|switch|resume|restore|status|prove|restart|mode|start|rpc>
 local here=string.match(arg and arg[0] or '','^(.*)/[^/]*$') or '.'
 package.path=here..'/?.lua;'..package.path
+pcall(require,'ov_fmt')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local json=require('cjson')
 local codes=require('ov_codes')
 local Ctl=require('ov_ctl')
@@ -12,6 +13,7 @@ local E=require('ov_exec')
 local G=require('ov_gate')
 local H=require('ov_health')
 local Judge=require('ov_judge')  -- a13-130 judge (see py)
+local W=require('ov_watch')  -- a13-162: the big packet check, the LAN past the tunnels (see py)
 local OL=require('ov_online')  -- a13-137 stage 5: the readiness map «интернет всегда» (see py)
 local I=require('ov_import')
 local J=require('ov_journal')
@@ -2982,7 +2984,10 @@ function App:usb_flush(now,force)  -- the daemon's batch into the RAM spool (nev
   while k<#self.usb_stl and (k==0 or size+#self.usb_stl[k+1]<=UB.STATE_PART) do k=k+1;size=size+#self.usb_stl[k] end
   local stl=table.concat(self.usb_stl,'',1,k)
   local ok,r=pcall(App.usb_spool,self,{ev=table.concat(self.usb_buf.lines),hist=table.concat(self.usb_hbuf.lines),copies=cp,state=stl})
-  if not ok then self.usb_buf.lost=self.usb_buf.lost+math.max(1,#self.usb_buf.lines+#self.usb_hbuf.lines) end  -- M-029 (see py)
+  if not ok then
+    self.usb_buf.lost=self.usb_buf.lost+math.max(1,#self.usb_buf.lines+#self.usb_hbuf.lines)  -- M-029 (see py)
+    self:usb_internal('flush',r)  -- a13-162: never silent (MT6000 28.12: every batch failed for 21 h and nothing said so)
+  end
   ok=ok and r==true
   if ok then
     local left={}
@@ -3109,6 +3114,9 @@ function App:core_build(now)
     load=proc_first('/proc/loadavg'),mem=proc_first('/proc/meminfo','MemAvailable')}
   -- a12-108 tg: the boot timeline and the probe quality of every tunnel (see py core_build)
   if type(self.bt)=='table' then core.bt=self.bt end
+  core.bypass=self.wbp_n  -- a13-162: LAN packets past the tunnels since the counter was set up (nil = not counted)
+  local ex=self.wb~=nil and W.exits(self.wb.book) or {}
+  if next(ex)~=nil then core.exit=ex end  -- a13-162: the country each carrier leaves from, as the site itself saw it
   local q={}
   local stats=type(ctl.stats)=='table' and ctl.stats or {}
   local tids={}
@@ -6973,6 +6981,102 @@ function App:judge_tick(probes,items,info,kpeers,now,wan_down,carriers,pair_rese
   return out
 end
 
+-- a13-162: the big packet check of every carrier (see py watch_big)
+function App:watch_big(probes,items,carriers,srv,scope,now,wan_down)
+  if self.wb==nil or wan_down then
+    for _,job in pairs((self.wb or {}).job or {}) do self:watch_drop(job.path) end
+    self.wb={book={},job={}}
+    if wan_down then return probes end
+  end
+  local book,job=self.wb.book,self.wb.job
+  local done={}
+  for tid in pairs(job) do done[#done+1]=tid end
+  table.sort(done)
+  for _,tid in ipairs(done) do
+    local j=job[tid]
+    local text=E.read_file(j.path)
+    if text~=nil then
+      self:watch_drop(j.path);job[tid]=nil
+      if j.key==srv[tid] then
+        local act=W.step(book,scope[tid] or tid,tid,j.key,W.parse(text),now)
+        if act=='lost' then self:probe_note(C('OWN-BIG-PACKET-LOST'),{{'tunnel',tid},{'server',j.key}})
+        elseif act=='path' then self:probe_note(C('OWN-BIG-PACKET-PATH'),{{'tunnel',tid},{'minutes',math.floor(W.SUSPEND/60)}}) end
+      end
+    elseif now-j.start>W.BIG_TMO+12 or now<j.start then
+      self:watch_drop(j.path);job[tid]=nil
+    end
+  end
+  local out={}
+  for k,v in pairs(probes) do out[k]=v end
+  for _,it in ipairs(items) do
+    local tid,dev=it[1],it[2]
+    local p,key,sc=out[tid],srv[tid],scope[tid] or tid
+    if type(key)=='string' and type(p)=='table' and p.ok==true then
+      book.tun=book.tun or {}
+      local st=book.tun[tid]
+      local wanted=st~=nil and (st.bad==true or st.watch==true)  -- see py
+      if st~=nil and st.key~=key then st.loc=nil end
+      if (carriers[tid] or wanted) and job[tid]==nil and not W.suspended({['until']=book['until']},sc,now) and W.due(st,key,now) then
+        if st==nil or st.key~=key then st=W.fresh(st,key);book.tun[tid]=st end
+        st.turn=(st.turn or 0)+1
+        local path=self:judge_spawn('big-'..tid,W.script(dev,it[4],st.ask or 1,st.turn-1))
+        if path~=nil then st.t=now;job[tid]={key=key,start=now,path=path} end
+      end
+      if W.lost(book,sc,tid,key,now) then
+        local q=jcopy(p);q.ok=false;q.judged='dead';q.passive=nil;q.nocap=nil;out[tid]=q
+      end
+    end
+  end
+  return out
+end
+
+function App:watch_drop(path)  -- see py _watch_drop
+  if os.remove(path) then os.remove(path..'.tmp');return end
+  self.jlate=self.jlate or {};self.jlate[#self.jlate+1]=path  -- the child may still run: its .tmp stays (see py)
+end
+
+function App:watch_bypass_safe(now)  -- counting never breaks the daemon; its failure is said, not swallowed
+  local okb,err=pcall(self.watch_bypass,self,now)
+  if not okb then pcall(self.event,self,'watch-bypass '..tostring(err)) end
+end
+
+function App:watch_table_drop()
+  self.ctx:run({'nft','delete','table','inet',W.NFT_TABLE},nil,nil,5)
+  self.wbp_n,self.wbp_last,self.wbp_txt=nil,nil,nil
+end
+
+-- a13-162: the LAN packets that leave past the tunnels (see py watch_bypass)
+function App:watch_bypass(now)
+  if now-(self.wbp_t or -1e9)<W.BYPASS_EVERY and now>=(self.wbp_t or 0) then return end
+  self.wbp_t=now
+  local list={'nft','list','table','inet',W.NFT_TABLE}
+  local rc,out=self.ctx:run(list,nil,nil,5)
+  if self:mode()~='on' then
+    if rc==0 then self:watch_table_drop() end
+    return
+  end
+  local pl=self:net_plan()
+  local ins,keep={I.LAN},{}
+  for _,x in ipairs(pl.carry or {}) do ins[#ins+1]=x end
+  for _,x in ipairs(pl.direct or {}) do keep[#keep+1]=x end
+  for _,x in ipairs(self.settings.local_ifaces or {}) do keep[#keep+1]=x end
+  local text=W.nft_setup(ins,keep)
+  local n=nil
+  if rc==0 and self.wbp_txt==text then n=W.nft_count(out) end
+  if n==nil then
+    local okrc=self.ctx:run({'nft','-f','/dev/stdin'},text,nil,5)==0  -- the router has no /dev/stdin and nft 0.9.6 reads '-' from it: E.STDIN_REF is replaced by a file
+    self.wbp_n=nil
+    if okrc then self.wbp_last,self.wbp_txt=0,text else self.wbp_last,self.wbp_txt=nil,nil end  -- see py
+    return
+  end
+  self.wbp_n=n
+  if self.wbp_last~=nil and n>self.wbp_last and (self.wbp_said==nil or now-self.wbp_said>=W.BYPASS_SAY or now<self.wbp_said) then
+    self.wbp_said=now
+    self:probe_note(C('OWN-BYPASS-SEEN'),{{'packets',n-self.wbp_last}})
+  end
+  self.wbp_last=n
+end
+
 function App.judge_idn(t,s,st)  -- a13-137 C8: peer key + server + endpoint + connection generation (see py judge_idn)
   local function rs(d)
     local v=type(d)=='table' and type(d.restarts)=='table' and d.restarts[t.id] or nil
@@ -9880,6 +9984,27 @@ function App:cmd_tick()
     for _,c in ipairs(model.channels or {}) do if c.active then carriers[c.active]=true end end
     local okj,res=pcall(function() return self:judge_tick(probes,items,info,kpeers,now,raw.wan=='down',carriers,pair_reserves) end)
     if okj and type(res)=='table' then probes=res else self:event('judge '..tostring(res)) end
+    local okw,wres=pcall(function()  -- a13-162 (see py)
+      local srv,scope,witems,seen={},{},{},{}
+      for _,t in ipairs(model.tunnels or {}) do if type(t)=='table' and t.id then srv[t.id]=t.active end end
+      for pass=1,2 do
+        for _,c in ipairs(model.channels or {}) do
+          if (c.role=='pair')==(pass==1) then
+            for _,list in ipairs({c.members or {},Mo.reserve_up(c)}) do
+              for _,tid in ipairs(list) do scope[tid]=scope[tid] or c.id end
+            end
+          end
+        end
+      end
+      for _,it in ipairs(items) do witems[#witems+1]=it;seen[it[1]]=true end
+      local alive=Mode.alive_devs(self.ovcheck)
+      local ids={}
+      for tid in pairs(alive) do if not seen[tid] then ids[#ids+1]=tid end end
+      table.sort(ids)
+      for _,tid in ipairs(ids) do witems[#witems+1]={tid,alive[tid]};srv[tid]=self:online_ovpn_idn(tid,alive[tid]) end
+      return self:watch_big(probes,witems,carriers,srv,scope,now,raw.wan=='down')
+    end)
+    if okw and type(wres)=='table' then probes=wres else self:event('watch '..tostring(wres)) end
     local oko,ores=pcall(function() return self:online_tick(probes,items,kpeers,now,raw.wan=='down',carriers,Mode.alive_devs(self.ovcheck),model,st) end)
     if oko and type(ores)=='table' then probes=ores else  -- a13-137 stage 5: no map = no move (see py)
       self:event('online '..tostring(ores))
@@ -11045,6 +11170,7 @@ function App:cmd_daemon()
     self:usb_tick()  -- a12-107 usb: outside the lock; never raises
     self:glog_tick()  -- a12-111 glog: the flash writer of the state journal (see py)
     self:wear_tick()  -- a12-111 wear: the flash wear counters, at most once per hour (see py)
+    self:watch_bypass_safe(self.ctx:clock())  -- a13-162 (see py)
     if self.ctx:clock()-(self.nrel_t or -1e9)>=30 then  -- a12-110: the held Telegram notices (see py)
       self.nrel_t=self.ctx:clock()
       pcall(self.notice_release,self)
@@ -11063,6 +11189,7 @@ function App:cmd_daemon()
   end
   self:core_publish()  -- a12-111 stick week 2: the last snapshot - the loss recorder closes its episodes (see py)
   self:ovpn_down()  -- Nano 5199b7f6 X1: the mode went off elsewhere: our children go with us
+  self:watch_table_drop()  -- a13-162
   self.usb_last=nil  -- a12-107 usb: the last batch into the RAM spool (the writer drains it; never the stick here - critic H-1)
   pcall(App.usb_flush_all,self,self.ctx:clock())
   self:daemon_retire()  -- a12-105 G-07: the return to GL completed - the service leaves procd with the daemon (see py)
@@ -12046,7 +12173,7 @@ function App:orphan_release(by)
 end
 function App:remove_ours(model)  -- every object of ours, blind (any may be gone already: errors ignored)
   -- a12-105 (Nano -104 HIGH): every rule with its full spec (P.rule_del) - a foreign rule at the same priority is never touched
-  local cmds={{'nft','delete','table','inet',P.NFT_TABLE},P.IPT_REMOVE,P.suppress_rule_del()}  -- a72c B7: also the nat chains
+  local cmds={{'nft','delete','table','inet',P.NFT_TABLE},{'nft','delete','table','inet',W.NFT_TABLE},P.IPT_REMOVE,P.suppress_rule_del()}  -- a72c B7: also the nat chains
   for _,c in ipairs(model.channels or {}) do
     cmds[#cmds+1]=P.channel_rule_del(c)
     cmds[#cmds+1]={'ip','route','flush','table',tostring(c.table)}

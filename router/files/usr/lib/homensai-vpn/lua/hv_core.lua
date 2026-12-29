@@ -50,6 +50,7 @@
 -- finishes its pass and runs auto.shutdown(), as `auto.lua daemon` did after uloop.run()); term_timeout 300.
 local here=(arg and arg[0] and string.match(arg[0],'^(.*)/[^/]*$'))
 if here then package.path=here..'/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 
 local guard_loop=require('loop_guard')  -- before the coroutine-safe pcall replaces the global one
 

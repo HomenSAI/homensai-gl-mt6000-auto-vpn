@@ -9,6 +9,7 @@
 -- (boot_id) and for at most LIMIT s of uptime after its last write; anything else is stale: it blocks nothing, the page
 -- shows MAINTENANCE-INTERRUPTED and the service start (`lua maintenance.lua clear-stale`, init.d) moves it into
 -- upgrade-result.json.
+pcall(require,'fmt_safe')  -- a13-162: string.format safe past int32 (uptime over 24.85 days)
 local canon=require('canon')
 local NULL=canon.null
 

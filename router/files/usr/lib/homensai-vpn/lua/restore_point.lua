@@ -13,6 +13,7 @@
 -- restore_apply - ownership, staging, the owner's Stop, the journal, Telegram, sysupgrade -r and the reboot - is answered
 -- by agent.py only (restore_point.apply), like writer_clear.
 if arg and arg[0] and string.find(arg[0],'restore_point%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local NULL=canon.null
 

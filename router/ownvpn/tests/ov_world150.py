@@ -282,7 +282,8 @@ def make(w, conf, ram, settings):
 
     def run(argv, stdin=None, timeout=None, max_out=None):
         if list(argv) == ['sh', '-s']:
-            w.check(stdin)
+            if 'X-Pad:' not in str(stdin or ''):  # a13-162: the big packet check is not a site check of this world (test_ov_fix162 has its own)
+                w.check(stdin)
             return 0, '', ''
         return run0(argv, stdin, timeout, max_out)
     app.ctx.run = run

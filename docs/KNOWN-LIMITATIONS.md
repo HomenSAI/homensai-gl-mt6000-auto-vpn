@@ -516,3 +516,10 @@ VPN module that runs all tunnels itself after boot (nothing is handed to GL).
 - **Why it is not fixed now:** (a) and (b) are older than 155 and change how attempts are counted for every channel; in (c) the line works; (d) was found by reading the code, no router has shown it.
 - **What the product does now:** on none of these paths does the network leave outside the VPN.
 - **★ For developers:** `py/ov_ctl.py` (after, start_pending, _async_action, _recover_pick, decide_lanes / lmove).
+
+## L-33 · What the big packet check sees (162, 29.12)
+- **Codes:** OWN-BIG-PACKET-LOST · VPN-OWN-717 · 005-015-717; OWN-BIG-PACKET-PATH · VPN-OWN-718 · 005-015-718.
+- **Seen:** large packets lost on the way OUT of the router (the fault of the matrix: mtu_blackhole).
+- **Not seen:** large packets lost only on the way IN - the usual HTTPS requests of the check fail too, the round is «unknown» and this
+  check does not reject the server.
+- **Depends on:** HTTPS to 1.0.0.1 and 9.9.9.9 (or the tunnel's own two targets). When they cannot be reached, the check says nothing.

@@ -4,6 +4,7 @@
 -- runs ONLY inside the takeover window. RAM only, gated (default OFF: nothing written, no behaviour change), bounded, one JSON export
 -- per boot. Python twin: takeover_journal.py (same constants, file formats and export shape; read its header for the rules).
 -- The monotonic clock here is /proc/uptime (10 ms resolution). Never raises.
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local M={}
 M.DIR='/tmp/homensai-vpn-takeover'
 M.FLAG_RAM='/tmp/homensai-vpn-takeover.on'

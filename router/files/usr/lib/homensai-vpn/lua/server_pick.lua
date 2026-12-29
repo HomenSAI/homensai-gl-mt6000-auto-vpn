@@ -26,6 +26,7 @@
 --            (rebind()), waits for the tunnel (CONNECT_WAIT), verifies it through the tunnel and rolls back on failure.
 -- Every measurement and switch is gated by the owner switch; with it off the block lists the candidates only.
 if arg and arg[0] and string.find(arg[0],'server_pick%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 
 local M={}

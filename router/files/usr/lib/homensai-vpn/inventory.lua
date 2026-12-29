@@ -5,6 +5,7 @@ local json=require('cjson')
 do
   local here=(debug.getinfo(1,'S').source or ''):match('^@(.*)/[^/]*$')
   if here and not package.path:find(here..'/lua/?.lua',1,true) then package.path=here..'/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 end
 -- BH2-01/02 (bug hunt 07.11.2026): every numeric option is read by one strict finite parser. Lua's tonumber (strtod) also
 -- reads 'nan', 'inf', '1e999', '0x3c' and '1e1': cjson.encode refused NaN/Inf (the whole inventory failed: Auto

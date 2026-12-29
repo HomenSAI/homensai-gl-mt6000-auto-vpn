@@ -6,6 +6,7 @@
 -- below 900 s, then frozen. Inputs: logread, /proc/uptime, time() and two file mtimes; no iptables/ip. Servers are named
 -- by the standard line (server_place.id_line) at every answer. Never raises.
 if arg and arg[0] and string.find(arg[0],'boot_timeline_rpc%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local NULL=canon.null
 

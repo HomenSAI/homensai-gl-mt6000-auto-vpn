@@ -5,6 +5,7 @@
 -- (`lua ext_detect.lua check <runtime>/ext-check-job.json`, at most CHECK_TIMEOUT s): the monitor loop never blocks on it.
 -- Memory: the monitor keeps ONE state (fixed-size rings: history HISTORY_MAX, checks CHECK_KEEP, group states only on «∞»).
 if arg and arg[0] and string.find(arg[0],'ext_detect%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local canon=require('canon')
 local NULL=canon.null
 local M={}

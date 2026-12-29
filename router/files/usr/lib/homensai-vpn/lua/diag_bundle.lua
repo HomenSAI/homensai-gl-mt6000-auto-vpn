@@ -4,6 +4,7 @@
 -- read-only outputs -> masked line by line -> /tmp/homensai-vpn-diag.tar.gz (0600), downloadable by the logged-in GL
 -- page through /usr/share/gl-download.d/homensai-vpn. Never uploads, sends or changes anything.
 if arg and arg[0] and string.find(arg[0],'diag_bundle%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local M={}
 M.OUTPUT='/tmp/homensai-vpn-diag.tar.gz'
 M.LIMIT=2*1024*1024

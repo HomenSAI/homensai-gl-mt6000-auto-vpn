@@ -9,6 +9,7 @@
 -- into the set, a foreign answer is dropped and counted ('mismatch'); see py/ov_lanedns header.
 local here=string.match(arg and arg[0] or '','^(.*)/[^/]*$') or '.'
 package.path=here..'/?.lua;'..package.path
+pcall(require,'ov_fmt')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local json=require('cjson')
 local E=require('ov_exec')
 local L=require('ov_lanes')

@@ -6,6 +6,7 @@
 -- merge) whose fingerprint changed since the previous boot. Planned reboot: gl_timer.reboot matches the local time at
 -- shutdown (`lua boot_cause.lua shutdown-reason`, called by the init script's stop on a system shutdown).
 if arg and arg[0] and string.find(arg[0],'boot_cause%.lua$') then package.path='/usr/lib/homensai-vpn/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 local M={}
 M.STATE='boot-cause.json'
 M.CRASH_LOG='/tmp/log/crash_log'

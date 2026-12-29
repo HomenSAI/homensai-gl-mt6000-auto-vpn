@@ -10,6 +10,7 @@
 do
   local here=(debug.getinfo(1,'S').source or ''):match('^@(.*)/[^/]*$')
   if here and not package.path:find(here..'/lua/?.lua',1,true) then package.path=here..'/lua/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 end
 local json=require('cjson')
 local plain=require('plain_openwrt')

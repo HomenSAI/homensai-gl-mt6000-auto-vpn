@@ -4,6 +4,7 @@
 -- from the file (no uci library), at most once per CACHE_SECONDS per process. `lua lab_switch.lua journal` (init.d, every service start):
 -- one LAB-SWITCH-ON line per option not at its default, one LAB-SWITCH-INVALID per invalid/unknown option; LAB-SWITCH-ACTION for a
 -- decision a non-default switch changed. Python twin: lab_switch.py (same names, defaults, limits, lines).
+pcall(require,'fmt_safe')  -- a13-162: string.format safe past int32 (uptime over 24.85 days)
 local M={}
 M.CONFIG='/etc/config/homensai_vpn'
 M.SECTION='lab'

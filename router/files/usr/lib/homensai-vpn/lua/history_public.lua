@@ -8,6 +8,7 @@ local script=(...)~='history_public'
 if script then
   local here=arg and arg[0] and string.match(arg[0],'^(.*)/[^/]*$') or '.'
   package.path=here..'/?.lua;'..package.path
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 end
 local canon=require('canon')
 local M={}

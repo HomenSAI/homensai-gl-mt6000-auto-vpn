@@ -154,6 +154,7 @@ ov_guard_lift() {
 	f6=$(sed -n 's/.*"forward6":"\([01]\)".*/\1/p' "$OV_RAM/guard.json" 2>/dev/null)
 	$OV_NFT delete table inet homensai_ov_guard >/dev/null 2>&1
 	ov_guard_ipt_lift
+	$OV_NFT delete table inet homensai_watch >/dev/null 2>&1  # a13-162: the counter of packets past the tunnels
 	$OV_SYSCTL -w "net.ipv4.ip_forward=${f4:-1}" >/dev/null 2>&1
 	$OV_SYSCTL -w "net.ipv6.conf.all.forwarding=${f6:-1}" >/dev/null 2>&1
 	rm -f "$OV_RAM/guard.json"

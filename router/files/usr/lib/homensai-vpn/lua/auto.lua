@@ -15,6 +15,7 @@
 -- Stop: SIGTERM ends uloop.run() after the running pass; then finish_committed('SERVICE-STOPPED') + pair.recover.
 local here=(arg and arg[0] and string.match(arg[0],'^(.*)/[^/]*$'))
 if here then package.path=here..'/?.lua;'..package.path end
+pcall(require,'fmt_safe')  -- a13-162: string.format safe beyond int32 (before any module keeps a copy of it)
 -- Load guard (integrity matrix 01.11.2026): a damaged module on the daemon's load path raised before the crash
 -- counter existed, so LUA-AUTO-FALLBACK never happened and procd restarted the same broken command every 5 s.
 -- The daemon now runs this file once more in protected mode; an error before M.daemon() started is a load
