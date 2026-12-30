@@ -26172,3 +26172,17 @@ DNS роутера снова отвечает после перезапуска
 **Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
 
 **Action:** Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».
+
+## OWN-BYPASS-OFF
+
+Счётчик пакетов мимо VPN не включился (nft вернул ошибку, поля rc и error) / The counter of packets past the VPN could not be switched on
+
+**База ошибок / Error database:** [VPN-OWN-721](https://homensai.github.io/ERROR-DATABASE/errors/VPN-OWN-721) · Цифровой код / Numeric code 005-015-721
+
+**RU:** Счётчик пакетов мимо VPN не включился (nft вернул ошибку, поля rc и error). Сам VPN и защита от утечек работают как прежде; не пишется только проверка «вышло ли что-то мимо туннелей». Если сообщение повторяется, пришлите журнал разработчику.
+
+**EN:** The counter of packets past the VPN could not be switched on (nft answered with an error, fields rc and error). The VPN and the leak protection work as before; only the check «did anything go past the tunnels» is not recorded. If the message repeats, send the journal to the developer.
+
+**Что делать:** Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».
+
+**Action:** Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».

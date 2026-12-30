@@ -761,5 +761,6 @@ start_service() {
 
 stop_service() {
 	# stopping the service does NOT remove our tunnels or the kill switch (fail closed); `restore` is the way out
+	$OV_NFT delete table inet homensai_watch >/dev/null 2>&1  # a13-164: only the counter goes (nobody reads it while the service is down)
 	return 0
 }

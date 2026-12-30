@@ -1,6 +1,6 @@
 #!/bin/sh
 # HomenSAI Auto VPN test kit, step 2: install/upgrade the audited package. Monitor only; Auto stays OFF.
-# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-163_all.ipk [--allow-unsigned] [--allow-downgrade]
+# Usage on the router:  sh 02-install.sh /tmp/homensai-auto-vpn_2.1.0-alpha13-164_all.ipk [--allow-unsigned] [--allow-downgrade]
 #                       [--allow-same-version]
 # Requires step 1 and verified Auto OFF/recovery. No firmware replacement.
 # Package lifecycle may stop own services; never force past its guards.
@@ -10,9 +10,9 @@
 # code. Missing files stop too (SIGNATURE-MISSING) unless --allow-unsigned is given (packages released before signing).
 # All zeros: the package of EXPECTED_VERSION is not built yet and this kit refuses to install (KIT-UNAVAILABLE). The release
 # record fills EXPECTED_SHA and EXPECTED_SIZE from the built package together; scripts/bump-version.py zeroes them again.
-EXPECTED_SHA=ce0b89102365e275978403fd0e04dcc4751b96df53862e244ec86503bcb3c978
-EXPECTED_SIZE=6727880
-EXPECTED_VERSION=2.1.0-alpha13-163
+EXPECTED_SHA=6fed73602361c0ee350eec60cb77884b36bd2f5b911a3a30fc449d5fd255cf47
+EXPECTED_SIZE=6731935
+EXPECTED_VERSION=2.1.0-alpha13-164
 # Release keys trusted on a FIRST install ("<key id>:<usign public key>"). An upgrade trusts only the keys of the installed
 # package plus the ones the administrator added with homensai-vpn-trust-key. Before a first install compare the full
 # fingerprints (sha256 of the base64 key, `sha256sum` of line 2 of the .pub file) with the release page.

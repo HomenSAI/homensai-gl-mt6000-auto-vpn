@@ -3115,7 +3115,10 @@ function App:core_build(now)
   -- a12-108 tg: the boot timeline and the probe quality of every tunnel (see py core_build)
   if type(self.bt)=='table' then core.bt=self.bt end
   core.bypass=self.wbp_n  -- a13-162: LAN packets past the tunnels since the counter was set up (nil = not counted)
-  local ex=self.wb~=nil and W.exits(self.wb.book) or {}
+  local on={}
+  for _,k in ipairs(ids) do if (tun[k].kind or 'wg')=='wg' then on[k]=tun[k].active end end
+  for k,dev in pairs(Mode.alive_devs(self.ovcheck)) do if on[k]==nil then on[k]=self:online_ovpn_idn(k,dev) end end
+  local ex=self.wb~=nil and W.exits(self.wb.book,on) or {}
   if next(ex)~=nil then core.exit=ex end  -- a13-162: the country each carrier leaves from, as the site itself saw it
   local q={}
   local stats=type(ctl.stats)=='table' and ctl.stats or {}
@@ -6985,10 +6988,15 @@ end
 function App:watch_big(probes,items,carriers,srv,scope,now,wan_down)
   if self.wb==nil or wan_down then
     for _,job in pairs((self.wb or {}).job or {}) do self:watch_drop(job.path) end
-    self.wb={book={},job={}}
+    local keep,some={},false  -- a13-164: what was lossy stays watched past the outage (see py)
+    for tid,st in pairs(((self.wb or {}).book or {}).tun or {}) do
+      if st.bad or st.watch then keep[tid]=W.carried(st);some=true end
+    end
+    self.wb={book=some and {tun=keep} or {},job={}}
     if wan_down then return probes end
   end
   local book,job=self.wb.book,self.wb.job
+  local hold={};self.wb.hold=hold  -- a13-164 (see py)
   local done={}
   for tid in pairs(job) do done[#done+1]=tid end
   table.sort(done)
@@ -7006,6 +7014,9 @@ function App:watch_big(probes,items,carriers,srv,scope,now,wan_down)
       self:watch_drop(j.path);job[tid]=nil
     end
   end
+  for tid,st in pairs(book.tun or {}) do  -- a13-164: the country of another server says nothing (see py)
+    if type(srv[tid])~='string' or st.key~=W.server(srv[tid]) then st.loc=nil end
+  end
   local out={}
   for k,v in pairs(probes) do out[k]=v end
   for _,it in ipairs(items) do
@@ -7015,17 +7026,33 @@ function App:watch_big(probes,items,carriers,srv,scope,now,wan_down)
       book.tun=book.tun or {}
       local st=book.tun[tid]
       local wanted=st~=nil and (st.bad==true or st.watch==true)  -- see py
-      if st~=nil and st.key~=key then st.loc=nil end
+      local who=W.server(key)
+      if st~=nil and st.key~=who and (st.bad==true or st.watch==true) then  -- a13-164: the server after a lossy one (see py)
+        st=W.fresh(st,who);st.since=now;book.tun[tid]=st;wanted=true
+        if job[tid]~=nil and W.server(job[tid].key)~=who then self:watch_drop(job[tid].path);job[tid]=nil end
+      end
       if (carriers[tid] or wanted) and job[tid]==nil and not W.suspended({['until']=book['until']},sc,now) and W.due(st,key,now) then
-        if st==nil or st.key~=key then st=W.fresh(st,key);book.tun[tid]=st end
+        if st==nil or st.key~=who then st=W.fresh(st,who);st.since=now;book.tun[tid]=st end
         st.turn=(st.turn or 0)+1
         local path=self:judge_spawn('big-'..tid,W.script(dev,it[4],st.ask or 1,st.turn-1))
         if path~=nil then st.t=now;job[tid]={key=key,start=now,path=path} end
       end
       if W.lost(book,sc,tid,key,now) then
-        local q=jcopy(p);q.ok=false;q.judged='dead';q.passive=nil;q.nocap=nil;out[tid]=q
+        local q=jcopy(p);q.ok=false;q.judged='dead'
+        if p.passive~=true and p.held~=true then q.lossy=true end  -- a13-164: it answered the ping (see py)
+        q.passive=nil;q.nocap=nil;out[tid]=q
       end
+      if not carriers[tid] and W.unproven(book,sc,tid,key,now) then hold[tid]=true end
     end
+  end
+  return out
+end
+
+function App:watch_hold(probes)  -- a13-164: no automatic move onto a server not yet through the check (see py)
+  local out={}
+  for k,v in pairs(probes) do out[k]=v end
+  for tid in pairs((self.wb or {}).hold or {}) do
+    if type(out[tid])=='table' then local q=jcopy(out[tid]);q.ready=false;out[tid]=q end
   end
   return out
 end
@@ -7042,7 +7069,7 @@ end
 
 function App:watch_table_drop()
   self.ctx:run({'nft','delete','table','inet',W.NFT_TABLE},nil,nil,5)
-  self.wbp_n,self.wbp_last,self.wbp_txt=nil,nil,nil
+  self.wbp_n,self.wbp_last,self.wbp_txt,self.wbp_failed=nil,nil,nil,nil
 end
 
 -- a13-162: the LAN packets that leave past the tunnels (see py watch_bypass)
@@ -7052,19 +7079,27 @@ function App:watch_bypass(now)
   local list={'nft','list','table','inet',W.NFT_TABLE}
   local rc,out=self.ctx:run(list,nil,nil,5)
   if self:mode()~='on' then
+    self.wbp_failed=nil  -- a new run of the mode says its own first failure
     if rc==0 then self:watch_table_drop() end
     return
   end
   local pl=self:net_plan()
   local ins,keep={I.LAN},{}
   for _,x in ipairs(pl.carry or {}) do ins[#ins+1]=x end
+  for _,x in ipairs(pl.block or {}) do ins[#ins+1]=x end  -- a13-164: nothing of a blocked network may leave at all
   for _,x in ipairs(pl.direct or {}) do keep[#keep+1]=x end
-  for _,x in ipairs(self.settings.local_ifaces or {}) do keep[#keep+1]=x end
-  local text=W.nft_setup(ins,keep)
+  for _,x in ipairs(self.settings.local_ifaces or {}) do if type(x)=='string' then keep[#keep+1]=x end end
+  local text=W.nft_setup(ins,keep,self.wan_devs)
   local n=nil
-  if rc==0 and self.wbp_txt==text then n=W.nft_count(out) end
+  if rc==0 and self.wbp_txt==text then n=W.nft_count(out,string.find(text,'hv_ov_bypass_wan',1,true)~=nil) end
   if n==nil then
-    local okrc=self.ctx:run({'nft','-f','/dev/stdin'},text,nil,5)==0  -- the router has no /dev/stdin and nft 0.9.6 reads '-' from it: E.STDIN_REF is replaced by a file
+    local rcl,_o,err=self.ctx:run({'nft','-f','/dev/stdin'},text,nil,5)  -- the router has no /dev/stdin and nft 0.9.6 reads '-' from it: E.STDIN_REF is replaced by a file
+    local okrc=rcl==0
+    if not okrc and not self.wbp_failed then  -- a13-164: said once per streak of failures (see py)
+      local first=string.match(string.match(tostring(err or ''),'^%s*(.-)%s*$') or '','^[^\n]*')
+      self:probe_note(C('OWN-BYPASS-OFF'),{{'rc',rcl},{'error',string.sub(first~='' and first or '-',1,160)}})
+    end
+    self.wbp_failed=not okrc
     self.wbp_n=nil
     if okrc then self.wbp_last,self.wbp_txt=0,text else self.wbp_last,self.wbp_txt=nil,nil end  -- see py
     return
@@ -7489,6 +7524,9 @@ function App:dns_follow(st,lanes)  -- a13-152: the module DNS follows the provid
   self:dns_ensure(Mo.hold_view(m2,Ctl.hold_out(st),self:ovpn_countries()),lanes)
 end
 function App:wan_seen(probes)  -- a13-152: a tunnel that answers in two ticks running = the line is there (see py)
+  for _,p in pairs(probes) do  -- a13-164 (see py)
+    if type(p)=='table' and p.lossy==true then self.wan_thru=(self.wan_thru or 0)+1;return true end
+  end
   local up=self:wan_up()
   local through=false
   for tid,p in pairs(probes) do
@@ -10011,6 +10049,7 @@ function App:cmd_tick()
       probes=App.online_failed(probes)
     end
   end
+  probes=self:watch_hold(probes)  -- a13-164
   if self.ptr then  -- a12-107 probe: every probed WireGuard tunnel, a failed one with its route and the load (see py)
     for _,it in ipairs(items) do
       local tid=it[1]
@@ -10091,7 +10130,7 @@ function App:cmd_tick()
   self:bridge_owner(model,st)
   if next(holds)~=nil then facts.manual=holds end  -- the owner's choice of a channel member holds the channel
   local all_ok=true
-  for _,tid in ipairs(order) do if probes[tid]~=nil and not probes[tid].ok then all_ok=false end end  -- X1: py all(probes.values())
+  for _,tid in ipairs(order) do if probes[tid]~=nil and not probes[tid].ok and not probes[tid].lossy then all_ok=false end end  -- X1: py all(probes.values()); a13-164: «lossy» answered its ping
   local wan=nil
   if not all_ok then wan=self:wan_seen(probes) end
   self:nl_observe(model,probes,st,wan,now,synced)  -- a12-111 stick week: the loss recorder only reads (see py; never raises)

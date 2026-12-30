@@ -27,6 +27,7 @@ AGAIN = 3  # s between the rounds while one is bad
 CONFIRM = 2
 WINDOW = 600  # s: a second server of the channel confirmed bad within it, no good round between = the path
 SUSPEND = 1800
+WATCH_HOLD = 60  # s: a13-164, see unproven
 DEV = re.compile(r'^[A-Za-z0-9_.-]{1,15}\Z')
 NFT_TABLE = 'homensai_watch'
 BYPASS_EVERY = 10
@@ -89,8 +90,37 @@ def parse(text):
     return {'round': verdict, 'loc': loc}
 
 
+def server(key):
+    """a13-164 (Codex r163 #3): the SERVER behind a key. An OpenVPN member's key carries its device and process (online_ovpn_idn): a
+    reconnect to the same host is the same server, never a «second server»; the full key only tells a late result from a fresh one"""
+    parts = str(key).split('|')
+    return 'ovpn|' + parts[2] if len(parts) == 4 and parts[0] == 'ovpn' and parts[2] else key
+
+
+def carried(st):
+    """the record a WAN outage leaves of a watched tunnel: nothing measured; a replacement keeps its server and the start of its hold (the
+    outage does not start the WATCH_HOLD s again); the lossy server itself gets its hold when the WAN is back"""
+    since = None if st.get('bad') else st.get('since')
+    out = fresh(st, st.get('key') if since is not None else '')
+    if since is not None:
+        out['since'] = since
+    return out
+
+
+def unproven(book, scope, tid, key, now):
+    """a13-164 (Codex r163 #2): the server that replaced a lossy one has not passed the check yet - no automatic move of the LAN onto it
+    (it is probed and checked as usual); at most WATCH_HOLD s when the check reaches no verdict"""
+    st = (book.get('tun') or {}).get(tid)
+    if not st or suspended(book, scope, now):
+        return False
+    if st.get('key') != server(key):
+        return bool(st.get('bad') or st.get('watch'))
+    since = st.get('since')
+    return bool(st.get('watch') and not st.get('bad') and since is not None and 0 <= now - since < WATCH_HOLD)
+
+
 def due(st, key, now):
-    if not st or st.get('key') != key or st.get('t') is None:
+    if not st or st.get('key') != server(key) or st.get('t') is None:
         return True
     gap = AGAIN if st.get('ask') == 2 else EVERY
     return now - st['t'] >= gap or now < st['t']
@@ -110,6 +140,7 @@ def fresh(old, key):
 def step(book, scope, tid, key, res, now):
     """one finished round of one tunnel into book {'tun': {tid: st}, 'hits': {scope: [[t, key]]}, 'until': {scope: t}}; scope = the
     channel of the tunnel -> None | 'lost' (this server has just been confirmed) | 'path' (the channel's check is now suspended)"""
+    key = server(key)
     tun = book.setdefault('tun', {})
     st = tun.get(tid)
     if not st or st.get('key') != key:
@@ -155,25 +186,39 @@ def lost(book, scope, tid, key, now):
     st = (book.get('tun') or {}).get(tid)
     if suspended(book, scope, now):
         return False
-    return bool(st and st.get('key') == key and st.get('bad'))
+    return bool(st and st.get('key') == server(key) and st.get('bad'))
 
 
-def exits(book):
-    return {tid: st['loc'] for tid, st in (book.get('tun') or {}).items() if st.get('loc')}
+def exits(book, current=None):
+    """current = {tid: the server on the tunnel now - an OpenVPN member: its identity (online_ovpn_idn) while its device is alive}:
+    a country is said only for the server it was seen through (a13-164)"""
+    out = {}
+    for tid, st in (book.get('tun') or {}).items():
+        now_on = (current or {}).get(tid)
+        if st.get('loc') and (current is None or (isinstance(now_on, str) and st.get('key') == server(now_on))):
+            out[tid] = st['loc']
+    return out
 
 
-def nft_setup(ins=('br-lan',), keep=()):
+def nft_setup(ins=('br-lan',), keep=(), wan=()):
     """ins = the LAN-side devices routed into the tunnels; keep = other devices a packet may leave through (the owner's local / direct
-    ones): from ins to anything that is neither a tunnel of ours nor one of these = past the VPN"""
+    ones): from ins to anything that is neither a tunnel of ours nor one of these = past the VPN. wan = the provider's devices: from ins
+    to one of them = past the VPN WHATEVER the address (a13-164, Codex r163 #4: a private address of the provider is past the VPN too), and
+    a WAN device named among the local ones is never exempt (ov_model drops it there as well)"""
+    wan = sorted({x for x in wan if DEV.match(str(x))})
     ins = sorted({x for x in ins if DEV.match(str(x))}) or ['br-lan']
-    out = sorted(set(ins) | {x for x in keep if DEV.match(str(x))})
-    head = 'iifname { %s } oifname != "ovw*" oifname != "ovo*"%s' % (', '.join('"%s"' % x for x in ins), ''.join(' oifname != "%s"' % x for x in out))
+    out = sorted(set(ins) | {x for x in keep if DEV.match(str(x)) and x not in wan})
+    iif = 'iifname { %s }' % ', '.join('"%s"' % x for x in ins)
+    head = '%s oifname != "ovw*" oifname != "ovo*"%s' % (iif, ''.join(' oifname != "%s"' % x for x in sorted(set(out) | set(wan))))
+    last = '  %s oifname { %s } counter comment "hv_ov_bypass_wan"\n' % (iif, ', '.join('"%s"' % x for x in wan)) if wan else ''
     return ('table inet %s\ndelete table inet %s\ntable inet %s {\n chain forward {\n  type filter hook forward priority 250; policy accept;\n'
-            '  %s ip daddr != { %s } counter comment "hv_ov_bypass"\n  %s ip6 daddr != { %s } counter comment "hv_ov_bypass6"\n }\n}\n'
-            % (NFT_TABLE, NFT_TABLE, NFT_TABLE, head, _PRIVATE4, head, _PRIVATE6))
+            '  %s ip daddr != { %s } counter comment "hv_ov_bypass"\n  %s ip6 daddr != { %s } counter comment "hv_ov_bypass6"\n%s }\n}\n'
+            % (NFT_TABLE, NFT_TABLE, NFT_TABLE, head, _PRIVATE4, head, _PRIVATE6, last))
 
 
-def nft_count(text):
-    """the packets of both rules in `nft list table` | None (the table is not ours or not whole)"""
-    got = re.findall(r'counter packets ([0-9]+) bytes [0-9]+ comment "hv_ov_bypass6?"', str(text or ''))
-    return sum(int(x) for x in got) if len(got) == 2 else None
+def nft_count(text, wan=False):
+    """the packets of our rules in `nft list table` (both address families; wan = + the WAN one) | None (not ours or not whole)"""
+    got = re.findall(r'counter packets ([0-9]+) bytes [0-9]+ comment "hv_ov_bypass([0-9a-z_]*)"', str(text or ''))
+    if sorted(k for _n, k in got) != (['', '6', '_wan'] if wan else ['', '6']):
+        return None
+    return sum(int(n) for n, _k in got)

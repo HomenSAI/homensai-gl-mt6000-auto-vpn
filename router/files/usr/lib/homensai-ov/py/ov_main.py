@@ -4156,7 +4156,11 @@ class App:
         if core['bypass'] is None:
             del core['bypass']
         wb = self.__dict__.get('_wb')
-        ex = ov_watch.exits(wb['book']) if wb else {}
+        on = {k: v.get('active') for k, v in tun.items() if v.get('kind', 'wg') == 'wg'}
+        for k, dev in ov_mode.alive_devs(self._ovcheck).items():
+            if k not in on:
+                on[k] = self.online_ovpn_idn(k, dev)
+        ex = ov_watch.exits(wb['book'], on) if wb else {}
         if ex:
             core['exit'] = ex  # a13-162: the country each carrier leaves from, as the site itself saw it
         q = {}
@@ -10296,6 +10300,7 @@ class App:
         except Exception as e:  # noqa: BLE001
             self._event('online %s' % type(e).__name__)
             probes = self.online_failed(probes)
+        probes = self.watch_hold(probes)  # a13-164
         if self._ptrace:  # a12-107 probe: every probed WireGuard tunnel, a failed one with its route and the load
             for tid, dev, tmo, targets in items:
                 self.ptrace(ov_health.trace_probe(tid, dev, tmo, self._ptms, self._ptp.get(tid), probes.get(tid), window.get(tid),
@@ -10380,8 +10385,8 @@ class App:
         if gone:
             facts['gone'] = gone
         pair_probes = {tid: probes[tid] for tid in probes if tid in pair_tids}
-        wan = None if all(p['ok'] for p in pair_probes.values()) and all(p['ok'] for p in probes.values()) \
-            else self.wan_seen(probes)
+        wan = None if all(p['ok'] or p.get('lossy') for p in pair_probes.values()) \
+            and all(p['ok'] or p.get('lossy') for p in probes.values()) else self.wan_seen(probes)  # a13-164: «lossy» answered its ping
         self.nl_observe(model, probes, st, wan, now, synced)  # a12-111 stick week: the internet-loss recorder only reads (never raises)
         if any(isinstance(c.get('reserve'), dict) for c in model['channels'] if c['role'] == 'pair'):  # a12-111: the reserve tier's facts
             facts['reserve'] = {x: facts[x] for x in ('ovpn_next', 'ovpn_wait', 'ovpn_fresh', 'ovpn_untried', 'ovpn_busy', 'ovpn_tried', 'ovpn_silent', 'ovpn_host')
@@ -11306,10 +11311,14 @@ class App:
         if wb is None or wan_down:  # a check across a WAN outage proves nothing
             for job in ((wb or {}).get('job') or {}).values():
                 self._watch_drop(job['path'])
-            wb = self._wb = {'book': {}, 'job': {}}
+            # a13-164: what was lossy stays watched past the outage (the server then on the tunnel is held until it passes the check)
+            keep = {tid: ov_watch.carried(st) for tid, st in (((wb or {}).get('book') or {}).get('tun') or {}).items()
+                    if st.get('bad') or st.get('watch')}
+            wb = self._wb = {'book': {'tun': keep} if keep else {}, 'job': {}}
             if wan_down:
                 return probes
         book, job = wb['book'], wb['job']
+        hold = wb['hold'] = set()  # a13-164: tunnels no automatic move goes to yet (watch_hold)
         for tid, j in sorted(job.items()):  # in the Lua twin's order
             try:
                 with open(j['path']) as f:
@@ -11327,6 +11336,10 @@ class App:
                     self.probe_note(C('OWN-BIG-PACKET-LOST'), [['tunnel', tid], ['server', j['key']]])
                 elif act == 'path':
                     self.probe_note(C('OWN-BIG-PACKET-PATH'), [['tunnel', tid], ['minutes', ov_watch.SUSPEND // 60]])
+        for tid, st in (book.get('tun') or {}).items():  # a13-164: the country of another server (or of a gone device) says nothing
+            key = srv.get(tid)
+            if not isinstance(key, str) or st.get('key') != ov_watch.server(key):
+                st['loc'] = None
         out = dict(probes)
         for tid, dev, _tmo, targets in items:
             p, key, sc = out.get(tid), srv.get(tid), scope.get(tid, tid)
@@ -11334,11 +11347,18 @@ class App:
                 continue
             st = book.setdefault('tun', {}).get(tid)
             wanted = bool(st and (st.get('bad') or st.get('watch')))  # found losing large packets, or the server after such a one
-            if st and st.get('key') != key:
-                st['loc'] = None  # the country of another server says nothing now
+            who = ov_watch.server(key)
+            if st and st.get('key') != who and (st.get('bad') or st.get('watch')):  # a13-164: the server after a lossy one - from now
+                st = book['tun'][tid] = ov_watch.fresh(st, who)
+                st['since'] = now
+                wanted = True
+                if tid in job and ov_watch.server(job[tid]['key']) != who:  # the check of the server before it says nothing any more
+                    self._watch_drop(job[tid]['path'])
+                    del job[tid]
             if (tid in carriers or wanted) and tid not in job and not ov_watch.suspended(book, sc, now) and ov_watch.due(st, key, now):
-                if not st or st.get('key') != key:
-                    st = book['tun'][tid] = ov_watch.fresh(st, key)
+                if not st or st.get('key') != who:
+                    st = book['tun'][tid] = ov_watch.fresh(st, who)
+                    st['since'] = now
                 st['turn'] = st.get('turn', 0) + 1
                 path = self.judge_spawn('big-' + tid, ov_watch.script(dev, targets, st.get('ask') or 1, st['turn'] - 1))
                 if path is not None:
@@ -11346,9 +11366,22 @@ class App:
                     job[tid] = {'key': key, 'start': now, 'path': path}
             if ov_watch.lost(book, sc, tid, key, now):
                 q = dict(p, ok=False, judged='dead')
+                if p.get('passive') is not True and p.get('held') is not True:
+                    q['lossy'] = True  # a13-164 (Codex r163 #1): it answered the ping - the line is there (wan_seen)
                 q.pop('passive', None)
                 q.pop('nocap', None)
                 out[tid] = q
+            if tid not in carriers and ov_watch.unproven(book, sc, tid, key, now):
+                hold.add(tid)
+        return out
+
+    def watch_hold(self, probes):
+        """a13-164 (Codex r163 #2): after the readiness map - a server not yet through the big packet check gets no «ready», so no
+        automatic move goes onto it (ov_ctl._fresh_answer); its probe stays as it is"""
+        out = dict(probes)
+        for tid in (self.__dict__.get('_wb') or {}).get('hold') or ():
+            if isinstance(out.get(tid), dict):
+                out[tid] = dict(out[tid], ready=False)
         return out
 
     def _watch_drop(self, path):
@@ -11369,6 +11402,7 @@ class App:
     def watch_table_drop(self):
         self.ctx.run(['nft', 'delete', 'table', 'inet', ov_watch.NFT_TABLE], timeout=5)
         self._wbp_n = self._wbp_last = self._wbp_txt = None
+        self._wbp_failed = False
 
     def watch_bypass(self, now):
         """a13-162: the LAN packets that leave past the tunnels: the counting table while the mode is on, removed when it is not"""
@@ -11378,15 +11412,21 @@ class App:
         self._wbp_t = now
         rc, out, _e = self.ctx.run(['nft', 'list', 'table', 'inet', ov_watch.NFT_TABLE], timeout=5)
         if self.mode() != 'on':
+            self._wbp_failed = False  # a new run of the mode says its own first failure
             if rc == 0:
                 self.watch_table_drop()
             return
         pl = self.net_plan()  # the LAN-side networks routed into the tunnels; a local / direct device is a way out the owner chose
-        text = ov_watch.nft_setup([ov_import.LAN] + list(pl['carry']),
-                                  list(pl['direct']) + list(self.settings.get('local_ifaces') or []))
-        n = ov_watch.nft_count(out) if rc == 0 and self.__dict__.get('_wbp_txt') == text else None
+        text = ov_watch.nft_setup([ov_import.LAN] + list(pl['carry']) + list(pl.get('block') or []),
+                                  list(pl['direct']) + [x for x in self.settings.get('local_ifaces') or [] if isinstance(x, str)],
+                                  self._wan_devs)
+        n = ov_watch.nft_count(out, 'hv_ov_bypass_wan' in text) if rc == 0 and self.__dict__.get('_wbp_txt') == text else None
         if n is None:  # no table, a changed set of networks, or a table left by an earlier process
-            ok = self.ctx.run(['nft', '-f', '/dev/stdin'], stdin=text, timeout=5)[0] == 0
+            rc, _o, err = self.ctx.run(['nft', '-f', '/dev/stdin'], stdin=text, timeout=5)
+            ok = rc == 0
+            if not ok and not self.__dict__.get('_wbp_failed'):  # a13-164 (Codex r163 #5): said once per streak of failures
+                self.probe_note(C('OWN-BYPASS-OFF'), [['rc', rc], ['error', (str(err or '').strip().split('\n')[0] or '-')[:160]]])
+            self._wbp_failed = not ok
             self._wbp_n = None
             self._wbp_last = 0 if ok else None  # a new table counts from zero: its first reading is news too
             self._wbp_txt = text if ok else None
@@ -11805,6 +11845,11 @@ class App:
         """a13-152 (audit LA-5): «no line» is judged by two addresses OUTSIDE the VPN. Where the provider closes them, every death of the carrier
         read as «no line», nobody was judged and the LAN stood dark beside tunnels that pass data. A tunnel that answered its ping in two ticks
         running while the two addresses are silent = the line is there (one tick alone = the line may have gone between two pings)."""
+        # a13-164: a tunnel the big packet check calls dead (lossy) answered its ping in THIS tick - the line is there, at once: the
+        # «no line» verdict of one tick would wipe the check that has just found the fault
+        if any(isinstance(p, dict) and p.get('lossy') is True for p in probes.values()):
+            self._wan_thru = (self.__dict__.get('_wan_thru') or 0) + 1  # an answering tick like any other for the two-tick rule
+            return True
         up = self.wan_up()
         # an OpenVPN member has no RTT (its executor asks by itself); alive by its byte count alone (passive) or without a session = no answer
         through = any(isinstance(p, dict) and p.get('ok') is True and p.get('passive') is not True and p.get('held') is not True

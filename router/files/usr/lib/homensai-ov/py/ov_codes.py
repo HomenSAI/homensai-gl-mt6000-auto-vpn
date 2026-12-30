@@ -1401,6 +1401,9 @@ ROWS = (
     ('VPN-OWN-719', 'OWN-BYPASS-SEEN', 'temp',  # a13-162 (owner 29.12: can the journal show what went past the VPN)
      'Пакеты из вашей сети вышли напрямую к провайдеру, мимо туннелей «Своего VPN» (поле packets - сколько). Это бывает при устройствах, исключённых из VPN. Если таких нет, сообщите разработчику и пришлите журнал.',
      'Packets of your network left straight to the provider, past the tunnels of «Own VPN» (the field packets says how many). It happens with devices excluded from the VPN. If you have none, tell the developer and send the journal.'),
+    ('VPN-OWN-721', 'OWN-BYPASS-OFF', 'temp',  # a13-164 (Codex r163 #5: a counter that could not be loaded was silent)
+     'Счётчик пакетов мимо VPN не включился (nft вернул ошибку, поля rc и error). Сам VPN и защита от утечек работают как прежде; не пишется только проверка «вышло ли что-то мимо туннелей». Если сообщение повторяется, пришлите журнал разработчику.',
+     'The counter of packets past the VPN could not be switched on (nft answered with an error, fields rc and error). The VPN and the leak protection work as before; only the check «did anything go past the tunnels» is not recorded. If the message repeats, send the journal to the developer.'),
 )
 
 CODES = {r[0]: {'number': GROUP + r[0][len(PREFIX):], 'key': r[1], 'class': r[2], 'ru': r[3], 'en': r[4]} for r in ROWS}

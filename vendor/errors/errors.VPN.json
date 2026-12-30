@@ -96352,6 +96352,58 @@
         "own-vpn",
         "translation-draft"
       ]
+    },
+    {
+      "code": "VPN-OWN-721",
+      "number": "005-015-721",
+      "key": "OWN_BYPASS_OFF",
+      "aliases": [
+        "OWN-BYPASS-OFF"
+      ],
+      "level": "warn",
+      "audience": "user",
+      "title": {
+        "ru": "Счётчик пакетов мимо VPN не включился (nft вернул ошибку, поля rc и error)",
+        "uk": "The counter of packets past the VPN could not be switched on",
+        "en": "The counter of packets past the VPN could not be switched on",
+        "de": "The counter of packets past the VPN could not be switched on"
+      },
+      "cause": {
+        "ru": "Счётчик пакетов мимо VPN не включился (nft вернул ошибку, поля rc и error). Сам VPN и защита от утечек работают как прежде; не пишется только проверка «вышло ли что-то мимо туннелей». Если сообщение повторяется, пришлите журнал разработчику.",
+        "uk": "The counter of packets past the VPN could not be switched on (nft answered with an error, fields rc and error). The VPN and the leak protection work as before; only the check «did anything go past the tunnels» is not recorded. If the message repeats, send the journal to the developer.",
+        "en": "The counter of packets past the VPN could not be switched on (nft answered with an error, fields rc and error). The VPN and the leak protection work as before; only the check «did anything go past the tunnels» is not recorded. If the message repeats, send the journal to the developer.",
+        "de": "The counter of packets past the VPN could not be switched on (nft answered with an error, fields rc and error). The VPN and the leak protection work as before; only the check «did anything go past the tunnels» is not recorded. If the message repeats, send the journal to the developer."
+      },
+      "action": {
+        "ru": "Обычно ничего делать не нужно, модуль повторит сам. Если код повторяется долго, посмотрите серверы на странице «Серверы и линии».",
+        "uk": "Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».",
+        "en": "Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines».",
+        "de": "Usually nothing to do, the module tries again by itself. If the code repeats for long, look at the servers on the page «Servers and lines»."
+      },
+      "escalation": [
+        {
+          "to": "self",
+          "when": "всегда первым"
+        },
+        {
+          "to": "ai",
+          "assistant": "any",
+          "prompt": "analyze-error/v1",
+          "data": [
+            "code",
+            "app_version",
+            "os"
+          ]
+        }
+      ],
+      "retryable": true,
+      "help": "errors/VPN-OWN-721",
+      "since": "1.7.0",
+      "tags": [
+        "auto-vpn",
+        "own-vpn",
+        "translation-draft"
+      ]
     }
   ]
 }

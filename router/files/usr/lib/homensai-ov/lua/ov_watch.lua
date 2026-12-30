@@ -13,6 +13,7 @@ M.AGAIN=3
 M.CONFIRM=2
 M.WINDOW=600
 M.SUSPEND=1800
+M.WATCH_HOLD=60
 M.NFT_TABLE='homensai_watch'
 M.BYPASS_EVERY=10
 M.BYPASS_SAY=3600
@@ -73,8 +74,29 @@ function M.parse(text)  -- {round, loc} | nil (see py)
   return {round=good and 'good' or (n>=2 and 'bad' or ((all==1 and n==1) and 'suspect' or 'unknown')),loc=loc}
 end
 
+function M.server(key)  -- a13-164: the server behind a key (see py)
+  local kind,_dev,host,_pid=string.match(tostring(key),'^([^|]*)|([^|]*)|([^|]*)|([^|]*)$')
+  if kind=='ovpn' and host~='' then return 'ovpn|'..host end
+  return key
+end
+
+function M.carried(st)  -- what a WAN outage leaves of a watched tunnel (see py)
+  local since=nil
+  if st.bad~=true then since=st.since end
+  local out=M.fresh(st,since~=nil and st.key or '')
+  out.since=since
+  return out
+end
+
+function M.unproven(book,scope,tid,key,now)  -- a13-164: no automatic move onto it yet (see py)
+  local st=(book.tun or {})[tid]
+  if st==nil or M.suspended(book,scope,now) then return false end
+  if st.key~=M.server(key) then return st.bad==true or st.watch==true end
+  return st.watch==true and st.bad~=true and st.since~=nil and now-st.since>=0 and now-st.since<M.WATCH_HOLD
+end
+
 function M.due(st,key,now)
-  if st==nil or st.key~=key or st.t==nil then return true end
+  if st==nil or st.key~=M.server(key) or st.t==nil then return true end
   local gap=st.ask==2 and M.AGAIN or M.EVERY
   return now-st.t>=gap or now<st.t
 end
@@ -92,6 +114,7 @@ function M.step(book,scope,tid,key,res,now)  -- nil | 'lost' | 'path' (see py)
   book.tun=book.tun or {}
   book.hits=book.hits or {}
   book['until']=book['until'] or {}
+  key=M.server(key)
   local st=book.tun[tid]
   if st==nil or st.key~=key then st=M.fresh(st,key);book.tun[tid]=st end
   st.scope=scope
@@ -128,16 +151,19 @@ end
 function M.lost(book,scope,tid,key,now)
   local st=(book.tun or {})[tid]
   if M.suspended(book,scope,now) then return false end
-  return st~=nil and st.key==key and st.bad==true
+  return st~=nil and st.key==M.server(key) and st.bad==true
 end
 
-function M.exits(book)
+function M.exits(book,current)  -- a13-164: a country seen through another server is not said (see py)
   local out={}
-  for tid,st in pairs(book.tun or {}) do if st.loc then out[tid]=st.loc end end
+  for tid,st in pairs(book.tun or {}) do
+    local on=(current or {})[tid]
+    if st.loc and (current==nil or (type(on)=='string' and st.key==M.server(on))) then out[tid]=st.loc end
+  end
   return out
 end
 
-function M.nft_setup(ins,keep)  -- see py
+function M.nft_setup(ins,keep,wan)  -- see py
   local function ok(x) x=tostring(x);return #x<=15 and string.match(x,'^[A-Za-z0-9_.-]+$')~=nil end
   local function uniq(list)
     local seen,out={},{}
@@ -145,26 +171,38 @@ function M.nft_setup(ins,keep)  -- see py
     table.sort(out)
     return out
   end
+  local w=uniq(wan or {})
+  local isw={}
+  for _,x in ipairs(w) do isw[x]=true end
   local i=uniq(ins or {'br-lan'})
   if #i==0 then i={'br-lan'} end
   local all={}
   for _,x in ipairs(i) do all[#all+1]=x end
-  for _,x in ipairs(keep or {}) do all[#all+1]=x end
+  for _,x in ipairs(keep or {}) do if not isw[tostring(x)] then all[#all+1]=x end end
+  for _,x in ipairs(w) do all[#all+1]=x end
   local q,excl={},''
   for _,x in ipairs(i) do q[#q+1]='"'..x..'"' end
   for _,x in ipairs(uniq(all)) do excl=excl..' oifname != "'..x..'"' end
-  local head='iifname { '..table.concat(q,', ')..' } oifname != "ovw*" oifname != "ovo*"'..excl
+  local iif='iifname { '..table.concat(q,', ')..' }'
+  local head=iif..' oifname != "ovw*" oifname != "ovo*"'..excl
+  local last=''
+  if #w>0 then
+    local wq={}
+    for _,x in ipairs(w) do wq[#wq+1]='"'..x..'"' end
+    last='  '..iif..' oifname { '..table.concat(wq,', ')..' } counter comment "hv_ov_bypass_wan"\n'
+  end
   local t=M.NFT_TABLE
   return 'table inet '..t..'\ndelete table inet '..t..'\ntable inet '..t..' {\n chain forward {\n  type filter hook forward priority 250; policy accept;\n'..
-    '  '..head..' ip daddr != { '..PRIVATE4..' } counter comment "hv_ov_bypass"\n  '..head..' ip6 daddr != { '..PRIVATE6..' } counter comment "hv_ov_bypass6"\n }\n}\n'
+    '  '..head..' ip daddr != { '..PRIVATE4..' } counter comment "hv_ov_bypass"\n  '..head..' ip6 daddr != { '..PRIVATE6..' } counter comment "hv_ov_bypass6"\n'..last..' }\n}\n'
 end
 
-function M.nft_count(text)
-  local n,sum=0,0
-  for p,six in string.gmatch(tostring(text or ''),'counter packets (%d+) bytes %d+ comment "hv_ov_bypass(6?)"') do
-    n=n+1;sum=sum+tonumber(p)
+function M.nft_count(text,wan)
+  local seen,sum={},0
+  for p,kind in string.gmatch(tostring(text or ''),'counter packets (%d+) bytes %d+ comment "hv_ov_bypass([%w_]*)"') do
+    if seen[kind] or (kind~='' and kind~='6' and kind~='_wan') then return nil end
+    seen[kind]=true;sum=sum+tonumber(p)
   end
-  if n~=2 then return nil end
+  if not (seen[''] and seen['6'] and (seen['_wan']==true)==(wan==true)) then return nil end
   return sum
 end
 
