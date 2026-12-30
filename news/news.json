@@ -1,7 +1,34 @@
 {
  "v": 1,
- "updated": "2026-12-29T20:21:00Z",
+ "updated": "2026-12-30T07:43:00Z",
  "items": [
+  {
+   "id": "2026-12-30-a164-ready",
+   "kind": "ready",
+   "date": "2026-12-30T07:43:00Z",
+   "version": "2.1.0-alpha13-164",
+   "for": "<2.1.0-alpha13-164",
+   "channel": "alpha",
+   "text": {
+    "ru": "Готова 2.1.0-alpha13-164: Исправления проверки большими пакетами: потеря на сервере больше не выглядит как пропавший интернет, на заменённый сервер нет автоматического перехода до проверки…",
+    "en": "2.1.0-alpha13-164 is ready: Fixes of the big-packet check: a loss on a server no longer looks like a lost internet line, no automatic move onto a replacement server before it is checked, an OpenVPN reconnect no longer pauses the check…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-164",
+   "until": "2027-01-13"
+  },
+  {
+   "id": "2026-12-30-a164-new",
+   "kind": "info",
+   "date": "2026-12-30T07:43:00Z",
+   "version": "2.1.0-alpha13-164",
+   "channel": "alpha",
+   "text": {
+    "ru": "Исправления проверки большими пакетами: потеря на сервере больше не выглядит как пропавший интернет, на заменённый сервер нет автоматического перехода до проверки, переподключение OpenVPN не останавливает проверку…",
+    "en": "Fixes of the big-packet check: a loss on a server no longer looks like a lost internet line, no automatic move onto a replacement server before it is checked, an OpenVPN reconnect no longer pauses the check…"
+   },
+   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-164",
+   "until": "2027-01-13"
+  },
   {
    "id": "2026-12-29-a163-ready",
    "kind": "ready",
@@ -244,33 +271,6 @@
    },
    "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-150",
    "until": "2027-01-06"
-  },
-  {
-   "id": "2026-12-20-a145-ready",
-   "kind": "ready",
-   "date": "2026-12-20T12:06:00Z",
-   "version": "2.1.0-alpha13-145",
-   "for": "<2.1.0-alpha13-145",
-   "channel": "alpha",
-   "text": {
-    "ru": "Готова 2.1.0-alpha13-145: Выпуск 2.1.0-alpha13-145 (подписан): если через туннель 30 секунд не открывается ни один сайт (например, потери 70 %), роутер сам уходит на следующий живой сервер…",
-    "en": "2.1.0-alpha13-145 is ready: Release 2.1.0-alpha13-145 (signed): when no site opens through the tunnel for 30 seconds (e.g.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-145",
-   "until": "2027-01-03"
-  },
-  {
-   "id": "2026-12-20-a145-new",
-   "kind": "info",
-   "date": "2026-12-20T12:06:00Z",
-   "version": "2.1.0-alpha13-145",
-   "channel": "alpha",
-   "text": {
-    "ru": "Выпуск 2.1.0-alpha13-145 (подписан): если через туннель 30 секунд не открывается ни один сайт (например, потери 70 %), роутер сам уходит на следующий живой сервер…",
-    "en": "Release 2.1.0-alpha13-145 (signed): when no site opens through the tunnel for 30 seconds (e.g. 70 % loss) the router moves to the next live server by itself; fixed the return to a live main server after the backup provider died.…"
-   },
-   "link": "https://github.com/HomenSAI/homensai-gl-mt6000-auto-vpn/releases/tag/v2.1.0-alpha13-145",
-   "until": "2027-01-03"
   }
  ]
 }
