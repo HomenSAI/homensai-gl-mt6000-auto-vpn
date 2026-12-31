@@ -196,7 +196,7 @@ def view(doc, on):
     votes = O.votes_read(d)
     n = al['n']
     b = R.read(doc.get('rival') if isinstance(doc, dict) else None)
-    return {'on': on, 'w': [r2(x) for x in al['w']], 'n': n, 'hit': al['hit'], 'err': r2(al['err'] / n) if n else None, 'plain': r2(al['plain'] / n) if n else None,
+    return {'on': on, 'w': [r2(x) for x in al['w']], 'n': n, 'hit': al['hit'], 'err': O.r6(al['err'] / n) if n else None, 'plain': O.r6(al['plain'] / n) if n else None,
             'log': alog_read(doc.get('alog') if isinstance(doc, dict) else None),
             'votes': [[k, O.vote_round(O.vote(votes[k], votes[k]['h']))] for k in sorted(votes)],
             'rival': {'mem': _tuned(b['mem']), 'elo': _tuned(b['elo']), 'al': [_tuned(t) for t in b['al']['t']], 'jc': _duel(b['jc']), 'ja': _duel(b['ja'])}}

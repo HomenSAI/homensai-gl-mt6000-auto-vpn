@@ -10750,7 +10750,7 @@ class App:
             ov_neurod.probe_end(self, self.ctx.clock())
             self.warm_stop()
             keep = (st.get('_note'), st.get('_lnote'))
-            st = ov_ctl.warm_note(st, w['server'], live, now, cfg)
+            st = ov_ctl.warm_note(st, w['server'], live, now, cfg, now - w['t0'])
             st['_note'], st['_lnote'] = keep
             self.say(C('OWN-WARM-OK') if live else C('OWN-WARM-FAIL'),
                      [['tunnel', w['tunnel']], ['server', w['server']], ['seconds', round(now - w['t0'], 1)]])

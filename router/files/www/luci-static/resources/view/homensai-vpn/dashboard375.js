@@ -6062,14 +6062,22 @@ function nrFactsHTML(v){var f=[['6',t('нейронов работает','neuro
 [String(v.gen),t('поколение сети','generation of the net')],
 [nrNum(v.saved)&&nrNum(v.now)?nrAgo(Math.max(0,v.now-v.saved)):'—',t('с последней записи в память роутера','since it was saved in the router')]];
 return f.map(function(a){return '<div><b>'+esc(a[0])+'</b><span>'+esc(a[1])+'</span></div>';}).join('');}
-function nrScore(v){var who=[[t('Обычное правило','The plain rule'),0],[t('Счётчик ответов','Answer counter'),1],[t('Нейросеть','Neural net'),2]];if(v.champ)who.push([t('Ученик (новая сеть)','Student (the next net)'),3]);
-var l=v.log;return who.map(function(w){var h=0,e=0;l.forEach(function(r){if((r.p[w[1]]>0.5?1:0)===r.y)h++;e+=Math.abs(r.p[w[1]]-r.y);});return {n:w[0],h:l.length?h/l.length:null,e:l.length?e/l.length:null};});}
-function nrDuelHTML(v){var R=nrScore(v),n=v.log.length,best=null;if(n>=20)R.forEach(function(r){if(!best||r.e<best.e)best=r;});
+var NR_FEW=10;
+function nrScore(v){var who=[[t('Обычное правило','The plain rule'),0],[t('Счётчик ответов','Answer counter'),1],[t('Нейросеть','Neural net'),2]];if(v.champ)who.push([t('Ученик (новая сеть)','Student (the next net)'),3]);who.push([t('Всегда «ответит»','Always «it answers»'),-1]);
+var l=v.log;return who.map(function(w){var h=0,e=0,q=0;l.forEach(function(r){var p=w[1]<0?0.98:r.p[w[1]];if((p>0.5?1:0)===r.y)h++;e+=Math.abs(p-r.y);q+=(p-r.y)*(p-r.y);});
+return {n:w[0],h:l.length?h/l.length:null,e:l.length?e/l.length:null,q:l.length?q/l.length:null};});}
+function nrRefused(v){return v.log.filter(function(r){return r.y===0;}).length;}
+function nrVerdict(R,n,no){if(n<20)return t('Пока '+n+' проверок: для вывода нужно хотя бы 20.',n+' checks so far: at least 20 are needed to judge.');
+var head=t('Последние '+n+' проверок, отказов среди них: '+no+'. ','The last '+n+' checks, refusals among them: '+no+'. ');
+if(no<NR_FEW||n-no<NR_FEW)return head+t('Судить о пользе сети рано: пока почти все проверки кончаются одинаково, угадать их можно без всякой сети. Нужно хотя бы '+NR_FEW+' отказов и '+NR_FEW+' ответов.','Too early to judge the net: nearly all checks end the same way, no net is needed to guess them. At least '+NR_FEW+' refusals and '+NR_FEW+' answers are needed.');
+var base=Math.min(R[1].q,R[R.length-1].q),gain=base>0?Math.round((1-R[2].q/base)*100):0;
+return head+(gain>=5?t('Польза есть: промахи нейросети на '+gain+' % меньше, чем у лучшего из простых способов.','It helps: the net misses '+gain+' % less than the best simple method.'):
+t('Пользы пока не видно: нейросеть не точнее простого счётчика ответов.','No use seen yet: the net is no more exact than a plain counter of answers.'));}
+function nrDuelHTML(v){var R=nrScore(v),n=v.log.length,no=nrRefused(v),best=null;if(n>=20&&no>=NR_FEW&&n-no>=NR_FEW)R.forEach(function(r){if(!best||r.q<best.q)best=r;});
 var h='<table><thead><tr><th>'+t('Кто','Who')+'</th><th class="n">'+t('Верно','Right')+'</th><th class="n">'+t('Средняя ошибка','Mean error')+'</th></tr></thead><tbody>'+R.map(function(r){
 return '<tr'+(r===best?' class="nr-win"':'')+'><td>'+esc(r.n)+(r===best?'<small>'+t('точнее всех','the most exact')+'</small>':'')+'</td><td class="n">'+(r.h===null?'—':nrPc(r.h))+'</td><td class="n">'+(r.e===null?'—':(r.e*100).toFixed(1).replace('.',locale==='en'?'.':',')+' %')+'</td></tr>';}).join('')+'</tbody></table>';
-var d=n?Math.round((R[0].e-R[2].e)*1000)/10:0,q=nrArr(v.duel),need=q[2]||20,ds=String(Math.abs(d)).replace('.',locale==='en'?'.':',');
-h+='<p class="small mute mt8">'+(n<20?t('Пока '+n+' проверок: для вывода нужно хотя бы 20.',n+' checks so far: at least 20 are needed to judge.'):
-(d>0?t('Нейросеть ошибается меньше правила на '+ds+' п.','The net errs less than the rule by '+ds+' points.'):d<0?t('Правило пока точнее нейросети на '+ds+' п.','The rule is still more exact than the net by '+ds+' points.'):t('Правило и нейросеть идут вровень.','The rule and the net are level.'))+' '+t('Последние '+n+' проверок.','The last '+n+' checks.'))+'</p>';
+var q=nrArr(v.duel),need=q[2]||20;
+h+='<p class="small mute mt8">'+nrVerdict(R,n,no)+(best?' '+t('«Точнее всех» считается так, что большие промахи весят больше.','«The most exact» is counted so that large misses weigh more.'):'')+'</p>';
 if(nrNum(q[0])&&nrNum(q[1]))h+='<p class="small mute">'+t('Ученик сменит сеть, если его ошибки в квадрате хотя бы на 5 % меньше, чем у правила, нынешней и прежней сети (большие промахи весят больше). До сравнения: ответов ','The student replaces the net if its squared errors are at least 5 % smaller than those of the rule, the present and the former net (large misses weigh more). Until the comparison: answers ')+Math.min(q[1],need)+t(' из ',' of ')+need+t(', отказов ',', refusals ')+Math.min(q[0],need)+t(' из ',' of ')+need+'.</p>';
 return h;}
 function nrSigns(v){var rows=v.log.slice(-60);return NR_SIGN.map(function(n,i){var s=0;rows.forEach(function(r){var a=r.x.slice(),b=r.x.slice();a[i]=0.8;b[i]=-0.8;s+=nrFwd(v.w,a).p-nrFwd(v.w,b).p;});return rows.length?s/rows.length:null;});}
@@ -6091,7 +6099,12 @@ return '<table><thead><tr><th>'+t('Вопрос','Question')+'</th><th class="n"
 nrJudge(t('Какой сервер ответит','Which server answers'),b.jc,true)+nrJudge(t('Начинается ли сбой','Does an outage begin'),b.ja,false)+'</tbody></table>'+
 '<p class="small mute mt8">'+t('А: настройки методов постоянные. Б: подбирает их сама. Б начнёт выбирать порядок серверов при перевесе больше 3 и не раньше 100 событий.','A: the parameters of the methods are constant. B tunes them itself. B starts to order the servers at a lead above 3 and not before 100 events.')+'</p>'+
 '<p class="small mute">'+(c.on?t('Порядок запасных серверов: по оценке совета.','The order of the spare servers: by the score of the council.'):t('Совет выключен в настройках: порядок по скорости ответа, сети только учатся.','The council is off in the settings: the order by the speed of the answer, the nets only learn.'))+
-' '+t('Прогноз сбоя ничего не переключает.','The outage forecast switches nothing.')+'</p>'+nrAlarmHTML(c);}
+' '+t('Прогноз сбоя ничего не переключает.','The outage forecast switches nothing.')+'</p>'+nrSkillHTML(c)+nrAlarmHTML(c);}
+function nrSkillHTML(c){if(!nrNum(c.n)||!nrNum(c.hit)||c.n<20||c.hit<5||c.n-c.hit<5||!nrNum(c.err)||!nrNum(c.plain)||c.plain<=0)
+return '<p class="small mute">'+t('Польза прогноза сбоя: судить рано (нужно хотя бы 20 событий, из них 5 сбоев и 5 ложных тревог).','Use of the outage forecast: too early (at least 20 events, 5 of them outages and 5 false alarms).')+'</p>';
+var g=Math.round((1-c.err/c.plain)*100),head=t('Прогноз сбоя: событий '+c.n+', из них настоящих сбоев '+c.hit+'. ','Outage forecast: '+c.n+' events, '+c.hit+' of them real outages. ');
+return '<p class="small mute">'+head+(g>=5?t('Польза есть: промахи на '+g+' % меньше, чем у простой доли сбоев.','It helps: it misses '+g+' % less than the plain share of outages.'):
+t('Пользы пока не видно: прогноз не точнее простой доли сбоев.','No use seen yet: no more exact than the plain share of outages.'))+'</p>';}
 function nrAlarmHTML(c){var l=nrArr(c.log).filter(function(r){return !!r&&nrNum(r.t)&&typeof r.s==='string'&&nrNum(r.p)&&nrNum(r.r)&&(r.y===0||r.y===1);}).slice(-5).reverse();
 if(!l.length)return '<p class="small mute">'+t('Потерянных проб на рабочих линиях ещё не было.','No lost probes on the working lines yet.')+'</p>';
 return '<table><thead><tr><th>'+t('Потеряна проба','A lost probe')+'</th><th class="n">'+t('А: сбой','A: outage')+'</th><th class="n">'+t('Б: сбой','B: outage')+'</th><th>'+t('На деле','In fact')+'</th></tr></thead><tbody>'+l.map(function(r){

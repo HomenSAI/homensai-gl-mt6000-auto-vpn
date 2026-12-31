@@ -29,7 +29,17 @@ const reads=p=>p.calls.filter(c=>c.method==='ownvpn_state'&&c.args[0]==='neuro')
     // the numbers of the table = the plain sums over the kept checks
     const log=T.NR.v.log,err=k=>log.reduce((s,r)=>s+Math.abs(r.p[k]-r.y),0)/log.length;
     for(const k of [0,1,2])assert(o.duel.includes((err(k)*100).toFixed(1).replace('.',ru?',':'.')+' %'),'the error of '+k);
-    assert.strictEqual((o.duel.match(/nr-win/g)||[]).length,1);assert.strictEqual((o.rec.match(/<tr>/g)||[]).length,7,'six checks and the head');
+    assert.strictEqual((o.duel.match(/nr-win/g)||[]).length,1);
+    // does the net help: «always yes» stands beside it; with few refusals nothing is judged and nobody is «the most exact»
+    {assert(o.duel.includes(ru?'Всегда «ответит»':'Always «it answers»'));const was=T.NR.v,v=JSON.parse(JSON.stringify(was)),duel=()=>{T.NR.v=v;const d=T.nrParts().duel;T.NR.v=was;return d;},
+        set=f=>{v.log=Array.from({length:100},(_,i)=>Object.assign({},log[0],f(i)));return duel();};
+      let d=set(()=>({y:1,p:[0.02,0.96,0.98,0.98]}));assert(d.includes(ru?'удить о пользе сети рано':'Too early to judge'),d);assert(!d.includes('nr-win'));
+      d=set(i=>({y:i%4?1:0,p:i%4?[0.5,0.75,0.95,0.95]:[0.5,0.75,0.1,0.1]}));assert(d.includes(ru?'Польза есть':'It helps'),d);assert(d.includes('nr-win'));
+      d=set(i=>({y:i%4?1:0,p:[0.5,0.75,0.75,0.75]}));assert(d.includes(ru?'Пользы пока не видно':'No use seen yet'),d);
+      v.log=v.log.slice(0,10);assert(duel().includes(ru?'хотя бы 20':'at least 20'));
+      const skill=o2=>{const c=JSON.parse(JSON.stringify(was));Object.assign(c.council,{n:100,hit:30,err:0.1,plain:0.2},o2);return T.nrTeamHTML(c);};
+      assert(skill({}).includes(ru?'Польза есть':'It helps'));assert(skill({err:0.2}).includes(ru?'Пользы пока не видно':'No use seen yet'));
+      for(const o2 of [{n:10},{hit:2},{hit:98},{err:null},{plain:0}])assert(skill(o2).includes(ru?'судить рано':'too early'),JSON.stringify(o2));}
     // the net of the page = the net of the router: its forecast from the signs (2 decimals) is the kept one
     const r=log[log.length-1];if(T.NR.v.champ)assert(Math.abs(T.nrFwd(T.NR.v.w,r.x).p-r.p[2])<0.03,'the same formulas');
     assert(Math.max(...T.nrFwd(T.NR.v.w,r.x).hs.map((x,i)=>Math.abs(x-r.h[i])))<0.05,'the same neurons');

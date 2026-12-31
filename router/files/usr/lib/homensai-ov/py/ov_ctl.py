@@ -3460,13 +3460,18 @@ def _lane_old(s, tid, now, cfg):
     return sorted(set(out))
 
 
-def warm_note(st, sid, ok, now, cfg=None):
+def warm_note(st, sid, ok, now, cfg=None, secs=None):
     """The background check's result of server `sid`: True = a handshake (fresh live), False = silent (fresh dead: skipped
     for the window, NO strike, NO block), None = the probe was only STARTED (the storm guard's clock). -> st2"""
     s = _st(st)
     w = s.setdefault('warm', {})
     if ok is True:
         w.setdefault('ok', {})[sid] = now
+        # the speed table moved only on real attempts: a spare that once failed stayed «30 s» while it answered every background check.
+        # An answer faster than the score pulls it half way down; never up, never a new entry, the counts of real attempts stay
+        r = (s.get('rank') or {}).get(sid)
+        if _num(secs) and secs >= 0 and r and secs < r[2]:
+            s['rank'][sid] = [r[0], r[1], math.floor((r[2] + float(secs)) / 2.0 * 100 + 0.5) / 100.0]
         # a12-82 W1: a handshake of the background check after a failure clears the «known bad» mark (the walk memory, the block, the
         # strikes): the server answers now.
         # a12-110 golden3 (decision 9, stage-2 ctl2 F1/X7): ... except the memory of an OPEN walk (a failure of this server inside the open

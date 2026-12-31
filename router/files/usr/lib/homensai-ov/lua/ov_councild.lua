@@ -176,7 +176,7 @@ function M.view(doc,on)
   for k in pairs(votes) do ks[#ks+1]=k end
   table.sort(ks)
   for i,k in ipairs(ks) do vs[i]={k,O.vote_round(O.vote(votes[k],votes[k].h))} end
-  return {on=on,w=r2s(al.w),n=n,hit=al.hit,err=n>0 and r2(al.err/n) or json.null,plain=n>0 and r2(al.plain/n) or json.null,
+  return {on=on,w=r2s(al.w),n=n,hit=al.hit,err=n>0 and O.r6(al.err/n) or json.null,plain=n>0 and O.r6(al.plain/n) or json.null,
     log=alog_read(type(doc)=='table' and doc.alog or nil),votes=vs,
     rival={mem=tuned(b.mem),elo=tuned(b.elo),al=ts,jc=duel(b.jc),ja=duel(b.ja)}}
 end

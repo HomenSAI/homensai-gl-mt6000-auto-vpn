@@ -2879,11 +2879,13 @@ end
 
 -- the background check's result of server sid: true = fresh live, false = fresh dead (skipped, no strike, no block),
 -- nil = the probe was only STARTED (the storm guard's clock) -> st2 (see py warm_note)
-function M.warm_note(st,sid,ok,now,cfg)
+function M.warm_note(st,sid,ok,now,cfg,secs)
   local s=st_of(st)
   s.warm=s.warm or {}
   if ok==true then
     s.warm.ok=s.warm.ok or {};s.warm.ok[sid]=now
+    local r=(s.rank or {})[sid]  -- a faster background answer pulls the score half way down (see py warm_note)
+    if num(secs) and secs>=0 and r and secs<r[3] then s.rank[sid]={r[1],r[2],math.floor((r[3]+secs)/2*100+0.5)/100} end
     -- a12-82 W1: a background handshake after a failure clears the «known bad» mark (see py warm_note);
     -- a12-110 golden3 (decision 9): never the memory of an OPEN walk (a failure inside its tunnel's open episode, see py)
     local ep=s.walk_ep or {}
