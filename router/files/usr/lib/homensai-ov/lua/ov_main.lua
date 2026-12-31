@@ -10926,7 +10926,7 @@ function App:warm_step(model,st,act,wan,facts,now,cfg)
     ND.probe_end(self,self.ctx:clock())
     self:warm_stop()
     local keep_n,keep_l=st._note,st._lnote
-    st=Ctl.warm_note(st,w.server,live,now,cfg)
+    st=Ctl.warm_note(st,w.server,live,now,cfg,now-w.t0)
     st._note,st._lnote=keep_n,keep_l
     self:say(live and C('OWN-WARM-OK') or C('OWN-WARM-FAIL'),
       {{'tunnel',w.tunnel},{'server',w.server},{'seconds',math.floor((now-w.t0)*10+0.5)/10}})

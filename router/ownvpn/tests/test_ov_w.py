@@ -225,7 +225,7 @@ def run_py(case):
         app.ctx.run = run
         app.settings.update(case.get('settings') or {})
         cfg = app.ctl_cfg()
-        st, out = {}, {'steps': []}
+        st, out = dict(case.get('state') or {}), {'steps': []}
         ov_main.ov_neurod.START = None  # the counts below are its own checks
         for s in case['steps']:
             hs[0] = s.get('hs') or 0
@@ -236,7 +236,7 @@ def run_py(case):
             st = app.warm_step(case['model'], st, {'do': s.get('act') or 'none'}, s.get('wan'), s.get('facts') or {},
                                s['now'], cfg)
             out['steps'].append({'ok': True, 'cmds': list(calls), 'said': list(said), 'warm': st.get('warm'),
-                                 'flying': app._warm is not None})
+                                 'rank': st.get('rank'), 'flying': app._warm is not None})
         if case.get('neuro'):  # a13-158: what the net got from the real hooks
             m = getattr(app, '_neuro', None)
             rows = [json.loads(q) for q in m['q']] if m else []
@@ -295,6 +295,15 @@ class Mixin:
         self.assertEqual(s2['said'], [C('OWN-WARM-OK')])
         self.assertEqual(s2['warm']['ok'], {'s2': 1003})
         self.assertFalse(s2['flying'])
+
+    def test_an_answered_probe_rehabilitates_the_speed_table(self):
+        """The daemon itself must hand the seconds of the answer to the table (both twins: the router runs the Lua one)."""
+        def rank(*steps_, **kw):
+            c = self.case(W.PAIR, [dict({'facts': F2}, **s) for s in steps_])
+            r = self.drive(dict(c, state={'rank': {'s2': [0, 1, 30]}}))
+            return r['steps'][-1]['rank']['s2']
+        self.assertEqual(rank({'now': 1000}, {'now': 1003, 'hs': 1700000000}), [0, 1, 16.5])
+        self.assertEqual(rank({'now': 1000}, {'now': 1012}, {'now': 1023}), [0, 1, 30])  # silence moves nothing
 
     def test_silence_is_a_fresh_dead_server_without_a_strike(self):
         r = self.drive(self.case(W.PAIR, [{'now': 1000, 'facts': F2}, {'now': 1005, 'facts': F2},

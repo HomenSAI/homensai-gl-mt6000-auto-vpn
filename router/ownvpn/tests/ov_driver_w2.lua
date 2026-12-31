@@ -37,7 +37,7 @@ app.ctx.run=function(_,argv)
 end
 for k,v in pairs(strip(case.settings) or {}) do app.settings[k]=v end
 local cfg=app:ctl_cfg()
-local st={}
+local st=strip(case.state) or {}
 local out={steps={}}
 for i,s in ipairs(case.steps) do
   hs=s.hs or 0
@@ -47,7 +47,7 @@ for i,s in ipairs(case.steps) do
   local ok,res=pcall(app.warm_step,app,model,st,act,nn(s.wan),strip(s.facts) or {},s.now,cfg)
   if ok then st=res end
   local w=st.warm
-  out.steps[i]={ok=ok,cmds=calls,said=said,warm=w or NULL,flying=app.warm~=nil}
+  out.steps[i]={ok=ok,cmds=calls,said=said,warm=w or NULL,rank=st.rank,flying=app.warm~=nil}
 end
 if case.neuro then  -- a13-158: what the net got from the real hooks
   local rows={}
